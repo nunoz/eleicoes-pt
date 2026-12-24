@@ -23,6 +23,7 @@ dependencies = [
     "duckdb~=2.0.1",
     "httpx~=0.29.0",
     "pyarrow~=27.0.0",
+    "pypdf[crypto]~=6.0",
     "python-calamine~=0.11.0",
     "pyyaml~=6.0.5",
 ]
