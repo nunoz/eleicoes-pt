@@ -27,10 +27,19 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from eleicoes_pt import catalogue, cne_quadro_ar, manifest, overrides, sgmai_ar, sgmai_largo
+from eleicoes_pt import (
+    catalogue,
+    cne_quadro_ar,
+    manifest,
+    overrides,
+    pessoas,
+    sgmai_ar,
+    sgmai_candidatos,
+    sgmai_largo,
+)
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
-from eleicoes_pt.model import Parsed, Resultado
+from eleicoes_pt.model import Candidato, Parsed, Resultado
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
     ESTRANGEIRO,
@@ -58,6 +67,7 @@ TITULOS = {
     "sgmai-af": "Resultados do escrutínio provisório — Assembleia de Freguesia",
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
     "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
+    catalogue.CANDIDATOS: "Listas de candidatos — sítio de resultados do SGMAI",
     "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
     "ine-2025": "Código da Divisão Administrativa — revisão de 2025",
 }
@@ -66,6 +76,9 @@ TITULOS = {
 POR_LER = ("sgmai-estrangeiro", "sgmai-repeticao-europa")
 # What is recorded when a source does not say which count it publishes (ADR 0004).
 APURAMENTO_OMISSO = {"SGMAI": "provisorio"}
+NOTA_SITIO = (
+    "As listas vêm do sítio de resultados do SGMAI, que publica o apuramento provisório (ADR 0004)."
+)
 NOTA_APURAMENTO = (
     "O ficheiro não indica o tipo de apuramento; as folhas do SGMAI são tratadas como "
     "apuramento provisório (ADR 0004)."
@@ -125,6 +138,16 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("atualizado", _STR),
         ]
     ),
+    "fonte_ficheiro": pa.schema(
+        [
+            ("fonte_id", _STR),
+            ("ficheiro", _STR),
+            ("url", _STR),
+            ("consultado", _STR),
+            ("bytes", _INT),
+            ("sha256", _STR),
+        ]
+    ),
     "fonte_nota": pa.schema([("fonte_id", _STR), ("marcador", _STR), ("texto", _STR)]),
     "territorio": pa.schema(
         [
@@ -163,6 +186,7 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("territorio_id", _STR),
             ("sigla_chave", _STR),
             ("sigla", _STR),
+            ("efetivo", pa.bool_()),
             ("ordem", _INT),
             ("nome", _STR),
             ("eleito", pa.bool_()),
@@ -177,14 +201,23 @@ class BuildError(RuntimeError):
     """The raw files of an act cannot be turned into consistent tables."""
 
 
+Ficheiros = tuple[tuple[catalogue.SourceFile, manifest.Entry], ...]
+
+
 @dataclass(frozen=True, slots=True)
 class Fonte:
-    """One source file of the act, verified and parsed."""
+    """One source of the act, verified and parsed: a file, or the files that make it."""
 
     fonte_id: str
-    item: catalogue.SourceFile
+    item: catalogue.SourceFile  # the file, or the first of them
     entry: manifest.Entry
     parsed: Parsed
+    ficheiros: Ficheiros = ()
+
+    @property
+    def partes(self) -> Ficheiros:
+        """Return every file of the source with its manifest entry."""
+        return self.ficheiros or ((self.item, self.entry),)
 
     @property
     def apuramento(self) -> str:
@@ -200,7 +233,9 @@ class Fonte:
         return {
             **self.parsed.notas,
             "apuramento": self.apuramento,
-            "nota apuramento": NOTA_APURAMENTO,
+            "nota apuramento": NOTA_SITIO
+            if self.item.role == catalogue.CANDIDATOS
+            else NOTA_APURAMENTO,
         }
 
 
@@ -294,6 +329,23 @@ def _ler(
                 workdir=Path(workdir),
             )
     raise BuildError(f"{item.path}: no parser for the role {item.role!r}")
+
+
+def _ler_candidatos(parts: Ficheiros, ato: Ato, data: Path) -> Parsed:
+    """Read the lists of candidates of an act from every file of its site."""
+    ficheiros: list[sgmai_candidatos.Ficheiro] = []
+    for item, _ in parts:
+        path = data / "raw" / item.path
+        if path.stat().st_size > item.max_bytes:
+            raise BuildError(f"{item.path}: larger than the {item.max_bytes} bytes allowed")
+        # The pages of one request are the files whose names differ only in the number.
+        pedido = item.path.removesuffix(".json").rpartition("-")[0]
+        ficheiros.append(
+            sgmai_candidatos.Ficheiro(item.path, item.parte, pedido, path.read_bytes())
+        )
+    # The sites of the local elections name only who heads each list for the câmara.
+    orgao = "CM" if "CM" in ato.orgaos else ato.orgaos[0]
+    return sgmai_candidatos.parse(ficheiros, ato_id=ato.ato_id, data_ato=ato.data, orgao=orgao)
 
 
 Chave = tuple[str, str, str]  # organ, level, printed code
@@ -465,6 +517,59 @@ def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     return aliases
 
 
+def _lugares(candidatos: Sequence[Candidato]) -> dict[Chave, Candidato]:
+    """Return one row for each territory the lists are of, as the source names it."""
+    places: dict[Chave, Candidato] = {}
+    for row in candidatos:
+        first = places.setdefault((row.orgao, row.nivel, row.codigo), row)
+        if (first.territorio, first.pai) != (row.territorio, row.pai):
+            raise BuildError(
+                f"{row.fonte_local}: {row.codigo} is {first.territorio!r} and {row.territorio!r}"
+            )
+    return places
+
+
+def _resolver_candidatos(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the territories of the lists of candidates; none may be new to the act.
+
+    Districts, islands and concelhos follow the codes of the site, which are
+    those of the workbooks of the same body; a site that numbers its concelhos
+    in its own way is followed by name. A constituency abroad, or one that is
+    not a territory, is the one the results of the act already define.
+    """
+    places = _lugares(fonte.parsed.candidatos)
+    aliases: dict[Chave, Alias] = {}
+    for nivel in ("distrito", "ilha", "concelho"):
+        group = [(key, row) for key, row in places.items() if row.nivel == nivel]
+        coded = [(key, row) for key, row in group if len(row.codigo) == 6]
+        pedidos = [Pedido(row.codigo, row.territorio, None, row.fonte_local) for _, row in coded]
+        found = ref.resolver_grupo(pedidos, nivel, sistema="SGMAI")
+        aliases.update({key: alias for (key, _), alias in zip(coded, found, strict=True)})
+        for key, row in group:
+            if len(row.codigo) != 6:
+                aliases[key] = ref.por_nome(nivel, row.territorio, row.pai, row.fonte_local)
+    for key, row in places.items():
+        regiao = ORGAOS[row.orgao].regiao
+        if row.nivel == "regiao" and regiao is not None:
+            aliases[key] = Alias(regiao, "agregado", True)
+        elif row.nivel in AGREGADOS:
+            aliases[key] = ref.agregado(row.nivel, row.territorio, row.fonte_local)
+        elif row.nivel in ("continente", NIVEL_CIRCULO):
+            alias = ref.ja_definido(
+                row.nivel, row.territorio, row.fonte_local
+            ) or ref.ja_definido_com_codigo(row.nivel, row.codigo, "SGMAI")
+            if alias is None:
+                raise BuildError(
+                    f"{row.fonte_local}: no result of the act defines the {row.nivel} "
+                    f"{row.territorio!r}"
+                )
+            aliases[key] = alias
+    new = sorted(key for key, alias in aliases.items() if alias.metodo == "fonte")
+    if new or len(aliases) != len(places):
+        raise BuildError(f"{fonte.fonte_id}: territories the act does not have: {new[:5]}")
+    return aliases
+
+
 def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie every row of a source to a territory; no two rows may share one."""
     rows = fonte.parsed.resultados
@@ -474,7 +579,9 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             f"{fonte.fonte_id}: printed codes repeated within an organ: {repeated[:5]}"
         )
     try:
-        if fonte.item.role == "cne-mapa":
+        if fonte.item.role == catalogue.CANDIDATOS:
+            aliases = _resolver_candidatos(fonte, ref)
+        elif fonte.item.role == "cne-mapa":
             aliases = _resolver_cne(fonte, ref)
         elif fonte.item.role == "cne-quadro":
             aliases = _resolver_quadro(fonte, ref)
@@ -553,25 +660,62 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
     for person in fonte.parsed.eleitos:
         nivel = ORGAOS[person.orgao].elege[0]
         territorio_id = aliases[(person.orgao, nivel, person.codigo)].territorio_id
-        key = chave_sigla(person.sigla) if person.sigla else None
+        # A source that names only those elected says neither whether a name was
+        # effective nor where on the list it stood: the order is that of the elected.
         tables["candidatura"].append(
+            _linha_candidatura(fonte, person.orgao, territorio_id, person.sigla, None, person.ordem)
+            | {"nome": person.nome, "eleito": True, "fonte_local": person.fonte_local}
+        )
+    for key, place in _lugares(fonte.parsed.candidatos).items():
+        alias = aliases[key]
+        tables["territorio_alias"].append(
             {
-                "candidatura_id": "/".join(
-                    (person.ato_id, person.orgao, territorio_id, key or "-", f"{person.ordem:03d}")
-                ),
-                "ato_id": person.ato_id,
-                "orgao": person.orgao,
-                "territorio_id": territorio_id,
-                "sigla_chave": key,
-                "sigla": person.sigla,
-                "ordem": person.ordem,
-                "nome": person.nome,
-                "eleito": True,
+                "ato_id": place.ato_id,
                 "fonte_id": fonte.fonte_id,
-                "fonte_local": person.fonte_local,
+                "orgao": place.orgao,
+                "codigo_fonte": place.codigo,
+                "nome_fonte": place.territorio,
+                "territorio_id": alias.territorio_id,
+                "metodo": alias.metodo,
+                "nome_confere": alias.nome_confere,
+                "fonte_local": place.fonte_local,
             }
         )
+    for name in fonte.parsed.candidatos:
+        territorio_id = aliases[(name.orgao, name.nivel, name.codigo)].territorio_id
+        tables["candidatura"].append(
+            _linha_candidatura(
+                fonte, name.orgao, territorio_id, name.sigla, name.tipo == "efetivo", name.ordem
+            )
+            | {"nome": name.nome, "eleito": name.eleito, "fonte_local": name.fonte_local}
+        )
     return tables
+
+
+def _linha_candidatura(
+    fonte: Fonte,
+    orgao: str,
+    territorio_id: str,
+    sigla: str | None,
+    efetivo: bool | None,
+    ordem: int,
+) -> Linha:
+    """Return the identifying columns of one name on a list, as one source gives it."""
+    key = chave_sigla(sigla) if sigla else None
+    kind = {True: "E", False: "S", None: ""}[efetivo]
+    return {
+        "candidatura_id": "/".join(
+            (fonte.fonte_id, orgao, territorio_id, key or "-", f"{kind}{ordem:03d}")
+        ),
+        "ato_id": fonte.fonte_id.partition("/")[0],
+        "orgao": orgao,
+        "territorio_id": territorio_id,
+        "sigla_chave": key,
+        "sigla": sigla,
+        "efetivo": efetivo,
+        "ordem": ordem,
+        "fonte_id": fonte.fonte_id,
+    }
 
 
 def _canonico(resultados: list[Linha], opcoes: list[Linha]) -> tuple[list[Linha], list[Linha]]:
@@ -609,26 +753,37 @@ def _titulo(item: catalogue.SourceFile, ato: Ato) -> str:
     raise BuildError(f"{item.path}: no title for the role {item.role!r}")
 
 
-def _linha_fonte(
-    fonte_id: str,
-    item: catalogue.SourceFile,
-    entry: manifest.Entry,
-    notas: dict[str, str],
-    titulo: str,
-) -> Linha:
+def _linha_fonte(fonte_id: str, parts: Ficheiros, notas: dict[str, str], titulo: str) -> Linha:
+    """Describe a source; one made of several files gives its site and its folder."""
+    item, entry = parts[0]
+    several = len(parts) > 1
     return {
         "fonte_id": fonte_id,
         "entidade": item.source,
         "titulo": titulo,
         "tipo": "oficial",
         "apuramento": notas.get("apuramento"),
-        "url": entry.url,
-        "ficheiro": entry.path,
-        "consultado": str(entry.fetched),
-        "bytes": entry.bytes,
-        "sha256": entry.sha256,
+        "url": "/".join(entry.url.split("/")[:4]) + "/" if several else entry.url,
+        "ficheiro": entry.path.rpartition("/")[0] + "/" if several else entry.path,
+        "consultado": max(str(e.fetched) for _, e in parts),
+        "bytes": sum(e.bytes for _, e in parts),
+        "sha256": None if several else entry.sha256,
         "atualizado": notas.get("atualizado"),
     }
+
+
+def _linhas_ficheiros(fonte_id: str, parts: Ficheiros) -> list[Linha]:
+    return [
+        {
+            "fonte_id": fonte_id,
+            "ficheiro": entry.path,
+            "url": entry.url,
+            "consultado": str(entry.fetched),
+            "bytes": entry.bytes,
+            "sha256": entry.sha256,
+        }
+        for _, entry in parts
+    ]
 
 
 def _territorios_do_ato(ref: Referencia, aliases: Iterable[Linha]) -> list[Territorio]:
@@ -665,6 +820,18 @@ def _linhas_territorio(territorios: Iterable[Territorio], fonte_id: str) -> list
     ]
 
 
+def _registar(
+    tables: dict[str, list[Linha]],
+    fonte_id: str,
+    parts: Ficheiros,
+    notas: dict[str, str],
+    titulo: str,
+) -> None:
+    """Add a source and its files to the tables."""
+    tables["fonte"].append(_linha_fonte(fonte_id, parts, notas, titulo))
+    tables["fonte_ficheiro"].extend(_linhas_ficheiros(fonte_id, parts))
+
+
 def _escrever(out: Path, name: str, rows: list[Linha]) -> int:
     """Write one table, sorted by its leading columns, replacing it atomically."""
     schema = SCHEMAS[name]
@@ -677,6 +844,72 @@ def _escrever(out: Path, name: str, rows: list[Linha]) -> int:
     pq.write_table(table, partial, compression="zstd")
     os.replace(partial, out / f"{name}.parquet")
     return table.num_rows
+
+
+def _fontes_do_ato(
+    ato: Ato, data: Path, entries: dict[str, manifest.Entry], tables: dict[str, list[Linha]]
+) -> list[Fonte]:
+    """Verify and parse every source of the act; files nothing reads are only listed."""
+    ato_id = ato.ato_id
+    # The table by constituency and the lists of candidates come last: they reuse
+    # the territories abroad that the other sources of the act define.
+    catalogued = catalogue.files_for(ato_id)
+    if not catalogued:
+        raise BuildError(f"{ato_id}: no source files in the catalogue")
+    items = sorted(
+        (item for item in catalogued if item.role != catalogue.CANDIDATOS),
+        key=lambda item: item.role == "cne-quadro",
+    )
+    parts: Ficheiros = tuple(
+        (item, _verified(item, data, entries))
+        for item in catalogued
+        if item.role == catalogue.CANDIDATOS
+    )
+    correcoes = _correcoes_do_ato(ato_id, data, catalogued)
+    fontes: list[Fonte] = []
+    for item in items:
+        entry = _verified(item, data, entries)
+        if item.role in POR_LER:
+            _registar(tables, f"{ato_id}/{item.role}", ((item, entry),), {}, _titulo(item, ato))
+            continue
+        fontes.append(
+            Fonte(
+                f"{ato_id}/{item.role}",
+                item,
+                entry,
+                _ler(item, ato, data / "raw" / item.path, correcoes),
+            )
+        )
+    if parts:
+        item, entry = parts[0]
+        parsed = _ler_candidatos(parts, ato, data)
+        fontes.append(Fonte(f"{ato_id}/{item.role}", item, entry, parsed, parts))
+    return fontes
+
+
+NOTA_SUPRESSAO = (
+    "{n} nome(s) das listas não são publicados, a pedido dos titulares (docs/privacy.md)."
+)
+
+
+def _suprimir(tables: dict[str, list[Linha]], ato_id: str, data: Path) -> None:
+    """Leave out the names on the suppression list, and say how many per source.
+
+    The whole row goes: a position on a list still points at its holder.
+    """
+    try:
+        supressao = pessoas.carregar_supressao(data / "overrides" / "supressao.yaml")
+    except pessoas.PessoasError as error:
+        raise BuildError(str(error)) from error
+    kept = [row for row in tables["candidatura"] if not supressao.abrange(ato_id, str(row["nome"]))]
+    removed = Counter(str(row["fonte_id"]) for row in tables["candidatura"])
+    removed.subtract(str(row["fonte_id"]) for row in kept)
+    tables["candidatura"] = kept
+    tables["fonte_nota"].extend(
+        {"fonte_id": fonte_id, "marcador": "supressao", "texto": NOTA_SUPRESSAO.format(n=n)}
+        for fonte_id, n in sorted(removed.items())
+        if n
+    )
 
 
 def build(ato_id: str, data: Path) -> dict[str, int]:
@@ -708,30 +941,11 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
             "ambito": ato.ambito,
         }
     )
-    tables["fonte"].append(_linha_fonte(ref_id, ref_item, ref_entry, {}, _titulo(ref_item, ato)))
+    _registar(tables, ref_id, ((ref_item, ref_entry),), {}, _titulo(ref_item, ato))
 
-    # The table by constituency comes last: it reuses the territories abroad that
-    # the other sources of the act define.
-    items = sorted(catalogue.files_for(ato_id), key=lambda item: item.role == "cne-quadro")
-    if not items:
-        raise BuildError(f"{ato_id}: no source files in the catalogue")
-    correcoes = _correcoes_do_ato(ato_id, data, items)
-    for item in items:
-        entry = _verified(item, data, entries)
-        if item.role in POR_LER:
-            tables["fonte"].append(
-                _linha_fonte(f"{ato_id}/{item.role}", item, entry, {}, _titulo(item, ato))
-            )
-            continue
-        fonte = Fonte(
-            f"{ato_id}/{item.role}",
-            item,
-            entry,
-            _ler(item, ato, data / "raw" / item.path, correcoes),
-        )
-        tables["fonte"].append(
-            _linha_fonte(fonte.fonte_id, item, entry, fonte.notas, _titulo(item, ato))
-        )
+    fontes = _fontes_do_ato(ato, data, entries, tables)
+    for fonte in fontes:
+        _registar(tables, fonte.fonte_id, fonte.partes, fonte.notas, _titulo(fonte.item, ato))
         tables["fonte_nota"].extend(
             {"fonte_id": fonte.fonte_id, "marcador": key.partition(" ")[2], "texto": text}
             for key, text in fonte.notas.items()
@@ -739,6 +953,7 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
         )
         for name, rows in _linhas_da_fonte(fonte, ref).items():
             tables[name].extend(rows)
+    _suprimir(tables, ato_id, data)
     territorios = _territorios_do_ato(ref, tables["territorio_alias"])
     for nivel, expected in (("concelho", ato.concelhos), ("freguesia", ato.freguesias)):
         found = sum(1 for t in territorios if t.nivel == nivel)
@@ -753,4 +968,7 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
 
     out = data / "processed" / ato_id
     out.mkdir(parents=True, exist_ok=True)
-    return {name: _escrever(out, name, rows) for name, rows in tables.items()}
+    counts = {name: _escrever(out, name, rows) for name, rows in tables.items()}
+    # The links between people were made from the tables this build replaced.
+    pessoas.invalidar(data)
+    return counts

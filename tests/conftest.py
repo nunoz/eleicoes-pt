@@ -4,13 +4,32 @@ from __future__ import annotations
 
 import json
 import zipfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 import pytest
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _results_only(request: pytest.FixtureRequest) -> Iterator[None]:
+    """Leave each act with the sources of its results.
+
+    The lists of candidates are many small files per act and have tests of
+    their own, in modules marked ``candidatos``, which see the whole catalogue.
+    """
+    from eleicoes_pt import catalogue
+
+    if request.node.get_closest_marker("candidatos") is not None:
+        yield
+        return
+    kept = tuple(item for item in catalogue.CATALOGUE if item.role != catalogue.CANDIDATOS)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(catalogue, "CATALOGUE", kept)
+        yield
+
 
 Rows = Sequence[Sequence[object]]
 

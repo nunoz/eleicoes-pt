@@ -37,9 +37,19 @@ dados.
 
 O projeto pode indicar que duas candidaturas pertencem à mesma pessoa. Essa ligação:
 
-- só é feita com indícios fortes e nunca apenas pelo nome;
+- só é feita com indícios fortes e nunca apenas pelo nome: o mesmo nome completo, no mesmo
+  concelho ou círculo, numa lista com um partido em comum e em atos a não mais de doze anos
+  ([ADR 0011](adr/0011-candidaturas-e-pessoas.md));
 - regista o método e o grau de confiança;
+- não é feita quando o mesmo nome pertence a duas pessoas no mesmo lugar e ato;
 - pode ser corrigida ou desfeita a pedido.
+
+## Como um pedido de remoção é aplicado
+
+O nome passa a constar de uma lista de supressão, guardada fora do repositório público. Todas as
+construções dos dados retiram as candidaturas com esse nome, nos atos indicados ou em todos, e
+registam apenas quantas linhas foram retiradas por fonte. Os ficheiros das versões já publicadas
+que contenham o nome são substituídos.
 
 ## Medidas de contenção
 

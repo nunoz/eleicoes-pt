@@ -83,6 +83,24 @@ class Eleito:
     fonte_local: str
 
 
+@dataclass(frozen=True, slots=True)
+class Candidato:
+    """One name on a list, as a source that publishes the lists prints it."""
+
+    ato_id: str
+    orgao: str
+    codigo: str  # the code or number the source gives the territory
+    nivel: str
+    territorio: str  # name of the territory, as printed
+    pai: str | None  # name of the territory above it, when printed
+    sigla: str
+    tipo: str  # "efetivo" or "suplente"
+    ordem: int  # position within the effective or the alternate names
+    nome: str
+    eleito: bool | None  # None where the source does not say
+    fonte_local: str
+
+
 @dataclass(slots=True)
 class Parsed:
     """Everything one source yields for one act."""
@@ -90,6 +108,7 @@ class Parsed:
     resultados: list[Resultado] = field(default_factory=list)
     opcoes: list[ResultadoOpcao] = field(default_factory=list)
     eleitos: list[Eleito] = field(default_factory=list)
+    candidatos: list[Candidato] = field(default_factory=list)
     notas: dict[str, str] = field(default_factory=dict)
 
     def extend(self, other: Parsed) -> None:
@@ -97,6 +116,7 @@ class Parsed:
         self.resultados.extend(other.resultados)
         self.opcoes.extend(other.opcoes)
         self.eleitos.extend(other.eleitos)
+        self.candidatos.extend(other.candidatos)
         for key, value in other.notas.items():
             if self.notas.setdefault(key, value) != value:
                 raise ParseError(f"conflicting {key}: {self.notas[key]!r} and {value!r}")

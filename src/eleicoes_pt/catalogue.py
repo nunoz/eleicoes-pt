@@ -19,6 +19,7 @@ SGMAI_PE = f"{SGMAI}/EleicoesReferendos/ParlamentoEuropeu/Documents"
 SGMAI_REG = f"{SGMAI}/EleicoesReferendos/Regionais/Documents"
 CNE = "https://www.cne.pt/sites/default/files/dl"
 INE = "https://smi.ine.pt/Versao/Download"
+MAI = "https://www.eleicoes.mai.gov.pt"
 
 ORGAOS_LOCAIS = ("CM", "AM", "AF")
 
@@ -28,11 +29,12 @@ class SourceFile:
     """One raw file: its role for an act, where it lives and where it goes."""
 
     group: str  # an act identifier such as "al-2017-10-01", or "territorio"
-    role: str  # what the file is for, unique within the group
+    role: str  # what the file is for; files that share a role are parts of one source
     url: str
     path: str  # relative to data/raw/
     source: str  # publishing body, as in docs/sources.md
     max_bytes: int = 150_000_000
+    parte: str = ""  # what a part of a source made of several files holds
 
 
 def _sgmai_local(ato: str, year: int, url_pattern: str) -> list[SourceFile]:
@@ -251,6 +253,91 @@ CATALOGUE: tuple[SourceFile, ...] = (
     *(_sgmai(ato, f"{SGMAI_PE}/{name}") for ato, name in _PE),
     *(_sgmai(ato, f"{SGMAI_REG}/{name}") for ato, name in _REGIONAIS),
 )
+
+
+CANDIDATOS = "sgmai-candidatos"
+_CIRCULOS = (*(f"LOCAL-{d:02d}0000" for d in range(1, 19)), "LOCAL-300000", "LOCAL-400000")
+_AR_CIRCULOS = (*_CIRCULOS, "FOREIGN-800000", "FOREIGN-900000")
+
+
+@dataclass(frozen=True, slots=True)
+class _Sitio:
+    """The candidate files of one results site of the SGMAI.
+
+    The sites came in three generations with different addresses: "C" (2015
+    to 2019), "D" (2021 on) and "E" (the local elections of 2025). A site is
+    asked once per territory key, or once in all where it has no keys, and
+    answers in pages. ``eleitos`` is the number of pages of the list of those
+    elected; the sites of generation C answer that request with the full
+    lists, so it is not fetched from them.
+    """
+
+    ato: str
+    sitio: str
+    geracao: str
+    eleicao: str = ""
+    chaves: tuple[str | None, ...] = (None,)
+    paginas: int = 1
+    eleitos: int = 0
+
+    def _url(self, chave: str | None, pagina: int, eleitos: bool) -> str:
+        base = f"{MAI}/{self.sitio}"
+        key = f"-{chave}" if chave else ""
+        if self.geracao == "C":
+            flag = "TRUE" if eleitos else "FALSE"
+            name = f"PARTIES-CANDIDATES-{self.eleicao}{key}-PAGE-{pagina}-ELECTED-{flag}.json"
+            return f"{base}/static-data/candidates/{name}"
+        if self.geracao == "D":
+            flag = "true" if eleitos else "false"
+            name = f"parties-candidates-{self.eleicao}{key}-{pagina}-{flag}.json"
+            return f"{base}/assets/static/candidates/{name}"
+        return (
+            f"{base}/assets/static/candidate/candidates-electionId=1-territoryId=null"
+            f"-votingOptionName=null-candidatesElected=false-page={pagina}.json"
+        )
+
+    def _file(self, url: str, name: str, parte: str) -> SourceFile:
+        path = f"sgmai/candidatos/{self.sitio}/{name}.json"
+        return SourceFile(self.ato, CANDIDATOS, url, path, "SGMAI", 2_000_000, parte)
+
+    def files(self) -> list[SourceFile]:
+        """Return every file of the site: its settings, the lists and those elected."""
+        found: list[SourceFile] = []
+        if self.geracao == "D":
+            url = f"{MAI}/{self.sitio}/assets/static/configurations.json"
+            found.append(self._file(url, "configuracao", "configuracao"))
+        for chave in self.chaves:
+            stem = (chave or "todos").lower()
+            for parte, pages in (("lista", self.paginas), ("eleitos", self.eleitos)):
+                found.extend(
+                    self._file(
+                        self._url(chave, page, parte == "eleitos"), f"{stem}-{parte}-{page}", parte
+                    )
+                    for page in range(1, pages + 1)
+                )
+        return found
+
+
+# The sites that publish names. Those of the local elections give only the head
+# of each list for the Câmara Municipal, asked district by district.
+_SITIOS = (
+    _Sitio("ar-2015-10-04", "legislativas2015", "C", "AR", _AR_CIRCULOS),
+    _Sitio("ar-2019-10-06", "legislativas2019", "C", "AR", _AR_CIRCULOS),
+    _Sitio("ar-2022-01-30", "legislativas2022", "D", "AR", _AR_CIRCULOS, eleitos=1),
+    _Sitio("ar-2024-03-10", "legislativas2024", "D", "AR", _AR_CIRCULOS, eleitos=1),
+    _Sitio("ar-2025-05-18", "legislativas2025", "D", "AR", _AR_CIRCULOS, eleitos=1),
+    _Sitio("pe-2019-05-26", "europeias2019", "C", "EUR", paginas=17, eleitos=1),
+    _Sitio("pe-2024-06-09", "europeias2024", "D", "PE", paginas=6, eleitos=1),
+    _Sitio("alram-2019-09-22", "regionais2019", "C", "RM", ("LOCAL-300000",)),
+    _Sitio("alram-2023-09-24", "regionais2023", "D", "RM", ("LOCAL-300000",), eleitos=1),
+    _Sitio("alram-2024-05-26", "regionais-madeira2024", "D", "RM", ("LOCAL-300000",), eleitos=1),
+    _Sitio("alram-2025-03-23", "regionais2025", "D", "RM", ("LOCAL-300000",), eleitos=1),
+    _Sitio("alraa-2024-02-04", "regionais2024", "D", "RA", ("LOCAL-400000",), eleitos=1),
+    _Sitio("al-2017-10-01", "autarquicas2017", "C", "CM", _CIRCULOS),
+    _Sitio("al-2021-09-26", "autarquicas2021", "D", "CM", _CIRCULOS),
+    _Sitio("al-2025-10-12", "autarquicas2025", "E", paginas=2),
+)
+CATALOGUE = (*CATALOGUE, *(item for sitio in _SITIOS for item in sitio.files()))
 
 
 def files_for(group: str) -> list[SourceFile]:

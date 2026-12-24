@@ -68,6 +68,10 @@ ingest ato:
 validate ato:
     uv run eleicoes-pt validate {{ato}} --report docs/quality/{{ato}}.md
 
+# Link the candidacies of every built act into people (data/processed/_pessoas).
+link:
+    uv run eleicoes-pt link
+
 # Slow tests: build and validate every act from the full files in data/raw/.
 test-data:
     uv run pytest -m slow --no-cov

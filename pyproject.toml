@@ -73,7 +73,10 @@ extend-select = ["I", "UP", "B", "S", "RUF100", "BLE001", "C901"]
 [tool.pytest.ini_options]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 testpaths = ["tests"]
-markers = ["slow: needs the full local data set (not run in CI)"]
+markers = [
+    "slow: needs the full local data set (not run in CI)",
+    "candidatos: sees the lists of candidates in the catalogue",
+]
 filterwarnings = ["error"]
 
 [tool.coverage.run]

@@ -103,11 +103,34 @@ O que a leitura das folhas da Constituinte e das legislativas de 1975 a 1999 mos
 | JSON estático `assets/static/`, chaves `LOCAL-DDCCFF` | 2021–2024 | resultados; estrangeiro em `FOREIGN-…` |
 | JSON estático com identificadores inteiros | autárquicas 2025, presidenciais 2026 | identificadores opacos, sem código INE |
 
-Candidatos em JSON: verificados nas autárquicas de 2017 e 2021 (amostras da câmara) e 2025, e nas
-legislativas de 2019 e 2025 (listas completas com suplentes). Uma segunda verificação encontrou
-apenas o cabeça de lista à câmara em 2009–2017 e respostas 404 para AM e AF em 2017: **o alcance
-exato por ato e órgão fica por confirmar na Fase 2**. Os JSON de resultados não trazem nomes de
-eleitos.
+#### Listas de candidatos em JSON (carregadas, [ADR 0011](adr/0011-candidaturas-e-pessoas.md))
+
+Consultadas em 2026-12-24 sob `https://www.eleicoes.mai.gov.pt/<sítio>/`. O servidor não tem
+`robots.txt` (404). Três formatos:
+
+| Formato | Atos (sítio) | Pedido | Eleitos |
+|---|---|---|---|
+| `static-data/candidates/PARTIES-CANDIDATES-<eleição>-<chave>-PAGE-<n>-ELECTED-<TRUE\|FALSE>.json` | legislativas 2015 e 2019, europeias 2019, Madeira 2019, autárquicas 2017 | um por círculo (`LOCAL-DD0000`, `FOREIGN-800000`…) e página | só nas europeias de 2019; nos outros a resposta «eleitos» é igual à das listas, e não é carregada |
+| `assets/static/candidates/parties-candidates-<eleição>-<chave>-<n>-<true\|false>.json` e `assets/static/configurations.json` | legislativas 2022, 2024 e 2025, europeias 2024, Madeira 2023, 2024 e 2025, Açores 2024, autárquicas 2021 | idem; a configuração dá a data do ato | resposta própria, com mandatos por lista |
+| `assets/static/candidate/candidates-electionId=1-…-page=<n>.json` | autárquicas 2025 | duas páginas para o país; distritos, concelhos e listas por nome, sem códigos | o presidente de cada câmara (`state`) |
+
+O que os ficheiros dizem e não dizem:
+
+- Legislativas, europeias e regionais: listas completas, com efetivos e suplentes, por círculo. Nos
+  Açores, as ilhas e o círculo de compensação.
+- Autárquicas: **só o primeiro nome de cada lista à câmara municipal**, pedido por distrito ou
+  região; a lista que tem o presidente vem marcada. Nada para assembleias municipais e de freguesia.
+- Sem nomes de eleitos: legislativas de 2015 e 2019 e Madeira de 2019.
+- A configuração do sítio das europeias de 2024 dá a data de 2024-06-07 (o ato é de 2024-06-09);
+  a diferença fica em nota.
+- No sítio da Madeira de 2023 a resposta das listas dá zero mandatos a todas e a dos eleitos nomeia
+  os 47: os mandatos conferem-se pela segunda.
+- Listas sem nomes no sítio: uma no círculo de Fora da Europa nas legislativas de 2022 e outra nas
+  de 2025; nove, dezasseis e cinco listas à câmara em 2017, 2021 e 2025.
+- **Sem ficheiros de candidatos (404):** europeias de 2009 e 2014, legislativas de 2009 e 2011,
+  Madeira de 2011 e 2015, autárquicas de 2009 e 2013, e os órgãos AM e AF em todos os atos.
+
+Os JSON de resultados não trazem nomes de eleitos.
 
 ### SGMAI — outros documentos
 

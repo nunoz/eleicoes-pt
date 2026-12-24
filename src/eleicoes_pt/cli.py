@@ -4,6 +4,7 @@
     eleicoes-pt fetch <group>             download the catalogued raw files of a group
     eleicoes-pt build <act>               build the processed tables of an act
     eleicoes-pt validate <act> [--report] check the tables and write the quality report
+    eleicoes-pt link                      link the candidacies of every built act into people
 
 Paths default to the repository layout (``data/raw``, ``data/manifest.yaml``)
 relative to the current directory.
@@ -22,6 +23,7 @@ from eleicoes_pt.build import BuildError, build
 from eleicoes_pt.fetch import Fetcher, FetchError
 from eleicoes_pt.manifest import ManifestError
 from eleicoes_pt.model import ParseError
+from eleicoes_pt.pessoas import PessoasError, construir, resumo
 from eleicoes_pt.territorio import TerritorioError
 from eleicoes_pt.validate import ValidationError, indice, passou, relatorio, validate
 
@@ -45,6 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
     check = commands.add_parser("validate", help="check the processed tables of an act")
     check.add_argument("act", choices=sorted(ATOS))
     check.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
+    commands.add_parser("link", help="link the candidacies of every built act into people")
     return parser
 
 
@@ -107,6 +110,19 @@ def run_validate(act: str, data: Path, report: Path | None) -> int:
     return 0 if passou(results) else 1
 
 
+def run_link(data: Path) -> int:
+    """Link the names on the lists of every built act; counts only, never a name."""
+    try:
+        construir(data)
+        counts = resumo(data)
+    except PessoasError as error:
+        log.error("linking failed: %s", error)
+        return 1
+    for name, rows in counts.items():
+        log.info("%-32s %8d", name, rows)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line and return the process exit status."""
     args = build_parser().parse_args(argv)
@@ -120,6 +136,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_build(args.act, args.data)
     if args.command == "validate":
         return run_validate(args.act, args.data, args.report)
+    if args.command == "link":
+        return run_link(args.data)
     return 0
 
 

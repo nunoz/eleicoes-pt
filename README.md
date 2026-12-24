@@ -11,7 +11,8 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > 1976 a 2025, as presidenciais de 1976 a 2026, as europeias de 2004 a 2024 e as regionais da
 > Madeira (2007 a 2025) e dos Açores (2024). As autárquicas de 2013, 2017, 2021 e 2025 têm também
 > o mapa oficial da CNE, com os eleitos, e as dezoito legislativas têm o quadro definitivo da CNE
-> por círculo eleitoral
+> por círculo eleitoral. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
+> resultados do SGMAI
 > ([relatórios de qualidade](docs/quality/README.md)); ainda não há dados publicados. A cobertura
 > prevista e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md).
 
