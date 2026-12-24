@@ -19,7 +19,13 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
-dependencies = []
+dependencies = [
+    "duckdb~=2.0.1",
+    "httpx~=0.29.0",
+    "pyarrow~=27.0.0",
+    "python-calamine~=0.11.0",
+    "pyyaml~=6.0.5",
+]
 
 [project.urls]
 Repository = "https://github.com/nunoz/eleicoes-pt"
