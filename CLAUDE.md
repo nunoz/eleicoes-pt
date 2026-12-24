@@ -19,6 +19,7 @@ Open dataset and static site of every Portuguese election since 25 April 1974. P
 | `uv run just test` | fast tests only |
 | `uv run just ingest <ato_id>` | fetch, build and validate one act (`al-2021-09-26`) |
 | `uv run just validate <ato_id>` | re-check the processed tables and rewrite `docs/quality/<ato_id>.md` |
+| `uv run just link` | link the candidacies of every built act into people (`data/processed/_pessoas`) |
 | `uv run just test-data` | slow tests on the full local data set (not run in CI) |
 
 Never pipe a check into another command (`| tail`, `| tee`): the exit status is lost. Redirect to a
@@ -39,8 +40,9 @@ file under `$TMPDIR` and read it.
    supplies a value, and one the source no longer needs fails the build.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
-7. **Personal data** (ADR 0006): only name, act, organ, territory, list, position, effective or
-   alternate, elected. Never link two candidacies by name alone.
+7. **Personal data** (ADR 0006, ADR 0011): only name, act, organ, territory, list, position,
+   effective or alternate, elected. Never link two candidacies by name alone, and never write a
+   name to a log, an error message or a quality report: counts and candidacy identifiers only.
 8. **Downloads are untrusted input**: verify the checksum, cap the size, extract archives safely,
    parse XML with `defusedxml`, no `pickle`, no `eval`. HTTP goes through the project's client
    (allowlisted hosts, honest User-Agent, robots.txt and per-host rate limit respected).
