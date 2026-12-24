@@ -177,6 +177,25 @@ def cut_sgmai(raw: Path, year: str, orgao: str, target: Path) -> None:
     _write(target / f"sgmai_al_{year}_{orgao}.json", {name: cut[name] for name in sheets})
 
 
+def cut_ine(raw: Path, target: Path) -> None:
+    """Write the INE reference list, cut to the territories of the SGMAI fixtures."""
+    wanted: set[str] = set()
+    for fixture in sorted(target.glob("sgmai_al_*.json")):
+        for rows in json.loads(fixture.read_text(encoding="utf-8")).values():
+            wanted.update(texto(row[0]) for row in rows if row)
+    book = CalamineWorkbook.from_path(str(raw / "ine/codigos_1960_2021.xlsx"))
+    name = book.sheet_names[0]
+    rows: Sequence[Row] = book.get_sheet_by_name(name).to_python(skip_empty_area=False)
+    column = next(i for i, cell in enumerate(rows[0]) if str(cell).startswith("2021-12-31"))
+    kept: list[Row] = list(rows[:2])
+    for row in rows[2:]:
+        code = texto(row[column])
+        if len(code) == 2 or code.ljust(6, "0") in wanted:
+            # Only the columns of the 2021 list: older lists are not used yet.
+            kept.append([""] * column + list(row[column : column + 2]))
+    _write(target / "ine_codigos_2021.json", {name: kept})
+
+
 def _write(path: Path, tables: dict[str, list[Row]]) -> None:
     payload = {name: [_trim(row) for row in rows] for name, rows in tables.items()}
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -194,6 +213,7 @@ def main(argv: Sequence[str]) -> int:
         cut_cne(raw, year, target)
         for orgao in ORGAOS_LOCAIS:
             cut_sgmai(raw, year, orgao, target)
+    cut_ine(raw, target)
     return 0
 
 
