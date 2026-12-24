@@ -21,7 +21,7 @@ Base `SG` = `https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral/EleicoesReferen
 | Legislativas 1976–2005 | `SG/AssembleiaRepublica/Documents/AR{ano}.xls`; emigração em `AR{ano}_VOT_RESID_ESTRANG.xls` (1995–2005) | XLS | V 1991, 1999; L restantes |
 | Legislativas 2009–2025 | `…/AR{2009,_2011,_2015}_Globais.xls`, `AR_2019_Globais.xlsx`, `AR{ano}/AR_{ano}_Globais.xlsx` | XLS/XLSX, folhas por nível, país e consulado | V 2011; L restantes |
 | Presidenciais 1976–2026 | `SG/PresidenciaRepublica/Documents/PR_{ano}.xlsx` (1986: `_1`, `_2`); `PR_{ano}_Globais.xls(x)` desde 2011 | XLSX/XLS | V 1976, 2001, 2026 (1.ª volta); L restantes |
-| Europeias 1987–1999 | `SG/ParlamentoEuropeu/Documents/PE{87,89,94,99}.zip` | ZIP com texto de largura fixa | V 1987, 1999; L 1989, 1994 |
+| Europeias 1987–1999 | `SG/ParlamentoEuropeu/Documents/PE{87,89,94,99}.zip` | ZIP com texto de largura fixa | V e carregados |
 | Europeias 2004–2024 | `…/PE2004_RPais.xls`, `PE{2009,2014}_Globais.xls`, `PE2019_Globais.xlsx`, `PE-2024/PE2024_Globais.xlsx` | XLS/XLSX | V 2004, 2019; L restantes |
 | Autárquicas 1976–2009 | `SG/AutarquiasLocais/Documents/AL-1976 a 2009/resultados_eleicoes_{CM,AM,AF}_{ano}.xlsx` | XLSX, folhas distrito, concelho, freguesia | V CM 1976; AM 1976 em parte; L restantes |
 | Autárquicas 2013–2025 | `…/Resultados_eleicoes_{órgão}_2013.xlsx`, `resultados_eleicoes_{órgão}_2017.xlsx`, `Autarquicas-2021/…`, `Resultadoseleitorais/Documents/AL2025/resultados_eleicoes_AUT25_{órgão}.xlsx` | XLSX | V AF 2017; L restantes |
@@ -89,7 +89,20 @@ O que a leitura das folhas da Constituinte e das legislativas de 1975 a 1999 mos
   guardados;
 - o livro das legislativas de 2005 repete tudo numa folha no formato de 1975–1999; não é lida
   (fica anotada);
-- as europeias de 1987 a 1999 são ZIP com texto de largura fixa e têm outro leitor, por fazer.
+- as europeias de 1987 a 1999 são ZIP com texto de largura fixa (`sgmai_texto`), em dois formatos:
+  - **1987, 1989, 1994:** três membros `Pe<aa>d.txt`, `Pe<aa>c.txt` e `Pe<aa>f.txt` (distritos,
+    regiões e país; concelhos; freguesias), em CP850. Registo: código (6), nome (30), mensagem
+    (3), n.º de concelhos (3) e de freguesias (4), um campo sempre a zero (3), inscritos,
+    votantes, brancos e nulos (7 cada) e um grupo por lista — sigla (9), votos (7), mandatos (3).
+    Sem data: o ano está no nome dos membros. Os códigos das ilhas são os dos distritos de 1970
+    (19 a 22), como nas folhas das legislativas da época;
+  - **1999:** um membro `ELPE` com registos de 820 caracteres, descritos em `pe99fich.doc`, no
+    próprio arquivo: tipo de linha (P, R, D, C, F), tipo de eleição, data (`ddmmaa`), mandatos e
+    mandatos por atribuir, percentagens e vinte grupos de lista. A data e o tipo de eleição são
+    conferidos em cada registo; as percentagens não são lidas;
+  - o significado das mensagens (100, 500, 600 e as dos concelhos criados em 1998) só consta de
+    `pe99msg.doc`, no arquivo de 1999, e é usado nas palavras dessa nota também para os anteriores;
+  - os mandatos só se leem no registo nacional: nos restantes, os campos estão a zero.
 
 ### SGMAI — microsítios de resultados
 

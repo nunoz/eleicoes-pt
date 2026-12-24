@@ -1,10 +1,10 @@
 # Cobertura
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
-Estado em **2026-12-24** (Fase 3b): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
+Estado em **2026-12-24** (Fase 3d): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
 a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **treze voltas das
-presidenciais de 1976 a 2026**, as **europeias de 2004 a 2024** e as **regionais da Madeira de 2007 a
-2025 e dos Açores de 2024** — 59 atos. Todos têm o apuramento provisório do SGMAI; as autárquicas de 2013, 2017,
+presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024** e as **regionais da Madeira de 2007 a
+2025 e dos Açores de 2024** — 63 atos. Todos têm o apuramento provisório do SGMAI; as autárquicas de 2013, 2017,
 2021 e 2025 têm também o mapa oficial da CNE e as dezoito legislativas o quadro definitivo da CNE
 por círculo eleitoral. Os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
@@ -116,6 +116,10 @@ as legislativas desde 2002, as europeias desde 2004 e as regionais ([ADR 0009](a
 | Legislativas 2022-01-30 | 308 | 3 092 | 17 países, 34 consulados | 1 | [ar-2022-01-30](quality/ar-2022-01-30.md) |
 | Legislativas 2024-03-10 | 308 | 3 092 | 15 países, 24 consulados | 0 | [ar-2024-03-10](quality/ar-2024-03-10.md) |
 | Legislativas 2025-05-18 | 308 | 3 092 | 16 países, 17 consulados | 0 | [ar-2025-05-18](quality/ar-2025-05-18.md) |
+| Europeias 1987-07-19 | 305 | 4 161 | não está no ficheiro | 1 | [pe-1987-07-19](quality/pe-1987-07-19.md) |
+| Europeias 1989-06-18 | 305 | 4 183 | não está no ficheiro | 2 | [pe-1989-06-18](quality/pe-1989-06-18.md) |
+| Europeias 1994-06-12 | 305 | 4 221 | não está no ficheiro | 27 | [pe-1994-06-12](quality/pe-1994-06-12.md) |
+| Europeias 1999-06-13 | 308 | 4 241 | não está no ficheiro | 3 | [pe-1999-06-13](quality/pe-1999-06-13.md) |
 | Europeias 2004-06-13 | 308 | 4 252 | não está na folha | 3 | [pe-2004-06-13](quality/pe-2004-06-13.md) |
 | Europeias 2009-06-07 | 308 | 4 260 | 31 países, 71 consulados | 0 | [pe-2009-06-07](quality/pe-2009-06-07.md) |
 | Europeias 2014-05-25 | 308 | 3 092 | 34 países, 71 consulados | 0 | [pe-2014-05-25](quality/pe-2014-05-25.md) |
@@ -141,7 +145,12 @@ Nestes 35 atos:
   (Açores). Em nenhum destes atos os mandatos publicados diferem do método de Hondt;
 - o estrangeiro só está nas folhas das presidenciais desde 2011, das legislativas e europeias desde
   2009; os seus territórios são definidos pela fonte e não são comparáveis entre atos;
-- as europeias de 2004 não trazem mandatos; a Madeira de 2007 trá-los numa linha própria.
+- as europeias de 2004 não trazem mandatos; a Madeira de 2007 trá-los numa linha própria;
+- as europeias de 1987 a 1999 vêm de arquivos de texto de largura fixa, com o mesmo registo das
+  folhas antigas: país, regiões, distritos, concelhos e freguesias. O registo nacional avisa que
+  a votação dos residentes nos países da CEE não está incluída. Os de 1987, 1989 e 1994 dão os
+  mandatos de cada lista (24, 24 e 25); o de 1999 dá 25 mandatos, todos «por atribuir». Em 1989 e
+  1994 a soma dos inscritos das freguesias difere da dos concelhos em dois e num concelho.
 
 **Definitivo das legislativas** ([ADR 0010](adr/0010-definitivo-por-circulo.md)): o quadro de
 resultados por círculo da CNE está carregado nas dezoito eleições de 1976 a 2025 — distritos,
@@ -151,9 +160,8 @@ freguesias e os consulados continuam a ser os do apuramento provisório, e cada 
 fonte e de que apuramento vem. Os círculos da emigração de 1976 a 2005, que as folhas do SGMAI não
 trazem, passam a existir por esta via.
 
-Estão **descarregados e por ler** (catalogados em `data/manifest.yaml`): europeias de 1987 a 1999
-(texto de largura fixa), emigração das legislativas de 1995 a 2005 e a repetição da votação no
-círculo da Europa em 2022.
+Estão **descarregados e por ler** (catalogados em `data/manifest.yaml`): emigração das legislativas
+de 1995 a 2005 e a repetição da votação no círculo da Europa em 2022.
 
 O que cada fonte dá:
 
@@ -219,9 +227,9 @@ Os candidatos são as colunas dos próprios resultados. Por confirmar: adiamento
 
 | Data | Resultados (grão mais fino) | Definitivo | Eleitos | Viabilidade |
 |---|---|---|---|---|
-| 1987-07-19 | SG, freguesia, texto de largura fixa (V, descarregado e por ler) | CNE, digitalização com texto ruidoso (V) | mapa | analisador; OCR para nomes |
-| 1989-06-18, 1994-06-12 | SG, ZIP (descarregado e por ler) | CNE (L) | mapa (L) | analisador; OCR para nomes |
-| 1999-06-13 | SG, ZIP com notas de formato (V, descarregado e por ler) | CNE (L) | mapa (L) | analisador |
+| 1987-07-19 | SG, freguesia, texto de largura fixa, sem estrangeiro — **carregado** | CNE, digitalização com texto ruidoso (V) | mapa | analisador; OCR para nomes |
+| 1989-06-18, 1994-06-12 | SG, freguesia, texto de largura fixa, sem estrangeiro — **carregado** | CNE (L) | mapa (L) | analisador; OCR para nomes |
+| 1999-06-13 | SG, freguesia, texto de largura fixa, sem estrangeiro nem mandatos por lista — **carregado** | CNE (L) | mapa (L) | analisador |
 | 2004-06-13 | SG, freguesia, sem estrangeiro nem mandatos — **carregado** | CNE (L) | mapa (L); listas em texto e PDF (L) | analisador |
 | 2009-06-07, 2014-05-25 | SG, freguesia, país e consulado — **carregado**; MAI | CNE (L) | mapa (L); sem ficheiros de candidatos no sítio (404) | fácil |
 | 2019-05-26 | SG, freguesia, país e consulado — **carregado** | CNE (L) | MAI JSON, lista completa e eleitos — **carregado**; mapa (L); lista em PDF (L) | fácil |
@@ -309,7 +317,7 @@ mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 
 | Repetição da votação no círculo da Europa em 2022 | Ficheiro próprio do SGMAI, descarregado e por ler; a folha carregada é a da votação de 30 de janeiro |
 | Estrangeiro nas presidenciais de 1976 a 2006 e nas europeias de 2004 | Não está nas folhas do SGMAI; fica para os mapas da CNE (Fase 3b) |
 | Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Fica para o mapa da CNE (Fase 3b) |
-| Europeias de 1987 a 1999 | Ficheiros de texto de largura fixa do SGMAI, descarregados e por ler (Fase 3d) |
+| Estrangeiro nas europeias de 1987 a 1999 e mandatos por lista em 1999 | Não estão nos ficheiros de texto do SGMAI; ficam para os mapas da CNE |
 | Macau nas presidenciais de 1976 | A folha conta-o como concelho do distrito de Lisboa (código 119900), com a nota «contém os resultados de Macau»; nenhuma lista do INE o tem. Fica definido pela fonte (`SG119900`) |
 | Linhas repetidas na 1.ª volta de 1986 | A folha das freguesias imprime «Amadora» (111001) com os valores do concelho de Oeiras e «Chaves» (170308) com os de Cela; a da 2.ª volta não as tem. Carregadas como estão; a soma das freguesias de Oeiras e de Chaves fica listada (`soma-filhos`) |
 | Territórios do estrangeiro entre atos | Continentes, países e consulados são definidos pela fonte (`SG-E…`) e os códigos mudam de ato para ato: não há correspondência entre atos |

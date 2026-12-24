@@ -47,6 +47,10 @@ atualizar corre-se `just validate <ato>`.
 | Eleição da Assembleia da República de 30 de janeiro de 2022 | aprovado | 0 | 1 | [ar-2022-01-30](ar-2022-01-30.md) |
 | Eleição da Assembleia da República de 10 de março de 2024 | aprovado | 0 | 0 | [ar-2024-03-10](ar-2024-03-10.md) |
 | Eleição da Assembleia da República de 18 de maio de 2025 | aprovado | 0 | 0 | [ar-2025-05-18](ar-2025-05-18.md) |
+| Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 19 de julho de 1987 | aprovado | 0 | 1 | [pe-1987-07-19](pe-1987-07-19.md) |
+| Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 18 de junho de 1989 | aprovado | 0 | 2 | [pe-1989-06-18](pe-1989-06-18.md) |
+| Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 12 de junho de 1994 | aprovado | 0 | 27 | [pe-1994-06-12](pe-1994-06-12.md) |
+| Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 13 de junho de 1999 | aprovado | 0 | 3 | [pe-1999-06-13](pe-1999-06-13.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 13 de junho de 2004 | aprovado | 0 | 3 | [pe-2004-06-13](pe-2004-06-13.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 7 de junho de 2009 | aprovado | 0 | 0 | [pe-2009-06-07](pe-2009-06-07.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 25 de maio de 2014 | aprovado | 0 | 0 | [pe-2014-05-25](pe-2014-05-25.md) |
