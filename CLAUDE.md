@@ -17,6 +17,9 @@ Open dataset and static site of every Portuguese election since 25 April 1974. P
 | `uv run just check` | lint, format check, types, repo guard, secrets, tests, licences |
 | `uv run just format` | apply formatting and safe fixes |
 | `uv run just test` | fast tests only |
+| `uv run just ingest <ato_id>` | fetch, build and validate one act (`al-2021-09-26`) |
+| `uv run just validate <ato_id>` | re-check the processed tables and rewrite `docs/quality/<ato_id>.md` |
+| `uv run just test-data` | slow tests on the full local data set (not run in CI) |
 
 Never pipe a check into another command (`| tail`, `| tee`): the exit status is lost. Redirect to a
 file under `$TMPDIR` and read it.
@@ -64,10 +67,13 @@ file under `$TMPDIR` and read it.
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each) |
 | `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |
 | `docs/adr/` | decisions; `docs/sources.md`, `docs/coverage.md`, `docs/roadmap.md` |
+| `docs/quality/` | one generated report per loaded act; never edited by hand |
 | `.claude/` | hooks, agents and skills for Claude Code |
 
 ## Parsers
 
 Pure functions: bytes or text in, rows out; I/O lives in the fetch layer. Each parser has a fixture
 and a test, checks the act date found inside the file, and fails loudly on an unexpected layout
-rather than skipping rows. Duplicate keys fail the build; nothing is de-duplicated silently.
+rather than skipping rows. Duplicate keys fail the build; nothing is de-duplicated silently. A parser reports what its source
+says: it does not reconcile tables, fix siglas or compute totals the source does not print
+(ADR 0007). Test fixtures are cut with `scripts/cut_fixtures.py` and carry placeholder names.
