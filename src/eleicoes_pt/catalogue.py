@@ -159,6 +159,13 @@ CATALOGUE: tuple[SourceFile, ...] = (
     ),
     # Autárquicas 2013.
     *_sgmai_local("al-2013-09-29", 2013, SGMAI_AL + "/Resultados_eleicoes_{orgao}_2013.xlsx"),
+    SourceFile(
+        "al-2013-09-29",
+        "cne-mapa",
+        f"{CNE}/al2013_mapaoficial_retif.zip",
+        "cne/al/2013/mapa_oficial.zip",
+        "CNE",
+    ),
     # Autárquicas 2017.
     *_sgmai_local("al-2017-10-01", 2017, SGMAI_AL + "/resultados_eleicoes_{orgao}_2017.xlsx"),
     SourceFile(
@@ -186,6 +193,13 @@ CATALOGUE: tuple[SourceFile, ...] = (
         "al-2025-10-12",
         2025,
         SGMAI_RESULTADOS + "/AL2025/resultados_eleicoes_AUT25_{orgao}.xlsx",
+    ),
+    SourceFile(
+        "al-2025-10-12",
+        "cne-mapa",
+        f"{CNE}/eleicoes/2025_al/docs_geral/2025al-mapa-oficial_retificado.zip",
+        "cne/al/2025/mapa_oficial.zip",
+        "CNE",
     ),
     # Assembleia Constituinte and Assembleia da República.
     *(_sgmai(ato, f"{SGMAI_AR}/{name}") for ato, name, _ in _AR),

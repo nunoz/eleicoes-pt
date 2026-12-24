@@ -14,6 +14,7 @@ import pyarrow.parquet as pq
 import pytest
 from conftest import raw_data
 
+from eleicoes_pt import catalogue
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import BuildError, build
 from eleicoes_pt.validate import passou, validate
@@ -225,6 +226,9 @@ def test_an_act_in_the_single_sheet_layout(tmp_path: Path, monkeypatch: pytest.M
     books["ine/divisao_administrativa_2025.xlsx"] = {"CSE": revision()}
     data = raw_data(tmp_path, books)
     expect(monkeypatch, A2025, 2, 2)
+    # The official map of 2025 has tests of its own; this act is built from SGMAI alone.
+    provisional = tuple(item for item in catalogue.CATALOGUE if item.role != "cne-mapa")
+    monkeypatch.setattr(catalogue, "CATALOGUE", provisional)
 
     build(A2025, data)
     territories = {str(t["territorio_id"]) for t in table(data, A2025, "territorio")}

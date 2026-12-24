@@ -74,10 +74,10 @@ ESPERADO = {
     "al-2001-12-16": (0, 13, 2, 0),
     "al-2005-10-09": (1, 0, 2, 0),
     "al-2009-10-11": (0, 0, 0, 0),
-    "al-2013-09-29": (0, 0, 0, 0),
+    "al-2013-09-29": (0, 0, 1, 0),
     "al-2017-10-01": (0, 0, 0, 0),
     "al-2021-09-26": (0, 0, 7, 0),
-    "al-2025-10-12": (0, 0, 0, 0),
+    "al-2025-10-12": (0, 0, 5, 0),
     "ac-1975-04-25": (0, 0, 0, 1),
     "ar-1976-04-25": (0, 0, 0, 1),
     "ar-1979-12-02": (0, 0, 0, 0),
@@ -97,6 +97,7 @@ def data(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("data")
     (root / "raw").symlink_to(DATA / "raw", target_is_directory=True)
     shutil.copy(DATA / "manifest.yaml", root / "manifest.yaml")
+    shutil.copytree(DATA / "overrides", root / "overrides")
     return root
 
 
@@ -108,8 +109,9 @@ def checked(ato_id: str, data: Path) -> dict[str, Verificacao]:
 
 
 # In 2024 electors could vote away from where they are registered: some
-# territories count more voters than electors.
-MAIS_VOTANTES = {"pe-2024-06-09": 21}
+# territories count more voters than electors. The official map of 2013 prints
+# one such row (Covelas, 030906: 420 electors and 422 voters).
+MAIS_VOTANTES = {"pe-2024-06-09": 21, "al-2013-09-29": 1}
 
 
 def test_every_act_has_expectations() -> None:
@@ -168,15 +170,38 @@ def test_acts_with_results_abroad_add_up(data: Path) -> None:
     assert len(checked("pr-1986-01-26", data)["soma-filhos"].linhas) == 2
 
 
-@pytest.mark.parametrize(("ato_id", "noted"), [("al-2017-10-01", 2), ("al-2021-09-26", 4)])
-def test_pilot_acts_have_the_definitive_count(ato_id: str, noted: int, data: Path) -> None:
+# Per act with an official map: definitive rows of the freguesias, seats that differ
+# from the method under a note of the map, rows set aside by a correction, elected.
+OFICIAIS = [
+    ("al-2013-09-29", 3091, 3, 2, 35726),
+    ("al-2017-10-01", 3091, 2, 0, 35549),
+    ("al-2021-09-26", 3091, 4, 0, 35205),
+    ("al-2025-10-12", 3259, 0, 5, 36353),
+]
+
+
+@pytest.mark.parametrize(("ato_id", "parishes", "noted", "set_aside", "elected"), OFICIAIS)
+def test_acts_with_an_official_map_have_the_definitive_count(
+    ato_id: str, parishes: int, noted: int, set_aside: int, elected: int, data: Path
+) -> None:
     found = checked(ato_id, data)
     chosen = pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
     for orgao in ("CM", "AM"):
         rows = [r for r in chosen if (r["orgao"], r["nivel"]) == (orgao, "concelho")]
         assert {r["apuramento"] for r in rows} == {"definitivo"}
-    parishes = [r for r in chosen if (r["orgao"], r["nivel"]) == ("AF", "freguesia")]
-    assert sum(1 for r in parishes if r["apuramento"] == "definitivo") == 3091
+    rows = [r for r in chosen if (r["orgao"], r["nivel"]) == ("AF", "freguesia")]
+    assert sum(1 for r in rows if r["apuramento"] == "definitivo") == parishes
     assert len(found["dhondt-com-nota"].linhas) == noted
-    assert [r[:3] for r in found["sem-definitivo"].linhas] == [("AF", "490101", "Corvo")]
+    # The map of 2025 has a row for Corvo, which has no parish assembly; the others do not.
+    missing = [] if ato_id == "al-2025-10-12" else [("AF", "490101", "Corvo")]
+    assert [r[:3] for r in found["sem-definitivo"].linhas] == missing
     assert found["so-provisorio"].linhas == []
+    # Rows a versioned correction sets aside keep their turnout and lose their lists.
+    aside = [r for r in chosen if "correção" in (r["mensagem"] or "")]
+    assert len(aside) == set_aside
+    options = pq.read_table(data / "processed" / ato_id / "resultado_opcao.parquet").to_pylist()
+    keys = {(r["fonte_id"], r["orgao"], r["territorio_id"]) for r in aside}
+    assert not [o for o in options if (o["fonte_id"], o["orgao"], o["territorio_id"]) in keys]
+    assert all(r["inscritos"] is not None for r in aside)
+    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet")
+    assert people.num_rows == elected

@@ -10,6 +10,12 @@
 #   source:   identifier of the publishing body, as in docs/sources.md
 version: 1
 files:
+- path: cne/al/2013/mapa_oficial.zip
+  url: https://www.cne.pt/sites/default/files/dl/al2013_mapaoficial_retif.zip
+  fetched: '2026-12-24'
+  bytes: 2949830
+  sha256: f8fdb95f8bbe44d793e302fdce8a68e29c5f200f5003dab832627175a26494ec
+  source: CNE
 - path: cne/al/2017/mapa_oficial.zip
   url: https://www.cne.pt/sites/default/files/dl/al2017_mapaoficial_retif02_01out2018.zip
   fetched: '2026-12-24'
@@ -21,6 +27,12 @@ files:
   fetched: '2026-12-24'
   bytes: 5130047
   sha256: 6639d63fa74b8873de6926c97b3c50e92f42b7816ecf632802ddba4147a35708
+  source: CNE
+- path: cne/al/2025/mapa_oficial.zip
+  url: https://www.cne.pt/sites/default/files/dl/eleicoes/2025_al/docs_geral/2025al-mapa-oficial_retificado.zip
+  fetched: '2026-12-24'
+  bytes: 4728027
+  sha256: 61ef39fad03cdc488b4f2228e3c707e05e8e8a4401c4ed7d3b9a747eab728f97
   source: CNE
 - path: ine/codigos_1960_2021.xlsx
   url: https://smi.ine.pt/Versao/Download/10586

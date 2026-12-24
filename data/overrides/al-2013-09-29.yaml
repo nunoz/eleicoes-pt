@@ -1,0 +1,42 @@
+# Correções manuais às fontes das autárquicas de 29 de setembro de 2013.
+#
+# Uma correção não fornece valores: indica linhas de uma fonte que não podem ser
+# lidas como estão impressas, com o motivo e a evidência. Os votos por lista
+# dessas linhas não são carregados; a afluência e os eleitos mantêm-se.
+linhas_sem_votos:
+  - fonte: cne/al/2013/mapa_oficial.zip
+    orgao: AM
+    concelho: LAGOS
+    freguesia: ""
+    motivo: >-
+      Os mapas I e II têm votos em três colunas de coligações e grupos ([A], [C] e
+      [D]) e a linha só dá duas siglas de coligação e uma de grupo; a coluna [D]
+      fica sem lista.
+    evidencia: >-
+      O anexo dá a este órgão três listas, em [A], [B] e [C]; a coluna [B] está
+      vazia nos mapas I e II.
+  - fonte: cne/al/2013/mapa_oficial.zip
+    orgao: AF
+    concelho: LAGOS
+    freguesia: UNIÃO DAS FREGUESIAS DE LAGOS (SÃO SEBASTIÃO E SANTA MARIA)
+    motivo: >-
+      Os mapas I e II têm votos em três colunas de coligações e grupos ([A], [C] e
+      [D]) e a linha só dá duas siglas de coligação e uma de grupo; a coluna [D]
+      fica sem lista.
+    evidencia: >-
+      O anexo dá a este órgão três listas, em [A], [B] e [C]; a coluna [B] está
+      vazia nos mapas I e II.
+blocos_de_eleitos:
+  - fonte: cne/al/2013/mapa_oficial.zip
+    orgao: AF
+    concelho: MELGAÇO
+    freguesia_no_mapa_iii: UNIÃO DAS FREGUESIAS DE VILAS E ROUSSAS
+    freguesia: UNIÃO DAS FREGUESIAS DE VILA E ROUSSAS
+    motivo: >-
+      O mapa III chama «União das freguesias de Vilas e Roussas» a este bloco e
+      dá-lhe o código 160322, que é o da união de Prado e Remoães, já com bloco
+      próprio.
+    evidencia: >-
+      «União das freguesias de Vila e Roussas» (160323) é a única freguesia de
+      Melgaço dos mapas I e II sem bloco no mapa III, e este é o único bloco de
+      Melgaço sem linha nos mapas I e II.
