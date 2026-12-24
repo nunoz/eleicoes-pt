@@ -1,0 +1,56 @@
+# Roteiro
+
+Plano de fases revisto depois da Fase 0. Cada fase tem um branch, um ou mais pedidos de integração e
+um portão verificado por comando, com relatório em `docs/quality/`.
+
+## O que a Fase 0 mudou
+
+- As folhas de cálculo do SGMAI cobrem todos os atos nacionais e locais desde 1975, em regra até à
+  freguesia. Passam a ser a base dos resultados; o JSON dos microsítios fica para candidatos e
+  validação.
+- Os mapas oficiais das autárquicas de 2009 a 2025 existem em folha de cálculo na CNE, com os eleitos
+  dos três órgãos. O analisador de PDF do projeto de origem deixa de ser necessário para o piloto e
+  fica como validação cruzada.
+- O código territorial é texto, muda no tempo e tem de ser versionado antes de carregar resultados.
+- Cada resultado pode ter duas fontes oficiais (provisória e definitiva); guardam-se as duas.
+
+## Reaproveitamento do projeto de origem
+
+| Componente | Destino |
+|---|---|
+| Convenções de código territorial, normalização de nomes, siglas canónicas, tipos de lista | adaptar (cerca de 220 linhas) |
+| Analisador dos mapas oficiais de 2013 e 2017 em PDF e os seus testes | adaptar mais tarde, como validação cruzada |
+| Leitores do JSON do SGMAI (chaves `LOCAL-` e identificadores inteiros) | adaptar: usar os inscritos publicados, aceitar códigos com letras, falhar em erros de rede, nunca inventar códigos |
+| Leitor das folhas ODS da CNE (legislativas) | adaptar a todos os quadros 1976–2025, com círculos da emigração e somas de controlo |
+| Carregadores dos conjuntos do dados.gov.pt e de repositórios comunitários | descartar como fonte; os ficheiros já obtidos servem para comparação |
+| Carga incremental em DuckDB partilhado, ligações a outras áreas | descartar |
+| Hooks, skills, agentes, verificação de licenças, modelos de issue | portar em versão reduzida |
+
+Erros do projeto de origem que não se herdam: «autárquicas 2005» iguais a 1982, ilhas descartadas em
+1982–2009, oito freguesias de Barcelos filtradas, inscritos recalculados a partir de percentagens,
+códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
+
+## Fases
+
+| Fase | Entrega | Portão |
+|---|---|---|
+| 0 Descoberta | ADR 0001–0006, `sources.md`, `coverage.md`, este roteiro | documentos coerentes entre si |
+| 1 Estrutura | pacote, `justfile`, `pre-commit`, hooks, skills e agentes, `CLAUDE.md`, ficheiros comunitários, integração contínua mínima, repositório público | `just check` verde; `gitleaks` limpo em todo o histórico; sem caminhos pessoais nem dados em bruto |
+| 2 Piloto | tabela `territorio` (INE 2025 e correspondência de 2013); autárquicas 2021 e 2017: três órgãos em SG, mapa oficial da CNE, eleitos; manifesto; relatório de qualidade | 308 concelhos; 3 092 freguesias; votos por lista + brancos + nulos = votantes; mandatos = método de Hondt ou diferença explicada; chaves únicas; proveniência em todas as linhas; provisório contra definitivo reportado |
+| 3a Folhas do SGMAI | restantes autárquicas 1976–2025, Constituinte, legislativas, presidenciais, europeias, Madeira 2007–2025, Açores 2024 | mesmas invariantes por ato; contagens de controlo de `coverage.md` |
+| 3b Definitivo da CNE | folhas das autárquicas 2009, 2013, 2025; quadros das legislativas 1976–2025; `mandato_circulo` | totais por círculo iguais aos do quadro; mandatos somam ao total do ato |
+| 3c Pessoas | candidatos do JSON do SGMAI; eleitos dos mapas com texto (autárquicas 2005, regionais 1976–1996, presidentes de câmara 1976–2005); ligação entre atos pelas regras do ADR 0006 | nenhum campo pessoal além dos permitidos; ligações com método e confiança; nenhuma ligação só por nome |
+| 3d Digitalizações e referendos | referendos de 1998 e 2007; regionais 2000–2020; eleitos dos mapas antigos por OCR, onde a qualidade o permita | cada célula da matriz fica carregada ou documentada como lacuna |
+| 4 Site | pesquisa por território, partido e candidato; histórico e comparação; mapas; fontes discriminadas; páginas de cobertura e qualidade; descargas | construção sem erros; WCAG AA sem violações automáticas; ligações internas válidas; fontes visíveis em cada tabela |
+| 5 Publicação | documentação final, `privacy.md`, Release de dados, comando de publicação pronto | Release criada; **site por publicar**, à espera do responsável e das condições do ADR 0006 |
+
+## Descargas previstas
+
+Estimativa: folhas do SGMAI cerca de 600 MB, ficheiros da CNE cerca de 300 MB, CAOP cerca de 300 MB.
+Total abaixo de 1,5 GB, dentro do teto autorizado de 5 GB.
+
+## Verificação final
+
+`docs/quality/objectives.md` lista cada objetivo do projeto com estado e evidência: cobertura por
+ato, invariantes, fontes não oficiais em uso, limpeza do repositório, idioma do código, execuções da
+integração contínua.

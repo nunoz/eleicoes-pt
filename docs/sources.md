@@ -1,0 +1,127 @@
+# Fontes
+
+Inventário das fontes consultadas em **2026-12-24**. As regras de uso estão no
+[ADR 0004](adr/0004-fontes-e-proveniencia.md); os termos de reutilização no
+[ADR 0003](adr/0003-licencas.md). A cobertura por ato está em [coverage.md](coverage.md).
+
+Legenda: **V** = conteúdo aberto e verificado nessa data; **L** = ligação confirmada (lista oficial
+ou resposta HTTP 200), conteúdo por abrir; **N** = não verificado.
+
+## Fontes oficiais
+
+### SGMAI — folhas de cálculo por ato
+
+Índice: <https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral/Resultadoseleitorais/Pages/default.aspx>
+
+Base `SG` = `https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral/EleicoesReferendos`
+
+| Atos | Padrão de URL | Formato | Estado |
+|---|---|---|---|
+| Constituinte 1975 | `SG/AssembleiaRepublica/Documents/AC1975.xls` | XLS, uma folha, linhas país/distrito/concelho/freguesia | V |
+| Legislativas 1976–2005 | `SG/AssembleiaRepublica/Documents/AR{ano}.xls`; emigração em `AR{ano}_VOT_RESID_ESTRANG.xls` (1995–2005) | XLS | V 1991, 1999; L restantes |
+| Legislativas 2009–2025 | `…/AR{2009,_2011,_2015}_Globais.xls`, `AR_2019_Globais.xlsx`, `AR{ano}/AR_{ano}_Globais.xlsx` | XLS/XLSX, folhas por nível, país e consulado | V 2011; L restantes |
+| Presidenciais 1976–2026 | `SG/PresidenciaRepublica/Documents/PR_{ano}.xlsx` (1986: `_1`, `_2`); `PR_{ano}_Globais.xls(x)` desde 2011 | XLSX/XLS | V 1976, 2001, 2026 (1.ª volta); L restantes |
+| Europeias 1987–1999 | `SG/ParlamentoEuropeu/Documents/PE{87,89,94,99}.zip` | ZIP com texto de largura fixa | V 1987, 1999; L 1989, 1994 |
+| Europeias 2004–2024 | `…/PE2004_RPais.xls`, `PE{2009,2014}_Globais.xls`, `PE2019_Globais.xlsx`, `PE-2024/PE2024_Globais.xlsx` | XLS/XLSX | V 2004, 2019; L restantes |
+| Autárquicas 1976–2009 | `SG/AutarquiasLocais/Documents/AL-1976 a 2009/resultados_eleicoes_{CM,AM,AF}_{ano}.xlsx` | XLSX, folhas distrito, concelho, freguesia | V CM 1976; AM 1976 em parte; L restantes |
+| Autárquicas 2013–2025 | `…/Resultados_eleicoes_{órgão}_2013.xlsx`, `resultados_eleicoes_{órgão}_2017.xlsx`, `Autarquicas-2021/…`, `Resultadoseleitorais/Documents/AL2025/resultados_eleicoes_AUT25_{órgão}.xlsx` | XLSX | V AF 2017; L restantes |
+| Regionais Madeira 2007–2025 | `SG/Regionais/Documents/…ALRAM{ano}…` | XLS/XLSX | V 2007; L restantes |
+| Regionais Açores 2024 | `SG/Regionais/Documents/ALRAA2024/Resultados_ALRAA2024.xlsx` | XLSX, com círculo de compensação | V |
+
+Notas: os ficheiros abertos dizem «Escrutínio provisório». Os 42 ficheiros das autárquicas respondem
+(HTTP 200). O servidor ignora pedidos parciais e há ficheiros grandes (AF 2017: 33 MB), pelo que a
+leitura tem de ser em fluxo. Não foram encontrados no SGMAI: regionais dos Açores antes de 2024, da
+Madeira antes de 2007, nem folhas de cálculo dos referendos.
+
+### SGMAI — microsítios de resultados
+
+Índice: <https://www.eleicoes.mai.gov.pt/> (39 ligações; as 32 raízes testadas responderam).
+
+| Geração | Atos | Como serve os dados |
+|---|---|---|
+| HTML estático | 1999–2002 | árvore de diretórios por distrito, concelho, freguesia |
+| HTML pré-gerado | 2004–2007 (inclui referendo de 2007) | páginas por território |
+| JSON estático `static-data/` | 2009–2019 | `territory-results`, `territory-children`, `candidates` |
+| JSON estático `assets/static/`, chaves `LOCAL-DDCCFF` | 2021–2024 | resultados; estrangeiro em `FOREIGN-…` |
+| JSON estático com identificadores inteiros | autárquicas 2025, presidenciais 2026 | identificadores opacos, sem código INE |
+
+Candidatos em JSON: verificados nas autárquicas de 2017 e 2021 (amostras da câmara) e 2025, e nas
+legislativas de 2019 e 2025 (listas completas com suplentes). Uma segunda verificação encontrou
+apenas o cabeça de lista à câmara em 2009–2017 e respostas 404 para AM e AF em 2017: **o alcance
+exato por ato e órgão fica por confirmar na Fase 2**. Os JSON de resultados não trazem nomes de
+eleitos.
+
+### SGMAI — outros documentos
+
+- Listas de candidatos admitidos em PDF: legislativas 2022, 2024, 2025 (por círculo), 2002; 1999 em
+  `.doc` (inclui deputados eleitos); presidenciais 2016, 2021, 2026; europeias 2004, 2019, 2024. (L)
+- Registo dos Eleitos Locais: listas de presidentes de câmara e de junta de 2013, 2017, 2021 e 2025.
+  <https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral/Autarquias/RegistoEleitosLocais/Pages/default.aspx> (L)
+
+### CNE — mapas oficiais e folhas de cálculo
+
+Índice: <https://www.cne.pt/content/eleicoes-referendos-resultados-oficiais>.
+Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10 segundos entre pedidos.
+
+| Conteúdo | Atos | Formato | Estado |
+|---|---|---|---|
+| Mapa oficial (cópia do Diário da República) | todos os atos desde 1975, exceto autárquicas 1976–1985 | PDF; os antigos são digitalizações (1975 com OCR fraco, 1985 e 1987 só imagem, autárquicas 1989–1997 só imagem) | V em amostras |
+| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | V 2025 e 2017; L restantes |
+| Quadro de resultados por círculo | legislativas 1976–2025 | ZIP com ODS e XLSX | V 1976, 1985, 2025; L restantes |
+| Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V 1976, 2005; L restantes |
+| Regionais 1976–1996 consolidado | `res_alr.pdf` | PDF com texto: totais por círculo e eleitos | V |
+| Listas de candidaturas (sorteio) | autárquicas 2013, 2017, 2025 | folha de cálculo ao nível da lista, sem nomes de pessoas | V 2017, 2025 |
+| Listas de candidatos | legislativas 2025, regionais 2024 e 2025 | PDF por círculo | N |
+
+A CNE declara que os mapas das autárquicas de 1976, 1979, 1982 e 1985 não foram publicados no Diário
+da República.
+
+### Diário da República
+
+Publicação legal dos mapas oficiais. Padrão dos ficheiros recentes:
+`https://files.diariodarepublica.pt/1s/AAAA/MM/NNNSS/PPPPPPPPPP.pdf`. As páginas do portal são geradas
+por JavaScript; o projeto usa as cópias alojadas pela CNE e regista a referência do Diário da
+República de cada mapa.
+
+### INE — códigos e correspondências territoriais
+
+Classificação «Código da divisão administrativa», em `https://smi.ine.pt/Versao/Download/<id>`:
+
+| Id | Conteúdo | Formato |
+|---|---|---|
+| 10678 | Lista completa, revisão de 2025 (3 259 freguesias, 308 municípios) | XLSX |
+| 10586 | Códigos lado a lado em 1960, 1970, 1981, 1991, 2001, 2011, 2021 | XLSX |
+| 9160 | Correspondência de 2013 (4 260 → 3 092 freguesias) | XLSX |
+| 10677, 10698 | Correspondências de 2025 (135 uniões extintas, 302 freguesias repostas) | XLSX |
+| 8994 | Revisão de 1994, com a recodificação dos Açores | PDF |
+| 315, 308, 89, 53, 323 | Alterações entre recenseamentos, 1970–2021 | PDF |
+
+O ficheiro 10636 tem erros de código e não é usado.
+
+### DGT — Carta Administrativa Oficial de Portugal (CAOP)
+
+<https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop>. Versões de 1.0
+(2001) a 2025, CC BY 4.0. O continente de 2025 em GeoPackage tem 111,6 MB. Não foi encontrado produto
+vetorial oficial anterior a 2001.
+
+## Fontes só para validação cruzada
+
+| Fonte | Motivo |
+|---|---|
+| Conjuntos da CNE no dados.gov.pt (33, arquivados em 2023-06-07, CC BY 4.0) | Param em 2013; esquemas inconsistentes; «Autárquicas 2005» é cópia de 1982; o `robots.txt` exclui `/api/` e `/s/` |
+| `eleicoes.cne.pt` | Inacessível na data da consulta; só HTML; cobre atos até 2012 |
+
+## Fontes comunitárias (recurso, não oficiais)
+
+| Repositório | Licença declarada | Proveniência declarada |
+|---|---|---|
+| `centraldedados/eleicoes-legislativas` | PDDL no README; sem ficheiro de licença | CSV de tretas.org; aponta CNE e MAI como origem |
+| `RuiNelson/EleicoesPortuguesas` | MIT | recolhido do sítio do MAI; declara não ser fonte autoritativa |
+
+Com as folhas de cálculo do SGMAI a cobrir todas as legislativas até à freguesia, nenhuma das duas
+é necessária para resultados. Ficam registadas para o caso de uma lacuna concreta o justificar.
+
+## Termos de reutilização
+
+Não foram encontrados termos de reutilização do SGMAI nem da CNE (ver ADR 0003). Recomenda-se um
+pedido escrito às duas entidades.
