@@ -71,3 +71,10 @@ Estes passos não são automatizáveis e ficam como condição da publicação:
   responsável em favor do conjunto completo.
 - **Sem entidade `pessoa`:** elimina o risco de perfilagem e de homonímia; rejeitada pelo
   responsável, mitigada pelas regras acima.
+
+## Adenda (2026-12-24)
+
+As amostras de teste em `tests/fixtures/` são cortes dos ficheiros reais, mas os **nomes de eleitos
+são substituídos por nomes fictícios** (`PESSOA FICTICIA 0001`) antes de entrarem no repositório. O
+histórico do git não permite retificar nem apagar, por isso nenhum nome real fica versionado. Os
+relatórios em `docs/quality/` também não contêm nomes de pessoas.

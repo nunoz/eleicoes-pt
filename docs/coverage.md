@@ -1,8 +1,26 @@
 # Cobertura
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
-Estado em **2026-12-24** (Fase 0): **nenhum ato está ainda carregado**. Esta página passa a registar
-o estado de carga à medida que as fases avançam. As fontes estão descritas em [sources.md](sources.md).
+Estado em **2026-12-24** (Fase 2): estão carregadas as **autárquicas de 2017 e de 2021**; os restantes
+atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
+ato carregado em [quality/](quality/README.md).
+
+## Estado de carga
+
+| Ato | Órgãos | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Candidatos | Relatório |
+|---|---|---|---|---|---|---|
+| Autárquicas 2017-10-01 | CM, AM, AF | país, distrito, região, 308 concelhos, 3 092 freguesias | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | por carregar (Fase 3c) | [al-2017-10-01](quality/al-2017-10-01.md) |
+| Autárquicas 2021-09-26 | CM, AM, AF | país, distrito, região, 308 concelhos, 3 092 freguesias | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | por carregar (Fase 3c) | [al-2021-09-26](quality/al-2021-09-26.md) |
+
+O que cada fonte dá nestes dois atos:
+
+- **SGMAI** (provisório): inscritos, votantes, brancos, nulos e votos por lista dos três órgãos em
+  todos os níveis; mandatos por lista ao nível a que o órgão é eleito. A câmara e a assembleia
+  municipal **por freguesia** só existem nesta fonte.
+- **CNE** (definitivo): os mesmos valores ao nível a que o órgão é eleito (CM e AM por concelho, AF
+  por freguesia), mandatos por lista e nomes dos eleitos. O mapa não publica o total de mandatos de
+  cada órgão, só os mandatos por lista.
+- A linha apresentada por omissão é a definitiva; a provisória fica guardada ao lado (ADR 0004).
 
 **Legenda**
 
@@ -68,7 +86,8 @@ Os candidatos são as colunas dos próprios resultados. Por confirmar: adiamento
 
 Três órgãos em cada ato: câmara municipal (CM), assembleia municipal (AM) e assembleia de freguesia
 (AF). Os resultados dos 14 atos e dos três órgãos existem em SG, ao concelho e à freguesia (42
-ficheiros, todos com resposta; conteúdo aberto só em CM 1976, parte de AM 1976 e AF 2017).
+ficheiros, todos com resposta; conteúdo aberto em CM 1976, parte de AM 1976 e nos seis ficheiros de
+2017 e 2021, já carregados).
 
 | Data | Definitivo (CNE) | Eleitos | Candidatos | Viabilidade |
 |---|---|---|---|---|
@@ -80,8 +99,8 @@ ficheiros, todos com resposta; conteúdo aberto só em CM 1976, parte de AM 1976
 | 2005-10-09 | mapa em PDF com texto, 732 páginas (V) | **todos os órgãos**, no mapa (V) | sem fonte | fácil em SG; analisador para nomes |
 | 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | PDF de eleitos (L, conteúdo N) | cabeças de lista à câmara em MAI JSON (V) | fácil; nomes com analisador |
 | 2013-09-29 | ZIP com folhas de cálculo (L); PDF de 553 páginas (V) | três órgãos (V no PDF; L na folha) | cabeças de lista à câmara em MAI JSON (V) | fácil |
-| 2017-10-01 | ZIP com folhas de cálculo (V) | três órgãos (V) | MAI JSON (V para a câmara; AM e AF por confirmar) | fácil |
-| 2021-09-26 | ZIP com folhas de cálculo (L) | três órgãos (L) | MAI JSON (V numa amostra da câmara; alcance por confirmar) | fácil |
+| 2017-10-01 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON (V para a câmara; AM e AF por confirmar) | fácil |
+| 2021-09-26 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON (V numa amostra da câmara; alcance por confirmar) | fácil |
 | 2025-10-12 | ZIP com folhas de cálculo (V) | três órgãos (V) | MAI JSON (V; alcance por órgão por confirmar) | fácil |
 
 Notas:
@@ -131,6 +150,12 @@ mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 
 | Referendos de 1998 abaixo do distrito | Sem fonte encontrada |
 | Votos da emigração por país antes de 1995 | Só totais por círculo nos quadros da CNE |
 | Intercalares locais antes de 2002 | Sem fonte encontrada |
+| Câmara e assembleia municipal por freguesia, 2017 e 2021 | Só no apuramento provisório do SGMAI; o mapa da CNE dá estes órgãos ao concelho |
+| Total de mandatos de cada órgão no mapa da CNE (2017, 2021) | Não é publicado; ficam os mandatos por lista e o campo `mandatos` da linha definitiva fica vazio |
+| Assembleia de freguesia do Corvo | Não existe: o concelho não tem órgãos de freguesia; fica a linha do SGMAI com essa mensagem |
+| Freguesias com plenário de cidadãos eleitores | Sem votação: só inscritos. O mapa de 2021 nomeia os eleitos em plenário (22 freguesias); o de 2017 não |
+| Eleitos em contradição com os mandatos do próprio mapa da CNE | 41 listas em 2017 e 272 em 2021, quase sempre por a sigla diferir entre tabelas do mapa; listadas nos relatórios de qualidade, sem correção |
+| Candidatos não eleitos, 2017 e 2021 | Por carregar (Fase 3c); o mapa da CNE só nomeia eleitos |
 | Reprodução por terceiros | Os ficheiros em bruto não são publicados (ADR 0005); o manifesto regista a origem |
 
 ## Contagens de controlo
@@ -142,7 +167,7 @@ Critérios de aceitação das cargas (a confirmar contra cada fonte):
 | 1976 | 304 | cerca de 4 035 códigos observados |
 | 1979–1997 | 305 | 4 050 (1981) a 4 241 (1997–2001) |
 | 2001–2012 | 308 | 4 252 a 4 260 |
-| 2013–2024 | 308 | 3 092 (oito de Barcelos com letras no código) |
+| 2013–2024 | 308 | 3 092 (oito de Barcelos com letras no código) — **confirmado** em 2017 e 2021: lista do INE e folhas do SGMAI têm exatamente os mesmos códigos |
 | desde as autárquicas de 2025 | 308 | 3 259 (dezoito com letras no código) |
 
 Círculos das legislativas: 24 em 1976; 22 desde 1979. Mandatos: 250 em 1975, 263 em 1976, 250 de
