@@ -1,0 +1,27 @@
+name: Erro no código ou no site
+description: Algo falha ou comporta-se de forma inesperada.
+title: "erro: "
+labels: ["erro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Para uma vulnerabilidade de segurança, siga `SECURITY.md` em vez de abrir um registo público.
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu
+      description: Inclua o comando ou a página, e a mensagem de erro.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que esperava
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Sistema operativo e versão do Python, ou navegador.
