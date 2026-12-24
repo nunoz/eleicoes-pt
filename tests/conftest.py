@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import zipfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -47,7 +47,7 @@ def _sheet_xml(rows: Rows) -> str:
     )
 
 
-def write_xlsx(path: Path, sheets: dict[str, Rows]) -> Path:
+def write_xlsx(path: Path, sheets: Mapping[str, Rows]) -> Path:
     """Write a minimal workbook: text and numbers only, one XML part per sheet."""
     ns = "http://schemas.openxmlformats.org"
     overrides = "".join(
@@ -97,6 +97,69 @@ def write_xlsx(path: Path, sheets: dict[str, Rows]) -> Path:
 
 
 @pytest.fixture
-def xlsx() -> Callable[[Path, dict[str, Rows]], Path]:
+def xlsx() -> Callable[[Path, Mapping[str, Rows]], Path]:
     """Return the minimal workbook writer."""
     return write_xlsx
+
+
+def pilot_data(root: Path, year: str) -> tuple[Path, int, int]:
+    """Lay out a data directory holding the fixtures of one pilot year as raw files.
+
+    Returns the directory and how many concelhos and freguesias its territory
+    list has: the list is cut to the territories the SGMAI fixtures cover.
+    """
+    from eleicoes_pt import catalogue, manifest
+
+    raw = root / "raw"
+    codes: set[str] = set()
+    written: dict[str, Path] = {}
+    for orgao in ("CM", "AM", "AF"):
+        tables = load_tables(f"sgmai_al_{year}_{orgao}.json")
+        relative = f"sgmai/al/{year}/resultados_{orgao}_{year}.xlsx"
+        (raw / relative).parent.mkdir(parents=True, exist_ok=True)
+        written[relative] = write_xlsx(raw / relative, tables)
+        codes.update(str(row[0]) for rows in tables.values() for row in rows if row)
+
+    name, rows = next(iter(load_tables("ine_codigos_2021.json").items()))
+    column = next(i for i, cell in enumerate(rows[0]) if str(cell).startswith("2021-12-31"))
+    kept = rows[:2] + [
+        row
+        for row in rows[2:]
+        if len(str(row[column])) == 2 or str(row[column]).ljust(6, "0") in codes
+    ]
+    relative = "ine/codigos_1960_2021.xlsx"
+    (raw / relative).parent.mkdir(parents=True, exist_ok=True)
+    written[relative] = write_xlsx(raw / relative, {name: kept})
+
+    relative = f"cne/al/{year}/mapa_oficial.zip"
+    (raw / relative).parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(raw / relative, "w") as archive:
+        for role, member in (
+            ("mapa_i", "mapa_1_resultados.xlsx"),
+            ("mapa_ii", "mapa_2_perc_mandatos.xlsx"),
+            ("mapa_iii", "mapa_3_eleitos.xlsx"),
+            ("anexo", "mapa_anexo.xlsx"),
+        ):
+            tables = load_tables(f"cne_mapa_al_{year}.json")
+            book = write_xlsx(root / f"{role}.xlsx", {"Folha1": tables[role]})
+            archive.write(book, member)
+    written[relative] = raw / relative
+
+    urls = {item.path: (item.url, item.source) for item in catalogue.CATALOGUE}
+    entries = {
+        relative: manifest.Entry(
+            path=relative,
+            url=urls[relative][0],
+            fetched="2026-01-01",
+            bytes=path.stat().st_size,
+            sha256=manifest.sha256_of(path),
+            source=urls[relative][1],
+        )
+        for relative, path in written.items()
+    }
+    manifest.save(root / "manifest.yaml", entries)
+    return (
+        root,
+        sum(1 for row in kept[2:] if len(str(row[column])) == 4),
+        sum(1 for row in kept[2:] if len(str(row[column])) == 6),
+    )
