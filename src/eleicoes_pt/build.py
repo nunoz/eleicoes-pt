@@ -36,6 +36,7 @@ from eleicoes_pt import (
     sgmai_ar,
     sgmai_candidatos,
     sgmai_largo,
+    sgmai_texto,
 )
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
@@ -300,6 +301,16 @@ def _ler(
     if item.role == "sgmai" and ato.leitor == "sgmai-largo":
         return sgmai_largo.read_workbook(
             path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
+        )
+    if item.role == "sgmai" and ato.leitor == "sgmai-texto":
+        if path.stat().st_size > item.max_bytes:
+            raise BuildError(f"{item.path}: larger than the {item.max_bytes} bytes allowed")
+        return sgmai_texto.parse_arquivo(
+            path.read_bytes(),
+            ato_id=ato.ato_id,
+            data_ato=ato.data,
+            orgao=ato.orgaos[0],
+            origem=item.path,
         )
     if item.role.startswith("sgmai-") and ato.leitor == "sgmai-al":
         return read_workbook(

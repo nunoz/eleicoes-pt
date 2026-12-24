@@ -59,6 +59,10 @@ ESPERADO = {
     "ar-2022-01-30": (0, 0, 0, 0),
     "ar-2024-03-10": (0, 0, 0, 0),
     "ar-2025-05-18": (0, 0, 0, 0),
+    "pe-1987-07-19": (0, 0, 0, 1),
+    "pe-1989-06-18": (0, 2, 0, 0),
+    "pe-1994-06-12": (0, 1, 0, 26),
+    "pe-1999-06-13": (0, 0, 0, 3),
     "pe-2004-06-13": (0, 0, 0, 3),
     "pe-2009-06-07": (0, 0, 0, 0),
     "pe-2014-05-25": (0, 0, 0, 0),
@@ -324,3 +328,33 @@ def test_people_are_linked_by_name_and_context_never_by_name_alone(data: Path) -
             assert found[0].completo
         dates = sorted({row.dia for row in found})
         assert all((b - a).days <= 12 * 366 for a, b in pairwise(dates))
+
+
+# The seats the national record of each text archive gives the lists; in 1999
+# the file says that the 25 seats were still to be allotted.
+EUROPEIAS_EM_TEXTO = {
+    "pe-1987-07-19": (None, 24),
+    "pe-1989-06-18": (None, 24),
+    "pe-1994-06-12": (None, 25),
+    "pe-1999-06-13": (25, None),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(EUROPEIAS_EM_TEXTO))
+def test_european_acts_read_from_text_have_the_seats_the_files_give(
+    ato_id: str, data: Path
+) -> None:
+    found = checked(ato_id, data)
+    folder = data / "processed" / ato_id
+    country = [
+        r for r in pq.read_table(folder / "resultado.parquet").to_pylist() if r["nivel"] == "pais"
+    ]
+    assert len(country) == 1
+    options = pq.read_table(folder / "resultado_opcao.parquet").to_pylist()
+    national = [o["mandatos"] for o in options if o["territorio_id"] == country[0]["territorio_id"]]
+    seats = None if all(m is None for m in national) else sum(m or 0 for m in national)
+    assert (country[0]["mandatos"], seats) == EUROPEIAS_EM_TEXTO[ato_id]
+    # Seats are printed for the country alone.
+    assert all(o["mandatos"] is None for o in options if o["territorio_id"] != "PT")
+    assert country[0]["mensagem"] == "A VOTACAO DOS RESIDENTES NOS PAISES DA CEE NAO ESTA INCLUIDA"
+    assert found["soma-votos"].linhas == []

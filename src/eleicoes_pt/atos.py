@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 
@@ -253,6 +253,22 @@ def _largo(
     )
 
 
+# European elections read from the archives of fixed-width text: (date, concelhos,
+# freguesias, date of the reference list). The counts are the records of each
+# archive for territories that existed at the act.
+_TEXTOS = (
+    (date(1987, 7, 19), 305, 4161, date(1991, 12, 31)),
+    (date(1989, 6, 18), 305, 4183, date(1991, 12, 31)),
+    (date(1994, 6, 12), 305, 4221, date(2001, 12, 31)),
+    (date(1999, 6, 13), 308, 4241, date(2001, 12, 31)),
+)
+
+
+def _texto(dia: date, concelhos: int, freguesias: int, referencia: date) -> Ato:
+    ato = _largo("PE", dia, concelhos, freguesias, referencia)
+    return replace(ato, leitor="sgmai-texto")
+
+
 def _presidencial(dia: date, volta: str, concelhos: int, freguesias: int, referencia: date) -> Ato:
     return _largo("PR", dia, concelhos, freguesias, referencia, volta)
 
@@ -264,5 +280,6 @@ ATOS: dict[str, Ato] = {
         *(_parlamento(*row) for row in _PARLAMENTO),
         *(_presidencial(*row) for row in _PRESIDENCIAIS),
         *(_largo(*row) for row in _LARGOS),
+        *(_texto(*row) for row in _TEXTOS),
     )
 }
