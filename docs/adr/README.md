@@ -14,3 +14,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0006](0006-dados-pessoais.md) | Dados pessoais de candidatos e eleitos | aceite |
 | [0007](0007-territorio-e-validacao.md) | Ligação ao território e regras de validação | aceite; regra 3 da ligação substituída pelo 0008 |
 | [0008](0008-territorio-ao-longo-do-tempo.md) | Território ao longo do tempo | aceite |
+| [0009](0009-estrangeiro-circulos-e-opcoes.md) | Estrangeiro, círculos que não são territórios e candidatos como opções | aceite |

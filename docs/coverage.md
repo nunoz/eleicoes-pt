@@ -2,7 +2,10 @@
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
 Estado em **2026-12-24** (Fase 3a): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
-a **Constituinte de 1975** e as **legislativas de 1976 a 1999**; os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
+a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **treze voltas das
+presidenciais de 1976 a 2026**, as **europeias de 2004 a 2024** e as **regionais da Madeira de 2007 a
+2025 e dos Açores de 2024** — 59 atos, todos só com o apuramento provisório do SGMAI, exceto as
+autárquicas de 2017 e 2021. Os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
 
 ## Estado de carga
@@ -57,9 +60,62 @@ Nestes dez atos:
   do ato; esses não são carregados. Uma freguesia cujos votos foram contados noutra fica com a nota
   da fonte e sem valores.
 
-Estão **descarregados e por carregar** (catalogados em `data/manifest.yaml`): legislativas de 2002
-a 2025, presidenciais de 1976 a 2026, europeias de 1987 a 2024, regionais da Madeira de 2007 a 2025
-e dos Açores de 2024.
+Carregadas também, das folhas do SGMAI com **uma coluna por candidato ou lista**, as presidenciais,
+as legislativas desde 2002, as europeias desde 2004 e as regionais ([ADR 0009](adr/0009-estrangeiro-circulos-e-opcoes.md)):
+
+| Ato | Concelhos | Freguesias | Estrangeiro | Avisos | Relatório |
+|---|---|---|---|---|---|
+| Presidenciais 1976-06-27 | 305 | 4 032 | não está na folha | 3 | [pr-1976-06-27](quality/pr-1976-06-27.md) |
+| Presidenciais 1980-12-07 | 305 | 4 042 | não está na folha | 0 | [pr-1980-12-07](quality/pr-1980-12-07.md) |
+| Presidenciais 1986-01-26 | 305 | 4 140 | não está na folha | 5 | [pr-1986-01-26](quality/pr-1986-01-26.md) |
+| Presidenciais 1986-02-16 | 305 | 4 138 | não está na folha | 1 | [pr-1986-02-16](quality/pr-1986-02-16.md) |
+| Presidenciais 1991-01-13 | 305 | 4 208 | não está na folha | 0 | [pr-1991-01-13](quality/pr-1991-01-13.md) |
+| Presidenciais 1996-01-14 | 305 | 4 221 | não está na folha | 26 | [pr-1996-01-14](quality/pr-1996-01-14.md) |
+| Presidenciais 2001-01-14 | 308 | 4 241 | não está na folha | 3 | [pr-2001-01-14](quality/pr-2001-01-14.md) |
+| Presidenciais 2006-01-22 | 308 | 4 260 | não está na folha | 3 | [pr-2006-01-22](quality/pr-2006-01-22.md) |
+| Presidenciais 2011-01-23 | 308 | 4 260 | 30 países, 71 consulados | 0 | [pr-2011-01-23](quality/pr-2011-01-23.md) |
+| Presidenciais 2016-01-24 | 308 | 3 092 | 36 países, 73 consulados | 0 | [pr-2016-01-24](quality/pr-2016-01-24.md) |
+| Presidenciais 2021-01-24 | 308 | 3 092 | 59 países, 99 consulados | 0 | [pr-2021-01-24](quality/pr-2021-01-24.md) |
+| Presidenciais 2026-01-18 | 308 | 3 259 | 68 países, 109 consulados | 0 | [pr-2026-01-18](quality/pr-2026-01-18.md) |
+| Presidenciais 2026-02-08 | 308 | 3 259 | 66 países, 107 consulados | 0 | [pr-2026-02-08](quality/pr-2026-02-08.md) |
+| Legislativas 2002-03-17 | 308 | 4 252 | não está na folha | 4 | [ar-2002-03-17](quality/ar-2002-03-17.md) |
+| Legislativas 2005-02-20 | 308 | 4 252 | não está na folha | 4 | [ar-2005-02-20](quality/ar-2005-02-20.md) |
+| Legislativas 2009-09-27 | 308 | 4 260 | 9 países, 11 consulados | 0 | [ar-2009-09-27](quality/ar-2009-09-27.md) |
+| Legislativas 2011-06-05 | 308 | 4 260 | 9 países, 11 consulados | 0 | [ar-2011-06-05](quality/ar-2011-06-05.md) |
+| Legislativas 2015-10-04 | 308 | 3 092 | 12 países, 23 consulados | 0 | [ar-2015-10-04](quality/ar-2015-10-04.md) |
+| Legislativas 2019-10-06 | 308 | 3 092 | 14 países, 26 consulados | 1 | [ar-2019-10-06](quality/ar-2019-10-06.md) |
+| Legislativas 2022-01-30 | 308 | 3 092 | 17 países, 34 consulados | 1 | [ar-2022-01-30](quality/ar-2022-01-30.md) |
+| Legislativas 2024-03-10 | 308 | 3 092 | 15 países, 24 consulados | 0 | [ar-2024-03-10](quality/ar-2024-03-10.md) |
+| Legislativas 2025-05-18 | 308 | 3 092 | 16 países, 17 consulados | 0 | [ar-2025-05-18](quality/ar-2025-05-18.md) |
+| Europeias 2004-06-13 | 308 | 4 252 | não está na folha | 3 | [pe-2004-06-13](quality/pe-2004-06-13.md) |
+| Europeias 2009-06-07 | 308 | 4 260 | 31 países, 71 consulados | 0 | [pe-2009-06-07](quality/pe-2009-06-07.md) |
+| Europeias 2014-05-25 | 308 | 3 092 | 34 países, 71 consulados | 0 | [pe-2014-05-25](quality/pe-2014-05-25.md) |
+| Europeias 2019-05-26 | 308 | 3 092 | 59 países, 100 consulados | 1 | [pe-2019-05-26](quality/pe-2019-05-26.md) |
+| Europeias 2024-06-09 | 308 | 3 092 | 67 países, 108 consulados | 21 | [pe-2024-06-09](quality/pe-2024-06-09.md) |
+| Regionais da Madeira 2007-05-06 | 11 | 54 | não se aplica | 0 | [alram-2007-05-06](quality/alram-2007-05-06.md) |
+| Regionais da Madeira 2011-10-09 | 11 | 54 | não se aplica | 0 | [alram-2011-10-09](quality/alram-2011-10-09.md) |
+| Regionais da Madeira 2015-03-29 | 11 | 54 | não se aplica | 0 | [alram-2015-03-29](quality/alram-2015-03-29.md) |
+| Regionais da Madeira 2019-09-22 | 11 | 54 | não se aplica | 0 | [alram-2019-09-22](quality/alram-2019-09-22.md) |
+| Regionais da Madeira 2023-09-24 | 11 | 54 | não se aplica | 0 | [alram-2023-09-24](quality/alram-2023-09-24.md) |
+| Regionais da Madeira 2024-05-26 | 11 | 54 | não se aplica | 0 | [alram-2024-05-26](quality/alram-2024-05-26.md) |
+| Regionais da Madeira 2025-03-23 | 11 | 54 | não se aplica | 0 | [alram-2025-03-23](quality/alram-2025-03-23.md) |
+| Regionais dos Açores 2024-02-04 | 19 | 156 | não se aplica | 0 | [alraa-2024-02-04](quality/alraa-2024-02-04.md) |
+
+Nestes 35 atos:
+
+- todas as folhas dizem «escrutínio provisório»; nenhuma tem apuramento definitivo carregado;
+- as presidenciais não têm mandatos nem vencedor: as folhas não dizem quem foi eleito, e isso não
+  é calculado (fica para o mapa da CNE, Fase 3b). Cada volta é um ato;
+- os mandatos por lista vêm nos distritos, regiões e círculos do estrangeiro (legislativas), no
+  total global (europeias desde 2009), na região (Madeira) e nas ilhas e círculo de compensação
+  (Açores). Em nenhum destes atos os mandatos publicados diferem do método de Hondt;
+- o estrangeiro só está nas folhas das presidenciais desde 2011, das legislativas e europeias desde
+  2009; os seus territórios são definidos pela fonte e não são comparáveis entre atos;
+- as europeias de 2004 não trazem mandatos; a Madeira de 2007 trá-los numa linha própria.
+
+Estão **descarregados e por ler** (catalogados em `data/manifest.yaml`): europeias de 1987 a 1999
+(texto de largura fixa), emigração das legislativas de 1995 a 2005 e a repetição da votação no
+círculo da Europa em 2022.
 
 O que cada fonte dá:
 
@@ -95,28 +151,28 @@ O que cada fonte dá:
 | AR | 1991-10-06 | SG, freguesia, só território nacional — **carregado** | CNE: quadro (L) e mapa (L) | mapa (L) | sem fonte | analisador |
 | AR | 1995-10-01 | SG, freguesia — **carregado**; emigração em ficheiro próprio (V, por ler) | CNE (L) | mapa (L) | sem fonte | analisador |
 | AR | 1999-10-10 | SG, freguesia — **carregado**; emigração por país e mesa (V, por ler) | CNE (L) | mapa (L); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
-| AR | 2002-03-17, 2005-02-20 | SG, freguesia (V); emigração (V) | CNE (L) | mapa (L) | 2002: PDF (L) | analisador |
-| AR | 2009-09-27 | SG (L); MAI JSON | CNE (L) | mapa (L) | N | fácil |
-| AR | 2011-06-05 | SG, freguesia, país e consulado (V); MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
-| AR | 2015-10-04 | SG (L); MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
-| AR | 2019-10-06 | SG (L); MAI JSON (V) | CNE (L) | mapa (L) | MAI JSON, efetivos e suplentes (V) | fácil |
-| AR | 2022-01-30 | SG (L), com repetição do círculo da Europa em ficheiro próprio (L); MAI JSON | CNE (L) | mapa (L) | PDF por círculo (L) | fácil |
-| AR | 2024-03-10 | SG (L); MAI JSON | CNE (L) | mapa (L) | PDF por círculo (L) | fácil |
-| AR | 2025-05-18 | SG (L); MAI JSON (V) | CNE: folha de cálculo (V) | MAI JSON de eleitos (V); mapa | MAI JSON, listas completas (V) | fácil |
+| AR | 2002-03-17, 2005-02-20 | SG, freguesia — **carregado**; emigração em ficheiro próprio (V, por ler) | CNE (L) | mapa (L) | 2002: PDF (L) | analisador |
+| AR | 2009-09-27 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | mapa (L) | N | fácil |
+| AR | 2011-06-05 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
+| AR | 2015-10-04 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
+| AR | 2019-10-06 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE (L) | mapa (L) | MAI JSON, efetivos e suplentes (V) | fácil |
+| AR | 2022-01-30 | SG, freguesia, país e consulado — **carregado**; repetição do círculo da Europa em ficheiro próprio (por ler); MAI JSON | CNE (L) | mapa (L) | PDF por círculo (L) | fácil |
+| AR | 2024-03-10 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | mapa (L) | PDF por círculo (L) | fácil |
+| AR | 2025-05-18 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: folha de cálculo (V) | MAI JSON de eleitos (V); mapa | MAI JSON, listas completas (V) | fácil |
 
 ## Presidência da República
 
 | Data | Resultados (grão mais fino) | Definitivo | Viabilidade |
 |---|---|---|---|
-| 1976-06-27 | SG, freguesia (V) | CNE (L) | fácil |
-| 1980-12-07 | SG (L) | CNE (L) | fácil |
-| 1986-01-26 (1.ª volta), 1986-02-16 (2.ª volta) | SG, um ficheiro por volta (L) | CNE; 2.ª volta digitalizada (V) | fácil |
-| 1991-01-13, 1996-01-14 | SG (L) | CNE (L) | fácil |
-| 2001-01-14 | SG, freguesia, sem consulados (V) | CNE (L) | fácil; estrangeiro pelo mapa |
-| 2006-01-22, 2011-01-23, 2016-01-24 | SG (L); MAI | CNE (L) | fácil |
-| 2021-01-24 | SG (L); MAI JSON até freguesia e consulado (V) | CNE (L) | fácil |
-| 2026-01-18 (1.ª volta) | SG, freguesia, país e consulado (V); MAI JSON | CNE (L) | fácil |
-| 2026-02-08 (2.ª volta) | SG (L); MAI JSON | CNE (L) | fácil |
+| 1976-06-27 | SG, freguesia — **carregado** (com Macau) | CNE (L) | fácil |
+| 1980-12-07 | SG, freguesia — **carregado** | CNE (L) | fácil |
+| 1986-01-26 (1.ª volta), 1986-02-16 (2.ª volta) | SG, freguesia, um ficheiro por volta — **carregado** | CNE; 2.ª volta digitalizada (V) | fácil |
+| 1991-01-13, 1996-01-14 | SG, freguesia — **carregado** | CNE (L) | fácil |
+| 2001-01-14 | SG, freguesia, sem consulados — **carregado** | CNE (L) | fácil; estrangeiro pelo mapa |
+| 2006-01-22, 2011-01-23, 2016-01-24 | SG, freguesia; país e consulado desde 2011 — **carregado**; MAI | CNE (L) | fácil |
+| 2021-01-24 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE (L) | fácil |
+| 2026-01-18 (1.ª volta) | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | fácil |
+| 2026-02-08 (2.ª volta) | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | fácil |
 
 Os candidatos são as colunas dos próprios resultados. Por confirmar: adiamento local da 2.ª volta de
 2026 (N).
@@ -125,13 +181,13 @@ Os candidatos são as colunas dos próprios resultados. Por confirmar: adiamento
 
 | Data | Resultados (grão mais fino) | Definitivo | Eleitos | Viabilidade |
 |---|---|---|---|---|
-| 1987-07-19 | SG, freguesia, texto de largura fixa (V) | CNE, digitalização com texto ruidoso (V) | mapa | analisador; OCR para nomes |
-| 1989-06-18, 1994-06-12 | SG, ZIP (L) | CNE (L) | mapa (L) | analisador; OCR para nomes |
-| 1999-06-13 | SG, ZIP com notas de formato (V) | CNE (L) | mapa (L) | analisador |
-| 2004-06-13 | SG, freguesia (V) | CNE (L) | mapa (L); listas em texto e PDF (L) | analisador |
-| 2009-06-07, 2014-05-25 | SG (L); MAI | CNE (L) | mapa (L) | fácil |
-| 2019-05-26 | SG, freguesia, país e consulado (V) | CNE (L) | mapa (L); lista em PDF (L) | fácil |
-| 2024-06-09 | SG (L); MAI JSON | CNE (L) | mapa (L); lista em PDF (L) | fácil |
+| 1987-07-19 | SG, freguesia, texto de largura fixa (V, descarregado e por ler) | CNE, digitalização com texto ruidoso (V) | mapa | analisador; OCR para nomes |
+| 1989-06-18, 1994-06-12 | SG, ZIP (descarregado e por ler) | CNE (L) | mapa (L) | analisador; OCR para nomes |
+| 1999-06-13 | SG, ZIP com notas de formato (V, descarregado e por ler) | CNE (L) | mapa (L) | analisador |
+| 2004-06-13 | SG, freguesia, sem estrangeiro nem mandatos — **carregado** | CNE (L) | mapa (L); listas em texto e PDF (L) | analisador |
+| 2009-06-07, 2014-05-25 | SG, freguesia, país e consulado — **carregado**; MAI | CNE (L) | mapa (L) | fácil |
+| 2019-05-26 | SG, freguesia, país e consulado — **carregado** | CNE (L) | mapa (L); lista em PDF (L) | fácil |
+| 2024-06-09 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | mapa (L); lista em PDF (L) | fácil |
 
 ## Autarquias locais
 
@@ -169,11 +225,11 @@ Notas:
 |---|---|---|---|---|
 | Açores | 1976, 1980, 1984, 1988, 1992, 1996 | CNE `res_alr.pdf`, por círculo (ilha), só listas com mandatos (V) | nomes em `res_alr.pdf` (V) | analisador; OCR dos mapas para listas sem mandatos; **freguesia: sem fonte** |
 | Açores | 2000, 2004, 2008, 2012, 2016, 2020 | CNE, mapa por círculo (L) | no mapa (L) | analisador ou OCR (N); **freguesia: sem fonte encontrada** |
-| Açores | 2024-02-04 | SG, freguesia e círculo de compensação (V); MAI JSON | mapa com texto (V) | fácil |
+| Açores | 2024-02-04 | SG, freguesia, ilhas e círculo de compensação — **carregado**; MAI JSON | mapa com texto (V) | fácil |
 | Madeira | 1976, 1980, 1984, 1988, 1992, 1996 | CNE `res_alr.pdf`, por concelho, que era o círculo (V) | nomes em `res_alr.pdf` (V) | analisador; **freguesia: sem fonte** |
 | Madeira | 2000, 2004 | CNE, mapa por concelho (L) | no mapa (L) | analisador ou OCR (N); **freguesia: sem fonte encontrada** |
-| Madeira | 2007-05-06 | SG, freguesia (V) | mapas (L) | analisador |
-| Madeira | 2011, 2015, 2019, 2023, 2024, 2025 | SG (L); MAI | mapas (L) | fácil |
+| Madeira | 2007-05-06 | SG, freguesia — **carregado** | mapas (L) | analisador |
+| Madeira | 2011, 2015, 2019, 2023, 2024, 2025 | SG, freguesia — **carregado**; MAI | mapas (L) | fácil |
 
 Datas completas: Açores 1976-06-27, 1980-10-05, 1984-10-14, 1988-10-09, 1992-10-11, 1996-10-13,
 2000-10-15, 2004-10-17, 2008-10-19, 2012-10-14, 2016-10-16, 2020-10-25, 2024-02-04. Madeira nas
@@ -209,7 +265,24 @@ mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 
 | Listas sem nome nas autárquicas de 2025 | O SGMAI atribui votos a uma lista sem sigla em 14 linhas (Marinha Grande, Barcelos, Esposende); ficam com a sigla vazia |
 | Somas que não fecham no SGMAI | 1976: seis linhas em que brancos + nulos + listas ≠ votantes; 2001: treze totais diferentes da soma das partes; 1997 e 2005: uma linha cada. Listadas, sem correção |
 | Emigração nas legislativas de 1975 a 1991 | As folhas do SGMAI só têm o território nacional; os círculos de fora ficam para os quadros e mapas da CNE (Fase 3b) |
-| Emigração nas legislativas de 1995 e 1999 | Ficheiros próprios do SGMAI, descarregados e por ler; listados em cada relatório como `fonte-por-ler` |
+| Emigração nas legislativas de 1995 a 2005 | Ficheiros próprios do SGMAI, descarregados e por ler; listados em cada relatório como `fonte-por-ler` |
+| Repetição da votação no círculo da Europa em 2022 | Ficheiro próprio do SGMAI, descarregado e por ler; a folha carregada é a da votação de 30 de janeiro |
+| Estrangeiro nas presidenciais de 1976 a 2006 e nas europeias de 2004 | Não está nas folhas do SGMAI; fica para os mapas da CNE (Fase 3b) |
+| Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Fica para o mapa da CNE (Fase 3b) |
+| Europeias de 1987 a 1999 | Ficheiros de texto de largura fixa do SGMAI, descarregados e por ler (Fase 3d) |
+| Macau nas presidenciais de 1976 | A folha conta-o como concelho do distrito de Lisboa (código 119900), com a nota «contém os resultados de Macau»; nenhuma lista do INE o tem. Fica definido pela fonte (`SG119900`) |
+| Linhas repetidas na 1.ª volta de 1986 | A folha das freguesias imprime «Amadora» (111001) com os valores do concelho de Oeiras e «Chaves» (170308) com os de Cela; a da 2.ª volta não as tem. Carregadas como estão; a soma das freguesias de Oeiras e de Chaves fica listada (`soma-filhos`) |
+| Territórios do estrangeiro entre atos | Continentes, países e consulados são definidos pela fonte (`SG-E…`) e os códigos mudam de ato para ato: não há correspondência entre atos |
+| Continente de cada país nas legislativas desde 2015 | Os códigos dos países não apontam para «Europa» e «Fora da Europa»; os países ficam debaixo de «Estrangeiro» |
+| Soma dos países nas legislativas de 2019 | A linha «Estrangeiro» tem 1 466 754 inscritos e os países somam 1 454 476; listada, sem correção |
+| Total nacional com o nome do total global (legislativas de 2015) | As folhas de distritos, concelhos e freguesias fecham com uma linha «Resultados Globais» que repete o território nacional; é reconhecida pelos valores e anotada em `fonte_nota` |
+| Códigos de concelho sem o último zero (legislativas de 2015) | A folha dos concelhos imprime cinco caracteres («01010»); o zero final é reposto, por a folha conservar os zeros iniciais |
+| Total fora das colunas (europeias de 2014) | A linha «Território Nacional» da folha dos concelhos está deslocada uma coluna; não é lida e fica anotada (o mesmo total vem nas outras folhas) |
+| Voto eletrónico em Évora (europeias de 2019) | O distrito tem 47 262 votantes e os concelhos somam 31 527: a fonte diz que as linhas abaixo do distrito não incluem as mesas de voto eletrónico |
+| Mais votantes do que inscritos (europeias de 2024) | 21 territórios, por causa do voto em mobilidade; publicados como estão e listados (`votantes-inscritos`) |
+| Freguesias sem votação | Nas legislativas de 2005 (Souto) e de 2011 (Cabril, Lajeosa) a fonte imprime um texto ou um traço em vez dos valores; a linha fica sem valores e com a nota da fonte |
+| Círculo de compensação dos Açores (2024) | Tem mandatos e não tem votos próprios; não é comparado com o método de Hondt |
+| Regionais da Madeira de 2007 | Os concelhos vêm com o código do antigo distrito do Funchal (22); traduzidos pela lista do INE |
 | Círculos dos Açores em 1975 e 1976 | Eram três (Angra do Heroísmo, Horta, Ponta Delgada); as folhas do SGMAI só dão o total da região, com os mandatos somados. Os mandatos por círculo ficam para a Fase 3b |
 | Total de mandatos nas folhas das legislativas | A linha nacional imprime 250 (1975, 1979–1983), 263 (1976), 246 (1985, 1987) ou 226 (1991–1999): umas vezes com os quatro mandatos da emigração, outras sem. Publicado como está; a diferença para a soma das listas fica listada (`soma-mandatos`) |
 | Freguesias com votos contados noutra (1975, 1976) | 39 freguesias em 1975 e 25 em 1976 têm a nota «resultados acumulados numa outra» e nenhum valor; a folha não diz em qual |
@@ -239,6 +312,17 @@ data do ato) — **carregado**: 304 concelhos em 1975 e 1976, 305 de 1979 a 1995
 freguesias 4 029 (1975), 4 031 (1976), 4 042 (1979 e 1980), 4 050 (1983), 4 095 (1985), 4 161 (1987),
 4 208 (1991), 4 221 (1995), 4 241 (1999). Na folha de 1976 a linha nacional diz 4 036 freguesias e
 há 4 031 linhas.
+
+Presidenciais (linhas das folhas para territórios que existiam à data do ato) — **carregado**: 305
+concelhos de 1976 a 1996 (em 1976, 304 e Macau), 308 desde 2001; freguesias 4 032 (1976), 4 042
+(1980), 4 140 e 4 138 (voltas de 1986), 4 208 (1991), 4 221 (1996), 4 241 (2001), 4 260 (2006 e 2011),
+3 092 (2016 e 2021), 3 259 (2026). Legislativas e europeias de 2002 a 2025 — **carregado**: 308
+concelhos; 4 252 freguesias (2002, 2004, 2005), 4 260 (2009 e 2011), 3 092 (2014 a 2025). Madeira:
+11 concelhos e 54 freguesias; Açores: 19 e 156.
+
+Mandatos nas folhas carregadas: legislativas 226 no território nacional mais 4 no estrangeiro
+(230, desde 2009 na própria folha); europeias 22 (2009), 21 (2014 a 2024); Madeira 47; Açores 57
+(52 nas ilhas e 5 no círculo de compensação).
 
 Círculos das legislativas: 24 em 1976; 22 desde 1979. Mandatos: 250 em 1975, 263 em 1976, 250 de
 1979 a 1987, 230 desde 1991 (os valores depois de 1976 estão por confirmar contra os mapas).
