@@ -10,6 +10,7 @@ import pyarrow.parquet as pq
 import pytest
 from conftest import raw_data, write_xlsx
 
+from eleicoes_pt import catalogue
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import NOTA_APURAMENTO, build
 from eleicoes_pt.model import Parsed, ParseError
@@ -204,7 +205,14 @@ def comparison() -> Rows:
     ]
 
 
+def without_the_cne_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Leave the act with its SGMAI files; the CNE table has tests of its own."""
+    kept = tuple(item for item in catalogue.CATALOGUE if item.role != "cne-quadro")
+    monkeypatch.setattr(catalogue, "CATALOGUE", kept)
+
+
 def test_an_act_is_built_and_validated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    without_the_cne_table(monkeypatch)
     item = "sgmai/ar/1976/ar-1976-04-25_sgmai.xls"
     data = raw_data(
         tmp_path,
@@ -253,6 +261,7 @@ def test_an_act_is_built_and_validated(tmp_path: Path, monkeypatch: pytest.Monke
 def test_a_catalogued_file_without_a_parser_is_listed_and_not_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    without_the_cne_table(monkeypatch)
     a1995 = "ar-1995-10-01"
     books = {
         "sgmai/ar/1995/ar-1995-10-01_sgmai.xls": {"AR95": sheet()},

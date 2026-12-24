@@ -16,6 +16,7 @@ from conftest import load_tables
 
 from eleicoes_pt import cne_mapa_al
 from eleicoes_pt.cne_mapa_al import (
+    Correcoes,
     chave_sigla,
     normalizar,
     parse_mapa,
@@ -355,3 +356,370 @@ def test_read_archive_refuses_unexpected_archives(
     monkeypatch.setattr(cne_mapa_al, "MAX_MEMBERS", 2)
     with pytest.raises(ParseError, match="members, more than expected"):
         read_archive(path, ato_id="x", origem="mapa.zip", workdir=work)
+
+
+# ------------------------------------------------- the layout of 2013 and corrections
+
+LAGOS_AM = ("AM", "LAGOS", "")
+
+
+def mapa_2013() -> Tables:
+    """Four tables in the layout of 2013, with one row that cannot be read as printed.
+
+    The row of the assembly has votes under [A], [C] and [D], two coalition
+    siglas and one of a group; the annex names lists under [A], [B] and [C].
+    """
+    siglas = ["SIGLAS COLIGAÇÕES", "SIGLAS GCE"]
+    mapa_i: list[list[object]] = [
+        [],
+        ["I - RESULTADOS DA VOTAÇÃO"],
+        [
+            "ELEIÇÃO",
+            "",
+            "",
+            "",
+            "INSC",
+            "VOT",
+            "BR",
+            "NUL",
+            "PARTIDOS",
+            "",
+            "COLIGAÇÕES",
+            "",
+            "GCE",
+            "",
+            *siglas,
+        ],
+        ["CÓD", "CONC", "FREG", "ÓRG", "", "", "", "", "PS", "PCP-PEV", "[A]", "[B]", "[C]", "[D]"],
+        [80000.0, "FARO"],
+        [
+            80700.0,
+            "LAGOS",
+            "",
+            "CM",
+            1000.0,
+            600.0,
+            10.0,
+            10.0,
+            300.0,
+            80.0,
+            120.0,
+            "",
+            80.0,
+            "",
+            "[X.Y]",
+            "[gce]",
+        ],
+        [
+            80700.0,
+            "LAGOS",
+            "",
+            "AM",
+            1000.0,
+            600.0,
+            10.0,
+            10.0,
+            300.0,
+            80.0,
+            100.0,
+            "",
+            70.0,
+            30.0,
+            "[X.Y],[W/Z]",
+            "[gce]",
+        ],
+        [80703.0, "LAGOS", "LUZ (1)", "AF", 400.0, 200.0, 5.0, 5.0, 100.0, 90.0],
+        [80704.0, "LAGOS", "SÃO JOÃO", "AF", 50.0, "(P)"],
+        [],
+        ["Observações:"],
+        ["1) Erro na atribuição de mandatos."],
+    ]
+    pairs = ["%", "M"] * 6
+    mapa_ii: list[list[object]] = [
+        [],
+        ["II - PERCENTAGENS DE VOTOS EXPRESSOS NAS CANDIDATURAS E MANDATOS ATRIBUÍDOS"],
+        [
+            "ELEIÇÃO",
+            "",
+            "",
+            "",
+            "PARTIDOS",
+            "",
+            "",
+            "",
+            "COLIGAÇÕES",
+            "",
+            "",
+            "",
+            "GCE",
+            "",
+            "",
+            "",
+            "SIGLAS COLIGAÇÕES",
+            "",
+        ],
+        [
+            "CÓD",
+            "CONC",
+            "FREG",
+            "ÓRG",
+            "PS",
+            "",
+            "PCP-PEV",
+            "",
+            "[A]",
+            "",
+            "[B]",
+            "",
+            "[C]",
+            "",
+            "[D]",
+            "",
+            "",
+            "SIGLAS GCE",
+        ],
+        ["", "", "", "", *pairs],
+        [80000.0, "FARO"],
+        [
+            80700.0,
+            "LAGOS",
+            "",
+            "CM",
+            51.72,
+            3.0,
+            13.79,
+            0.0,
+            20.69,
+            1.0,
+            "",
+            "",
+            13.79,
+            1.0,
+            "",
+            "",
+            "[X.Y]",
+            "[gce]",
+        ],
+        [
+            80700.0,
+            "LAGOS",
+            "",
+            "AM",
+            51.72,
+            1.0,
+            13.79,
+            0.0,
+            17.24,
+            1.0,
+            "",
+            "",
+            12.07,
+            1.0,
+            5.17,
+            0.0,
+            "[X.Y],[W/Z]",
+            "[gce]",
+        ],
+        [80703.0, "LAGOS", "LUZ", "AF", 52.63, 3.0, 47.37, 2.0],
+        # The same freguesia under another name, with the same code.
+        [80704.0, "LAGOS", "SÃO PEDRO", "AF"],
+    ]
+
+    def people(label: str, first: int, count: int) -> str:
+        names = [f"PESSOA FICTICIA {number:04d}" for number in range(first, first + count)]
+        return "\n".join([label, *names]) + "\n"
+
+    mapa_iii: list[list[object]] = [
+        ["III - ELEITOS"],
+        ["CÓD", "CONC", "FREG", "ÓRG"],
+        [80700.0, "LAGOS", "", "CM"],
+        [people("PS", 1, 3), people("X.Y", 4, 1), people("gce", 5, 1)],
+        [80700.0, "LAGOS", "", "AM"],
+        [people("PS", 6, 1), people("X.Y", 7, 1)],
+        [people("W/Z", 8, 1)],
+        # A heading printed without its code cell.
+        ["LAGOS", "LUZ", "AF"],
+        [people("PS", 9, 3), people("PCP-PEV", 12, 2)],
+    ]
+    junto = [f"[{letter}] SIGLA - DENOMINAÇÃO" for letter in "ABCD"]
+    anexo: list[list[object]] = [
+        ["CÓD", "CONC", "FREG", "ÓRG", *junto],
+        [80700.0, "Lagos", "", "CM", "[X.Y - LISTA FICTICIA UM]", "", "[gce - Grupo Ficticio]"],
+        [
+            80700.0,
+            "Lagos",
+            "",
+            "AM",
+            "[X.Y - LISTA FICTICIA UM]",
+            "[W/Z - LISTA FICTICIA DOIS]",
+            "[gce - Grupo Ficticio]",
+        ],
+    ]
+    return {"mapa_i": mapa_i, "mapa_ii": mapa_ii, "mapa_iii": mapa_iii, "anexo": anexo}
+
+
+def parse_2013(tables: Tables, **corrections: object) -> Parsed:
+    corrections.setdefault("sem_votos", {LAGOS_AM: "Motivo da correção."})
+    return parse_mapa(
+        tables["mapa_i"],
+        tables["mapa_ii"],
+        tables["mapa_iii"],
+        tables["anexo"],
+        ato_id="al-2013-09-29",
+        origens=("I", "II", "III", "A"),
+        **corrections,  # type: ignore[arg-type]
+    )
+
+
+def test_the_layout_of_2013_is_read() -> None:
+    parsed = parse_2013(mapa_2013())
+    assert [(r.orgao, r.codigo) for r in parsed.resultados] == [
+        ("CM", "080700"),
+        ("AM", "080700"),
+        ("AF", "080703"),
+        ("AF", "080704"),
+    ]
+    # The annex gives sigla and name in one cell.
+    names = {o.sigla: o.denominacao for o in parsed.opcoes if o.orgao == "CM"}
+    assert names == {
+        "PS": None,
+        "PCP-PEV": None,
+        "X.Y": "LISTA FICTICIA UM",
+        "gce": "Grupo Ficticio",
+    }
+    assert lists(parsed, "CM", "080700")["X.Y"] == (120, 1)
+    # Each list is one cell of map III: its label, then its elected.
+    assert elected(parsed, "CM", "080700") == {"PS": 3, "X.Y": 1, "gce": 1}
+    first = [e for e in parsed.eleitos if (e.orgao, e.sigla) == ("CM", "PS")]
+    assert [(e.ordem, e.nome) for e in first] == [
+        (1, "PESSOA FICTICIA 0001"),
+        (2, "PESSOA FICTICIA 0002"),
+        (3, "PESSOA FICTICIA 0003"),
+    ]
+    # A heading without its code is still the heading of a row of map I.
+    assert elected(parsed, "AF", "080703") == {"PS": 3, "PCP-PEV": 2}
+    # The legend numbers its notes "1)"; the rows refer to them as "(1)".
+    luz = next(r for r in parsed.resultados if r.codigo == "080703")
+    assert (luz.nome, luz.mensagem) == ("LUZ", "nota (1)")
+    assert parsed.notas["nota (1)"] == "Erro na atribuição de mandatos."
+
+
+def test_a_row_set_aside_keeps_turnout_and_elected_only() -> None:
+    parsed = parse_2013(mapa_2013())
+    row = next(r for r in parsed.resultados if (r.orgao, r.codigo) == ("AM", "080700"))
+    assert (row.inscritos, row.votantes, row.brancos, row.nulos) == (1000, 600, 10, 10)
+    assert row.mensagem == "nota correção AM 080700"
+    assert parsed.notas["nota correção AM 080700"] == (
+        "Votos por lista não carregados. Motivo da correção."
+    )
+    assert lists(parsed, "AM", "080700") == {}
+    # Its list labels are kept as printed, over two rows of labels.
+    assert elected(parsed, "AM", "080700") == {"PS": 1, "X.Y": 1, "W/Z": 1}
+
+
+def test_a_row_that_cannot_be_read_fails_without_a_correction() -> None:
+    with pytest.raises(ParseError, match=r"I!7: votes in column \[D\], which no sigla explains"):
+        parse_2013(mapa_2013(), sem_votos={})
+
+
+def test_stale_corrections_fail() -> None:
+    with pytest.raises(ParseError, match="reads as printed; its correction is stale"):
+        parse_2013(mapa_2013(), sem_votos={LAGOS_AM: "x", ("CM", "LAGOS", ""): "x"})
+    with pytest.raises(ParseError, match="corrections for rows the map does not have"):
+        parse_2013(mapa_2013(), sem_votos={LAGOS_AM: "x", ("CM", "FARO", ""): "x"})
+
+
+def test_tables_are_paired_by_code_when_a_name_differs() -> None:
+    parsed = parse_2013(mapa_2013())
+    row = next(r for r in parsed.resultados if r.codigo == "080704")
+    assert (row.nome, row.inscritos, row.mensagem) == ("SÃO JOÃO", 50, "nota (P)")
+    assert parsed.notas["nota nome AF 080704"] == (
+        "O mapa II chama «SÃO PEDRO» ao território a que o mapa I chama «SÃO JOÃO»; "
+        "as duas linhas têm o mesmo código."
+    )
+    other_code = mapa_2013()
+    other_code["mapa_ii"][-1][0] = 80705.0
+    with pytest.raises(ParseError, match="is in map I but not in map II"):
+        parse_2013(other_code)
+    extra = mapa_2013()
+    extra["mapa_ii"].append([80706.0, "LAGOS", "OUTRA", "AF"])
+    with pytest.raises(
+        ParseError, match=r"in map II but not in map I: \[\('AF', 'LAGOS', 'OUTRA'\)"
+    ):
+        parse_2013(extra)
+
+
+def test_a_block_under_another_name_needs_a_correction() -> None:
+    renamed = mapa_2013()
+    renamed["mapa_iii"][7] = [80704.0, "LAGOS", "LUZES", "AF"]
+    luzes, luz = ("AF", "LAGOS", "LUZES"), ("AF", "LAGOS", "LUZ")
+    with pytest.raises(ParseError, match=r"block \('AF', 'LAGOS', 'LUZES'\) is repeated or is not"):
+        parse_2013(renamed)
+    parsed = parse_2013(renamed, blocos={luzes: luz}, motivos={luzes: "Motivo do bloco."})
+    assert elected(parsed, "AF", "080703") == {"PS": 3, "PCP-PEV": 2}
+    assert parsed.notas["nota correção eleitos AF 080703"] == (
+        "Os eleitos deste território vêm no mapa III sob outro nome. Motivo do bloco."
+    )
+    # A correction for a block that is not there, or that names a row of map I.
+    with pytest.raises(ParseError, match="corrections for blocks map III does not have"):
+        parse_2013(mapa_2013(), blocos={luzes: luz})
+    with pytest.raises(ParseError, match="is in map I; its correction is stale"):
+        parse_2013(mapa_2013(), blocos={luz: ("AF", "LAGOS", "SAO JOAO")})
+
+
+def test_other_unexpected_layouts_of_2013_fail() -> None:
+    annex = mapa_2013()
+    annex["anexo"][1][4] = "[X.Y LISTA FICTICIA UM]"
+    with pytest.raises(ParseError, match=r"is not '\[SIGLA - DENOMINAÇÃO\]'"):
+        parse_2013(annex)
+    # A line of labels ending in a list called AF is not a heading without code.
+    labels = mapa_2013()
+    labels["mapa_iii"][7] = ["LAGOS", "OUTRA", "AF"]
+    with pytest.raises(ParseError, match="repeated list label"):
+        parse_2013(labels)
+
+
+def test_empty_sheets_and_a_marker_column_are_dropped(
+    tmp_path: Path, xlsx: Callable[..., Path]
+) -> None:
+    def archive(
+        name: str, sheets_of: Callable[[str, list[list[object]]], dict[str, object]]
+    ) -> Path:
+        path = tmp_path / name
+        with zipfile.ZipFile(path, "w") as packed:
+            for role, rows in mapa_2013().items():
+                book = xlsx(tmp_path / f"{name}-{role}.xlsx", sheets_of(role, rows))
+                packed.write(book, f"al/{MEMBERS[role].removeprefix('al/')}")
+        return path
+
+    def read(path: Path) -> Parsed:
+        work = tmp_path / f"work-{path.stem}"
+        work.mkdir()
+        return read_archive(
+            path,
+            ato_id="al-2013-09-29",
+            origem="mapa.zip",
+            workdir=work,
+            correcoes=Correcoes(sem_votos={LAGOS_AM: "Motivo."}),
+        )
+
+    def marked(role: str, rows: list[list[object]]) -> dict[str, object]:
+        # A column before the code, with a number on the rows a rectification changed.
+        shifted = [[1.0 if row[:1] == [80703.0] else "", *row] for row in rows]
+        return {"Sheet1": shifted, "Sheet2": [], "Sheet3": [[""]]}
+
+    parsed = read(archive("marked.zip", marked))
+    assert len(parsed.resultados) == 4
+    assert parsed.resultados[0].fonte_local == "mapa.zip:al/mapa_1_resultados.xlsx!6"
+
+    def texto(role: str, rows: list[list[object]]) -> dict[str, object]:
+        return {"Sheet1": [["nota" if row[:1] == [80703.0] else "", *row] for row in rows]}
+
+    with pytest.raises(ParseError, match="'nota' before the code column"):
+        read(archive("text.zip", texto))
+
+    def duas(role: str, rows: list[list[object]]) -> dict[str, object]:
+        return {"Sheet1": rows, "Sheet2": [["outra tabela"]]}
+
+    with pytest.raises(ParseError, match="has 2 sheets with content, expected one"):
+        read(archive("two.zip", duas))

@@ -35,7 +35,8 @@ file under `$TMPDIR` and read it.
 4. **Raw files stay in `data/raw/`**, outside git, each with an entry in `data/manifest.yaml` (URL,
    date, size, sha256). Processed data is not committed either; it ships as a GitHub Release.
 5. **Manual corrections go in `data/overrides/*.yaml`** with source and reason, never into
-   processed data.
+   processed data. A correction sets a row aside or says which row a block belongs to; it never
+   supplies a value, and one the source no longer needs fails the build.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
 7. **Personal data** (ADR 0006): only name, act, organ, territory, list, position, effective or

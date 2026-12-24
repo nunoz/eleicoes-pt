@@ -38,7 +38,8 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 1 Estrutura | concluída |
 | 2 Piloto | concluída em 2026-12-24: autárquicas de 2017 e 2021 carregadas e validadas ([relatórios](quality/README.md)) |
 | 3a Folhas do SGMAI | em curso. Lote 1 (2026-12-24): as catorze autárquicas de 1976 a 2025. Lote 2 (2026-12-24): Constituinte de 1975, legislativas de 1976 a 2025, presidenciais de 1976 a 2026, europeias de 2004 a 2024, regionais da Madeira de 2007 a 2025 e dos Açores de 2024 — 59 atos carregados ([relatórios](quality/README.md)). Ficam por ler, já descarregados: europeias de 1987 a 1999 (texto de largura fixa, passam para a Fase 3d), emigração das legislativas de 1995 a 2005 e repetição do círculo da Europa em 2022 |
-| 3b a 5 | por fazer |
+| 3b Definitivo da CNE | em curso. Lote 1 (2026-12-24): mapas oficiais das autárquicas de 2013 e 2025, com eleitos, e correções versionadas em `data/overrides/`. Lote 2 (2026-12-24): quadros de resultados por círculo das dezoito legislativas de 1976 a 2025 ([ADR 0010](adr/0010-definitivo-por-circulo.md)). A folha das autárquicas de 2009 não tem mandatos nem o anexo das coligações e fica para o mapa em PDF (Fase 3d) |
+| 3c a 5 | por fazer |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013
@@ -57,7 +58,7 @@ atos, passa para a Fase 4, onde é usada.
 | 1 Estrutura | pacote, `justfile`, `pre-commit`, hooks, skills e agentes, `CLAUDE.md`, ficheiros comunitários, integração contínua mínima, repositório público | `just check` verde; `gitleaks` limpo em todo o histórico; sem caminhos pessoais nem dados em bruto |
 | 2 Piloto | tabela `territorio` (INE 2025 e correspondência de 2013); autárquicas 2021 e 2017: três órgãos em SG, mapa oficial da CNE, eleitos; manifesto; relatório de qualidade | 308 concelhos; 3 092 freguesias; votos por lista + brancos + nulos = votantes; mandatos = método de Hondt ou diferença explicada; chaves únicas; proveniência em todas as linhas; provisório contra definitivo reportado |
 | 3a Folhas do SGMAI | restantes autárquicas 1976–2025, Constituinte, legislativas, presidenciais, europeias, Madeira 2007–2025, Açores 2024 | mesmas invariantes por ato; contagens de controlo de `coverage.md` |
-| 3b Definitivo da CNE | folhas das autárquicas 2009, 2013, 2025; quadros das legislativas 1976–2025; `mandato_circulo` | totais por círculo iguais aos do quadro; mandatos somam ao total do ato |
+| 3b Definitivo da CNE | folhas das autárquicas 2013 e 2025; quadros das legislativas 1976–2025, com mandatos por círculo em `resultado_opcao` | totais por círculo iguais aos do quadro; mandatos somam ao total do ato, ou a diferença fica listada |
 | 3c Pessoas | candidatos do JSON do SGMAI; eleitos dos mapas com texto (autárquicas 2005, regionais 1976–1996, presidentes de câmara 1976–2005); ligação entre atos pelas regras do ADR 0006 | nenhum campo pessoal além dos permitidos; ligações com método e confiança; nenhuma ligação só por nome |
 | 3d Digitalizações e referendos | referendos de 1998 e 2007; regionais 2000–2020; eleitos dos mapas antigos por OCR, onde a qualidade o permita | cada célula da matriz fica carregada ou documentada como lacuna |
 | 4 Site | pesquisa por território, partido e candidato; histórico e comparação; mapas; fontes discriminadas; páginas de cobertura e qualidade; descargas | construção sem erros; WCAG AA sem violações automáticas; ligações internas válidas; fontes visíveis em cada tabela |

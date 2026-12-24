@@ -1,0 +1,58 @@
+# Correções manuais às fontes das autárquicas de 12 de outubro de 2025.
+#
+# Uma correção não fornece valores: indica linhas de uma fonte que não podem ser
+# lidas como estão impressas, com o motivo e a evidência. Os votos por lista
+# dessas linhas não são carregados; a afluência e os eleitos mantêm-se.
+linhas_sem_votos:
+  - fonte: cne/al/2025/mapa_oficial.zip
+    orgao: AM
+    concelho: PENALVA DO CASTELO
+    freguesia: ""
+    motivo: >-
+      No mapa I retificado os votos desta linha estão em colunas que não
+      correspondem às listas do concelho (VP, [A] e [F], sem sigla que as explique).
+    evidencia: >-
+      O mapa II do mesmo arquivo atribui as percentagens e os mandatos desta
+      linha a CH, PPD/PSD, PS e PCP-PEV, e o anexo não tem coligações nem grupos
+      neste concelho.
+  - fonte: cne/al/2025/mapa_oficial.zip
+    orgao: CM
+    concelho: SERNANCELHE
+    freguesia: ""
+    motivo: >-
+      No mapa I retificado os votos desta linha estão em colunas que não
+      correspondem às listas do concelho (VP, [A] e [F], sem sigla que as explique).
+    evidencia: >-
+      O mapa II do mesmo arquivo atribui as percentagens e os mandatos desta
+      linha a CH, PPD/PSD, PS e PCP-PEV, e o anexo não tem coligações nem grupos
+      neste concelho.
+  - fonte: cne/al/2025/mapa_oficial.zip
+    orgao: AM
+    concelho: VOUZELA
+    freguesia: ""
+    motivo: >-
+      Nos mapas I e II retificados os valores desta linha estão em colunas que não
+      correspondem às listas do concelho (VP, [A] e [F], sem sigla que as explique).
+    evidencia: >-
+      A linha da câmara do mesmo concelho tem as mesmas quatro listas em CH,
+      PPD/PSD, PS e PCP-PEV, e o anexo não tem coligações nem grupos neste concelho.
+  - fonte: cne/al/2025/mapa_oficial.zip
+    orgao: CM
+    concelho: PORTO MONIZ
+    freguesia: ""
+    motivo: >-
+      No mapa I retificado os votos desta linha estão em colunas que não
+      correspondem às suas listas (L, [A], [F] e [G], com uma só sigla de coligação).
+    evidencia: >-
+      O mapa II do mesmo arquivo atribui as percentagens e os mandatos desta
+      linha a CH, JPP, PS, PCP-PEV e a uma coligação.
+  - fonte: cne/al/2025/mapa_oficial.zip
+    orgao: AM
+    concelho: SANTA CRUZ
+    freguesia: ""
+    motivo: >-
+      Nos mapas I e II retificados os valores desta linha estão em colunas que não
+      correspondem às suas listas ([A], [B], [F] e [G], com uma só sigla de coligação).
+    evidencia: >-
+      A linha da câmara do mesmo concelho tem uma só coligação, e o anexo dá a
+      este órgão uma só denominação.

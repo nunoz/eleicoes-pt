@@ -124,8 +124,8 @@ Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10
 | Conteúdo | Atos | Formato | Estado |
 |---|---|---|---|
 | Mapa oficial (cópia do Diário da República) | todos os atos desde 1975, exceto autárquicas 1976–1985 | PDF; os antigos são digitalizações (1975 com OCR fraco, 1985 e 1987 só imagem, autárquicas 1989–1997 só imagem) | V em amostras |
-| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | V 2025, 2017 e 2021 (os dois últimos carregados); L restantes |
-| Quadro de resultados por círculo | legislativas 1976–2025 | ZIP com ODS e XLSX | V 1976, 1985, 2025; L restantes |
+| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | 2013, 2017, 2021 e 2025 carregados; 2009 só tem o mapa I, sem anexo (V): não carregado |
+| Quadro de resultados por círculo | legislativas 1976–2025 (18 atos) | ZIP com ODS e XLSX ou XLS | **carregados** os 18 |
 | Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V 1976, 2005; L restantes |
 | Regionais 1976–1996 consolidado | `res_alr.pdf` | PDF com texto: totais por círculo e eleitos | V |
 | Listas de candidaturas (sorteio) | autárquicas 2013, 2017, 2025 | folha de cálculo ao nível da lista, sem nomes de pessoas | V 2017, 2025 |
@@ -148,6 +148,41 @@ percentagens e mandatos, eleitos, anexo de coligações e grupos de cidadãos):
   que é guardada (`fonte_nota`). «(P)» marca plenário de cidadãos eleitores.
 - Os nomes das uniões de freguesias vêm por extenso; o SGMAI abrevia-os e omite «União das
   freguesias de».
+
+O que os mapas de 2013 e 2025 trouxeram de diferente:
+
+- **2013**: cada livro tem duas folhas vazias além da tabela e uma coluna antes do código, vazia
+  exceto por um número nas linhas que uma retificação alterou (não é guardada). O anexo junta sigla
+  e denominação numa célula («[SIGLA - DENOMINAÇÃO]»). No mapa III cada lista é uma célula com a
+  sigla e os eleitos em linhas separadas. A legenda numera as notas «1)» e as linhas referem-nas
+  como «(1)». Um cabeçalho de bloco do mapa III não tem código.
+- **2025**: os rótulos das colunas da afluência passam a estar por extenso e os códigos vêm como
+  texto, exceto nas linhas retificadas. Cinco dessas linhas têm os votos em colunas que não são as
+  das suas listas.
+- **Linhas que não se leem como estão impressas** (duas em 2013, cinco em 2025) e um bloco de
+  eleitos com o nome e o código de outra freguesia (2013) estão em `data/overrides/`, com o motivo;
+  os votos por lista dessas linhas não são carregados (adenda ao ADR 0007).
+- **Um território com dois nomes** (São João do Peso em 2013, «São Pedro do Peso» no mapa II): as
+  tabelas ligam-se pelo código quando órgão, concelho e código coincidem e não há outra linha por
+  ligar.
+
+O que a leitura dos quadros das legislativas mostrou ([ADR 0010](adr/0010-definitivo-por-circulo.md)):
+
+- **Dois formatos**: até 2015, uma linha por círculo e três colunas por lista; desde 2019, uma
+  coluna por círculo e três linhas por lista. Os endereços não seguem um padrão único (2015, 2019 e
+  2022 estão na raiz de `dl/`).
+- **A data do ato** vem no título até 2011; em 2019 o título só tem o ano; em 2015, 2022, 2024 e
+  2025 só há a data em que a CNE assinou o quadro. O leitor confere a que existir.
+- **Colunas sobrantes** dentro de algumas listas (1987, 1991, 1999, 2005), vazias; uma coluna com
+  valores onde não devia haver faz falhar a leitura.
+- **1976**: os Açores e a Madeira são quatro círculos (Angra do Heroísmo, Horta, Ponta Delgada,
+  Funchal) e os brancos e nulos vêm juntos.
+- **Os quadros não fecham sempre**: votos que não somam aos votantes (1979, 1983, 1985, 1995, 1999,
+  2002, 2005, 2011), totais diferentes da soma dos círculos (1976, 1979, 1983, 1985, 1995) e um
+  mandato a mais no círculo de Fora da Europa em 1983. Tudo listado nos relatórios de qualidade.
+- **Folha da CNE das autárquicas de 2009** (`resultados_al2009.xls`): tem só o mapa I — sem
+  mandatos, sem eleitos e sem o anexo que diz que coligações e grupos são `[A]` a `[D]`. Não foi
+  carregada: os votos dessas colunas não teriam lista.
 
 ### Diário da República
 

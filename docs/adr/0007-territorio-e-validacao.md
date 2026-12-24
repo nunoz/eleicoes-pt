@@ -95,3 +95,21 @@ Com a Constituinte e as legislativas, as regras passam a depender do órgão:
   estão carregados.
 - Uma fonte que não diga que apuramento publica fica com o da regra do ADR 0004 (as folhas do SGMAI
   são provisórias) e uma nota em `fonte_nota` a dizê-lo.
+
+## Adenda (2026-12-24): correções manuais
+
+Os mapas oficiais de 2013 e 2025 têm linhas que não se conseguem ler como estão impressas (votos em
+colunas que nenhuma sigla explica) e um bloco de eleitos com o nome e o código de outra freguesia.
+O leitor continua a falhar nesses casos; o que muda é que uma correção versionada pode dizer-lhe o
+que fazer. Fica fixado o que uma correção pode ser:
+
+- **Vive em `data/overrides/<ato>.yaml`**, com a fonte, o motivo e a evidência; o motivo é
+  publicado com a linha, em `fonte_nota`, e o relatório de qualidade mostra-o.
+- **Nunca fornece um valor.** Há dois tipos: `linhas_sem_votos` (os votos por lista de uma linha
+  não são carregados; a afluência e os eleitos mantêm-se) e `blocos_de_eleitos` (um bloco de nomes
+  pertence a uma linha que a fonte identifica de outra forma). Transcrever valores de outra fonte
+  oficial seria uma fonte nova, com o seu próprio `fonte_id`, e não uma correção.
+- **É verificada contra a fonte em cada construção.** Uma correção para uma linha que não existe,
+  que já se lê sem ela, ou para um ficheiro que o ato não usa faz falhar a construção.
+- Tabelas do mesmo mapa que dão nomes diferentes ao mesmo território são ligadas pelo código só
+  quando o órgão, o concelho e o código coincidem e não sobra outra linha por ligar; fica uma nota.

@@ -27,9 +27,9 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from eleicoes_pt import catalogue, manifest, sgmai_ar, sgmai_largo
+from eleicoes_pt import catalogue, cne_quadro_ar, manifest, overrides, sgmai_ar, sgmai_largo
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
-from eleicoes_pt.cne_mapa_al import chave_sigla, normalizar, read_archive
+from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Parsed, Resultado
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
@@ -57,6 +57,7 @@ TITULOS = {
     "sgmai-am": "Resultados do escrutínio provisório — Assembleia Municipal",
     "sgmai-af": "Resultados do escrutínio provisório — Assembleia de Freguesia",
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
+    "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
     "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
     "ine-2025": "Código da Divisão Administrativa — revisão de 2025",
 }
@@ -216,7 +217,47 @@ def _verified(
     return entry
 
 
-def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
+def _correcoes_do_mapa(item: catalogue.SourceFile, correcoes: overrides.Correcoes) -> Correcoes:
+    """Return the corrections of one official map, keyed as its reader keys rows."""
+    rows = [row for row in correcoes.linhas_sem_votos if row.fonte == item.path]
+    blocks = [block for block in correcoes.blocos_de_eleitos if block.fonte == item.path]
+    printed = [
+        (block.orgao, normalizar(block.concelho), normalizar(block.freguesia_no_mapa_iii))
+        for block in blocks
+    ]
+    return Correcoes(
+        sem_votos={
+            (row.orgao, normalizar(row.concelho), normalizar(row.freguesia)): row.nota()
+            for row in rows
+        },
+        blocos={
+            key: (block.orgao, normalizar(block.concelho), normalizar(block.freguesia))
+            for key, block in zip(printed, blocks, strict=True)
+        },
+        motivos={key: block.nota() for key, block in zip(printed, blocks, strict=True)},
+    )
+
+
+def _correcoes_do_ato(
+    ato_id: str, data: Path, items: Sequence[catalogue.SourceFile]
+) -> overrides.Correcoes:
+    """Load the corrections of an act; each must name a file the act uses."""
+    try:
+        correcoes = overrides.load(data / "overrides", ato_id)
+    except overrides.OverrideError as error:
+        raise BuildError(str(error)) from error
+    unknown = sorted(correcoes.fontes - {item.path for item in items})
+    if unknown:
+        raise BuildError(f"{ato_id}: corrections for files the act does not use: {unknown}")
+    return correcoes
+
+
+def _ler(
+    item: catalogue.SourceFile,
+    ato: Ato,
+    path: Path,
+    correcoes: overrides.Correcoes | None = None,
+) -> Parsed:
     if item.role == "sgmai" and ato.leitor == "sgmai-ar":
         return sgmai_ar.read_workbook(
             path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
@@ -235,7 +276,23 @@ def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
         )
     if item.role == "cne-mapa":
         with tempfile.TemporaryDirectory() as workdir:
-            return read_archive(path, ato_id=ato.ato_id, origem=item.path, workdir=Path(workdir))
+            return read_archive(
+                path,
+                ato_id=ato.ato_id,
+                origem=item.path,
+                workdir=Path(workdir),
+                correcoes=_correcoes_do_mapa(item, correcoes or overrides.Correcoes()),
+            )
+    if item.role == "cne-quadro":
+        with tempfile.TemporaryDirectory() as workdir:
+            return cne_quadro_ar.read_archive(
+                path,
+                ato_id=ato.ato_id,
+                data_ato=ato.data,
+                orgao=ato.orgaos[0],
+                origem=item.path,
+                workdir=Path(workdir),
+            )
     raise BuildError(f"{item.path}: no parser for the role {item.role!r}")
 
 
@@ -353,6 +410,28 @@ def _agregado(row: Resultado, ref: Referencia) -> Alias:
     return ref.agregado(row.nivel, row.nome, row.fonte_local)
 
 
+def _resolver_quadro(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the rows of a CNE table by constituency: by name, never by its numbers.
+
+    An emigration constituency is the one an earlier source of the act defined
+    under the same name, or else a territory this source defines.
+    """
+    rows = fonte.parsed.resultados
+    aliases = {_chave(row): _agregado(row, ref) for row in rows if row.nivel in AGREGADOS}
+    districts = [row for row in rows if row.nivel == "distrito"]
+    aliases.update(_grupo(districts, [None] * len(districts), "distrito", ref, sistema="CNE"))
+    for row in rows:
+        if row.nivel != "continente":
+            continue
+        alias = ref.ja_definido("continente", row.nome, row.fonte_local)
+        if alias is None:
+            abroad = ref.agregado("estrangeiro", "", row.fonte_local).territorio_id
+            pedido = Pedido(row.codigo, row.nome, abroad, row.fonte_local)
+            alias = ref.da_fonte(pedido, "continente", sistema="CNE")
+        aliases[_chave(row)] = alias
+    return aliases
+
+
 def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie the rows of an SGMAI workbook, level by level, following its own codes.
 
@@ -397,6 +476,8 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     try:
         if fonte.item.role == "cne-mapa":
             aliases = _resolver_cne(fonte, ref)
+        elif fonte.item.role == "cne-quadro":
+            aliases = _resolver_quadro(fonte, ref)
         else:
             aliases = _resolver_sgmai(fonte, ref)
     except TerritorioError as error:
@@ -629,9 +710,12 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
     )
     tables["fonte"].append(_linha_fonte(ref_id, ref_item, ref_entry, {}, _titulo(ref_item, ato)))
 
-    items = catalogue.files_for(ato_id)
+    # The table by constituency comes last: it reuses the territories abroad that
+    # the other sources of the act define.
+    items = sorted(catalogue.files_for(ato_id), key=lambda item: item.role == "cne-quadro")
     if not items:
         raise BuildError(f"{ato_id}: no source files in the catalogue")
+    correcoes = _correcoes_do_ato(ato_id, data, items)
     for item in items:
         entry = _verified(item, data, entries)
         if item.role in POR_LER:
@@ -640,7 +724,10 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
             )
             continue
         fonte = Fonte(
-            f"{ato_id}/{item.role}", item, entry, _ler(item, ato, data / "raw" / item.path)
+            f"{ato_id}/{item.role}",
+            item,
+            entry,
+            _ler(item, ato, data / "raw" / item.path, correcoes),
         )
         tables["fonte"].append(
             _linha_fonte(fonte.fonte_id, item, entry, fonte.notas, _titulo(item, ato))

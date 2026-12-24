@@ -16,6 +16,7 @@ from eleicoes_pt.territorio import (
     ACORES,
     MADEIRA,
     PAIS,
+    Alias,
     Pedido,
     Referencia,
     TerritorioError,
@@ -388,3 +389,16 @@ def test_read_ine_reads_the_single_sheet(tmp_path: Path, xlsx: Callable[..., Pat
     two = xlsx(tmp_path / "two.xlsx", {"a": rows(), "b": rows()})
     with pytest.raises(ParseError, match="expected one sheet"):
         read_ine(two, DIA, "ine/codigos.xlsx")
+
+
+def test_a_territory_another_source_defined_is_found_by_its_name(ref: Referencia) -> None:
+    abroad = ref.agregado("estrangeiro", "", "f!1").territorio_id
+    europa = ref.da_fonte(Pedido("810000", "Europa", abroad, "f!2"), "continente", sistema="SGMAI")
+    assert ref.ja_definido("continente", "EUROPA", "g!1") == Alias(
+        europa.territorio_id, "nome", True
+    )
+    assert ref.ja_definido("continente", "Fora da Europa", "g!2") is None
+    assert ref.ja_definido("pais-estrangeiro", "Europa", "g!3") is None
+    ref.da_fonte(Pedido("21", "Europa", abroad, "h!1"), "continente", sistema="CNE")
+    with pytest.raises(TerritorioError, match="'Europa' names 2 continentes of the act"):
+        ref.ja_definido("continente", "Europa", "g!4")
