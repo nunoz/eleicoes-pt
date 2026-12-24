@@ -1,0 +1,56 @@
+# Raw source files and pipeline outputs never enter the repository
+# (docs/adr/0005-armazenamento-e-distribuicao.md). Only the manifest, the
+# hand-written overrides and the data README are tracked.
+/data/*
+!/data/README.md
+!/data/manifest.yaml
+!/data/overrides/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+*.parquet
+
+# Personal-data suppression list: sensitive, kept outside version control.
+/data/overrides/supressao*.yaml
+supressao*.yaml
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/dist/
+/build/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.json
+
+# Tool caches
+.uv-cache/
+
+# Site (Astro)
+node_modules/
+/site/dist/
+/site/.astro/
+/site/public/data/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Claude Code: local settings and worktrees stay on the machine
+.claude/settings.local.json
+.claude/worktrees/
+
+# Editors and operating system
+.DS_Store
+.idea/
+.vscode/
+*.swp

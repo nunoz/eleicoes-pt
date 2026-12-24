@@ -1,0 +1,85 @@
+# eleicoes-pt
+
+Conjunto de dados aberto com os resultados de todos os atos eleitorais em Portugal desde 25 de abril
+de 1974: Assembleia Constituinte, legislativas, presidenciais, autárquicas (câmara municipal,
+assembleia municipal e assembleia de freguesia), europeias, regionais dos Açores e da Madeira e
+referendos nacionais. Para cada ato: resultados por território ao maior detalhe disponível, listas,
+candidatos e eleitos, sempre com a indicação da fonte.
+
+> **Estado:** em construção. Ainda não há dados publicados. A cobertura prevista e as lacunas
+> conhecidas estão em [docs/coverage.md](docs/coverage.md).
+
+## Princípios
+
+- **Fontes oficiais primeiro.** Secretaria-Geral do Ministério da Administração Interna, Comissão
+  Nacional de Eleições, Diário da República, Instituto Nacional de Estatística e Direção-Geral do
+  Território. Uma fonte não oficial só entra onde não exista alternativa, e fica assinalada.
+- **Nada é inventado.** O que as fontes não publicam fica documentado como lacuna.
+- **Proveniência em cada linha.** Cada valor indica a fonte, o ficheiro e o local de onde veio, e se
+  é apuramento provisório ou resultado definitivo.
+- **Dados pessoais com contenção.** Publicam-se apenas os nomes e campos que as fontes oficiais
+  publicam. Ver [docs/privacy.md](docs/privacy.md).
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [docs/coverage.md](docs/coverage.md) | Matriz de cobertura por ato e lacunas |
+| [docs/sources.md](docs/sources.md) | Inventário das fontes |
+| [docs/roadmap.md](docs/roadmap.md) | Fases e critérios de aceitação |
+| [docs/adr/](docs/adr/README.md) | Decisões de arquitetura, licenças e dados pessoais |
+| [docs/privacy.md](docs/privacy.md) | Tratamento de dados pessoais e exercício de direitos |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir e como reportar um erro nos dados |
+
+## Desenvolvimento
+
+Requisitos: [uv](https://docs.astral.sh/uv/) e [gitleaks](https://github.com/gitleaks/gitleaks).
+
+```bash
+uv sync
+```
+
+```bash
+uv run just check
+```
+
+`just check` corre a análise estática, a verificação de tipos, os testes, a procura de segredos e a
+verificação de licenças. É a mesma verificação que a integração contínua executa.
+
+Os ficheiros em bruto das fontes não fazem parte do repositório. O ficheiro `data/manifest.yaml`
+regista de onde veio cada um, quando foi consultado e a respetiva soma de verificação.
+
+## Licenças
+
+- **Código:** [MIT](LICENSE).
+- **Dados compilados e acrescentos do projeto:** CC BY 4.0, com atribuição por fonte e sem conceder
+  quaisquer direitos sobre dados pessoais. Ver
+  [docs/adr/0003-licencas.md](docs/adr/0003-licencas.md).
+- **Limites administrativos:** derivados da Carta Administrativa Oficial de Portugal, Direção-Geral
+  do Território, CC BY 4.0.
+
+## Como citar
+
+Ver [CITATION.cff](CITATION.cff).
+
+---
+
+## English
+
+**eleicoes-pt** is an open dataset of every Portuguese election since 25 April 1974: the 1975
+Constituent Assembly, parliamentary, presidential, local (municipal council, municipal assembly and
+parish assembly), European and regional (Azores and Madeira) elections, and national referendums.
+For each one it aims to provide results at the finest territorial level available, lists, candidates
+and elected people, always with the source stated.
+
+**Status:** work in progress; no data has been published yet. Planned coverage and known gaps are in
+[docs/coverage.md](docs/coverage.md).
+
+- Official sources come first; nothing is invented; every row carries its provenance.
+- Documentation and the website are written in European Portuguese. Code, comments and commit
+  messages are in British English, and domain terms (`concelho`, `freguesia`, `lista`) keep their
+  Portuguese names.
+- Code is released under the [MIT licence](LICENSE). The compiled data will be released under
+  CC BY 4.0, with per-source attribution and no grant of rights over personal data.
+
+To work on the code you need `uv` and `gitleaks`; run `uv sync` and then `uv run just check`.
