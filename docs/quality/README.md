@@ -17,10 +17,10 @@ atualizar corre-se `just validate <ato>`.
 | Eleições autárquicas de 16 de dezembro de 2001 | aprovado | 0 | 40 | [al-2001-12-16](al-2001-12-16.md) |
 | Eleições autárquicas de 9 de outubro de 2005 | aprovado | 0 | 35 | [al-2005-10-09](al-2005-10-09.md) |
 | Eleições autárquicas de 11 de outubro de 2009 | aprovado | 0 | 31 | [al-2009-10-11](al-2009-10-11.md) |
-| Eleições autárquicas de 29 de setembro de 2013 | aprovado | 0 | 0 | [al-2013-09-29](al-2013-09-29.md) |
+| Eleições autárquicas de 29 de setembro de 2013 | aprovado | 0 | 51 | [al-2013-09-29](al-2013-09-29.md) |
 | Eleições autárquicas de 1 de outubro de 2017 | aprovado | 0 | 42 | [al-2017-10-01](al-2017-10-01.md) |
 | Eleições autárquicas de 26 de setembro de 2021 | aprovado | 0 | 284 | [al-2021-09-26](al-2021-09-26.md) |
-| Eleições autárquicas de 12 de outubro de 2025 | aprovado | 0 | 0 | [al-2025-10-12](al-2025-10-12.md) |
+| Eleições autárquicas de 12 de outubro de 2025 | aprovado | 0 | 134 | [al-2025-10-12](al-2025-10-12.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 4 de fevereiro de 2024 | aprovado | 0 | 0 | [alraa-2024-02-04](alraa-2024-02-04.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 6 de maio de 2007 | aprovado | 0 | 0 | [alram-2007-05-06](alram-2007-05-06.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 9 de outubro de 2011 | aprovado | 0 | 0 | [alram-2011-10-09](alram-2011-10-09.md) |

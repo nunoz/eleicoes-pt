@@ -124,7 +124,7 @@ Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10
 | Conteúdo | Atos | Formato | Estado |
 |---|---|---|---|
 | Mapa oficial (cópia do Diário da República) | todos os atos desde 1975, exceto autárquicas 1976–1985 | PDF; os antigos são digitalizações (1975 com OCR fraco, 1985 e 1987 só imagem, autárquicas 1989–1997 só imagem) | V em amostras |
-| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | V 2025, 2017 e 2021 (os dois últimos carregados); L restantes |
+| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | 2013, 2017, 2021 e 2025 carregados; 2009 por carregar (L) |
 | Quadro de resultados por círculo | legislativas 1976–2025 | ZIP com ODS e XLSX | V 1976, 1985, 2025; L restantes |
 | Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V 1976, 2005; L restantes |
 | Regionais 1976–1996 consolidado | `res_alr.pdf` | PDF com texto: totais por círculo e eleitos | V |
@@ -148,6 +148,23 @@ percentagens e mandatos, eleitos, anexo de coligações e grupos de cidadãos):
   que é guardada (`fonte_nota`). «(P)» marca plenário de cidadãos eleitores.
 - Os nomes das uniões de freguesias vêm por extenso; o SGMAI abrevia-os e omite «União das
   freguesias de».
+
+O que os mapas de 2013 e 2025 trouxeram de diferente:
+
+- **2013**: cada livro tem duas folhas vazias além da tabela e uma coluna antes do código, vazia
+  exceto por um número nas linhas que uma retificação alterou (não é guardada). O anexo junta sigla
+  e denominação numa célula («[SIGLA - DENOMINAÇÃO]»). No mapa III cada lista é uma célula com a
+  sigla e os eleitos em linhas separadas. A legenda numera as notas «1)» e as linhas referem-nas
+  como «(1)». Um cabeçalho de bloco do mapa III não tem código.
+- **2025**: os rótulos das colunas da afluência passam a estar por extenso e os códigos vêm como
+  texto, exceto nas linhas retificadas. Cinco dessas linhas têm os votos em colunas que não são as
+  das suas listas.
+- **Linhas que não se leem como estão impressas** (duas em 2013, cinco em 2025) e um bloco de
+  eleitos com o nome e o código de outra freguesia (2013) estão em `data/overrides/`, com o motivo;
+  os votos por lista dessas linhas não são carregados (adenda ao ADR 0007).
+- **Um território com dois nomes** (São João do Peso em 2013, «São Pedro do Peso» no mapa II): as
+  tabelas ligam-se pelo código quando órgão, concelho e código coincidem e não há outra linha por
+  ligar.
 
 ### Diário da República
 

@@ -1,18 +1,18 @@
 # Cobertura
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
-Estado em **2026-12-24** (Fase 3a): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
+Estado em **2026-12-24** (Fase 3b em curso): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
 a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **treze voltas das
 presidenciais de 1976 a 2026**, as **europeias de 2004 a 2024** e as **regionais da Madeira de 2007 a
 2025 e dos Açores de 2024** — 59 atos, todos só com o apuramento provisório do SGMAI, exceto as
-autárquicas de 2017 e 2021. Os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
+autárquicas de 2013, 2017, 2021 e 2025, que têm também o mapa oficial da CNE. Os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
 
 ## Estado de carga
 
 Carregadas e validadas as **catorze eleições autárquicas, de 1976 a 2025**, nos três órgãos (CM, AM,
 AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, concelhos e freguesias. Em
-2017 e 2021 está também o mapa oficial da CNE, com os eleitos.
+2013, 2017, 2021 e 2025 está também o mapa oficial da CNE, com os eleitos.
 
 | Ato | Concelhos | Freguesias | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
@@ -26,10 +26,10 @@ AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, conce
 | Autárquicas 2001-12-16 | 308 | 4 252 | carregado | por carregar (Fase 3b) | por carregar | 15 | [al-2001-12-16](quality/al-2001-12-16.md) |
 | Autárquicas 2005-10-09 | 308 | 4 260 | carregado | por carregar (Fase 3b) | por carregar | 3 | [al-2005-10-09](quality/al-2005-10-09.md) |
 | Autárquicas 2009-10-11 | 308 | 4 260 | carregado | por carregar (Fase 3b) | por carregar | 0 | [al-2009-10-11](quality/al-2009-10-11.md) |
-| Autárquicas 2013-09-29 | 308 | 3 092 | carregado | por carregar (Fase 3b) | por carregar | 0 | [al-2013-09-29](quality/al-2013-09-29.md) |
+| Autárquicas 2013-09-29 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 726 nomes (CNE) | 51 | [al-2013-09-29](quality/al-2013-09-29.md) |
 | Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
-| Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 280 | [al-2021-09-26](quality/al-2021-09-26.md) |
-| Autárquicas 2025-10-12 | 308 | 3 259 | carregado | por carregar (Fase 3b) | por carregar | 0 | [al-2025-10-12](quality/al-2025-10-12.md) |
+| Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 284 | [al-2021-09-26](quality/al-2021-09-26.md) |
+| Autárquicas 2025-10-12 | 308 | 3 259 | carregado | 308 CM, 308 AM, 3 259 AF | 36 353 nomes (CNE) | 134 | [al-2025-10-12](quality/al-2025-10-12.md) |
 
 Carregadas também a **Assembleia Constituinte de 1975 e as nove eleições legislativas de 1976 a
 1999**, das folhas do SGMAI com uma linha por território: país, as duas regiões, 18 distritos,
@@ -204,10 +204,10 @@ ficheiros, **todos abertos e carregados**).
 | 2001-12-16 | mapa em PDF, texto provável (N) | presidentes de câmara (L) | sem fonte | fácil em SG; analisador para o mapa |
 | 2005-10-09 | mapa em PDF com texto, 732 páginas (V) | **todos os órgãos**, no mapa (V) | sem fonte | fácil em SG; analisador para nomes |
 | 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | PDF de eleitos (L, conteúdo N) | cabeças de lista à câmara em MAI JSON (V) | fácil; nomes com analisador |
-| 2013-09-29 | ZIP com folhas de cálculo (L); PDF de 553 páginas (V) | três órgãos (V no PDF; L na folha) | cabeças de lista à câmara em MAI JSON (V) | fácil |
+| 2013-09-29 | ZIP com folhas de cálculo (V) — **carregado**; PDF de 553 páginas (V) | três órgãos (V) — **carregado** | cabeças de lista à câmara em MAI JSON (V) | fácil |
 | 2017-10-01 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON (V para a câmara; AM e AF por confirmar) | fácil |
 | 2021-09-26 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON (V numa amostra da câmara; alcance por confirmar) | fácil |
-| 2025-10-12 | ZIP com folhas de cálculo (V) | três órgãos (V) | MAI JSON (V; alcance por órgão por confirmar) | fácil |
+| 2025-10-12 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON (V; alcance por órgão por confirmar) | fácil |
 
 Notas:
 
@@ -288,11 +288,19 @@ mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 
 | Freguesias com votos contados noutra (1975, 1976) | 39 freguesias em 1975 e 25 em 1976 têm a nota «resultados acumulados numa outra» e nenhum valor; a folha não diz em qual |
 | Freguesias de Vizela nas legislativas de 1995 | O SGMAI usa nomes que nenhuma lista do INE tem («Caldas de Vizela (S. João)»); ficam definidas pela fonte |
 | Mandatos atribuídos sem votos em listas | Em assembleias de freguesia sem listas, as folhas das autárquicas imprimem o total de mandatos e nenhum por lista (19 freguesias em 1976, 11 em 2009, 1 em 2021); a diferença propaga-se aos totais e fica listada |
-| Total de mandatos de cada órgão no mapa da CNE (2017, 2021) | Não é publicado; ficam os mandatos por lista e o campo `mandatos` da linha definitiva fica vazio |
+| Total de mandatos de cada órgão no mapa da CNE (2013 a 2025) | Não é publicado; ficam os mandatos por lista e o campo `mandatos` da linha definitiva fica vazio |
 | Assembleia de freguesia do Corvo | Não existe: o concelho não tem órgãos de freguesia; fica a linha do SGMAI com essa mensagem |
 | Freguesias com plenário de cidadãos eleitores | Sem votação: só inscritos. O mapa de 2021 nomeia os eleitos em plenário (22 freguesias); o de 2017 não |
 | Eleitos em contradição com os mandatos do próprio mapa da CNE | 41 listas em 2017 e 272 em 2021, quase sempre por a sigla diferir entre tabelas do mapa; listadas nos relatórios de qualidade, sem correção |
-| Candidatos não eleitos, 2017 e 2021 | Por carregar (Fase 3c); o mapa da CNE só nomeia eleitos |
+| Candidatos não eleitos, 2013 a 2025 | Por carregar (Fase 3c); o mapa da CNE só nomeia eleitos |
+| Linhas do mapa da CNE que não se leem como estão impressas | Sete: assembleia municipal de Lagos e freguesia de Lagos (São Sebastião e Santa Maria) em 2013; assembleias municipais de Penalva do Castelo, Vouzela e Santa Cruz e câmaras de Sernancelhe e Porto Moniz em 2025. Têm votos em colunas que não correspondem às listas. **Os votos por lista definitivos dessas linhas não estão carregados**; ficam a afluência, os eleitos e o apuramento provisório. Cada caso está em `data/overrides/`, com o motivo, e no relatório de qualidade. O mapa em PDF do Diário da República pode vir a resolvê-los |
+| Eleitos de Vila e Roussas (Melgaço), 2013 | O mapa III dá-lhes outro nome e o código de outra freguesia; ligados por uma correção em `data/overrides/` |
+| São João do Peso (Vila de Rei), 2013 | O mapa II chama-lhe «São Pedro do Peso»; as duas tabelas são ligadas pelo código, com nota |
+| Eleitos em contradição com os mandatos, 2013 e 2025 | 48 listas em 2013 (quase sempre a sigla escrita de outra forma no mapa III) e 129 em 2025 (o mapa III nomeia menos eleitos do que os mandatos do mapa II em várias freguesias); listadas, sem correção |
+| Mandatos diferentes do método de Hondt sem nota | Uma linha em 2013 (assembleia municipal de Castelo Branco) e cinco em 2025 (freguesias de Seia, em que o mapa II dá zero mandatos a uma lista que tem eleitos no mapa III); listadas, sem correção |
+| Mais votantes do que inscritos no mapa de 2013 | Covelas (030906): 420 inscritos e 422 votantes; publicado como está |
+| Assembleia de freguesia do Corvo no mapa de 2025 | O mapa de 2025 tem uma linha para o Corvo, que não tem órgãos de freguesia; os mapas anteriores não a têm |
+| Autárquicas de 2009: mapa oficial | A CNE publica uma folha de cálculo (`resultados_al2009.xls`); por carregar |
 | Reprodução por terceiros | Os ficheiros em bruto não são publicados (ADR 0005); o manifesto regista a origem |
 
 ## Contagens de controlo
