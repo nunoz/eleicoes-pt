@@ -20,7 +20,7 @@ from __future__ import annotations
 import os
 import tempfile
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,7 +32,16 @@ from eleicoes_pt.atos import ATOS, Ato
 from eleicoes_pt.cne_mapa_al import chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Parsed, Resultado
 from eleicoes_pt.sgmai_al import read_workbook
-from eleicoes_pt.territorio import Alias, Referencia, Territorio, chave_nome, read_ine
+from eleicoes_pt.territorio import (
+    Alias,
+    Pedido,
+    Referencia,
+    Territorio,
+    TerritorioError,
+    read_listas,
+    read_revisao,
+    territorios_de,
+)
 
 Linha = dict[str, object]
 
@@ -46,6 +55,7 @@ TITULOS = {
     "sgmai-af": "Resultados do escrutínio provisório — Assembleia de Freguesia",
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
     "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
+    "ine-2025": "Código da Divisão Administrativa — revisão de 2025",
 }
 
 _INT = pa.int64()
@@ -197,50 +207,118 @@ def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
     raise BuildError(f"{item.path}: no parser for the role {item.role!r}")
 
 
-def _resolver_cne(fonte: Fonte, ref: Referencia) -> dict[tuple[str, str], Alias]:
-    """Tie the rows of the official map to territories: concelhos first, then freguesias."""
+Chave = tuple[str, str, str]  # organ, level, printed code
+
+
+def _chave(row: Resultado) -> Chave:
+    return (row.orgao, row.nivel, row.codigo)
+
+
+def _grupo(
+    rows: Sequence[Resultado],
+    pais: Sequence[str | None],
+    nivel: str,
+    ref: Referencia,
+    *,
+    sistema: str,
+    antigo: bool = False,
+) -> dict[Chave, Alias]:
+    """Tie the rows of one organ and level, each under its parent."""
+    pedidos = [
+        Pedido(row.codigo, row.nome, pai_id, row.fonte_local)
+        for row, pai_id in zip(rows, pais, strict=True)
+    ]
+    aliases = ref.resolver_grupo(pedidos, nivel, sistema=sistema, antigo=antigo)
+    return {_chave(row): alias for row, alias in zip(rows, aliases, strict=True)}
+
+
+def _referencia(ato: Ato, item: catalogue.SourceFile, path: Path) -> Referencia:
+    """Return the reference list of the act from its INE file."""
+    if item.role == "ine-1960-2021":
+        listas = read_listas(path, item.path)
+        return Referencia(territorios_de(listas, ato.territorio_data), listas, ato.territorio_data)
+    if item.role == "ine-2025":
+        return Referencia(read_revisao(path, item.path))
+    raise BuildError(f"{item.path}: no parser for the territory list {item.role!r}")
+
+
+def _resolver_cne(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the rows of the official map: concelhos first, then freguesias under them.
+
+    The map names the concelho of each freguesia; its codes are not relied on
+    to say which concelho a freguesia belongs to.
+    """
     rows = fonte.parsed.resultados
-    aliases: dict[tuple[str, str], Alias] = {}
+    aliases: dict[Chave, Alias] = {}
     concelhos: dict[str, str] = {}
-    for row in rows:
-        if row.orgao != "AF":
-            alias = ref.resolver(row.codigo, row.nome, "concelho", None, row.fonte_local)
-            if (
-                concelhos.setdefault(normalizar(row.nome), alias.territorio_id)
-                != alias.territorio_id
-            ):
+    for orgao in sorted({row.orgao for row in rows if row.orgao != "AF"}):
+        group = [row for row in rows if row.orgao == orgao]
+        found = _grupo(group, [None] * len(group), "concelho", ref, sistema="CNE")
+        for row in group:
+            territorio_id = found[_chave(row)].territorio_id
+            if concelhos.setdefault(normalizar(row.nome), territorio_id) != territorio_id:
                 raise BuildError(f"{row.fonte_local}: {row.nome!r} resolves to two concelhos")
-            aliases[(row.orgao, row.codigo)] = alias
-    for row in rows:
-        if row.orgao == "AF":
-            pai_id = concelhos.get(normalizar(row.nome_pai or ""))
-            if pai_id is None:
-                raise BuildError(f"{row.fonte_local}: concelho {row.nome_pai!r} has no row")
-            aliases[(row.orgao, row.codigo)] = ref.resolver(
-                row.codigo, row.nome, "freguesia", pai_id, row.fonte_local
-            )
+        aliases.update(found)
+    parishes = [row for row in rows if row.orgao == "AF"]
+    parents: list[str | None] = []
+    for row in parishes:
+        pai_id = concelhos.get(normalizar(row.nome_pai or ""))
+        if pai_id is None:
+            raise BuildError(f"{row.fonte_local}: concelho {row.nome_pai!r} has no row")
+        parents.append(pai_id)
+    aliases.update(_grupo(parishes, parents, "freguesia", ref, sistema="CNE"))
     return aliases
 
 
-def _resolver(fonte: Fonte, ref: Referencia) -> dict[tuple[str, str], Alias]:
+def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the rows of an SGMAI workbook, level by level, following its own codes.
+
+    The codes are hierarchical: the first four characters of a freguesia are
+    its concelho. A workbook that has concelhos under the prefixes 19 or 20
+    uses the island districts of 1970 for all the islands.
+    """
+    rows = fonte.parsed.resultados
+    antigo = any(row.nivel == "concelho" and row.codigo[:2] in ("19", "20") for row in rows)
+    aliases: dict[Chave, Alias] = {
+        _chave(row): ref.agregado(row.nivel, row.nome, row.fonte_local)
+        for row in rows
+        if row.nivel in ("pais", "regiao")
+    }
+    for orgao in sorted({row.orgao for row in rows}):
+        for nivel in ("distrito", "concelho"):
+            group = [row for row in rows if (row.orgao, row.nivel) == (orgao, nivel)]
+            aliases.update(
+                _grupo(group, [None] * len(group), nivel, ref, sistema="SGMAI", antigo=antigo)
+            )
+        parishes = [row for row in rows if (row.orgao, row.nivel) == (orgao, "freguesia")]
+        parents: list[str | None] = []
+        for row in parishes:
+            parent = aliases.get((orgao, "concelho", f"{row.codigo[:4]}00"))
+            if parent is None:
+                raise BuildError(f"{row.fonte_local}: the concelho of {row.codigo} has no row")
+            parents.append(parent.territorio_id)
+        aliases.update(_grupo(parishes, parents, "freguesia", ref, sistema="SGMAI", antigo=antigo))
+    return aliases
+
+
+def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie every row of a source to a territory; no two rows may share one."""
     rows = fonte.parsed.resultados
-    repeated = [key for key, n in Counter((r.orgao, r.codigo) for r in rows).items() if n > 1]
+    repeated = [key for key, n in Counter(_chave(r) for r in rows).items() if n > 1]
     if repeated:
         raise BuildError(
             f"{fonte.fonte_id}: printed codes repeated within an organ: {repeated[:5]}"
         )
-    if fonte.item.role == "cne-mapa":
-        aliases = _resolver_cne(fonte, ref)
-    else:
-        aliases = {}
-        for row in rows:
-            territorio_id = ref.por_codigo(row.codigo, (row.nivel,), row.fonte_local)
-            confere = chave_nome(row.nome) == chave_nome(ref.por_id[territorio_id].nome)
-            aliases[(row.orgao, row.codigo)] = Alias(territorio_id, "codigo", confere)
+    try:
+        if fonte.item.role == "cne-mapa":
+            aliases = _resolver_cne(fonte, ref)
+        else:
+            aliases = _resolver_sgmai(fonte, ref)
+    except TerritorioError as error:
+        raise BuildError(f"{fonte.fonte_id}: {error}") from error
     shared = [
         key
-        for key, n in Counter((o, a.territorio_id) for (o, _), a in aliases.items()).items()
+        for key, n in Counter((o, a.territorio_id) for (o, _, _), a in aliases.items()).items()
         if n > 1
     ]
     if shared:
@@ -276,7 +354,7 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
         "candidatura": [],
     }
     for row in fonte.parsed.resultados:
-        alias = aliases[(row.orgao, row.codigo)]
+        alias = aliases[_chave(row)]
         tables["territorio_alias"].append(
             {
                 "ato_id": row.ato_id,
@@ -296,7 +374,7 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             {
                 "ato_id": option.ato_id,
                 "orgao": option.orgao,
-                "territorio_id": aliases[(option.orgao, option.codigo)].territorio_id,
+                "territorio_id": aliases[(option.orgao, option.nivel, option.codigo)].territorio_id,
                 "fonte_id": fonte.fonte_id,
                 "sigla_chave": chave_sigla(option.sigla),
                 "sigla": option.sigla,
@@ -307,7 +385,8 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             }
         )
     for person in fonte.parsed.eleitos:
-        territorio_id = aliases[(person.orgao, person.codigo)].territorio_id
+        nivel = "freguesia" if person.orgao == "AF" else "concelho"
+        territorio_id = aliases[(person.orgao, nivel, person.codigo)].territorio_id
         key = chave_sigla(person.sigla) if person.sigla else None
         tables["candidatura"].append(
             {
@@ -368,6 +447,24 @@ def _linha_fonte(
     }
 
 
+def _territorios_do_ato(ref: Referencia, aliases: Iterable[Linha]) -> list[Territorio]:
+    """Return the territories the sources of the act report, with their ancestors.
+
+    The reference list may hold territories created after the act; only those
+    a source row was tied to belong to the table of the act.
+    """
+    found: dict[str, Territorio] = {}
+    pending = sorted({str(alias["territorio_id"]) for alias in aliases})
+    while pending:
+        territorio = ref.obter(pending.pop())
+        if territorio.territorio_id in found:
+            continue
+        found[territorio.territorio_id] = territorio
+        if territorio.pai_id is not None:
+            pending.append(territorio.pai_id)
+    return sorted(found.values(), key=lambda t: t.territorio_id)
+
+
 def _linhas_territorio(territorios: Iterable[Territorio], fonte_id: str) -> list[Linha]:
     return [
         {
@@ -415,13 +512,7 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
         )
     ref_entry = _verified(ref_item, data, entries)
     ref_id = f"territorio/{ref_item.role}"
-    territorios = read_ine(data / "raw" / ref_item.path, ato.territorio_data, ref_item.path)
-    ref = Referencia(territorios)
-    for nivel, expected in (("concelho", ato.concelhos), ("freguesia", ato.freguesias)):
-        if ref.contar(nivel) != expected:
-            raise BuildError(
-                f"{ref_item.path}: {ref.contar(nivel)} {nivel}s, the act expects {expected}"
-            )
+    ref = _referencia(ato, ref_item, data / "raw" / ref_item.path)
 
     tables: dict[str, list[Linha]] = {name: [] for name in SCHEMAS}
     tables["ato"].append(
@@ -433,7 +524,6 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
             "ambito": ato.ambito,
         }
     )
-    tables["territorio"] = _linhas_territorio(territorios, ref_id)
     tables["fonte"].append(_linha_fonte(ref_id, ref_item, ref_entry, {}))
 
     items = catalogue.files_for(ato_id)
@@ -452,6 +542,14 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
         )
         for name, rows in _linhas_da_fonte(fonte, ref).items():
             tables[name].extend(rows)
+    territorios = _territorios_do_ato(ref, tables["territorio_alias"])
+    for nivel, expected in (("concelho", ato.concelhos), ("freguesia", ato.freguesias)):
+        found = sum(1 for t in territorios if t.nivel == nivel)
+        if found != expected:
+            raise BuildError(
+                f"{ato_id}: the sources cover {found} {nivel}s, the act expects {expected}"
+            )
+    tables["territorio"] = _linhas_territorio(territorios, ref_id)
     tables["resultado"], tables["resultado_opcao"] = _canonico(
         tables["resultado_fonte"], tables["resultado_opcao_fonte"]
     )

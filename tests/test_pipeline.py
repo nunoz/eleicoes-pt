@@ -17,10 +17,10 @@ from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import SCHEMAS, BuildError, build
 from eleicoes_pt.cli import main
 from eleicoes_pt.model import ParseError
-from eleicoes_pt.territorio import TerritorioError
 from eleicoes_pt.validate import (
     ValidationError,
     Verificacao,
+    indice,
     passou,
     relatorio,
     validate,
@@ -229,7 +229,7 @@ def test_build_fails_on_a_row_it_cannot_place(
     monkeypatch.setitem(
         ATOS, A2021, dataclasses.replace(ATOS[A2021], concelhos=concelhos, freguesias=freguesias)
     )
-    with pytest.raises(TerritorioError, match="is not a known"):
+    with pytest.raises(BuildError, match="'Anadia' is not a concelho of the reference list"):
         build(A2021, data)
 
 
@@ -350,6 +350,14 @@ def test_command_line_builds_validates_and_reports(
     assert main(["--data", str(data), "build", A2021]) == 0
     assert main(["--data", str(data), "validate", A2021, "--report", str(report)]) == 0
     assert report.read_text(encoding="utf-8").startswith("# Qualidade dos dados")
+    # The index of the reports is rewritten with them, and lists nothing else.
+    (report.parent / "objectives.md").write_text("# Objetivos\n", encoding="utf-8")
+    index = (report.parent / "README.md").read_text(encoding="utf-8")
+    assert indice(report.parent) == index
+    rows = [line for line in index.splitlines() if line.startswith("| Eleições")]
+    warnings = sum(len(r.linhas) for r in validate(A2021, data) if r.gravidade == "aviso")
+    assert len(rows) == 1
+    assert rows[0].endswith(f"| aprovado | 0 | {warnings} | [{A2021}]({A2021}.md) |")
 
     people = table(data, A2021, "candidatura")
     people.append(dict(people[0]))

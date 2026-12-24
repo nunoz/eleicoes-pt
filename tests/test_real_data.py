@@ -1,4 +1,4 @@
-"""Slow tests: the pilot acts built and validated from the full files in ``data/raw/``.
+"""Slow tests: every local-election act built and validated from the full files in ``data/raw/``.
 
 They are skipped where the raw files are absent (CI, a fresh clone) and never
 write into the repository: the build goes to a temporary data directory that
@@ -13,8 +13,9 @@ from pathlib import Path
 import pyarrow.parquet as pq
 import pytest
 
+from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import build
-from eleicoes_pt.validate import passou, validate
+from eleicoes_pt.validate import Verificacao, passou, validate
 
 DATA = Path(__file__).parent.parent / "data"
 
@@ -23,37 +24,77 @@ pytestmark = [
     pytest.mark.skipif(not (DATA / "raw" / "sgmai").is_dir(), reason="no local raw data"),
 ]
 
-# (source rows differing from d'Hondt without a note, with a note): the 2017 map
-# has two annotated cases; the 2021 map seven plain and four annotated ones.
-DHONDT = {"al-2017-10-01": (0, 2), "al-2021-09-26": (7, 4)}
+# What the sources themselves get wrong, per act: rows where the votes do not add
+# up to the voters, totals that differ from the sum of their parts, seats that
+# differ from d'Hondt without a note, and rows of territories no INE list has at
+# the reference date. Any other figure means a source file or the pipeline changed.
+ESPERADO = {
+    "al-1976-12-12": (6, 0, 4, 15),
+    "al-1979-12-16": (0, 0, 1, 0),
+    "al-1982-12-12": (0, 0, 2, 6),
+    "al-1985-12-15": (0, 0, 6, 3),
+    "al-1989-12-17": (0, 0, 3, 0),
+    "al-1993-12-12": (0, 0, 4, 78),
+    "al-1997-12-14": (0, 1, 1, 72),
+    "al-2001-12-16": (0, 13, 2, 0),
+    "al-2005-10-09": (1, 0, 2, 0),
+    "al-2009-10-11": (0, 0, 0, 0),
+    "al-2013-09-29": (0, 0, 0, 0),
+    "al-2017-10-01": (0, 0, 0, 0),
+    "al-2021-09-26": (0, 0, 7, 0),
+    "al-2025-10-12": (0, 0, 0, 0),
+}
+CHECKS = ("soma-votos", "soma-filhos", "dhondt", "territorio-fora-da-referencia")
 
 
-@pytest.mark.parametrize("ato_id", sorted(DHONDT))
-def test_pilot_act_meets_the_gate(ato_id: str, tmp_path: Path) -> None:
-    (tmp_path / "raw").symlink_to(DATA / "raw", target_is_directory=True)
-    shutil.copy(DATA / "manifest.yaml", tmp_path / "manifest.yaml")
+@pytest.fixture(scope="module")
+def data(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    root = tmp_path_factory.mktemp("data")
+    (root / "raw").symlink_to(DATA / "raw", target_is_directory=True)
+    shutil.copy(DATA / "manifest.yaml", root / "manifest.yaml")
+    return root
 
-    counts = build(ato_id, tmp_path)
-    results = validate(ato_id, tmp_path)
-    found = {r.id: r for r in results}
 
+def checked(ato_id: str, data: Path) -> dict[str, Verificacao]:
+    build(ato_id, data)
+    results = validate(ato_id, data)
     assert passou(results)
-    assert counts["territorio"] == 3 + 29 + 308 + 3092
-    assert counts["resultado_fonte"] == counts["territorio_alias"]
+    return {r.id: r for r in results}
 
-    chosen = pq.read_table(tmp_path / "processed" / ato_id / "resultado.parquet").to_pylist()
-    for orgao, nivel, expected in (("CM", "concelho", 308), ("AM", "concelho", 308)):
-        rows = [r for r in chosen if (r["orgao"], r["nivel"]) == (orgao, nivel)]
-        assert len(rows) == expected
+
+def test_every_act_has_expectations() -> None:
+    assert sorted(ESPERADO) == sorted(ATOS)
+
+
+@pytest.mark.parametrize("ato_id", sorted(ESPERADO))
+def test_act_meets_the_gate(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)
+    ato = ATOS[ato_id]
+    assert tuple(len(found[check].linhas) for check in CHECKS) == ESPERADO[ato_id]
+    assert found["votantes-inscritos"].linhas == []
+
+    chosen = pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
+    for orgao, nivel, expected in (
+        ("CM", "concelho", ato.concelhos),
+        ("AM", "concelho", ato.concelhos),
+        ("AF", "freguesia", ato.freguesias),
+    ):
+        assert sum(1 for r in chosen if (r["orgao"], r["nivel"]) == (orgao, nivel)) == expected
+    # Every source row is tied to a territory, and every territory of the table is used.
+    territories = pq.read_table(data / "processed" / ato_id / "territorio.parquet").to_pylist()
+    assert sum(1 for t in territories if t["nivel"] == "concelho") == ato.concelhos
+    assert sum(1 for t in territories if t["nivel"] == "freguesia") == ato.freguesias
+
+
+@pytest.mark.parametrize(("ato_id", "noted"), [("al-2017-10-01", 2), ("al-2021-09-26", 4)])
+def test_pilot_acts_have_the_definitive_count(ato_id: str, noted: int, data: Path) -> None:
+    found = checked(ato_id, data)
+    chosen = pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
+    for orgao in ("CM", "AM"):
+        rows = [r for r in chosen if (r["orgao"], r["nivel"]) == (orgao, "concelho")]
         assert {r["apuramento"] for r in rows} == {"definitivo"}
     parishes = [r for r in chosen if (r["orgao"], r["nivel"]) == ("AF", "freguesia")]
-    assert len(parishes) == 3092
     assert sum(1 for r in parishes if r["apuramento"] == "definitivo") == 3091
-
-    # Votes add up in every row of every source, and totals equal the sum of their parts.
-    assert found["soma-votos"].linhas == []
-    assert found["votantes-inscritos"].linhas == []
-    assert found["soma-filhos"].linhas == []
-    plain, noted = DHONDT[ato_id]
-    assert (len(found["dhondt"].linhas), len(found["dhondt-com-nota"].linhas)) == (plain, noted)
+    assert len(found["dhondt-com-nota"].linhas) == noted
     assert [r[:3] for r in found["sem-definitivo"].linhas] == [("AF", "490101", "Corvo")]
+    assert found["so-provisorio"].linhas == []

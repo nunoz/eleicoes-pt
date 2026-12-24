@@ -102,14 +102,41 @@ def xlsx() -> Callable[[Path, Mapping[str, Rows]], Path]:
     return write_xlsx
 
 
+def write_manifest(root: Path, written: Mapping[str, Path]) -> None:
+    """Write the manifest of a test data directory from the catalogue entries of its files."""
+    from eleicoes_pt import catalogue, manifest
+
+    urls = {item.path: (item.url, item.source) for item in catalogue.CATALOGUE}
+    entries = {
+        relative: manifest.Entry(
+            path=relative,
+            url=urls[relative][0],
+            fetched="2026-01-01",
+            bytes=path.stat().st_size,
+            sha256=manifest.sha256_of(path),
+            source=urls[relative][1],
+        )
+        for relative, path in written.items()
+    }
+    manifest.save(root / "manifest.yaml", entries)
+
+
+def raw_data(root: Path, books: Mapping[str, Mapping[str, Rows]]) -> Path:
+    """Lay out a data directory from workbooks given as sheets, keyed by catalogue path."""
+    written: dict[str, Path] = {}
+    for relative, sheets in books.items():
+        (root / "raw" / relative).parent.mkdir(parents=True, exist_ok=True)
+        written[relative] = write_xlsx(root / "raw" / relative, sheets)
+    write_manifest(root, written)
+    return root
+
+
 def pilot_data(root: Path, year: str) -> tuple[Path, int, int]:
     """Lay out a data directory holding the fixtures of one pilot year as raw files.
 
     Returns the directory and how many concelhos and freguesias its territory
     list has: the list is cut to the territories the SGMAI fixtures cover.
     """
-    from eleicoes_pt import catalogue, manifest
-
     raw = root / "raw"
     codes: set[str] = set()
     written: dict[str, Path] = {}
@@ -145,19 +172,7 @@ def pilot_data(root: Path, year: str) -> tuple[Path, int, int]:
             archive.write(book, member)
     written[relative] = raw / relative
 
-    urls = {item.path: (item.url, item.source) for item in catalogue.CATALOGUE}
-    entries = {
-        relative: manifest.Entry(
-            path=relative,
-            url=urls[relative][0],
-            fetched="2026-01-01",
-            bytes=path.stat().st_size,
-            sha256=manifest.sha256_of(path),
-            source=urls[relative][1],
-        )
-        for relative, path in written.items()
-    }
-    manifest.save(root / "manifest.yaml", entries)
+    write_manifest(root, written)
     return (
         root,
         sum(1 for row in kept[2:] if len(str(row[column])) == 4),
