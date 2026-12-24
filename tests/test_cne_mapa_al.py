@@ -348,6 +348,10 @@ def test_read_archive_refuses_unexpected_archives(
     monkeypatch.setattr(cne_mapa_al, "MAX_MEMBER_BYTES", 100)
     with pytest.raises(ParseError, match="bytes"):
         read_archive(path, ato_id="x", origem="mapa.zip", workdir=work)
+    corrupt = tmp_path / "corrupt.zip"
+    corrupt.write_bytes(b"this is not an archive")
+    with pytest.raises(ParseError, match="not a readable ZIP archive"):
+        read_archive(corrupt, ato_id="x", origem="mapa.zip", workdir=work)
     monkeypatch.setattr(cne_mapa_al, "MAX_MEMBERS", 2)
     with pytest.raises(ParseError, match="members, more than expected"):
         read_archive(path, ato_id="x", origem="mapa.zip", workdir=work)

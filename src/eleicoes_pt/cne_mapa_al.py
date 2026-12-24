@@ -556,6 +556,15 @@ def read_tables(
     hostile member name cannot write outside it, and oversized or unexpectedly
     numerous members are refused.
     """
+    try:
+        return _read_tables(path, origem, workdir)
+    except zipfile.BadZipFile as error:
+        raise ParseError(f"{origem}: not a readable ZIP archive ({error})") from error
+
+
+def _read_tables(
+    path: Path, origem: str, workdir: Path
+) -> tuple[dict[str, Sequence[Row]], dict[str, str]]:
     tables: dict[str, Sequence[Row]] = {}
     names: dict[str, str] = {}
     with zipfile.ZipFile(path) as archive:
