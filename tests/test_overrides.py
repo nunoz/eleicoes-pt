@@ -1,0 +1,86 @@
+"""Tests for the versioned manual corrections."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from eleicoes_pt.overrides import Correcoes, OverrideError, load
+
+ROW = """\
+  - fonte: cne/al/2013/mapa_oficial.zip
+    orgao: AM
+    concelho: LAGOS
+    freguesia: ""
+    motivo: >-
+      A linha tem votos numa coluna
+      que nenhuma sigla explica.
+    evidencia: O anexo só dá três listas.
+"""
+BLOCK = """\
+  - fonte: cne/al/2013/mapa_oficial.zip
+    orgao: AF
+    concelho: LAGOS
+    freguesia_no_mapa_iii: LUZES
+    freguesia: LUZ
+    motivo: O bloco tem outro nome.
+    evidencia: É o único sem linha.
+"""
+
+
+def write(directory: Path, body: str, ato_id: str = "al-2013-09-29") -> Path:
+    (directory / f"{ato_id}.yaml").write_text(body, encoding="utf-8")
+    return directory
+
+
+def test_an_act_without_a_file_has_no_corrections(tmp_path: Path) -> None:
+    assert load(tmp_path, "al-2013-09-29") == Correcoes()
+
+
+def test_corrections_are_read_with_their_reason(tmp_path: Path) -> None:
+    body = f"linhas_sem_votos:\n{ROW}blocos_de_eleitos:\n{BLOCK}"
+    found = load(write(tmp_path, body), "al-2013-09-29")
+    (row,) = found.linhas_sem_votos
+    assert (row.orgao, row.concelho, row.freguesia) == ("AM", "LAGOS", "")
+    assert row.nota() == (
+        "A linha tem votos numa coluna que nenhuma sigla explica. O anexo só dá três listas."
+    )
+    (block,) = found.blocos_de_eleitos
+    assert (block.freguesia_no_mapa_iii, block.freguesia) == ("LUZES", "LUZ")
+    assert block.nota() == "O bloco tem outro nome. É o único sem linha."
+    assert found.fontes == {"cne/al/2013/mapa_oficial.zip"}
+    # A group may be present and empty.
+    assert load(write(tmp_path, "linhas_sem_votos:\n"), "al-2013-09-29") == Correcoes()
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ("- a\n- b\n", "expected a mapping with the keys"),
+        ("valores:\n  - a\n", "expected a mapping with the keys"),
+        ("linhas_sem_votos: texto\n", "linhas_sem_votos must be a list"),
+        ("linhas_sem_votos:\n  - texto\n", r"linhas_sem_votos\[0\]: expected a mapping"),
+        (
+            "linhas_sem_votos:\n" + ROW.replace("    evidencia: O anexo só dá três listas.\n", ""),
+            "expected exactly the fields",
+        ),
+        ("linhas_sem_votos:\n" + ROW + "    votos: 12\n", "expected exactly the fields"),
+        (
+            "linhas_sem_votos:\n" + ROW.replace("concelho: LAGOS", 'concelho: ""'),
+            "concelho must be text and cannot be empty",
+        ),
+        (
+            "linhas_sem_votos:\n" + ROW.replace("orgao: AM", "orgao: 3"),
+            "orgao must be text and cannot be empty",
+        ),
+        ("linhas_sem_votos:\n" + ROW + ROW, "named twice"),
+        (
+            "blocos_de_eleitos:\n" + BLOCK.replace("freguesia_no_mapa_iii: LUZES", "outra: X"),
+            "expected exactly the fields",
+        ),
+    ],
+)
+def test_a_malformed_file_is_refused(tmp_path: Path, body: str, message: str) -> None:
+    with pytest.raises(OverrideError, match=message):
+        load(write(tmp_path, body), "al-2013-09-29")
