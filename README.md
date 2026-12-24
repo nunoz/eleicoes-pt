@@ -6,7 +6,10 @@ assembleia municipal e assembleia de freguesia), europeias, regionais dos Açore
 referendos nacionais. Para cada ato: resultados por território ao maior detalhe disponível, listas,
 candidatos e eleitos, sempre com a indicação da fonte.
 
-> **Estado:** em construção. Estão carregadas e validadas as catorze eleições autárquicas, de 1976 a 2025
+> **Estado:** em construção. Estão carregados e validados 59 atos, com o apuramento provisório do SGMAI: as
+> catorze eleições autárquicas (1976 a 2025), a Assembleia Constituinte de 1975, as legislativas de
+> 1976 a 2025, as presidenciais de 1976 a 2026, as europeias de 2004 a 2024 e as regionais da
+> Madeira (2007 a 2025) e dos Açores (2024)
 > ([relatórios de qualidade](docs/quality/README.md)); ainda não há dados publicados. A cobertura
 > prevista e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md).
 

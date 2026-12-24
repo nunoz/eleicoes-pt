@@ -13,6 +13,10 @@ from dataclasses import dataclass
 SGMAI = "https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral"
 SGMAI_AL = f"{SGMAI}/EleicoesReferendos/AutarquiasLocais/Documents"
 SGMAI_RESULTADOS = f"{SGMAI}/Resultadoseleitorais/Documents"
+SGMAI_AR = f"{SGMAI}/EleicoesReferendos/AssembleiaRepublica/Documents"
+SGMAI_PR = f"{SGMAI}/EleicoesReferendos/PresidenciaRepublica/Documents"
+SGMAI_PE = f"{SGMAI}/EleicoesReferendos/ParlamentoEuropeu/Documents"
+SGMAI_REG = f"{SGMAI}/EleicoesReferendos/Regionais/Documents"
 CNE = "https://www.cne.pt/sites/default/files/dl"
 INE = "https://smi.ine.pt/Versao/Download"
 
@@ -56,6 +60,84 @@ _LOCAIS_ANTIGAS = (
     "al-2001-12-16",
     "al-2005-10-09",
     "al-2009-10-11",
+)
+
+
+def _sgmai(ato: str, url: str, role: str = "sgmai") -> SourceFile:
+    """One SGMAI file of a national, European or regional act, kept under its own name."""
+    tipo, year = ato[: ato.index("-")], ato[ato.index("-") + 1 :][:4]
+    suffix = url[url.rindex(".") :]
+    name = role if role == "sgmai" else role.removeprefix("sgmai-")
+    return SourceFile(ato, role, url, f"sgmai/{tipo}/{year}/{ato}_{name}{suffix}", "SGMAI")
+
+
+# Assembleia Constituinte and Assembleia da República: one workbook per act, and a
+# second one for the voters abroad from 1995 to 2005.
+_AR = (
+    ("ac-1975-04-25", "AC1975.xls", None),
+    ("ar-1976-04-25", "AR1976.xls", None),
+    ("ar-1979-12-02", "AR1979.xls", None),
+    ("ar-1980-10-05", "AR1980.xls", None),
+    ("ar-1983-04-25", "AR1983.xls", None),
+    ("ar-1985-10-06", "AR1985.xls", None),
+    ("ar-1987-07-19", "AR1987.xls", None),
+    ("ar-1991-10-06", "AR1991.xls", None),
+    ("ar-1995-10-01", "AR1995.xls", "AR1995_VOT_RESID_ESTRANG.xls"),
+    ("ar-1999-10-10", "AR1999.xls", "AR1999_VOT_RESID_ESTRANG.xls"),
+    ("ar-2002-03-17", "AR2002.xls", "AR2002_VOT_RESID_ESTRANG.xls"),
+    ("ar-2005-02-20", "AR2005_Nacional.xls", "AR2005_VOT_RESID_ESTRANG.xls"),
+    ("ar-2009-09-27", "AR2009_Globais.xls", None),
+    ("ar-2011-06-05", "AR_2011_Globais.xls", None),
+    ("ar-2015-10-04", "AR_2015_Globais.xls", None),
+    ("ar-2019-10-06", "AR_2019_Globais.xlsx", None),
+    ("ar-2022-01-30", "AR2022/AR_2022_Globais.xlsx", None),
+    ("ar-2024-03-10", "AR2024/AR_2024_Globais.xlsx", None),
+    ("ar-2025-05-18", "AR2025/AR_2025_Globais.xlsx", None),
+)
+
+# Presidential elections; a second round is an act of its own.
+_PR = (
+    ("pr-1976-06-27", f"{SGMAI_PR}/PR_1976%20.xlsx"),
+    ("pr-1980-12-07", f"{SGMAI_PR}/PR_1980.xlsx"),
+    ("pr-1986-01-26", f"{SGMAI_PR}/PR_1986_1.xlsx"),
+    ("pr-1986-02-16", f"{SGMAI_PR}/PR_1986_2.xlsx"),
+    ("pr-1991-01-13", f"{SGMAI_PR}/PR_1991.xlsx"),
+    ("pr-1996-01-14", f"{SGMAI_PR}/PR_1996.xlsx"),
+    ("pr-2001-01-14", f"{SGMAI_PR}/PR_2001.xlsx"),
+    ("pr-2006-01-22", f"{SGMAI_PR}/PR_2006.xlsx"),
+    ("pr-2011-01-23", f"{SGMAI_PR}/PR_2011_Globais.xls"),
+    ("pr-2016-01-24", f"{SGMAI_PR}/PR_2016_Globais.xls"),
+    ("pr-2021-01-24", f"{SGMAI_PR}/PR_2021_Globais.xlsx"),
+    ("pr-2026-01-18", f"{SGMAI_RESULTADOS}/PR-2026/PR_2026_Globais.xlsx"),
+    (
+        "pr-2026-02-08",
+        f"{SGMAI_PR}/2%C2%BASufragio-PR2026/PR_2026_Globais_2%C2%BASufr%C3%A1gio.xlsx",
+    ),
+)
+
+# European Parliament: archives of fixed-width text until 1999, workbooks after.
+_PE = (
+    ("pe-1987-07-19", "PE87.zip"),
+    ("pe-1989-06-18", "PE89.zip"),
+    ("pe-1994-06-12", "PE94.zip"),
+    ("pe-1999-06-13", "PE99.zip"),
+    ("pe-2004-06-13", "PE2004_RPais.xls"),
+    ("pe-2009-06-07", "PE2009_Globais.xls"),
+    ("pe-2014-05-25", "PE2014_Globais.xls"),
+    ("pe-2019-05-26", "PE2019_Globais.xlsx"),
+    ("pe-2024-06-09", "PE-2024/PE2024_Globais.xlsx"),
+)
+
+# Regional assemblies: Madeira since 2007 and the Azores in 2024.
+_REGIONAIS = (
+    ("alram-2007-05-06", "RAM2007_ALegRegMadeira2007.xls"),
+    ("alram-2011-10-09", "ALRAM2011/Resultados%20_ALRAM2011.xls"),
+    ("alram-2015-03-29", "Resultados%20_ALRAM2015.xls"),
+    ("alram-2019-09-22", "Resultados%20_ALRAM2019.xlsx"),
+    ("alram-2023-09-24", "ALRAM2023/Resultados%20_ALRAM2023.xlsx"),
+    ("alram-2024-05-26", "ALRAM2024/Resultados%20_ALRAM2024.xlsx"),
+    ("alram-2025-03-23", "ALRAM2025/Resultados%20_ALRAM2025.xlsx"),
+    ("alraa-2024-02-04", "ALRAA2024/Resultados_ALRAA2024.xlsx"),
 )
 
 CATALOGUE: tuple[SourceFile, ...] = (
@@ -105,6 +187,21 @@ CATALOGUE: tuple[SourceFile, ...] = (
         2025,
         SGMAI_RESULTADOS + "/AL2025/resultados_eleicoes_AUT25_{orgao}.xlsx",
     ),
+    # Assembleia Constituinte and Assembleia da República.
+    *(_sgmai(ato, f"{SGMAI_AR}/{name}") for ato, name, _ in _AR),
+    *(
+        _sgmai(ato, f"{SGMAI_AR}/{abroad}", "sgmai-estrangeiro")
+        for ato, _, abroad in _AR
+        if abroad is not None
+    ),
+    # The vote of the Europe constituency was repeated in March 2022.
+    _sgmai(
+        "ar-2022-01-30", f"{SGMAI_AR}/AR2022/AR_2022_Globais_REPEU.xlsx", "sgmai-repeticao-europa"
+    ),
+    # Presidência da República, Parlamento Europeu, assembleias regionais.
+    *(_sgmai(ato, url) for ato, url in _PR),
+    *(_sgmai(ato, f"{SGMAI_PE}/{name}") for ato, name in _PE),
+    *(_sgmai(ato, f"{SGMAI_REG}/{name}") for ato, name in _REGIONAIS),
 )
 
 
