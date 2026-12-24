@@ -33,13 +33,12 @@ seats. Like every parser here, this one reports what the source says.
 
 from __future__ import annotations
 
-import io
 import re
-import zipfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
+from eleicoes_pt import arquivo
 from eleicoes_pt.model import CODIGO, Parsed, ParseError, Resultado, ResultadoOpcao
 
 ORGAOS = ("PE",)
@@ -305,39 +304,13 @@ def _juntar(registos: Sequence[_Registo], *, ato_id: str, orgao: str, origem: st
     return parsed
 
 
-def _membros(conteudo: bytes, origem: str) -> dict[str, bytes]:
-    """Return the members of the archive, read in memory and never unpacked to disk."""
-    try:
-        archive = zipfile.ZipFile(io.BytesIO(conteudo))
-    except zipfile.BadZipFile as error:
-        raise ParseError(f"{origem}: not a ZIP archive") from error
-    with archive:
-        infos = archive.infolist()
-        if not 0 < len(infos) <= MAX_MEMBROS:
-            raise ParseError(f"{origem}: {len(infos)} members in the archive")
-        found: dict[str, bytes] = {}
-        for info in infos:
-            name = info.filename.strip()
-            if info.flag_bits & 0x1 or info.file_size > MAX_BYTES or name in found:
-                raise ParseError(f"{origem}: unexpected member {name!r}")
-            try:
-                with archive.open(info) as member:
-                    content = member.read(MAX_BYTES + 1)
-            except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError) as error:
-                raise ParseError(f"{origem}: cannot read the member {name!r}") from error
-            if len(content) > MAX_BYTES:
-                raise ParseError(f"{origem}: the member {name!r} is too large")
-            found[name] = content
-    return found
-
-
 def parse_arquivo(
     conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str
 ) -> Parsed:
     """Parse one archive; ``origem`` is its path under ``data/raw``."""
     if orgao not in ORGAOS:
         raise ParseError(f"{origem}: unknown organ {orgao!r}")
-    membros = _membros(conteudo, origem)
+    membros = arquivo.membros(conteudo, origem, max_membros=MAX_MEMBROS, max_bytes=MAX_BYTES)
     if "ELPE" in membros:
         outros = sorted(name for name in membros if name != "ELPE")
         if not all(name.lower().endswith(".doc") for name in outros):
