@@ -12,4 +12,5 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0004](0004-fontes-e-proveniencia.md) | Fontes e proveniência | aceite |
 | [0005](0005-armazenamento-e-distribuicao.md) | Armazenamento e distribuição | aceite |
 | [0006](0006-dados-pessoais.md) | Dados pessoais de candidatos e eleitos | aceite |
-| [0007](0007-territorio-e-validacao.md) | Ligação ao território e regras de validação | aceite |
+| [0007](0007-territorio-e-validacao.md) | Ligação ao território e regras de validação | aceite; regra 3 da ligação substituída pelo 0008 |
+| [0008](0008-territorio-ao-longo-do-tempo.md) | Território ao longo do tempo | aceite |

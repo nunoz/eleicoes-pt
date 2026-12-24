@@ -73,3 +73,9 @@ fixada no ADR 0004); a validação não corrige nada.
 - **Ligar sempre pelo nome**: falha nos nomes com grafias diferentes e em freguesias homónimas.
 - **Corrigir automaticamente as incoerências** (por exemplo recalcular mandatos): substituiria o
   dado oficial por um valor calculado, contra a regra de nunca inventar dados.
+
+## Adenda (2026-12-24)
+
+A regra 3 da «Ligação de uma linha» foi substituída pelo
+[ADR 0008](0008-territorio-ao-longo-do-tempo.md): quando o código é de um território e o nome é de
+outro do mesmo pai, prevalece o nome. As linhas passam a ser ligadas em conjunto, por nível.
