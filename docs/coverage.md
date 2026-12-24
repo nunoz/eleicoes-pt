@@ -1,8 +1,8 @@
 # Cobertura
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
-Estado em **2026-12-24** (Fase 3a): estão carregadas as **catorze eleições autárquicas (1976–2025)**;
-os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
+Estado em **2026-12-24** (Fase 3a): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
+a **Constituinte de 1975** e as **legislativas de 1976 a 1999**; os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
 
 ## Estado de carga
@@ -27,6 +27,39 @@ AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, conce
 | Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
 | Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 280 | [al-2021-09-26](quality/al-2021-09-26.md) |
 | Autárquicas 2025-10-12 | 308 | 3 259 | carregado | por carregar (Fase 3b) | por carregar | 0 | [al-2025-10-12](quality/al-2025-10-12.md) |
+
+Carregadas também a **Assembleia Constituinte de 1975 e as nove eleições legislativas de 1976 a
+1999**, das folhas do SGMAI com uma linha por território: país, as duas regiões, 18 distritos,
+concelhos e freguesias, com os mandatos por lista nos distritos e regiões.
+
+| Ato | Concelhos | Freguesias | SGMAI (território nacional) | Emigração | Definitivo (CNE) | Avisos | Relatório |
+|---|---|---|---|---|---|---|---|
+| Constituinte 1975-04-25 | 304 | 4 029 | carregado | não está na folha | por carregar (Fase 3b) | 2 | [ac-1975-04-25](quality/ac-1975-04-25.md) |
+| Legislativas 1976-04-25 | 304 | 4 031 | carregado | não está na folha | por carregar (Fase 3b) | 3 | [ar-1976-04-25](quality/ar-1976-04-25.md) |
+| Legislativas 1979-12-02 | 305 | 4 042 | carregado | não está na folha | por carregar (Fase 3b) | 1 | [ar-1979-12-02](quality/ar-1979-12-02.md) |
+| Legislativas 1980-10-05 | 305 | 4 042 | carregado | não está na folha | por carregar (Fase 3b) | 1 | [ar-1980-10-05](quality/ar-1980-10-05.md) |
+| Legislativas 1983-04-25 | 305 | 4 050 | carregado | não está na folha | por carregar (Fase 3b) | 3 | [ar-1983-04-25](quality/ar-1983-04-25.md) |
+| Legislativas 1985-10-06 | 305 | 4 095 | carregado | não está na folha | por carregar (Fase 3b) | 3 | [ar-1985-10-06](quality/ar-1985-10-06.md) |
+| Legislativas 1987-07-19 | 305 | 4 161 | carregado | não está na folha | por carregar (Fase 3b) | 1 | [ar-1987-07-19](quality/ar-1987-07-19.md) |
+| Legislativas 1991-10-06 | 305 | 4 208 | carregado | não está na folha | por carregar (Fase 3b) | 2 | [ar-1991-10-06](quality/ar-1991-10-06.md) |
+| Legislativas 1995-10-01 | 305 | 4 221 | carregado | ficheiro por ler | por carregar (Fase 3b) | 37 | [ar-1995-10-01](quality/ar-1995-10-01.md) |
+| Legislativas 1999-10-10 | 308 | 4 241 | carregado | ficheiro por ler | por carregar (Fase 3b) | 4 | [ar-1999-10-10](quality/ar-1999-10-10.md) |
+
+Nestes dez atos:
+
+- as folhas não dizem que apuramento publicam; ficam marcadas como provisórias (ADR 0004) e a
+  marcação é dita na tabela `fonte_nota`;
+- os círculos da emigração não estão na folha: a linha nacional traz o total de mandatos da
+  assembleia e uma nota a dizer que os quatro mandatos do estrangeiro não estão incluídos. Os
+  ficheiros da emigração de 1995 e 1999 estão descarregados e por ler;
+- os Açores aparecem como uma só região, mesmo em 1975 e 1976, quando eram três círculos;
+- as folhas trazem a mesma lista de territórios em todos os anos e dizem quais não existiam à data
+  do ato; esses não são carregados. Uma freguesia cujos votos foram contados noutra fica com a nota
+  da fonte e sem valores.
+
+Estão **descarregados e por carregar** (catalogados em `data/manifest.yaml`): legislativas de 2002
+a 2025, presidenciais de 1976 a 2026, europeias de 1987 a 2024, regionais da Madeira de 2007 a 2025
+e dos Açores de 2024.
 
 O que cada fonte dá:
 
@@ -54,15 +87,15 @@ O que cada fonte dá:
 
 | Ato | Data | Resultados (grão mais fino) | Definitivo | Eleitos | Candidatos | Viabilidade |
 |---|---|---|---|---|---|---|
-| Constituinte | 1975-04-25 | SG, freguesia (V); emigração, Macau e Moçambique só no mapa | CNE, PDF digitalizado com OCR fraco (V) | nomes no mapa | sem fonte | analisador; OCR para nomes e círculos fora do território |
-| AR | 1976-04-25 | SG, freguesia (L) | CNE: quadro por círculo (V) e mapa | mapa (L) | sem fonte | analisador; OCR para nomes |
-| AR | 1979-12-02, 1980-10-05, 1983-04-25 | SG, freguesia (L) | CNE: quadro (L) e mapa (L) | mapa (L) | sem fonte | analisador; OCR para nomes |
-| AR | 1985-10-06 | SG, freguesia (L) | CNE: quadro (V); mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
-| AR | 1987-07-19 | SG, freguesia (L) | CNE: quadro (L); mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
-| AR | 1991-10-06 | SG, freguesia, só território nacional (V) | CNE: quadro (L) e mapa (L) | mapa (L) | sem fonte | analisador |
-| AR | 1995-10-01 | SG, freguesia (L); emigração em ficheiro próprio (L) | CNE (L) | mapa (L) | sem fonte | analisador |
-| AR | 1999-10-10 | SG, freguesia (V); emigração por país e mesa (V) | CNE (L) | mapa (L); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
-| AR | 2002-03-17, 2005-02-20 | SG, freguesia (L); emigração (L) | CNE (L) | mapa (L) | 2002: PDF (L) | analisador |
+| Constituinte | 1975-04-25 | SG, freguesia — **carregado**; emigração, Macau e Moçambique só no mapa | CNE, PDF digitalizado com OCR fraco (V) | nomes no mapa | sem fonte | analisador; OCR para nomes e círculos fora do território |
+| AR | 1976-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo (V) e mapa | mapa (L) | sem fonte | analisador; OCR para nomes |
+| AR | 1979-12-02, 1980-10-05, 1983-04-25 | SG, freguesia — **carregado** | CNE: quadro (L) e mapa (L) | mapa (L) | sem fonte | analisador; OCR para nomes |
+| AR | 1985-10-06 | SG, freguesia — **carregado** | CNE: quadro (V); mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
+| AR | 1987-07-19 | SG, freguesia — **carregado** | CNE: quadro (L); mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
+| AR | 1991-10-06 | SG, freguesia, só território nacional — **carregado** | CNE: quadro (L) e mapa (L) | mapa (L) | sem fonte | analisador |
+| AR | 1995-10-01 | SG, freguesia — **carregado**; emigração em ficheiro próprio (V, por ler) | CNE (L) | mapa (L) | sem fonte | analisador |
+| AR | 1999-10-10 | SG, freguesia — **carregado**; emigração por país e mesa (V, por ler) | CNE (L) | mapa (L); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
+| AR | 2002-03-17, 2005-02-20 | SG, freguesia (V); emigração (V) | CNE (L) | mapa (L) | 2002: PDF (L) | analisador |
 | AR | 2009-09-27 | SG (L); MAI JSON | CNE (L) | mapa (L) | N | fácil |
 | AR | 2011-06-05 | SG, freguesia, país e consulado (V); MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
 | AR | 2015-10-04 | SG (L); MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
@@ -175,6 +208,13 @@ mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 
 | Freguesias de Vizela, Trofa e Odivelas em 1993 e 1997 | Pertenciam a outros concelhos; ligadas à lista do INE de 1991, não à de 2001 (26 freguesias por ato) |
 | Listas sem nome nas autárquicas de 2025 | O SGMAI atribui votos a uma lista sem sigla em 14 linhas (Marinha Grande, Barcelos, Esposende); ficam com a sigla vazia |
 | Somas que não fecham no SGMAI | 1976: seis linhas em que brancos + nulos + listas ≠ votantes; 2001: treze totais diferentes da soma das partes; 1997 e 2005: uma linha cada. Listadas, sem correção |
+| Emigração nas legislativas de 1975 a 1991 | As folhas do SGMAI só têm o território nacional; os círculos de fora ficam para os quadros e mapas da CNE (Fase 3b) |
+| Emigração nas legislativas de 1995 e 1999 | Ficheiros próprios do SGMAI, descarregados e por ler; listados em cada relatório como `fonte-por-ler` |
+| Círculos dos Açores em 1975 e 1976 | Eram três (Angra do Heroísmo, Horta, Ponta Delgada); as folhas do SGMAI só dão o total da região, com os mandatos somados. Os mandatos por círculo ficam para a Fase 3b |
+| Total de mandatos nas folhas das legislativas | A linha nacional imprime 250 (1975, 1979–1983), 263 (1976), 246 (1985, 1987) ou 226 (1991–1999): umas vezes com os quatro mandatos da emigração, outras sem. Publicado como está; a diferença para a soma das listas fica listada (`soma-mandatos`) |
+| Freguesias com votos contados noutra (1975, 1976) | 39 freguesias em 1975 e 25 em 1976 têm a nota «resultados acumulados numa outra» e nenhum valor; a folha não diz em qual |
+| Freguesias de Vizela nas legislativas de 1995 | O SGMAI usa nomes que nenhuma lista do INE tem («Caldas de Vizela (S. João)»); ficam definidas pela fonte |
+| Mandatos atribuídos sem votos em listas | Em assembleias de freguesia sem listas, as folhas das autárquicas imprimem o total de mandatos e nenhum por lista (19 freguesias em 1976, 11 em 2009, 1 em 2021); a diferença propaga-se aos totais e fica listada |
 | Total de mandatos de cada órgão no mapa da CNE (2017, 2021) | Não é publicado; ficam os mandatos por lista e o campo `mandatos` da linha definitiva fica vazio |
 | Assembleia de freguesia do Corvo | Não existe: o concelho não tem órgãos de freguesia; fica a linha do SGMAI com essa mensagem |
 | Freguesias com plenário de cidadãos eleitores | Sem votação: só inscritos. O mapa de 2021 nomeia os eleitos em plenário (22 freguesias); o de 2017 não |
@@ -193,6 +233,12 @@ Critérios de aceitação das cargas (a confirmar contra cada fonte):
 | 2001–2012 | 308 | 4 252 (2001), 4 260 (2005 e 2009) — **carregado** |
 | 2013–2024 | 308 | 3 092 (oito de Barcelos com letras no código) — **confirmado** em 2017 e 2021: lista do INE e folhas do SGMAI têm exatamente os mesmos códigos |
 | desde as autárquicas de 2025 | 308 | 3 259 (dezoito com letras no código) — **confirmado**: lista do INE de 2025 e folhas do SGMAI |
+
+Constituinte e legislativas até 1999 (linhas das folhas do SGMAI para territórios que existiam à
+data do ato) — **carregado**: 304 concelhos em 1975 e 1976, 305 de 1979 a 1995, 308 em 1999;
+freguesias 4 029 (1975), 4 031 (1976), 4 042 (1979 e 1980), 4 050 (1983), 4 095 (1985), 4 161 (1987),
+4 208 (1991), 4 221 (1995), 4 241 (1999). Na folha de 1976 a linha nacional diz 4 036 freguesias e
+há 4 031 linhas.
 
 Círculos das legislativas: 24 em 1976; 22 desde 1979. Mandatos: 250 em 1975, 263 em 1976, 250 de
 1979 a 1987, 230 desde 1991 (os valores depois de 1976 estão por confirmar contra os mapas).

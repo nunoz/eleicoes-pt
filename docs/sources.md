@@ -49,6 +49,24 @@ O que a leitura das 42 folhas das autárquicas (1976–2025) mostrou:
   votos nas listas difira dos votantes nem um total diferente da soma das partes.
 - Nenhum destes ficheiros tem nomes de pessoas.
 
+O que a leitura das folhas da Constituinte e das legislativas de 1975 a 1999 mostrou:
+
+- **Uma folha por ficheiro, igual nos dez atos**: uma linha por território, com o tipo (`P` país,
+  `R` região, `D` distrito, `C` concelho, `F` freguesia) e as listas em grupos de quatro colunas.
+- **Sem data nem tipo de apuramento.** O único sinal do ato dentro do ficheiro é o nome da folha
+  («AR79»), que é verificado. O apuramento fica marcado como provisório (ADR 0004).
+- **A mesma lista de 4 500 territórios em todos os anos**, com um código de mensagem por linha,
+  explicado no rodapé: território que não existia, eleição não realizada, freguesia que acumula
+  resultados de outras. Em 1999 a célula vem vazia em 54 linhas e como número noutras.
+- **Ilhas com os códigos dos distritos de 1970** e duas linhas de região (`190000` Açores,
+  `220000` Madeira).
+- **Mandatos só nas linhas de país, região e distrito**; abaixo disso as colunas trazem zeros.
+- **Emigração fora da folha.** De 1995 a 2005 há um segundo ficheiro, com outro formato em cada
+  ano (um quadro simples em 1995; folhas por continente, por mesa e, em 2002 e 2005, listas de
+  candidatos depois).
+- Coerência interna: em nenhuma das cerca de 45 000 linhas a soma de brancos, nulos e votos nas
+  listas difere dos votantes.
+
 ### SGMAI — microsítios de resultados
 
 Índice: <https://www.eleicoes.mai.gov.pt/> (39 ligações; as 32 raízes testadas responderam).

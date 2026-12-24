@@ -37,7 +37,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 0 Descoberta | concluída |
 | 1 Estrutura | concluída |
 | 2 Piloto | concluída em 2026-12-24: autárquicas de 2017 e 2021 carregadas e validadas ([relatórios](quality/README.md)) |
-| 3a Folhas do SGMAI | em curso. Lote 1 concluído em 2026-12-24: as catorze autárquicas de 1976 a 2025 ([relatórios](quality/README.md)). Faltam Constituinte, legislativas, presidenciais, europeias e regionais |
+| 3a Folhas do SGMAI | em curso. Lote 1 (2026-12-24): as catorze autárquicas de 1976 a 2025. Lote 2 (2026-12-24): Constituinte de 1975 e legislativas de 1976 a 1999 ([relatórios](quality/README.md)). Faltam as legislativas de 2002 a 2025, a emigração, presidenciais, europeias e regionais, já descarregadas |
 | 3b a 5 | por fazer |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do

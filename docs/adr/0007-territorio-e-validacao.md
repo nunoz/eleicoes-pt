@@ -79,3 +79,19 @@ fixada no ADR 0004); a validação não corrige nada.
 A regra 3 da «Ligação de uma linha» foi substituída pelo
 [ADR 0008](0008-territorio-ao-longo-do-tempo.md): quando o código é de um território e o nome é de
 outro do mesmo pai, prevalece o nome. As linhas passam a ser ligadas em conjunto, por nível.
+
+## Adenda (2026-12-24): validação por órgão
+
+Com a Constituinte e as legislativas, as regras passam a depender do órgão:
+
+- **Níveis contados**: concelho para CM e AM, freguesia para AF, concelho e freguesia para AC e AR.
+  A verificação de cobertura compara o número de territórios desses níveis com o esperado.
+- **Níveis em que se atribuem mandatos**: os mesmos nas autárquicas; distrito e região para AC e
+  AR. Só aí se compara com o método de Hondt.
+- Um total que a fonte dá para vários círculos (os Açores em 1975 e 1976) não é comparado com o
+  método; fica listado em `dhondt-varios-circulos`.
+- `soma-mandatos` (aviso): total de mandatos de uma linha diferente da soma dos mandatos das listas.
+- `fonte-por-ler` (aviso): ficheiro do ato catalogado e ainda sem leitor; os seus resultados não
+  estão carregados.
+- Uma fonte que não diga que apuramento publica fica com o da regra do ADR 0004 (as folhas do SGMAI
+  são provisórias) e uma nota em `fonte_nota` a dizê-lo.

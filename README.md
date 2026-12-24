@@ -6,7 +6,7 @@ assembleia municipal e assembleia de freguesia), europeias, regionais dos Açore
 referendos nacionais. Para cada ato: resultados por território ao maior detalhe disponível, listas,
 candidatos e eleitos, sempre com a indicação da fonte.
 
-> **Estado:** em construção. Estão carregadas e validadas as catorze eleições autárquicas, de 1976 a 2025
+> **Estado:** em construção. Estão carregadas e validadas as catorze eleições autárquicas (1976 a 2025), a Assembleia Constituinte de 1975 e as legislativas de 1976 a 1999
 > ([relatórios de qualidade](docs/quality/README.md)); ainda não há dados publicados. A cobertura
 > prevista e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md).
 
