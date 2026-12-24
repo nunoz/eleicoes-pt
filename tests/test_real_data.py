@@ -1,4 +1,4 @@
-"""Slow tests: every local-election act built and validated from the full files in ``data/raw/``.
+"""Slow tests: every act built and validated from the full files in ``data/raw/``.
 
 They are skipped where the raw files are absent (CI, a fresh clone) and never
 write into the repository: the build goes to a temporary data directory that
@@ -13,7 +13,7 @@ from pathlib import Path
 import pyarrow.parquet as pq
 import pytest
 
-from eleicoes_pt.atos import ATOS
+from eleicoes_pt.atos import ATOS, ORGAOS
 from eleicoes_pt.build import build
 from eleicoes_pt.validate import Verificacao, passou, validate
 
@@ -43,6 +43,16 @@ ESPERADO = {
     "al-2017-10-01": (0, 0, 0, 0),
     "al-2021-09-26": (0, 0, 7, 0),
     "al-2025-10-12": (0, 0, 0, 0),
+    "ac-1975-04-25": (0, 0, 0, 1),
+    "ar-1976-04-25": (0, 0, 0, 1),
+    "ar-1979-12-02": (0, 0, 0, 0),
+    "ar-1980-10-05": (0, 0, 0, 0),
+    "ar-1983-04-25": (0, 0, 0, 2),
+    "ar-1985-10-06": (0, 2, 0, 1),
+    "ar-1987-07-19": (0, 0, 0, 1),
+    "ar-1991-10-06": (0, 2, 0, 0),
+    "ar-1995-10-01": (0, 10, 0, 26),
+    "ar-1999-10-10": (0, 0, 0, 3),
 }
 CHECKS = ("soma-votos", "soma-filhos", "dhondt", "territorio-fora-da-referencia")
 
@@ -74,16 +84,25 @@ def test_act_meets_the_gate(ato_id: str, data: Path) -> None:
     assert found["votantes-inscritos"].linhas == []
 
     chosen = pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
-    for orgao, nivel, expected in (
-        ("CM", "concelho", ato.concelhos),
-        ("AM", "concelho", ato.concelhos),
-        ("AF", "freguesia", ato.freguesias),
-    ):
-        assert sum(1 for r in chosen if (r["orgao"], r["nivel"]) == (orgao, nivel)) == expected
+    for orgao in ato.orgaos:
+        for nivel in ORGAOS[orgao].cobre:
+            rows = sum(1 for r in chosen if (r["orgao"], r["nivel"]) == (orgao, nivel))
+            assert rows == ato.esperado(nivel)
     # Every source row is tied to a territory, and every territory of the table is used.
     territories = pq.read_table(data / "processed" / ato_id / "territorio.parquet").to_pylist()
     assert sum(1 for t in territories if t["nivel"] == "concelho") == ato.concelhos
     assert sum(1 for t in territories if t["nivel"] == "freguesia") == ato.freguesias
+
+
+def test_parliament_acts_note_what_the_workbooks_leave_out(data: Path) -> None:
+    found = checked("ar-1995-10-01", data)
+    assert [r[0] for r in found["fonte-por-ler"].linhas] == ["ar-1995-10-01/sgmai-estrangeiro"]
+    # The national row prints the seats of the whole assembly; its lists, those won at home.
+    assert [r[2:5] for r in checked("ar-1979-12-02", data)["soma-mandatos"].linhas] == [
+        ("PT", 250, 246)
+    ]
+    # Until 1979 the Azores were three constituencies, printed as one region.
+    assert len(checked("ac-1975-04-25", data)["dhondt-varios-circulos"].linhas) == 1
 
 
 @pytest.mark.parametrize(("ato_id", "noted"), [("al-2017-10-01", 2), ("al-2021-09-26", 4)])

@@ -22,9 +22,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import duckdb
+import pyarrow as pa
 import pyarrow.parquet as pq
 
-from eleicoes_pt.atos import ATOS, Ato
+from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.build import SCHEMAS
 from eleicoes_pt.dhondt import EmpateError, dhondt
 
@@ -52,10 +53,20 @@ _FACTOS = (
     "candidatura",
     "territorio_alias",
 )
-# The level at which each organ is elected.
-_ELEGE = (
-    "((orgao IN ('CM', 'AM') AND nivel = 'concelho') OR (orgao = 'AF' AND nivel = 'freguesia'))"
-)
+
+
+def _niveis(attribute: str) -> str:
+    """Return the SQL condition "this organ, at one of its levels" for every organ."""
+    parts = []
+    for orgao in ORGAOS.values():
+        levels = ", ".join(f"'{nivel}'" for nivel in getattr(orgao, attribute))
+        parts.append(f"(orgao = '{orgao.sigla}' AND nivel IN ({levels}))")
+    return f"({' OR '.join(parts)})"
+
+
+# The levels at which seats are allotted, and those whose territories are counted.
+_ELEGE = _niveis("elege")
+_COBRE = _niveis("cobre")
 
 
 class ValidationError(RuntimeError):
@@ -136,12 +147,10 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         f"""
         WITH n AS (
             SELECT orgao, nivel, count(DISTINCT territorio_id) AS encontrados
-            FROM resultado WHERE {_ELEGE} GROUP BY ALL
+            FROM resultado WHERE {_COBRE} GROUP BY ALL
         )
         SELECT e.orgao, e.nivel, coalesce(n.encontrados, 0) AS encontrados, e.esperados
-        FROM (VALUES ('CM', 'concelho', $concelhos::BIGINT), ('AM', 'concelho', $concelhos::BIGINT),
-                     ('AF', 'freguesia', $freguesias::BIGINT)) e(orgao, nivel, esperados)
-        LEFT JOIN n USING (orgao, nivel)
+        FROM esperado e LEFT JOIN n USING (orgao, nivel)
         WHERE coalesce(n.encontrados, 0) <> e.esperados
         ORDER BY ALL
         """,
@@ -153,7 +162,7 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         f"""
         SELECT r.orgao, r.territorio_id, t.nome, r.mensagem
         FROM resultado r JOIN territorio t USING (territorio_id)
-        WHERE r.apuramento <> 'definitivo' AND {_ELEGE.replace("nivel", "r.nivel")}
+        WHERE r.apuramento <> 'definitivo' AND {_COBRE.replace("nivel", "r.nivel")}
           AND EXISTS (SELECT 1 FROM fonte WHERE apuramento = 'definitivo')
         ORDER BY ALL
         """,
@@ -166,6 +175,32 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         SELECT count(*) AS fontes_provisorias FROM fonte
         WHERE apuramento = 'provisorio'
         HAVING NOT EXISTS (SELECT 1 FROM fonte WHERE apuramento = 'definitivo')
+        """,
+    ),
+    (
+        "fonte-por-ler",
+        "aviso",
+        "Ficheiros do ato catalogados e ainda não lidos: os seus resultados não estão carregados",
+        """
+        SELECT f.fonte_id, f.titulo, f.ficheiro FROM fonte f
+        WHERE f.entidade <> 'INE'
+          AND NOT EXISTS (SELECT 1 FROM resultado_fonte r WHERE r.fonte_id = f.fonte_id)
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "soma-mandatos",
+        "aviso",
+        "Total de mandatos de um território diferente da soma dos mandatos das listas",
+        """
+        SELECT r.fonte_id, r.orgao, r.territorio_id, r.mandatos, o.mandatos AS soma, r.mensagem,
+               r.fonte_local
+        FROM resultado_fonte r
+        JOIN (SELECT fonte_id, orgao, territorio_id, sum(mandatos) AS mandatos,
+                     count(*) AS n, count(mandatos) AS com_mandatos
+              FROM resultado_opcao_fonte GROUP BY ALL) o USING (fonte_id, orgao, territorio_id)
+        WHERE o.n = o.com_mandatos AND r.mandatos <> o.mandatos
+        ORDER BY ALL
         """,
     ),
     (
@@ -361,9 +396,9 @@ def abrir(ato_id: str, data: Path) -> duckdb.DuckDBPyConnection:
     return connection
 
 
-def _dhondt(connection: duckdb.DuckDBPyConnection) -> list[Verificacao]:
+def _dhondt(connection: duckdb.DuckDBPyConnection, ato: Ato) -> list[Verificacao]:
     """Compare the published seats with d'Hondt, source by source."""
-    rows = connection.execute(
+    every = connection.execute(
         f"""
         SELECT r.fonte_id, r.orgao, r.territorio_id, r.mandatos, r.mensagem,
                list(o.sigla ORDER BY o.sigla_chave), list(o.votos ORDER BY o.sigla_chave),
@@ -374,6 +409,9 @@ def _dhondt(connection: duckdb.DuckDBPyConnection) -> list[Verificacao]:
         GROUP BY ALL ORDER BY ALL
         """
     ).fetchall()
+    # A total over several constituencies has seats, and no single allotment to compare.
+    several = [(*row[:4], row[4]) for row in every if row[2] in ato.varios_circulos]
+    rows = [row for row in every if row[2] not in ato.varios_circulos]
     plain: list[tuple[object, ...]] = []
     noted: list[tuple[object, ...]] = []
     ties: list[tuple[object, ...]] = []
@@ -420,6 +458,14 @@ def _dhondt(connection: duckdb.DuckDBPyConnection) -> list[Verificacao]:
             ("fonte_id", "orgao", "territorio_id", "empate"),
             ties,
         ),
+        Verificacao(
+            "dhondt-varios-circulos",
+            "info",
+            "Totais que a fonte dá para vários círculos eleitorais: o método aplica-se a cada "
+            "círculo, não ao total",
+            ("fonte_id", "orgao", "territorio_id", "mandatos", "mensagem"),
+            several,
+        ),
     ]
 
 
@@ -443,16 +489,17 @@ def validate(ato_id: str, data: Path) -> list[Verificacao]:
     connection = abrir(ato_id, data)
     try:
         results: list[Verificacao] = []
+        expected = [
+            {"orgao": orgao, "nivel": nivel, "esperados": ato.esperado(nivel)}
+            for orgao in ato.orgaos
+            for nivel in ORGAOS[orgao].cobre
+        ]
+        connection.register("esperado", pa.Table.from_pylist(expected))
         for check_id, gravidade, descricao, sql in SQL:
-            parameters = (
-                {"concelhos": ato.concelhos, "freguesias": ato.freguesias}
-                if "$concelhos" in sql
-                else {}
-            )
-            cursor = connection.execute(sql, parameters)
+            cursor = connection.execute(sql)
             columns = tuple(column[0] for column in cursor.description or ())
             results.append(Verificacao(check_id, gravidade, descricao, columns, cursor.fetchall()))
-        results.extend(_dhondt(connection))
+        results.extend(_dhondt(connection, ato))
         results.append(_dados_pessoais(connection))
         return results
     finally:
@@ -504,7 +551,7 @@ def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: in
             FROM resultado r
             LEFT JOIN (SELECT orgao, territorio_id, sum(mandatos) AS mandatos
                        FROM resultado_opcao GROUP BY ALL) o USING (orgao, territorio_id)
-            WHERE {_ELEGE.replace("nivel", "r.nivel")} GROUP BY ALL ORDER BY ALL
+            WHERE {_COBRE.replace("nivel", "r.nivel")} GROUP BY ALL ORDER BY ALL
             """
         ).fetchall()
     finally:

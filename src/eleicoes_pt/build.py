@@ -27,8 +27,8 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from eleicoes_pt import catalogue, manifest
-from eleicoes_pt.atos import ATOS, Ato
+from eleicoes_pt import catalogue, manifest, sgmai_ar
+from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Parsed, Resultado
 from eleicoes_pt.sgmai_al import read_workbook
@@ -57,6 +57,15 @@ TITULOS = {
     "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
     "ine-2025": "Código da Divisão Administrativa — revisão de 2025",
 }
+# Catalogued files of an act that no parser reads yet: they are listed as sources
+# without rows, and the quality report says so.
+POR_LER = ("sgmai-estrangeiro", "sgmai-repeticao-europa")
+# What is recorded when a source does not say which count it publishes (ADR 0004).
+APURAMENTO_OMISSO = {"SGMAI": "provisorio"}
+NOTA_APURAMENTO = (
+    "O ficheiro não indica o tipo de apuramento; as folhas do SGMAI são tratadas como "
+    "apuramento provisório (ADR 0004)."
+)
 
 _INT = pa.int64()
 _STR = pa.string()
@@ -176,7 +185,19 @@ class Fonte:
     @property
     def apuramento(self) -> str:
         """Return whether the source is a provisional or a definitive count."""
-        return self.parsed.notas["apuramento"]
+        stated = self.parsed.notas.get("apuramento")
+        return stated if stated is not None else APURAMENTO_OMISSO[self.item.source]
+
+    @property
+    def notas(self) -> dict[str, str]:
+        """Return the notes of the source, with what the build assumed about it."""
+        if "apuramento" in self.parsed.notas:
+            return self.parsed.notas
+        return {
+            **self.parsed.notas,
+            "apuramento": self.apuramento,
+            "nota apuramento": NOTA_APURAMENTO,
+        }
 
 
 def _verified(
@@ -193,7 +214,11 @@ def _verified(
 
 
 def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
-    if item.role.startswith("sgmai-"):
+    if item.role == "sgmai" and ato.leitor == "sgmai-ar":
+        return sgmai_ar.read_workbook(
+            path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
+        )
+    if item.role.startswith("sgmai-") and ato.leitor == "sgmai-al":
         return read_workbook(
             path,
             ato_id=ato.ato_id,
@@ -385,7 +410,7 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             }
         )
     for person in fonte.parsed.eleitos:
-        nivel = "freguesia" if person.orgao == "AF" else "concelho"
+        nivel = ORGAOS[person.orgao].elege[0]
         territorio_id = aliases[(person.orgao, nivel, person.codigo)].territorio_id
         key = chave_sigla(person.sigla) if person.sigla else None
         tables["candidatura"].append(
@@ -429,13 +454,31 @@ def _canonico(resultados: list[Linha], opcoes: list[Linha]) -> tuple[list[Linha]
     return list(chosen.values()), kept
 
 
+def _titulo(item: catalogue.SourceFile, ato: Ato) -> str:
+    """Return the title of a source, as shown to readers of the data (Portuguese)."""
+    if item.role in TITULOS:
+        return TITULOS[item.role]
+    organs = " e ".join(ORGAOS[o].nome for o in ato.orgaos)
+    if item.role == "sgmai":
+        return f"Resultados eleitorais — {organs}"
+    if item.role == "sgmai-estrangeiro":
+        return f"Resultados eleitorais dos residentes no estrangeiro — {organs}"
+    if item.role == "sgmai-repeticao-europa":
+        return f"Resultados da repetição da votação no círculo da Europa — {organs}"
+    raise BuildError(f"{item.path}: no title for the role {item.role!r}")
+
+
 def _linha_fonte(
-    fonte_id: str, item: catalogue.SourceFile, entry: manifest.Entry, notas: dict[str, str]
+    fonte_id: str,
+    item: catalogue.SourceFile,
+    entry: manifest.Entry,
+    notas: dict[str, str],
+    titulo: str,
 ) -> Linha:
     return {
         "fonte_id": fonte_id,
         "entidade": item.source,
-        "titulo": TITULOS[item.role],
+        "titulo": titulo,
         "tipo": "oficial",
         "apuramento": notas.get("apuramento"),
         "url": entry.url,
@@ -524,21 +567,28 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
             "ambito": ato.ambito,
         }
     )
-    tables["fonte"].append(_linha_fonte(ref_id, ref_item, ref_entry, {}))
+    tables["fonte"].append(_linha_fonte(ref_id, ref_item, ref_entry, {}, _titulo(ref_item, ato)))
 
     items = catalogue.files_for(ato_id)
     if not items:
         raise BuildError(f"{ato_id}: no source files in the catalogue")
     for item in items:
         entry = _verified(item, data, entries)
+        if item.role in POR_LER:
+            tables["fonte"].append(
+                _linha_fonte(f"{ato_id}/{item.role}", item, entry, {}, _titulo(item, ato))
+            )
+            continue
         fonte = Fonte(
             f"{ato_id}/{item.role}", item, entry, _ler(item, ato, data / "raw" / item.path)
         )
-        tables["fonte"].append(_linha_fonte(fonte.fonte_id, item, entry, fonte.parsed.notas))
+        tables["fonte"].append(
+            _linha_fonte(fonte.fonte_id, item, entry, fonte.notas, _titulo(item, ato))
+        )
         tables["fonte_nota"].extend(
-            {"fonte_id": fonte.fonte_id, "marcador": key.removeprefix("nota "), "texto": text}
-            for key, text in fonte.parsed.notas.items()
-            if key.startswith("nota ")
+            {"fonte_id": fonte.fonte_id, "marcador": key.partition(" ")[2], "texto": text}
+            for key, text in fonte.notas.items()
+            if key.startswith(("nota ", "mensagem "))
         )
         for name, rows in _linhas_da_fonte(fonte, ref).items():
             tables[name].extend(rows)
