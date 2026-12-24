@@ -14,7 +14,20 @@ import re
 from dataclasses import dataclass, field
 
 ORGAOS_LOCAIS = ("CM", "AM", "AF")
-NIVEIS = ("pais", "regiao", "distrito", "concelho", "freguesia")
+NIVEIS = (
+    "total",  # the national territory and abroad together
+    "pais",
+    "regiao",
+    "distrito",
+    "ilha",
+    "circulo",  # a constituency that is not a territory
+    "concelho",
+    "freguesia",
+    "estrangeiro",
+    "continente",
+    "pais-estrangeiro",
+    "consulado",
+)
 
 CODIGO = re.compile(r"^\d{4}[0-9A-Z]{2}$")
 

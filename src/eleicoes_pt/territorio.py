@@ -46,6 +46,12 @@ Row = Sequence[object]
 PAIS = "PT"
 ACORES = "PT-20"
 MADEIRA = "PT-30"
+TOTAL = "TOTAL"  # the whole count of an act: the national territory and abroad
+ESTRANGEIRO = "EST"
+# Levels abroad, each under the one before; they exist only as sources print them.
+NIVEIS_ESTRANGEIRO = ("continente", "pais-estrangeiro", "consulado")
+# A constituency that is no territory of any list (the compensation circle of the Açores).
+NIVEL_CIRCULO = "circulo"
 
 # Prefixes of the island districts abolished in 1976, and the date of the INE
 # column that still lists their concelhos and freguesias under those codes.
@@ -261,6 +267,17 @@ def _raizes() -> dict[str, Territorio]:
     }
 
 
+# Totals beyond the national territory: they exist only in the acts whose sources print them.
+_ALEM_DO_PAIS = {
+    "total": Territorio(
+        TOTAL, "APP", TOTAL, "total", "Território nacional e estrangeiro", None, None
+    ),
+    "estrangeiro": Territorio(
+        ESTRANGEIRO, "APP", ESTRANGEIRO, "estrangeiro", "Estrangeiro", None, None
+    ),
+}
+
+
 _CABECALHO_2025 = ("distrito (dt)", "município (mn)", "freguesia (fr)", "designação")
 
 
@@ -335,7 +352,8 @@ class Referencia:
     ``listas`` and ``referencia`` give access to the other dates of the INE
     list; without them only the list itself is consulted. ``extra`` collects
     the territories added while resolving: those found in a list of another
-    date and those only a source has.
+    date and those only a source has. ``aceites`` are the codes of the
+    concelhos an act is known to count outside every list (Macau in 1976).
     """
 
     def __init__(
@@ -343,7 +361,9 @@ class Referencia:
         territorios: Iterable[Territorio],
         listas: Listas | None = None,
         referencia: date | None = None,
+        aceites: Iterable[str] = (),
     ) -> None:
+        self.aceites = frozenset(aceites)
         self.por_id = {t.territorio_id: t for t in territorios}
         self.extra: dict[str, Territorio] = {}
         self._listas = listas
@@ -378,11 +398,42 @@ class Referencia:
         key = normalizar(nome)
         if nivel == "pais":
             return Alias(PAIS, "agregado", True)
+        if nivel in _ALEM_DO_PAIS:
+            novo = _ALEM_DO_PAIS[nivel]
+            self.extra.setdefault(novo.territorio_id, novo)
+            return Alias(novo.territorio_id, "agregado", True)
         if nivel == "regiao" and key.endswith("ACORES"):
             return Alias(ACORES, "agregado", True)
         if nivel == "regiao" and key.endswith("MADEIRA"):
             return Alias(MADEIRA, "agregado", True)
         raise TerritorioError(f"{where}: {nome!r} is not a known {nivel}")
+
+    def da_fonte(self, pedido: Pedido, nivel: str, *, sistema: str) -> Alias:
+        """Tie a row of a level only sources define: abroad, or a constituency.
+
+        No official list covers continents, countries and consulates as the
+        electoral sources group them, nor constituencies that are not a
+        territory, so each is identified by the code of the source.
+        """
+        levels = (*NIVEIS_ESTRANGEIRO, NIVEL_CIRCULO)
+        if nivel not in levels or sistema not in PREFIXO_FONTE:
+            raise TerritorioError(f"{pedido.where}: {nivel!r} is not a level a source defines")
+        letter = "C" if nivel == NIVEL_CIRCULO else "E"
+        novo = Territorio(
+            f"{PREFIXO_FONTE[sistema]}-{letter}{pedido.codigo}",
+            sistema,
+            pedido.codigo,
+            nivel,
+            pedido.nome,
+            pedido.pai_id,
+            pedido.where,
+        )
+        if not self._acrescentar(novo):
+            raise TerritorioError(
+                f"{pedido.where}: {pedido.codigo} is {self.extra[novo.territorio_id].nome!r} "
+                f"elsewhere in the source and {pedido.nome!r} here"
+            )
+        return Alias(novo.territorio_id, "fonte", True)
 
     def _candidato(self, pedido: Pedido, nivel: str, antigo: bool) -> tuple[Territorio | None, str]:
         """Return the territory the printed code names at this level, and the method."""
@@ -454,9 +505,9 @@ class Referencia:
         A freguesia is first looked up, by code and name, in the INE lists of
         the other dates, nearest first; failing that, and for a district of
         1970, the territory is defined by the source itself. A concelho the
-        list does not have is an error.
+        list does not have is an error, unless the act declares it.
         """
-        if nivel == "concelho":
+        if nivel == "concelho" and pedido.codigo not in self.aceites:
             raise TerritorioError(
                 f"{pedido.where}: {pedido.codigo} {pedido.nome!r} is not a concelho of the "
                 "reference list, by code or by name"
@@ -487,7 +538,7 @@ class Referencia:
             pedido.codigo,
             nivel,
             pedido.nome,
-            pedido.pai_id if nivel == "freguesia" else PAIS,
+            pedido.pai_id if nivel == "freguesia" else self._distrito_de(pedido.codigo, nivel),
             pedido.where,
         )
         if not self._acrescentar(novo):
@@ -496,6 +547,11 @@ class Referencia:
                 f"elsewhere in the source and {pedido.nome!r} here"
             )
         return Alias(novo.territorio_id, "fonte", True)
+
+    def _distrito_de(self, codigo: str, nivel: str) -> str:
+        """Return the parent of a source-defined concelho or district."""
+        distrito = f"{codigo[:2]}0000"
+        return distrito if nivel == "concelho" and distrito in self.por_id else PAIS
 
     def _acrescentar(self, novo: Territorio) -> bool:
         """Add a territory found outside the list; False if the identifier means another."""
