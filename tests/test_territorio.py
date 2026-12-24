@@ -16,11 +16,16 @@ from eleicoes_pt.territorio import (
     ACORES,
     MADEIRA,
     PAIS,
+    Pedido,
     Referencia,
     TerritorioError,
     chave_nome,
     parse_ine,
+    parse_listas,
+    parse_revisao,
     read_ine,
+    read_revisao,
+    territorios_de,
 )
 
 DIA = date(2021, 12, 31)
@@ -106,49 +111,273 @@ def test_different_names_keep_different_keys() -> None:
     )
 
 
+def tie(
+    ref: Referencia,
+    nivel: str,
+    *rows: tuple[str, str, str | None],
+    sistema: str = "CNE",
+    antigo: bool = False,
+) -> list[tuple[str, str, bool]]:
+    pedidos = [Pedido(code, name, parent, f"w{i}") for i, (code, name, parent) in enumerate(rows)]
+    found = ref.resolver_grupo(pedidos, nivel, sistema=sistema, antigo=antigo)
+    return [(a.territorio_id, a.metodo, a.nome_confere) for a in found]
+
+
 def test_a_valid_code_is_accepted(ref: Referencia) -> None:
-    alias = ref.resolver("051000", "VILA DE REI", "concelho", None, "w")
-    assert (alias.territorio_id, alias.metodo, alias.nome_confere) == ("051000", "codigo", True)
-    alias = ref.resolver(
-        "0302FB", "UNIÃO DAS FREGUESIAS DE NEGREIROS E CHAVÃO", "freguesia", "030200", "w"
-    )
-    assert (alias.territorio_id, alias.metodo, alias.nome_confere) == ("0302FB", "codigo", True)
-    # A valid code under the right parent is kept even if the name is spelt in another way.
-    alias = ref.resolver("051002", "S. JOÃO DO PEZO", "freguesia", "051000", "w")
-    assert (alias.territorio_id, alias.metodo, alias.nome_confere) == ("051002", "codigo", False)
+    assert tie(ref, "concelho", ("051000", "VILA DE REI", None)) == [("051000", "codigo", True)]
+    assert tie(
+        ref, "freguesia", ("0302FB", "UNIÃO DAS FREGUESIAS DE NEGREIROS E CHAVÃO", "030200")
+    ) == [("0302FB", "codigo", True)]
+    # A valid code under the right parent is kept when the name is no other territory's.
+    assert tie(ref, "freguesia", ("051002", "S. JOÃO DO PEZO", "051000")) == [
+        ("051002", "codigo", False)
+    ]
 
 
 def test_an_invalid_code_is_resolved_by_name_within_the_parent(ref: Referencia) -> None:
     # The 2017 official map prints district codes on the rows of Aljustrel.
-    alias = ref.resolver("030000", "ALJUSTREL", "concelho", None, "w")
-    assert (alias.territorio_id, alias.metodo) == ("020100", "nome")
-    alias = ref.resolver("050000", "ERVIDEL", "freguesia", "020100", "w")
-    assert (alias.territorio_id, alias.metodo, alias.nome_confere) == ("020102", "nome", True)
+    assert tie(ref, "concelho", ("030000", "ALJUSTREL", None)) == [("020100", "nome", True)]
+    assert tie(ref, "freguesia", ("050000", "ERVIDEL", "020100")) == [("020102", "nome", True)]
     # A valid freguesia code of another concelho is not accepted either.
-    alias = ref.resolver("051001", "MESSEJANA", "freguesia", "020100", "w")
-    assert (alias.territorio_id, alias.metodo) == ("020103", "nome")
+    assert tie(ref, "freguesia", ("051001", "MESSEJANA", "020100")) == [("020103", "nome", True)]
+
+
+def test_the_name_prevails_over_a_code_that_names_another_territory(ref: Referencia) -> None:
+    # Two rows with their codes swapped: each name is the name of exactly one freguesia.
+    assert tie(
+        ref,
+        "freguesia",
+        ("020102", "MESSEJANA", "020100"),
+        ("020103", "ERVIDEL", "020100"),
+    ) == [("020103", "nome", True), ("020102", "nome", True)]
+    # A row whose name says nothing keeps its code only if no other row claimed it.
+    rows_ = (("020102", "ERVIDEL", "020100"), ("020102", "LUGAR SEM NOME NA LISTA", "020100"))
+    assert tie(ref, "freguesia", *rows_) == [
+        ("020102", "codigo", True),
+        ("CN020102", "fonte", True),
+    ]
+    with pytest.raises(TerritorioError, match="unknown coding system"):
+        tie(ref, "freguesia", *rows_, sistema="?")
 
 
 def test_nothing_is_resolved_by_guessing(ref: Referencia) -> None:
-    with pytest.raises(TerritorioError, match="matches 0 territories"):
-        ref.resolver("030000", "ATLÂNTIDA", "concelho", None, "w")
-    with pytest.raises(TerritorioError, match="matches 0 territories"):
-        ref.resolver("050000", "ERVIDEL", "freguesia", "051000", "w")
-    # A valid code whose name is the name of another territory of the same concelho.
-    with pytest.raises(TerritorioError, match="but the name"):
-        ref.resolver("020102", "MESSEJANA", "freguesia", "020100", "w")
+    with pytest.raises(TerritorioError, match="is not a concelho of the reference list"):
+        tie(ref, "concelho", ("030000", "ATLÂNTIDA", None))
+    with pytest.raises(TerritorioError, match="resolve to the same territory 020102"):
+        tie(ref, "freguesia", ("020102", "ERVIDEL", "020100"), ("999999", "Ervidel", "020100"))
+    # A freguesia of another concelho is not found by its name here: the source defines it.
+    assert tie(ref, "freguesia", ("050000", "ERVIDEL", "051000"), sistema="SGMAI") == [
+        ("SG050000", "fonte", True)
+    ]
+    assert ref.obter("SG050000").pai_id == "051000"
+    assert ref.obter("SG050000").sistema == "SGMAI"
+    with pytest.raises(TerritorioError, match="unknown territory"):
+        ref.obter("999999")
 
 
-def test_printed_codes_of_the_provisional_source(ref: Referencia) -> None:
-    assert ref.por_codigo("500000", ("pais",), "w") == PAIS
-    assert ref.por_codigo("300000", ("regiao",), "w") == MADEIRA
-    assert ref.por_codigo("400000", ("regiao",), "w") == ACORES
-    assert ref.por_codigo("010000", ("distrito",), "w") == "010000"
-    assert ref.por_codigo("051002", ("freguesia",), "w") == "051002"
-    with pytest.raises(TerritorioError, match="is not a known concelho"):
-        ref.por_codigo("051002", ("concelho",), "w")
-    with pytest.raises(TerritorioError, match="is not a known freguesia"):
-        ref.por_codigo("999999", ("freguesia",), "w")
+def test_aggregate_rows_go_by_level_and_name(ref: Referencia) -> None:
+    assert ref.agregado("pais", "Território Nacional", "w").territorio_id == PAIS
+    assert ref.agregado("regiao", "Madeira", "w").territorio_id == MADEIRA
+    assert ref.agregado("regiao", "Região Autónoma dos Açores", "w").territorio_id == ACORES
+    assert ref.agregado("regiao", "Açores", "w").metodo == "agregado"
+    with pytest.raises(TerritorioError, match="is not a known regiao"):
+        ref.agregado("regiao", "Atlântida", "w")
+    assert tie(ref, "distrito", ("010000", "Aveiro", None)) == [("010000", "codigo", True)]
+
+
+# --- lists of several dates, on a small table written here ---------------------------
+
+D70, D81, D91 = date(1970, 12, 31), date(1981, 12, 31), date(1991, 12, 31)
+
+
+def historic_rows() -> list[list[object]]:
+    """A comparison sheet with three dates; the islands are recoded between 1970 and 1981."""
+    head = ["1970-12-31", "", "", "1981-12-31", "", "1991-12-31", ""]
+    labels = [
+        "Código",
+        "Código técnico",
+        "Designação",
+        "Código",
+        "Designação",
+        "Código",
+        "Designação",
+    ]
+    data: list[list[object]] = [
+        ["11", "x", "Lisboa", "11", "Lisboa", "11", "Lisboa"],
+        ["1110", "x", "Oeiras", "1110", "Oeiras", "1110", "Oeiras"],
+        ["111001", "x", "Amadora", "", "", "", ""],
+        ["111002", "x", "Barcarena", "111002", "Barcarena", "111002", "Barcarena"],
+        ["111003", "x", "Carnaxide", "111003", "Carnaxide", "111003", "Carnaxide"],
+        ["", "", "", "", "", 111004.0, "Algés"],
+        ["", "", "", "21", "Ilha de Santa Maria", "21", "Ilha de Santa Maria"],
+        ["2101", "x", "Lagoa", "2901", "Lagoa", "2901", "Lagoa"],
+        ["210101", "x", "Água de Pau", "290101", "Água de Pau", "290101", "Água de Pau"],
+        ["", "", "", "29", "Ilha de São Miguel", "29", "Ilha de São Miguel"],
+        ["", "", "", "2101", "Vila do Porto", "2101", "Vila do Porto"],
+        ["", "", "", "210101", "Almagreira", "210101", "Almagreira"],
+        ["", "", "", "290102", "Cabouco", "290102", "Cabouco"],
+    ]
+    return [list[object](head), list[object](labels), *data]
+
+
+@pytest.fixture
+def old() -> Referencia:
+    listas = parse_listas(historic_rows(), "ine.xlsx#Compara")
+    return Referencia(territorios_de(listas, D81), listas, D81)
+
+
+def test_every_date_column_is_a_list_and_rows_align_them() -> None:
+    listas = parse_listas(historic_rows(), "ine.xlsx#Compara")
+    assert sorted(listas.colunas) == [D70, D81, D91]
+    assert listas.colunas[D70]["210100"].nome == "Lagoa"
+    assert listas.colunas[D91]["111004"].codigo == "111004"  # a code stored as a number
+    assert listas.traducao(D70, D81)["210101"] == "290101"
+    assert "111001" not in listas.traducao(D70, D81)
+    levels = Counter(t.nivel for t in territorios_de(listas, D81))
+    assert (levels["ilha"], levels["concelho"], levels["freguesia"]) == (2, 3, 5)
+    with pytest.raises(ParseError, match="no column for 2001-12-31"):
+        territorios_de(listas, date(2001, 12, 31))
+
+
+def test_island_codes_of_1970_are_translated_through_the_ine_row(old: Referencia) -> None:
+    # 2101 is Lagoa in the codes of 1970 and Vila do Porto in the list of 1981.
+    assert tie(old, "concelho", ("210100", "Lagoa", None), sistema="SGMAI", antigo=True) == [
+        ("290100", "codigo-1970", True)
+    ]
+    assert tie(old, "concelho", ("210100", "Vila do Porto", None), sistema="SGMAI") == [
+        ("210100", "codigo", True)
+    ]
+    found = tie(
+        old,
+        "freguesia",
+        ("210101", "Água de Pau", "290100"),
+        ("210102", "Cabouco", "290100"),  # created after 1970: no translation, found by name
+        ("210103", "Ribeira Chã", "290100"),  # in no list: defined by the source
+        sistema="SGMAI",
+        antigo=True,
+    )
+    assert found == [
+        ("290101", "codigo-1970", True),
+        ("290102", "nome", True),
+        ("SG210103", "fonte", True),
+    ]
+    # Without the old scheme the same code is the freguesia the list gives it to.
+    assert tie(old, "freguesia", ("210101", "Almagreira", "210100"), sistema="SGMAI") == [
+        ("210101", "codigo", True)
+    ]
+
+
+def test_a_freguesia_of_another_date_is_taken_from_that_list(old: Referencia) -> None:
+    found = tie(
+        old,
+        "freguesia",
+        ("111001", "Amadora", "111000"),  # abolished before 1981
+        ("111004", "Algés", "111000"),  # created after 1981
+        ("111002", "Barcarena", "111000"),
+        sistema="SGMAI",
+    )
+    assert found == [
+        ("111001", "outra-data", True),
+        ("111004", "outra-data", True),
+        ("111002", "codigo", True),
+    ]
+    amadora = old.obter("111001")
+    assert (amadora.sistema, amadora.pai_id, amadora.nome) == ("INE", "111000", "Amadora")
+    assert amadora.fonte_local == "ine.xlsx#Compara!5 (1970-12-31)"
+    assert "111001" in old.extra and "111001" not in old.por_id
+    # The same row tied again (another organ of the same source) is the same territory.
+    assert tie(old, "freguesia", ("111001", "Amadora", "111000"), sistema="SGMAI") == [
+        ("111001", "outra-data", True)
+    ]
+    # A district of 1970 no list has is defined by the source, under the country.
+    assert tie(
+        old, "distrito", ("210000", "Ponta Delgada", None), sistema="SGMAI", antigo=True
+    ) == [("SG210000", "fonte", True)]
+    assert old.obter("SG210000").pai_id == PAIS
+    with pytest.raises(TerritorioError, match="is 'Ponta Delgada' elsewhere in the source"):
+        tie(old, "distrito", ("210000", "Horta", None), sistema="SGMAI", antigo=True)
+
+
+def test_an_ambiguous_name_is_an_error() -> None:
+    rows_ = historic_rows()
+    rows_.append(["", "", "", "111005", "Barcarena", "", ""])
+    listas = parse_listas(rows_, "ine.xlsx#Compara")
+    ref = Referencia(territorios_de(listas, D81), listas, D81)
+    with pytest.raises(TerritorioError, match="matches 2 freguesias"):
+        tie(ref, "freguesia", ("111099", "Barcarena", "111000"), sistema="SGMAI")
+    assert tie(ref, "freguesia", ("111005", "Barcarena", "111000")) == [("111005", "codigo", True)]
+
+
+@pytest.mark.parametrize(
+    ("row", "cell", "value", "message"),
+    [
+        (1, 0, "Code", "unexpected header"),
+        (2, 0, "1", "unexpected code '1'"),
+        (2, 2, "", "code 11 without a name"),
+        (4, 0, "1110", "code 1110 appears twice"),
+    ],
+)
+def test_unexpected_comparison_sheets_fail(row: int, cell: int, value: str, message: str) -> None:
+    rows_ = historic_rows()
+    rows_[row][cell] = value
+    with pytest.raises(ParseError, match=message):
+        parse_listas(rows_, "f")
+
+
+def test_comparison_sheet_needs_its_columns_and_rows() -> None:
+    with pytest.raises(ParseError, match="no data rows"):
+        parse_listas(historic_rows()[:2], "f")
+    rows_ = historic_rows()
+    rows_[0] = ["" for _ in rows_[0]]
+    with pytest.raises(ParseError, match="no date columns"):
+        parse_listas(rows_, "f")
+    rows_ = historic_rows()
+    rows_[1][2] = "Nome"
+    with pytest.raises(ParseError, match="unexpected columns for 1970-12-31"):
+        parse_listas(rows_, "f")
+    rows_ = historic_rows()
+    del rows_[8]  # the island of Santa Maria: its concelho is left without a parent
+    with pytest.raises(ParseError, match="territories without their parent"):
+        territorios_de(parse_listas(rows_, "f"), D81)
+
+
+def revision_rows() -> list[list[object]]:
+    return [
+        ["Código da Divisão Administrativa/Revisão 2025"],
+        [],
+        ["Nota explicativa"],
+        ["Distrito (DT)", "Município (MN)", "Freguesia (FR)", "Designação", "Abreviatura"],
+        ["03", "", "", "Braga", "Braga"],
+        ["03", "02", "", "Barcelos", "Barcelos"],
+        ["03", "02", "FA", "União das freguesias de Milhazes", "Milhazes"],
+        ["49", "", "", "Ilha do Corvo", "Corvo"],
+        ["49", "01", "", "Corvo", "Corvo"],
+        [],
+    ]
+
+
+def test_single_date_revision_is_read(tmp_path: Path, xlsx: Callable[..., Path]) -> None:
+    found = {t.territorio_id: t for t in parse_revisao(revision_rows(), "ine.xlsx#CSE")}
+    assert found["0302FA"].pai_id == "030200"
+    assert (found["490000"].nivel, found["490000"].pai_id) == ("ilha", ACORES)
+    assert found["030200"].fonte_local == "ine.xlsx#CSE!6"
+    assert len(found) == 3 + 5
+    path = xlsx(tmp_path / "rev.xlsx", {"CSE": revision_rows()})
+    assert len(read_revisao(path, "ine/rev.xlsx")) == 8
+    with pytest.raises(ParseError, match="expected one sheet"):
+        read_revisao(xlsx(tmp_path / "two.xlsx", {"a": revision_rows(), "b": []}), "x")
+
+    for index, cells, message in (
+        (3, ["DT", "MN", "FR", "Nome"], "no header row"),
+        (5, ["03", "", "FA", "Sem município"], "unexpected row"),
+        (5, ["03", "02", "", ""], "unexpected row"),
+        (6, ["03", "02", "", "Barcelos outra vez"], "appears twice"),
+        (4, ["04", "", "", "Bragança"], "territories without their parent"),
+    ):
+        rows_ = revision_rows()
+        rows_[index] = list(cells)
+        with pytest.raises(ParseError, match=message):
+            parse_revisao(rows_, "f")
 
 
 def test_read_ine_reads_the_single_sheet(tmp_path: Path, xlsx: Callable[..., Path]) -> None:

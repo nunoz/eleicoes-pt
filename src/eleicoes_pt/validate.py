@@ -16,6 +16,7 @@ The report is a document of the project, so its text is in Portuguese.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -88,13 +89,13 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         SELECT 'resultado_fonte' AS tabela, concat_ws(' ', orgao, territorio_id, fonte_id) AS chave,
                count(*) AS linhas FROM resultado_fonte GROUP BY ALL HAVING count(*) > 1
         UNION ALL
-        SELECT 'resultado_opcao_fonte', concat_ws(' ', orgao, territorio_id, fonte_id, sigla_chave),
+        SELECT 'resultado_opcao_fonte', concat_ws(' ', orgao, territorio_id, fonte_id, sigla),
                count(*) FROM resultado_opcao_fonte GROUP BY ALL HAVING count(*) > 1
         UNION ALL
         SELECT 'resultado', concat_ws(' ', orgao, territorio_id), count(*)
         FROM resultado GROUP BY ALL HAVING count(*) > 1
         UNION ALL
-        SELECT 'resultado_opcao', concat_ws(' ', orgao, territorio_id, sigla_chave), count(*)
+        SELECT 'resultado_opcao', concat_ws(' ', orgao, territorio_id, sigla), count(*)
         FROM resultado_opcao GROUP BY ALL HAVING count(*) > 1
         UNION ALL
         SELECT 'candidatura', candidatura_id, count(*) FROM candidatura GROUP BY ALL HAVING count(*) > 1
@@ -153,7 +154,18 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         SELECT r.orgao, r.territorio_id, t.nome, r.mensagem
         FROM resultado r JOIN territorio t USING (territorio_id)
         WHERE r.apuramento <> 'definitivo' AND {_ELEGE.replace("nivel", "r.nivel")}
+          AND EXISTS (SELECT 1 FROM fonte WHERE apuramento = 'definitivo')
         ORDER BY ALL
+        """,
+    ),
+    (
+        "so-provisorio",
+        "info",
+        "O ato só tem apuramento provisório: não há fonte definitiva carregada",
+        """
+        SELECT count(*) AS fontes_provisorias FROM fonte
+        WHERE apuramento = 'provisorio'
+        HAVING NOT EXISTS (SELECT 1 FROM fonte WHERE apuramento = 'definitivo')
         """,
     ),
     (
@@ -276,22 +288,62 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
     (
         "territorio-por-nome",
         "info",
-        "Linhas cujo código impresso na fonte não é válido e que foram ligadas pelo nome",
+        "Linhas ligadas ao território pelo nome: o código impresso não existe ou é de outro",
         """
         SELECT a.fonte_id, a.orgao, a.codigo_fonte, a.nome_fonte, a.territorio_id, t.nome
         FROM territorio_alias a JOIN territorio t USING (territorio_id)
-        WHERE a.metodo <> 'codigo' ORDER BY ALL
+        WHERE a.metodo = 'nome' ORDER BY ALL
         """,
     ),
     (
         "territorio-nome-diferente",
         "info",
-        "Linhas da fonte definitiva com nome diferente do nome de referência (código aceite)",
+        "Linhas com nome diferente do nome de referência (código aceite)",
         """
         SELECT a.fonte_id, a.orgao, a.territorio_id, a.nome_fonte, t.nome
         FROM territorio_alias a JOIN territorio t USING (territorio_id)
-        JOIN fonte f ON f.fonte_id = a.fonte_id
-        WHERE NOT a.nome_confere AND f.apuramento = 'definitivo' ORDER BY ALL
+        WHERE NOT a.nome_confere ORDER BY ALL
+        """,
+    ),
+    (
+        "territorio-fora-da-referencia",
+        "aviso",
+        "Territórios que a fonte dá e a lista de referência não tem nessa data",
+        """
+        SELECT a.fonte_id, a.orgao, a.codigo_fonte, a.nome_fonte, a.territorio_id, a.metodo,
+               t.sistema, t.pai_id
+        FROM territorio_alias a JOIN territorio t USING (territorio_id)
+        WHERE a.metodo IN ('fonte', 'outra-data') ORDER BY ALL
+        """,
+    ),
+    (
+        "territorio-codigo-antigo",
+        "info",
+        "Territórios das ilhas com o código dos distritos de 1970, traduzido pela lista do INE",
+        """
+        SELECT a.fonte_id, count(*) AS linhas, count(DISTINCT a.territorio_id) AS territorios,
+               min(a.codigo_fonte) AS primeiro, max(a.codigo_fonte) AS ultimo
+        FROM territorio_alias a WHERE a.metodo = 'codigo-1970' GROUP BY ALL ORDER BY ALL
+        """,
+    ),
+    (
+        "siglas-equivalentes",
+        "info",
+        "Listas que a fonte separa e cujas siglas só diferem na grafia",
+        """
+        SELECT fonte_id, orgao, territorio_id, list(sigla ORDER BY sigla) AS siglas,
+               list(votos ORDER BY sigla) AS votos
+        FROM resultado_opcao_fonte GROUP BY fonte_id, orgao, territorio_id, sigla_chave
+        HAVING count(*) > 1 ORDER BY ALL
+        """,
+    ),
+    (
+        "lista-sem-sigla",
+        "info",
+        "Votos que a fonte atribui a uma lista sem lhe dar nome",
+        """
+        SELECT fonte_id, orgao, territorio_id, votos, mandatos, fonte_local
+        FROM resultado_opcao_fonte WHERE sigla = '' ORDER BY ALL
         """,
     ),
 )
@@ -526,4 +578,51 @@ def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: in
             *_tabela(("fonte", "marcador", "texto"), notas),
             "",
         ]
+    return "\n".join(lines)
+
+
+_TITULO = "# Qualidade dos dados — "
+_RESULTADO = re.compile(r"\*\*Resultado: (\w+)\*\* — (\d+) erros, (\d+) avisos")
+
+
+def indice(directory: Path) -> str:
+    """Return the index of the quality reports found in ``directory``, in Markdown."""
+    lines = [
+        "# Qualidade dos dados",
+        "",
+        "Um relatório por ato carregado, gerado por `eleicoes-pt validate <ato> --report` sobre as",
+        "tabelas processadas. Nem os relatórios nem este índice são editados à mão: para os",
+        "atualizar corre-se `just validate <ato>`.",
+        "",
+        "| Ato | Resultado | Erros | Avisos | Relatório |",
+        "|---|---|---|---|---|",
+    ]
+    for path in sorted(directory.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        found = _RESULTADO.search(text)
+        if not text.startswith(_TITULO) or found is None:
+            continue
+        title = text.splitlines()[0].removeprefix(_TITULO)
+        lines.append(
+            f"| {title} | {found.group(1)} | {found.group(2)} | {found.group(3)} "
+            f"| [{path.stem}]({path.name}) |"
+        )
+    lines += [
+        "",
+        "Como ler:",
+        "",
+        "- **Erro** é uma falha do pipeline e reprova o ato: chaves repetidas, linhas sem",
+        "  proveniência, território desconhecido, cobertura incompleta, colunas pessoais não",
+        "  permitidas.",
+        "- **Aviso** é uma incoerência da própria fonte, ou um território que a fonte dá e a lista",
+        "  de referência não tem. Os valores são publicados tal como a fonte os dá e cada caso fica",
+        "  listado; nada é corrigido.",
+        "- **Info** são factos úteis: diferenças entre o apuramento provisório e o definitivo,",
+        "  linhas ligadas ao território pelo nome, exceções anotadas pela fonte.",
+        "",
+        "As regras estão nos ADR [0007](../adr/0007-territorio-e-validacao.md) e",
+        "[0008](../adr/0008-territorio-ao-longo-do-tempo.md). Os relatórios não contêm nomes de",
+        "pessoas.",
+        "",
+    ]
     return "\n".join(lines)

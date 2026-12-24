@@ -23,7 +23,7 @@ from eleicoes_pt.fetch import Fetcher, FetchError
 from eleicoes_pt.manifest import ManifestError
 from eleicoes_pt.model import ParseError
 from eleicoes_pt.territorio import TerritorioError
-from eleicoes_pt.validate import ValidationError, passou, relatorio, validate
+from eleicoes_pt.validate import ValidationError, indice, passou, relatorio, validate
 
 log = logging.getLogger("eleicoes_pt")
 
@@ -102,6 +102,7 @@ def run_validate(act: str, data: Path, report: Path | None) -> int:
     if report and text is not None:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(text, encoding="utf-8")
+        (report.parent / "README.md").write_text(indice(report.parent), encoding="utf-8")
         log.info("report written to %s", report)
     return 0 if passou(results) else 1
 

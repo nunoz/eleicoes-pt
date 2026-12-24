@@ -33,6 +33,22 @@ Notas: os ficheiros abertos dizem «Escrutínio provisório». Os 42 ficheiros d
 leitura tem de ser em fluxo. Não foram encontrados no SGMAI: regionais dos Açores antes de 2024, da
 Madeira antes de 2007, nem folhas de cálculo dos referendos.
 
+O que a leitura das 42 folhas das autárquicas (1976–2025) mostrou:
+
+- **Três formatos.** De 1976 a 2021, três folhas por ficheiro (distrito ou região, concelho,
+  freguesia) com as mesmas colunas, localizadas pelo rótulo. Em 2009 o total nacional repete-se no
+  fim das outras folhas e o rodapé traz só o endereço do sítio. Em 2025 há uma folha única com uma
+  coluna «tipo» e códigos de dois, quatro ou seis caracteres; uma linha do ficheiro da assembleia
+  municipal não tem tipo.
+- **Códigos dos totais sem significado fixo**: o total nacional é `230000`, `000000`, `500000` ou
+  `8100` conforme o ano; `210000` é Ponta Delgada em 1976 e os Açores de 1979 a 1997. Os totais
+  reconhecem-se pelo nome.
+- **Ilhas com os códigos dos distritos de 1970** (19–22) até 2005; códigos do INE desde 2009.
+- **Numeração própria de algumas freguesias novas**, diferente da do INE: ligadas pelo nome.
+- **Coerência interna muito alta**: em 7 dos 14 atos não há uma única linha em que brancos + nulos +
+  votos nas listas difira dos votantes nem um total diferente da soma das partes.
+- Nenhum destes ficheiros tem nomes de pessoas.
+
 ### SGMAI — microsítios de resultados
 
 Índice: <https://www.eleicoes.mai.gov.pt/> (39 ligações; as 32 raízes testadas responderam).
@@ -115,6 +131,11 @@ O ficheiro 10636 tem erros de código e não é usado.
 
 A coluna de 2021 do ficheiro 10586 é a lista de referência do território para as autárquicas de 2017
 e 2021 (29 distritos e ilhas, 308 municípios, 3 092 freguesias, com os nomes oficiais).
+
+As sete datas do ficheiro 10586 estão alinhadas por território: cada linha dá o código e o nome que
+o mesmo território teve em cada data. É essa correspondência que traduz os códigos antigos das ilhas
+e é dela que sairá a tabela `territorio_correspondencia`. O ficheiro 10678 (revisão de 2025) é a
+referência das autárquicas de 2025.
 
 ### DGT — Carta Administrativa Oficial de Portugal (CAOP)
 
