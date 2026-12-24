@@ -10,7 +10,8 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > catorze eleições autárquicas (1976 a 2025), a Assembleia Constituinte de 1975, as legislativas de
 > 1976 a 2025, as presidenciais de 1976 a 2026, as europeias de 2004 a 2024 e as regionais da
 > Madeira (2007 a 2025) e dos Açores (2024). As autárquicas de 2013, 2017, 2021 e 2025 têm também
-> o mapa oficial da CNE, com os eleitos
+> o mapa oficial da CNE, com os eleitos, e as dezoito legislativas têm o quadro definitivo da CNE
+> por círculo eleitoral
 > ([relatórios de qualidade](docs/quality/README.md)); ainda não há dados publicados. A cobertura
 > prevista e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md).
 
