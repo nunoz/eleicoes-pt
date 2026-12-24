@@ -67,3 +67,7 @@ ingest ato:
 # Check the processed tables of one act and rewrite its quality report.
 validate ato:
     uv run eleicoes-pt validate {{ato}} --report docs/quality/{{ato}}.md
+
+# Slow tests: build and validate the pilot acts from the full files in data/raw/.
+test-data:
+    uv run pytest -m slow --no-cov
