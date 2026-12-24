@@ -405,7 +405,7 @@ def parse_mapa(
                 votantes=figures["votantes"],
                 brancos=figures["brancos"],
                 nulos=figures["nulos"],
-                mandatos=sum(seats.values()),
+                mandatos=None,  # the map prints seats per list only, never a total
                 mensagem=f"nota {nota}" if nota else None,
                 fonte_local=linha.where,
             )

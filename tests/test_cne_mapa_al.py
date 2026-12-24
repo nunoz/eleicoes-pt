@@ -83,13 +83,8 @@ def test_map_is_definitive_and_complete(mapa_2021: Parsed) -> None:
 def test_turnout_votes_and_seats_of_a_row(mapa_2021: Parsed) -> None:
     row = next(r for r in mapa_2021.resultados if (r.orgao, r.codigo) == ("AF", "310802"))
     assert (row.nome, row.nome_pai) == ("CAMACHA", "SANTA CRUZ")
-    assert (row.inscritos, row.votantes, row.brancos, row.nulos, row.mandatos) == (
-        6348,
-        3766,
-        48,
-        56,
-        13,
-    )
+    assert (row.inscritos, row.votantes, row.brancos, row.nulos) == (6348, 3766, 48, 56)
+    assert row.mandatos is None  # the map prints seats per list, never a total
     found = lists(mapa_2021, "AF", "310802")
     assert found["JPP"] == (2242, 9)
     assert found["PPD/PSD.CDS-PP"] == (843, 3)
@@ -121,7 +116,7 @@ def test_alphanumeric_codes_stay_text(mapa_2021: Parsed) -> None:
 def test_plenary_has_no_ballot_and_names_without_a_list(mapa_2021: Parsed) -> None:
     row = next(r for r in mapa_2021.resultados if r.codigo == "051002")
     assert (row.inscritos, row.votantes, row.brancos, row.nulos) == (106, None, None, None)
-    assert (row.mandatos, row.mensagem) == (0, "nota (P)")
+    assert (row.mandatos, row.mensagem) == (None, "nota (P)")
     assert lists(mapa_2021, "AF", "051002") == {}
     people = [e for e in mapa_2021.eleitos if e.codigo == "051002"]
     assert [(e.sigla, e.ordem) for e in people] == [(None, 1), (None, 2), (None, 3)]
