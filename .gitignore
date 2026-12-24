@@ -11,8 +11,9 @@
 *.parquet
 
 # Personal-data suppression list: sensitive, kept outside version control.
-/data/overrides/supressao*.yaml
-supressao*.yaml
+/data/overrides/supress*
+supress*.yaml
+supress*.yml
 
 # Python
 .venv/

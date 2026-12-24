@@ -28,7 +28,7 @@ MAX_BYTES = 1_000_000
 DATA_ALLOWED = re.compile(
     r"^data/(README\.md|manifest\.yaml|overrides/[^/]+\.(yaml|md)|overrides/\.gitkeep)$"
 )
-SUPPRESSION = re.compile(r"(^|/)supressao[^/]*\.ya?ml$")
+SUPPRESSION = re.compile(r"(^|/)supress[^/]*\.(ya?ml|json|csv|txt)$", re.IGNORECASE)
 
 # A home directory followed by a user name. The class before the name keeps
 # documentation placeholders such as "/Users/<name>/" from matching.

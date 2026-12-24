@@ -62,7 +62,12 @@ def test_data_files_are_refused(tmp_path: Path, name: str) -> None:
 
 
 def test_a_suppression_list_is_refused_anywhere(tmp_path: Path) -> None:
-    for name in ("data/overrides/supressao.yaml", "private/supressao-2027.yml"):
+    for name in (
+        "data/overrides/supressao.yaml",
+        "private/supressao-2027.yml",
+        "data/overrides/Supressão.yaml",
+        "data/overrides/supressoes.json",
+    ):
         problems = guard.problems_for(_write(tmp_path, name), tmp_path)
         assert any("suppression list" in p for p in problems)
 
