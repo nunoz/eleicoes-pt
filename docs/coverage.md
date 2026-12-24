@@ -1,0 +1,149 @@
+# Cobertura
+
+Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
+Estado em **2026-12-24** (Fase 0): **nenhum ato está ainda carregado**. Esta página passa a registar
+o estado de carga à medida que as fases avançam. As fontes estão descritas em [sources.md](sources.md).
+
+**Legenda**
+
+- Fonte: **SG** = folha de cálculo do SGMAI; **MAI** = microsítio do SGMAI; **CNE** = mapa oficial ou
+  folha de cálculo da CNE.
+- Verificação: **V** = ficheiro aberto e conteúdo confirmado; **L** = ligação confirmada, conteúdo
+  por abrir; **N** = não verificado.
+- Apuramento: os ficheiros SG abertos dizem «Escrutínio provisório»; o definitivo é o mapa da CNE.
+- Viabilidade: **fácil** (folha de cálculo ou JSON), **analisador** (PDF com texto, HTML ou texto de
+  largura fixa), **OCR** (digitalização), **sem fonte**.
+
+## Assembleia Constituinte e Assembleia da República
+
+| Ato | Data | Resultados (grão mais fino) | Definitivo | Eleitos | Candidatos | Viabilidade |
+|---|---|---|---|---|---|---|
+| Constituinte | 1975-04-25 | SG, freguesia (V); emigração, Macau e Moçambique só no mapa | CNE, PDF digitalizado com OCR fraco (V) | nomes no mapa | sem fonte | analisador; OCR para nomes e círculos fora do território |
+| AR | 1976-04-25 | SG, freguesia (L) | CNE: quadro por círculo (V) e mapa | mapa (L) | sem fonte | analisador; OCR para nomes |
+| AR | 1979-12-02, 1980-10-05, 1983-04-25 | SG, freguesia (L) | CNE: quadro (L) e mapa (L) | mapa (L) | sem fonte | analisador; OCR para nomes |
+| AR | 1985-10-06 | SG, freguesia (L) | CNE: quadro (V); mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
+| AR | 1987-07-19 | SG, freguesia (L) | CNE: quadro (L); mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
+| AR | 1991-10-06 | SG, freguesia, só território nacional (V) | CNE: quadro (L) e mapa (L) | mapa (L) | sem fonte | analisador |
+| AR | 1995-10-01 | SG, freguesia (L); emigração em ficheiro próprio (L) | CNE (L) | mapa (L) | sem fonte | analisador |
+| AR | 1999-10-10 | SG, freguesia (V); emigração por país e mesa (V) | CNE (L) | mapa (L); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
+| AR | 2002-03-17, 2005-02-20 | SG, freguesia (L); emigração (L) | CNE (L) | mapa (L) | 2002: PDF (L) | analisador |
+| AR | 2009-09-27 | SG (L); MAI JSON | CNE (L) | mapa (L) | N | fácil |
+| AR | 2011-06-05 | SG, freguesia, país e consulado (V); MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
+| AR | 2015-10-04 | SG (L); MAI JSON (V) | CNE (L) | mapa (L) | N | fácil |
+| AR | 2019-10-06 | SG (L); MAI JSON (V) | CNE (L) | mapa (L) | MAI JSON, efetivos e suplentes (V) | fácil |
+| AR | 2022-01-30 | SG (L), com repetição do círculo da Europa em ficheiro próprio (L); MAI JSON | CNE (L) | mapa (L) | PDF por círculo (L) | fácil |
+| AR | 2024-03-10 | SG (L); MAI JSON | CNE (L) | mapa (L) | PDF por círculo (L) | fácil |
+| AR | 2025-05-18 | SG (L); MAI JSON (V) | CNE: folha de cálculo (V) | MAI JSON de eleitos (V); mapa | MAI JSON, listas completas (V) | fácil |
+
+## Presidência da República
+
+| Data | Resultados (grão mais fino) | Definitivo | Viabilidade |
+|---|---|---|---|
+| 1976-06-27 | SG, freguesia (V) | CNE (L) | fácil |
+| 1980-12-07 | SG (L) | CNE (L) | fácil |
+| 1986-01-26 (1.ª volta), 1986-02-16 (2.ª volta) | SG, um ficheiro por volta (L) | CNE; 2.ª volta digitalizada (V) | fácil |
+| 1991-01-13, 1996-01-14 | SG (L) | CNE (L) | fácil |
+| 2001-01-14 | SG, freguesia, sem consulados (V) | CNE (L) | fácil; estrangeiro pelo mapa |
+| 2006-01-22, 2011-01-23, 2016-01-24 | SG (L); MAI | CNE (L) | fácil |
+| 2021-01-24 | SG (L); MAI JSON até freguesia e consulado (V) | CNE (L) | fácil |
+| 2026-01-18 (1.ª volta) | SG, freguesia, país e consulado (V); MAI JSON | CNE (L) | fácil |
+| 2026-02-08 (2.ª volta) | SG (L); MAI JSON | CNE (L) | fácil |
+
+Os candidatos são as colunas dos próprios resultados. Por confirmar: adiamento local da 2.ª volta de
+2026 (N).
+
+## Parlamento Europeu
+
+| Data | Resultados (grão mais fino) | Definitivo | Eleitos | Viabilidade |
+|---|---|---|---|---|
+| 1987-07-19 | SG, freguesia, texto de largura fixa (V) | CNE, digitalização com texto ruidoso (V) | mapa | analisador; OCR para nomes |
+| 1989-06-18, 1994-06-12 | SG, ZIP (L) | CNE (L) | mapa (L) | analisador; OCR para nomes |
+| 1999-06-13 | SG, ZIP com notas de formato (V) | CNE (L) | mapa (L) | analisador |
+| 2004-06-13 | SG, freguesia (V) | CNE (L) | mapa (L); listas em texto e PDF (L) | analisador |
+| 2009-06-07, 2014-05-25 | SG (L); MAI | CNE (L) | mapa (L) | fácil |
+| 2019-05-26 | SG, freguesia, país e consulado (V) | CNE (L) | mapa (L); lista em PDF (L) | fácil |
+| 2024-06-09 | SG (L); MAI JSON | CNE (L) | mapa (L); lista em PDF (L) | fácil |
+
+## Autarquias locais
+
+Três órgãos em cada ato: câmara municipal (CM), assembleia municipal (AM) e assembleia de freguesia
+(AF). Os resultados dos 14 atos e dos três órgãos existem em SG, ao concelho e à freguesia (42
+ficheiros, todos com resposta; conteúdo aberto só em CM 1976, parte de AM 1976 e AF 2017).
+
+| Data | Definitivo (CNE) | Eleitos | Candidatos | Viabilidade |
+|---|---|---|---|---|
+| 1976-12-12, 1979-12-16, 1982-12-12, 1985-12-15 | **não existe**: a CNE declara que não houve publicação no Diário da República | só presidentes de câmara, em PDF da CNE (V 1976; L restantes) | sem fonte | fácil; só apuramento provisório |
+| 1989-12-17 | mapa digitalizado, 186 páginas, sem texto (V) | presidentes de câmara (L); o mapa omite os eleitos | sem fonte | fácil em SG; OCR para o mapa |
+| 1993-12-12 | mapa em três partes, só imagem (V) | presidentes de câmara (L); relação de eleitos parcial (L) | sem fonte | fácil em SG; OCR para o mapa |
+| 1997-12-14 | mapa só imagem, 37 MB (V) | presidentes de câmara (L) | sem fonte | fácil em SG; OCR para o mapa |
+| 2001-12-16 | mapa em PDF, texto provável (N) | presidentes de câmara (L) | sem fonte | fácil em SG; analisador para o mapa |
+| 2005-10-09 | mapa em PDF com texto, 732 páginas (V) | **todos os órgãos**, no mapa (V) | sem fonte | fácil em SG; analisador para nomes |
+| 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | PDF de eleitos (L, conteúdo N) | cabeças de lista à câmara em MAI JSON (V) | fácil; nomes com analisador |
+| 2013-09-29 | ZIP com folhas de cálculo (L); PDF de 553 páginas (V) | três órgãos (V no PDF; L na folha) | cabeças de lista à câmara em MAI JSON (V) | fácil |
+| 2017-10-01 | ZIP com folhas de cálculo (V) | três órgãos (V) | MAI JSON (V para a câmara; AM e AF por confirmar) | fácil |
+| 2021-09-26 | ZIP com folhas de cálculo (L) | três órgãos (L) | MAI JSON (V numa amostra da câmara; alcance por confirmar) | fácil |
+| 2025-10-12 | ZIP com folhas de cálculo (V) | três órgãos (V) | MAI JSON (V; alcance por órgão por confirmar) | fácil |
+
+Notas:
+
+- As ilhas estão nas fontes em todos os anos, com códigos 19–22 até 2009 e 31–49 a partir de 2013.
+- Freguesias com plenário de cidadãos eleitores não elegem AF; a fonte assinala-as numa coluna de
+  mensagem.
+- Eleições intercalares: a CNE lista um mapa por ato desde 2002. Antes de 2002 não foi encontrada
+  fonte.
+- «Presidente de junta» é derivado da lista mais votada e será publicado como campo derivado.
+
+## Assembleias Legislativas das Regiões Autónomas
+
+| Região | Atos | Resultados (grão mais fino) | Eleitos | Viabilidade |
+|---|---|---|---|---|
+| Açores | 1976, 1980, 1984, 1988, 1992, 1996 | CNE `res_alr.pdf`, por círculo (ilha), só listas com mandatos (V) | nomes em `res_alr.pdf` (V) | analisador; OCR dos mapas para listas sem mandatos; **freguesia: sem fonte** |
+| Açores | 2000, 2004, 2008, 2012, 2016, 2020 | CNE, mapa por círculo (L) | no mapa (L) | analisador ou OCR (N); **freguesia: sem fonte encontrada** |
+| Açores | 2024-02-04 | SG, freguesia e círculo de compensação (V); MAI JSON | mapa com texto (V) | fácil |
+| Madeira | 1976, 1980, 1984, 1988, 1992, 1996 | CNE `res_alr.pdf`, por concelho, que era o círculo (V) | nomes em `res_alr.pdf` (V) | analisador; **freguesia: sem fonte** |
+| Madeira | 2000, 2004 | CNE, mapa por concelho (L) | no mapa (L) | analisador ou OCR (N); **freguesia: sem fonte encontrada** |
+| Madeira | 2007-05-06 | SG, freguesia (V) | mapas (L) | analisador |
+| Madeira | 2011, 2015, 2019, 2023, 2024, 2025 | SG (L); MAI | mapas (L) | fácil |
+
+Datas completas: Açores 1976-06-27, 1980-10-05, 1984-10-14, 1988-10-09, 1992-10-11, 1996-10-13,
+2000-10-15, 2004-10-17, 2008-10-19, 2012-10-14, 2016-10-16, 2020-10-25, 2024-02-04. Madeira nas
+mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 2023-09-24,
+2024-05-26, 2025-03-23.
+
+## Referendos nacionais
+
+| Data | Resultados | Viabilidade |
+|---|---|---|
+| 1998-06-28 | CNE, mapa com texto (V); grão da tabela por confirmar | analisador; **freguesia: sem fonte encontrada** |
+| 1998-11-08 | CNE, mapa e retificação (L) | analisador; **freguesia: sem fonte encontrada** |
+| 2007-02-11 | CNE, mapa e PDF por distrito (L); MAI, HTML até à freguesia (V) | analisador de HTML |
+
+## Lacunas conhecidas
+
+| Lacuna | Situação |
+|---|---|
+| Resultado definitivo das autárquicas de 1976 a 1985 | Não existe mapa oficial; fica só o apuramento provisório do SGMAI |
+| Vereadores e membros de AM e AF, 1976 a 1989 | Nenhuma fonte encontrada |
+| Listas completas de candidatos às autarquias | Nenhuma publicação nacional encontrada; o alcance do JSON do SGMAI (2009–2025) está por confirmar |
+| Candidatos às legislativas antes de 1999 e às europeias antes de 2004 | Nenhuma fonte encontrada |
+| Regionais dos Açores 1976–2020 abaixo do círculo | Sem ficheiro oficial; o portal regional devolveu um desafio anti-robô e não foi contornado |
+| Regionais da Madeira 1976–2004 abaixo do concelho | Sem ficheiro oficial encontrado |
+| Referendos de 1998 abaixo do distrito | Sem fonte encontrada |
+| Votos da emigração por país antes de 1995 | Só totais por círculo nos quadros da CNE |
+| Intercalares locais antes de 2002 | Sem fonte encontrada |
+| Reprodução por terceiros | Os ficheiros em bruto não são publicados (ADR 0005); o manifesto regista a origem |
+
+## Contagens de controlo
+
+Critérios de aceitação das cargas (a confirmar contra cada fonte):
+
+| Período | Concelhos | Freguesias |
+|---|---|---|
+| 1976 | 304 | cerca de 4 035 códigos observados |
+| 1979–1997 | 305 | 4 050 (1981) a 4 241 (1997–2001) |
+| 2001–2012 | 308 | 4 252 a 4 260 |
+| 2013–2024 | 308 | 3 092 (oito de Barcelos com letras no código) |
+| desde as autárquicas de 2025 | 308 | 3 259 (dezoito com letras no código) |
+
+Círculos das legislativas: 24 em 1976; 22 desde 1979. Mandatos: 250 em 1975, 263 em 1976, 250 de
+1979 a 1987, 230 desde 1991 (os valores depois de 1976 estão por confirmar contra os mapas).

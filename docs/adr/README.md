@@ -1,0 +1,14 @@
+# Registos de decisão (ADR)
+
+Um ficheiro por decisão, `NNNN-titulo-em-kebab.md`, em formato MADR curto: Contexto, Decisão,
+Consequências, Alternativas consideradas. Um ADR aceite não se reescreve; uma inversão é um ADR novo que
+substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM-DD)».
+
+| N.º | Título | Estado |
+|---|---|---|
+| [0001](0001-stack.md) | Stack técnica | aceite |
+| [0002](0002-modelo-de-dados.md) | Modelo de dados | aceite |
+| [0003](0003-licencas.md) | Licenças e atribuição | aceite |
+| [0004](0004-fontes-e-proveniencia.md) | Fontes e proveniência | aceite |
+| [0005](0005-armazenamento-e-distribuicao.md) | Armazenamento e distribuição | aceite |
+| [0006](0006-dados-pessoais.md) | Dados pessoais de candidatos e eleitos | aceite |
