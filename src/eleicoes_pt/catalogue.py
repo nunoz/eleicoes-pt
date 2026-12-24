@@ -35,6 +35,9 @@ class SourceFile:
     source: str  # publishing body, as in docs/sources.md
     max_bytes: int = 150_000_000
     parte: str = ""  # what a part of a source made of several files holds
+    # A source published as a tree of small pages is fetched from its first page
+    # and kept as one archive (ADR 0012); this caps the pages of the tree.
+    paginas: int = 0
 
 
 def _sgmai_local(ato: str, year: int, url_pattern: str) -> list[SourceFile]:
@@ -254,6 +257,44 @@ CATALOGUE: tuple[SourceFile, ...] = (
     *(_sgmai(ato, f"{SGMAI_REG}/{name}") for ato, name in _REGIONAIS),
 )
 
+
+# The results site of the referendum of 2007: one page for the country and one
+# for each district, region, concelho and freguesia, reached from its menus.
+REFERENDO = "sgmai-referendo"
+CATALOGUE = (
+    *CATALOGUE,
+    SourceFile(
+        group="ref-2007-02-11",
+        role=REFERENDO,
+        url=f"{MAI}/referendoIVG2007/C0.html",
+        path="sgmai/ref/2007/comparativos.zip",
+        source="SGMAI",
+        max_bytes=120_000_000,
+        paginas=6000,
+    ),
+)
+
+# The official maps of the referendums, one page of the Diário da República each.
+MAPA_REFERENDO = "cne-mapa-referendo"
+_MAPAS_REFERENDO = (
+    ("ref-1998-06-28", "resultados_rn_2_98.pdf"),
+    ("ref-1998-11-08", "resultados_rn_4_98.pdf"),
+    ("ref-2007-02-11", "resultados_rn_1_2007.pdf"),
+)
+CATALOGUE = (
+    *CATALOGUE,
+    *(
+        SourceFile(
+            ato,
+            MAPA_REFERENDO,
+            f"{CNE}/{name}",
+            f"cne/ref/{ato[4:8]}/{name}",
+            "CNE",
+            max_bytes=2_000_000,
+        )
+        for ato, name in _MAPAS_REFERENDO
+    ),
+)
 
 CANDIDATOS = "sgmai-candidatos"
 _CIRCULOS = (*(f"LOCAL-{d:02d}0000" for d in range(1, 19)), "LOCAL-300000", "LOCAL-400000")

@@ -22,13 +22,16 @@ import tempfile
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
+from typing import Protocol
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 from eleicoes_pt import (
     catalogue,
+    cne_mapa_referendo,
     cne_quadro_ar,
     manifest,
     overrides,
@@ -36,6 +39,7 @@ from eleicoes_pt import (
     sgmai_ar,
     sgmai_candidatos,
     sgmai_largo,
+    sgmai_referendo,
     sgmai_texto,
 )
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
@@ -68,6 +72,8 @@ TITULOS = {
     "sgmai-af": "Resultados do escrutínio provisório — Assembleia de Freguesia",
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
     "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
+    catalogue.MAPA_REFERENDO: "Mapa oficial dos resultados do referendo nacional",
+    catalogue.REFERENDO: "Resultados do referendo nacional — páginas do sítio de resultados",
     catalogue.CANDIDATOS: "Listas de candidatos — sítio de resultados do SGMAI",
     "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
     "ine-2025": "Código da Divisão Administrativa — revisão de 2025",
@@ -288,12 +294,40 @@ def _correcoes_do_ato(
     return correcoes
 
 
+class _LeitorDeBytes(Protocol):
+    def __call__(
+        self, conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str
+    ) -> Parsed: ...
+
+
+def _leitor_de_bytes(item: catalogue.SourceFile, ato: Ato) -> _LeitorDeBytes | None:
+    """Return the parser of a source that is read whole, from its bytes, if it is one."""
+    if item.role == catalogue.MAPA_REFERENDO:
+        return cne_mapa_referendo.parse_mapa
+    if item.role == catalogue.REFERENDO and ato.leitor == "sgmai-referendo":
+        return sgmai_referendo.parse_arquivo
+    if item.role == "sgmai" and ato.leitor == "sgmai-texto":
+        return sgmai_texto.parse_arquivo
+    return None
+
+
 def _ler(
     item: catalogue.SourceFile,
     ato: Ato,
     path: Path,
     correcoes: overrides.Correcoes | None = None,
 ) -> Parsed:
+    inteiro = _leitor_de_bytes(item, ato)
+    if inteiro is not None:
+        if path.stat().st_size > item.max_bytes:
+            raise BuildError(f"{item.path}: larger than the {item.max_bytes} bytes allowed")
+        return inteiro(
+            path.read_bytes(),
+            ato_id=ato.ato_id,
+            data_ato=ato.data,
+            orgao=ato.orgaos[0],
+            origem=item.path,
+        )
     if item.role == "sgmai" and ato.leitor == "sgmai-ar":
         return sgmai_ar.read_workbook(
             path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
@@ -301,16 +335,6 @@ def _ler(
     if item.role == "sgmai" and ato.leitor == "sgmai-largo":
         return sgmai_largo.read_workbook(
             path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
-        )
-    if item.role == "sgmai" and ato.leitor == "sgmai-texto":
-        if path.stat().st_size > item.max_bytes:
-            raise BuildError(f"{item.path}: larger than the {item.max_bytes} bytes allowed")
-        return sgmai_texto.parse_arquivo(
-            path.read_bytes(),
-            ato_id=ato.ato_id,
-            data_ato=ato.data,
-            orgao=ato.orgaos[0],
-            origem=item.path,
         )
     if item.role.startswith("sgmai-") and ato.leitor == "sgmai-al":
         return read_workbook(
