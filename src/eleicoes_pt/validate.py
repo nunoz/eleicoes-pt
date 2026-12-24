@@ -160,12 +160,14 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
     (
         "sem-definitivo",
         "aviso",
-        "Órgãos sem linha na fonte definitiva (fica o resultado provisório)",
-        f"""
+        "Órgãos sem linha na fonte definitiva, nos níveis que ela cobre (fica o provisório)",
+        """
         SELECT r.orgao, r.territorio_id, t.nome, r.mensagem
         FROM resultado r JOIN territorio t USING (territorio_id)
-        WHERE r.apuramento <> 'definitivo' AND {_COBRE.replace("nivel", "r.nivel")}
-          AND EXISTS (SELECT 1 FROM fonte WHERE apuramento = 'definitivo')
+        WHERE r.apuramento <> 'definitivo'
+          AND (r.orgao, r.nivel) IN (
+              SELECT orgao, nivel FROM resultado_fonte WHERE apuramento = 'definitivo'
+          )
         ORDER BY ALL
         """,
     ),
@@ -385,6 +387,55 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         WHERE t.nivel = 'total' AND p.n = 2
           AND (t.inscritos, t.votantes, t.brancos, t.nulos)
               IS DISTINCT FROM (p.inscritos, p.votantes, p.brancos, p.nulos)
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "soma-circulos",
+        "aviso",
+        "Total de uma fonte diferente da soma dos seus círculos eleitorais",
+        f"""
+        WITH partes AS (
+            SELECT fonte_id, orgao, sum(inscritos) AS inscritos, sum(votantes) AS votantes,
+                   sum(brancos) AS brancos, sum(nulos) AS nulos,
+                   count(*) FILTER (WHERE nivel = 'continente') AS fora
+            FROM resultado_fonte WHERE {_ELEGE} GROUP BY ALL
+        )
+        SELECT t.fonte_id, t.orgao, t.inscritos, p.inscritos AS soma_inscritos,
+               t.votantes, p.votantes AS soma_votantes, t.brancos, p.brancos AS soma_brancos,
+               t.nulos, p.nulos AS soma_nulos
+        FROM resultado_fonte t JOIN partes p USING (fonte_id, orgao)
+        WHERE t.nivel = 'total' AND p.fora > 0
+          AND (t.inscritos, t.votantes, t.brancos, t.nulos)
+              IS DISTINCT FROM (p.inscritos, p.votantes, p.brancos, p.nulos)
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "soma-circulos-listas",
+        "aviso",
+        "Votos ou mandatos de uma lista no total diferentes da soma dos círculos eleitorais",
+        f"""
+        WITH partes AS (
+            SELECT o.fonte_id, o.orgao, o.sigla_chave, sum(o.votos) AS votos,
+                   sum(o.mandatos) AS mandatos,
+                   count(*) FILTER (WHERE r.nivel = 'continente') AS fora
+            FROM resultado_opcao_fonte o
+            JOIN resultado_fonte r USING (fonte_id, orgao, territorio_id)
+            WHERE {_ELEGE.replace("nivel", "r.nivel").replace("orgao =", "r.orgao =")}
+            GROUP BY ALL
+        ),
+        fontes AS (SELECT fonte_id, orgao FROM partes GROUP BY ALL HAVING sum(fora) > 0)
+        SELECT t.fonte_id, t.orgao, o.sigla, o.votos, p.votos AS soma_votos,
+               o.mandatos, p.mandatos AS soma_mandatos
+        FROM resultado_fonte t
+        JOIN fontes USING (fonte_id, orgao)
+        JOIN resultado_opcao_fonte o USING (fonte_id, orgao, territorio_id)
+        LEFT JOIN partes p USING (fonte_id, orgao, sigla_chave)
+        WHERE t.nivel = 'total'
+          -- A list that stood nowhere may still have a line of zeros in the total.
+          AND (o.votos IS DISTINCT FROM coalesce(p.votos, 0)
+               OR (o.mandatos IS NOT NULL AND o.mandatos <> coalesce(p.mandatos, 0)))
         ORDER BY ALL
         """,
     ),
