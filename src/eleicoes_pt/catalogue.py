@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 SGMAI = "https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral"
 SGMAI_AL = f"{SGMAI}/EleicoesReferendos/AutarquiasLocais/Documents"
+SGMAI_RESULTADOS = f"{SGMAI}/Resultadoseleitorais/Documents"
 CNE = "https://www.cne.pt/sites/default/files/dl"
 INE = "https://smi.ine.pt/Versao/Download"
 
@@ -43,6 +44,20 @@ def _sgmai_local(ato: str, year: int, url_pattern: str) -> list[SourceFile]:
     ]
 
 
+# Local elections whose three workbooks share one address pattern (1976 to 2009).
+_LOCAIS_ANTIGAS = (
+    "al-1976-12-12",
+    "al-1979-12-16",
+    "al-1982-12-12",
+    "al-1985-12-15",
+    "al-1989-12-17",
+    "al-1993-12-12",
+    "al-1997-12-14",
+    "al-2001-12-16",
+    "al-2005-10-09",
+    "al-2009-10-11",
+)
+
 CATALOGUE: tuple[SourceFile, ...] = (
     # Territory: INE administrative division codes.
     SourceFile(
@@ -50,6 +65,18 @@ CATALOGUE: tuple[SourceFile, ...] = (
     ),
     SourceFile("territorio", "ine-1960-2021", f"{INE}/10586", "ine/codigos_1960_2021.xlsx", "INE"),
     SourceFile("territorio", "ine-2013", f"{INE}/9160", "ine/correspondencia_2013.xlsx", "INE"),
+    # Autárquicas 1976 to 2009: provisional results only, one folder for the ten acts.
+    *(
+        item
+        for ato in _LOCAIS_ANTIGAS
+        for item in _sgmai_local(
+            ato,
+            int(ato[3:7]),
+            SGMAI_AL + "/AL-1976%20a%202009/resultados_eleicoes_{orgao}_" + ato[3:7] + ".xlsx",
+        )
+    ),
+    # Autárquicas 2013.
+    *_sgmai_local("al-2013-09-29", 2013, SGMAI_AL + "/Resultados_eleicoes_{orgao}_2013.xlsx"),
     # Autárquicas 2017.
     *_sgmai_local("al-2017-10-01", 2017, SGMAI_AL + "/resultados_eleicoes_{orgao}_2017.xlsx"),
     SourceFile(
@@ -71,6 +98,12 @@ CATALOGUE: tuple[SourceFile, ...] = (
         f"{CNE}/2021al_mapa_oficial.zip",
         "cne/al/2021/mapa_oficial.zip",
         "CNE",
+    ),
+    # Autárquicas 2025.
+    *_sgmai_local(
+        "al-2025-10-12",
+        2025,
+        SGMAI_RESULTADOS + "/AL2025/resultados_eleicoes_AUT25_{orgao}.xlsx",
     ),
 )
 
