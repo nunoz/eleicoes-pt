@@ -14,9 +14,11 @@ class Orgao:
     nome: str
     cobre: tuple[str, ...]  # levels whose number of territories is a control total
     elege: tuple[str, ...]  # levels at which seats are allotted
+    regiao: str | None = None  # the region a regional organ belongs to
 
 
 _MUNICIPAL, _CIRCULOS = ("concelho",), ("distrito", "regiao")
+_LOCAL = ("concelho", "freguesia")
 ORGAOS: dict[str, Orgao] = {
     orgao.sigla: orgao
     for orgao in (
@@ -25,8 +27,29 @@ ORGAOS: dict[str, Orgao] = {
         Orgao("AF", "Assembleia de Freguesia", ("freguesia",), ("freguesia",)),
         # The workbooks of these two give the islands as one region each; the
         # constituencies abroad are not in them.
-        Orgao("AC", "Assembleia Constituinte", ("concelho", "freguesia"), _CIRCULOS),
-        Orgao("AR", "Assembleia da República", ("concelho", "freguesia"), _CIRCULOS),
+        Orgao("AC", "Assembleia Constituinte", _LOCAL, _CIRCULOS),
+        # From 2009 on the workbooks also give the two constituencies abroad,
+        # printed with the continents.
+        Orgao("AR", "Assembleia da República", _LOCAL, (*_CIRCULOS, "continente")),
+        Orgao("PR", "Presidente da República", _LOCAL, ()),
+        # One national constituency: seats are allotted on the whole count.
+        Orgao("PE", "Parlamento Europeu", _LOCAL, ("total",)),
+        Orgao(
+            "ALRAM",
+            "Assembleia Legislativa da Região Autónoma da Madeira",
+            _LOCAL,
+            ("regiao",),
+            regiao="PT-30",
+        ),
+        # Nine island constituencies and one of compensation, which the method
+        # of the others does not describe.
+        Orgao(
+            "ALRAA",
+            "Assembleia Legislativa da Região Autónoma dos Açores",
+            _LOCAL,
+            ("ilha",),
+            regiao="PT-20",
+        ),
     )
 }
 
@@ -48,6 +71,8 @@ class Ato:
     leitor: str = "sgmai-al"  # layout of the SGMAI workbooks of the act
     # Territories for which the sources print one total over several constituencies.
     varios_circulos: tuple[str, ...] = ()
+    # Codes of the concelhos the sources count and no official list has.
+    concelhos_da_fonte: tuple[str, ...] = ()
 
     def esperado(self, nivel: str) -> int:
         """Return the number of territories the act has at a level it counts."""
@@ -148,10 +173,96 @@ def _parlamento(tipo: str, dia: date, concelhos: int, freguesias: int, referenci
     )
 
 
+# Presidential elections; a second round is an act of its own. The counts are the
+# rows of each workbook for territories that existed at the act.
+_PRESIDENCIAIS = (
+    (date(1976, 6, 27), "", 305, 4032, date(1981, 12, 31)),
+    (date(1980, 12, 7), "", 305, 4042, date(1981, 12, 31)),
+    (date(1986, 1, 26), "primeira volta", 305, 4140, date(1991, 12, 31)),
+    (date(1986, 2, 16), "segunda volta", 305, 4138, date(1991, 12, 31)),
+    (date(1991, 1, 13), "", 305, 4208, date(1991, 12, 31)),
+    (date(1996, 1, 14), "", 305, 4221, date(2001, 12, 31)),
+    (date(2001, 1, 14), "", 308, 4241, date(2001, 12, 31)),
+    (date(2006, 1, 22), "", 308, 4260, date(2011, 12, 31)),
+    (date(2011, 1, 23), "", 308, 4260, date(2011, 12, 31)),
+    (date(2016, 1, 24), "", 308, 3092, date(2021, 12, 31)),
+    (date(2021, 1, 24), "", 308, 3092, date(2021, 12, 31)),
+    (date(2026, 1, 18), "primeira volta", 308, 3259, date(2025, 3, 15)),
+    (date(2026, 2, 8), "segunda volta", 308, 3259, date(2025, 3, 15)),
+)
+
+
+# Macau voted in 1976 and is printed as a concelho of the district of Lisboa.
+_FORA_DA_LISTA = {date(1976, 6, 27): ("119900",)}
+
+
+_D2011, _D2021 = date(2011, 12, 31), date(2021, 12, 31)
+# Acts read from the workbooks with one column per list: (organ, date, concelhos,
+# freguesias, date of the reference list).
+_LARGOS = (
+    ("AR", date(2002, 3, 17), 308, 4252, _D2011),
+    ("AR", date(2005, 2, 20), 308, 4252, _D2011),
+    ("AR", date(2009, 9, 27), 308, 4260, _D2011),
+    ("AR", date(2011, 6, 5), 308, 4260, _D2011),
+    ("AR", date(2015, 10, 4), 308, 3092, _D2021),
+    ("AR", date(2019, 10, 6), 308, 3092, _D2021),
+    ("AR", date(2022, 1, 30), 308, 3092, _D2021),
+    ("AR", date(2024, 3, 10), 308, 3092, _D2021),
+    ("AR", date(2025, 5, 18), 308, 3092, _D2021),
+    ("PE", date(2004, 6, 13), 308, 4252, _D2011),
+    ("PE", date(2009, 6, 7), 308, 4260, _D2011),
+    ("PE", date(2014, 5, 25), 308, 3092, _D2021),
+    ("PE", date(2019, 5, 26), 308, 3092, _D2021),
+    ("PE", date(2024, 6, 9), 308, 3092, _D2021),
+    ("ALRAM", date(2007, 5, 6), 11, 54, _D2011),
+    ("ALRAM", date(2011, 10, 9), 11, 54, _D2011),
+    ("ALRAM", date(2015, 3, 29), 11, 54, _D2021),
+    ("ALRAM", date(2019, 9, 22), 11, 54, _D2021),
+    ("ALRAM", date(2023, 9, 24), 11, 54, _D2021),
+    ("ALRAM", date(2024, 5, 26), 11, 54, _D2021),
+    ("ALRAM", date(2025, 3, 23), 11, 54, _D2021),
+    ("ALRAA", date(2024, 2, 4), 19, 156, _D2021),
+)
+_DESIGNACAO = {
+    "PR": "Eleição do Presidente da República",
+    "AR": "Eleição da Assembleia da República",
+    "PE": "Eleição dos deputados ao Parlamento Europeu eleitos em Portugal",
+    "ALRAM": "Eleição da Assembleia Legislativa da Região Autónoma da Madeira",
+    "ALRAA": "Eleição da Assembleia Legislativa da Região Autónoma dos Açores",
+}
+_AMBITO = {"ALRAM": "regional-madeira", "ALRAA": "regional-acores"}
+
+
+def _largo(
+    orgao: str, dia: date, concelhos: int, freguesias: int, referencia: date, volta: str = ""
+) -> Ato:
+    quando = f"{dia.day} de {MESES[dia.month - 1]} de {dia.year}"
+    return Ato(
+        ato_id=f"{orgao.lower()}-{dia.isoformat()}",
+        tipo=orgao,
+        data=dia,
+        designacao=f"{_DESIGNACAO[orgao]} de {quando}" + (f" ({volta})" if volta else ""),
+        ambito=_AMBITO.get(orgao, "nacional"),
+        concelhos=concelhos,
+        freguesias=freguesias,
+        territorio_ref="ine-2025" if referencia.year == 2025 else "ine-1960-2021",
+        territorio_data=referencia,
+        orgaos=(orgao,),
+        leitor="sgmai-largo",
+        concelhos_da_fonte=_FORA_DA_LISTA.get(dia, ()) if orgao == "PR" else (),
+    )
+
+
+def _presidencial(dia: date, volta: str, concelhos: int, freguesias: int, referencia: date) -> Ato:
+    return _largo("PR", dia, concelhos, freguesias, referencia, volta)
+
+
 ATOS: dict[str, Ato] = {
     ato.ato_id: ato
     for ato in (
         *(_local(*row) for row in _LOCAIS),
         *(_parlamento(*row) for row in _PARLAMENTO),
+        *(_presidencial(*row) for row in _PRESIDENCIAIS),
+        *(_largo(*row) for row in _LARGOS),
     )
 }

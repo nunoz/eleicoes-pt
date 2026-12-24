@@ -28,6 +28,7 @@ import pyarrow.parquet as pq
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.build import SCHEMAS
 from eleicoes_pt.dhondt import EmpateError, dhondt
+from eleicoes_pt.territorio import NIVEIS_ESTRANGEIRO, NIVEL_CIRCULO
 
 # What a candidacy row may hold (docs/adr/0006-dados-pessoais.md).
 CAMPOS_CANDIDATURA = {
@@ -65,6 +66,7 @@ def _niveis(attribute: str) -> str:
 
 
 # The levels at which seats are allotted, and those whose territories are counted.
+_DA_FONTE = ", ".join(f"'{nivel}'" for nivel in (*NIVEIS_ESTRANGEIRO, NIVEL_CIRCULO))
 _ELEGE = _niveis("elege")
 _COBRE = _niveis("cobre")
 
@@ -232,14 +234,18 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         "Total de um território diferente da soma dos territórios que o compõem (mesma fonte)",
         """
         WITH filhos AS (
+            -- Districts and regions make up the country together; any other level
+            -- must add up to its parent on its own.
             SELECT r.fonte_id, r.orgao, t.pai_id AS territorio_id,
+                   CASE WHEN r.nivel IN ('distrito', 'regiao') THEN 'distrito' ELSE r.nivel
+                   END AS grupo,
                    sum(r.inscritos) AS inscritos, sum(r.votantes) AS votantes,
                    sum(r.brancos) AS brancos, sum(r.nulos) AS nulos,
                    count(*) AS n, count(r.votantes) AS com_valores
             FROM resultado_fonte r JOIN territorio t USING (territorio_id)
             GROUP BY ALL
         )
-        SELECT p.fonte_id, p.orgao, p.territorio_id,
+        SELECT p.fonte_id, p.orgao, p.territorio_id, f.grupo AS nivel_somado,
                p.inscritos, f.inscritos AS soma_inscritos, p.votantes, f.votantes AS soma_votantes,
                p.brancos, f.brancos AS soma_brancos, p.nulos, f.nulos AS soma_nulos
         FROM resultado_fonte p JOIN filhos f USING (fonte_id, orgao, territorio_id)
@@ -344,11 +350,42 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         "territorio-fora-da-referencia",
         "aviso",
         "Territórios que a fonte dá e a lista de referência não tem nessa data",
-        """
+        f"""
         SELECT a.fonte_id, a.orgao, a.codigo_fonte, a.nome_fonte, a.territorio_id, a.metodo,
                t.sistema, t.pai_id
         FROM territorio_alias a JOIN territorio t USING (territorio_id)
-        WHERE a.metodo IN ('fonte', 'outra-data') ORDER BY ALL
+        WHERE a.metodo IN ('fonte', 'outra-data') AND t.nivel NOT IN ({_DA_FONTE})
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "territorio-da-fonte",
+        "info",
+        "Territórios que só a fonte define: estrangeiro e círculos que não são um território",
+        f"""
+        SELECT a.fonte_id, t.nivel, count(DISTINCT a.territorio_id) AS territorios
+        FROM territorio_alias a JOIN territorio t USING (territorio_id)
+        WHERE t.nivel IN ({_DA_FONTE}) GROUP BY ALL ORDER BY ALL
+        """,
+    ),
+    (
+        "soma-total",
+        "aviso",
+        "Total global diferente da soma do território nacional com o estrangeiro (mesma fonte)",
+        """
+        WITH partes AS (
+            SELECT fonte_id, orgao, sum(inscritos) AS inscritos, sum(votantes) AS votantes,
+                   sum(brancos) AS brancos, sum(nulos) AS nulos, count(*) AS n
+            FROM resultado_fonte WHERE nivel IN ('pais', 'estrangeiro') GROUP BY ALL
+        )
+        SELECT t.fonte_id, t.orgao, t.inscritos, p.inscritos AS soma_inscritos,
+               t.votantes, p.votantes AS soma_votantes, t.brancos, p.brancos AS soma_brancos,
+               t.nulos, p.nulos AS soma_nulos
+        FROM resultado_fonte t JOIN partes p USING (fonte_id, orgao)
+        WHERE t.nivel = 'total' AND p.n = 2
+          AND (t.inscritos, t.votantes, t.brancos, t.nulos)
+              IS DISTINCT FROM (p.inscritos, p.votantes, p.brancos, p.nulos)
+        ORDER BY ALL
         """,
     ),
     (

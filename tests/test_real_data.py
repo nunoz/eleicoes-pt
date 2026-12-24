@@ -29,6 +29,41 @@ pytestmark = [
 # differ from d'Hondt without a note, and rows of territories no INE list has at
 # the reference date. Any other figure means a source file or the pipeline changed.
 ESPERADO = {
+    "pr-1976-06-27": (0, 0, 0, 3),
+    "pr-1980-12-07": (0, 0, 0, 0),
+    "pr-1986-01-26": (0, 2, 0, 3),
+    "pr-1986-02-16": (0, 0, 0, 1),
+    "pr-1991-01-13": (0, 0, 0, 0),
+    "pr-1996-01-14": (0, 0, 0, 26),
+    "pr-2001-01-14": (0, 0, 0, 3),
+    "pr-2006-01-22": (0, 0, 0, 3),
+    "pr-2011-01-23": (0, 0, 0, 0),
+    "pr-2016-01-24": (0, 0, 0, 0),
+    "pr-2021-01-24": (0, 0, 0, 0),
+    "pr-2026-01-18": (0, 0, 0, 0),
+    "pr-2026-02-08": (0, 0, 0, 0),
+    "ar-2002-03-17": (0, 0, 0, 3),
+    "ar-2005-02-20": (0, 0, 0, 3),
+    "ar-2009-09-27": (0, 0, 0, 0),
+    "ar-2011-06-05": (0, 0, 0, 0),
+    "ar-2015-10-04": (0, 0, 0, 0),
+    "ar-2019-10-06": (0, 1, 0, 0),
+    "ar-2022-01-30": (0, 0, 0, 0),
+    "ar-2024-03-10": (0, 0, 0, 0),
+    "ar-2025-05-18": (0, 0, 0, 0),
+    "pe-2004-06-13": (0, 0, 0, 3),
+    "pe-2009-06-07": (0, 0, 0, 0),
+    "pe-2014-05-25": (0, 0, 0, 0),
+    "pe-2019-05-26": (0, 1, 0, 0),
+    "pe-2024-06-09": (0, 0, 0, 0),
+    "alram-2007-05-06": (0, 0, 0, 0),
+    "alram-2011-10-09": (0, 0, 0, 0),
+    "alram-2015-03-29": (0, 0, 0, 0),
+    "alram-2019-09-22": (0, 0, 0, 0),
+    "alram-2023-09-24": (0, 0, 0, 0),
+    "alram-2024-05-26": (0, 0, 0, 0),
+    "alram-2025-03-23": (0, 0, 0, 0),
+    "alraa-2024-02-04": (0, 0, 0, 0),
     "al-1976-12-12": (6, 0, 4, 15),
     "al-1979-12-16": (0, 0, 1, 0),
     "al-1982-12-12": (0, 0, 2, 6),
@@ -72,6 +107,11 @@ def checked(ato_id: str, data: Path) -> dict[str, Verificacao]:
     return {r.id: r for r in results}
 
 
+# In 2024 electors could vote away from where they are registered: some
+# territories count more voters than electors.
+MAIS_VOTANTES = {"pe-2024-06-09": 21}
+
+
 def test_every_act_has_expectations() -> None:
     assert sorted(ESPERADO) == sorted(ATOS)
 
@@ -81,7 +121,7 @@ def test_act_meets_the_gate(ato_id: str, data: Path) -> None:
     found = checked(ato_id, data)
     ato = ATOS[ato_id]
     assert tuple(len(found[check].linhas) for check in CHECKS) == ESPERADO[ato_id]
-    assert found["votantes-inscritos"].linhas == []
+    assert len(found["votantes-inscritos"].linhas) == MAIS_VOTANTES.get(ato_id, 0)
 
     chosen = pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
     for orgao in ato.orgaos:
@@ -103,6 +143,29 @@ def test_parliament_acts_note_what_the_workbooks_leave_out(data: Path) -> None:
     ]
     # Until 1979 the Azores were three constituencies, printed as one region.
     assert len(checked("ac-1975-04-25", data)["dhondt-varios-circulos"].linhas) == 1
+
+
+def test_acts_with_results_abroad_add_up(data: Path) -> None:
+    found = checked("ar-2024-03-10", data)
+    assert found["soma-total"].linhas == []
+    assert found["soma-mandatos"].linhas == []
+    assert [row[1:] for row in found["territorio-da-fonte"].linhas] == [
+        ("consulado", 24),
+        ("continente", 2),
+        ("pais-estrangeiro", 15),
+    ]
+    chosen = pq.read_table(data / "processed" / "ar-2024-03-10" / "resultado.parquet").to_pylist()
+    seats = {r["nivel"]: r["mandatos"] for r in chosen if r["nivel"] in ("total", "pais")}
+    assert seats == {"total": 230, "pais": 226}
+    # The islands of the Azores elect 52 members and the compensation circle 5.
+    acores = pq.read_table(data / "processed" / "alraa-2024-02-04" / "resultado.parquet")
+    by_level = {
+        nivel: sum(r["mandatos"] for r in acores.to_pylist() if r["nivel"] == nivel)
+        for nivel in ("ilha", "regiao")
+    }
+    assert by_level == {"ilha": 52, "regiao": 57}
+    # The first round of 1986 prints two rows twice among the freguesias.
+    assert len(checked("pr-1986-01-26", data)["soma-filhos"].linhas) == 2
 
 
 @pytest.mark.parametrize(("ato_id", "noted"), [("al-2017-10-01", 2), ("al-2021-09-26", 4)])

@@ -27,12 +27,15 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from eleicoes_pt import catalogue, manifest, sgmai_ar
+from eleicoes_pt import catalogue, manifest, sgmai_ar, sgmai_largo
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Parsed, Resultado
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
+    ESTRANGEIRO,
+    NIVEIS_ESTRANGEIRO,
+    NIVEL_CIRCULO,
     Alias,
     Pedido,
     Referencia,
@@ -218,6 +221,10 @@ def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
         return sgmai_ar.read_workbook(
             path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
         )
+    if item.role == "sgmai" and ato.leitor == "sgmai-largo":
+        return sgmai_largo.read_workbook(
+            path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
+        )
     if item.role.startswith("sgmai-") and ato.leitor == "sgmai-al":
         return read_workbook(
             path,
@@ -261,7 +268,12 @@ def _referencia(ato: Ato, item: catalogue.SourceFile, path: Path) -> Referencia:
     """Return the reference list of the act from its INE file."""
     if item.role == "ine-1960-2021":
         listas = read_listas(path, item.path)
-        return Referencia(territorios_de(listas, ato.territorio_data), listas, ato.territorio_data)
+        return Referencia(
+            territorios_de(listas, ato.territorio_data),
+            listas,
+            ato.territorio_data,
+            ato.concelhos_da_fonte,
+        )
     if item.role == "ine-2025":
         return Referencia(read_revisao(path, item.path))
     raise BuildError(f"{item.path}: no parser for the territory list {item.role!r}")
@@ -295,22 +307,70 @@ def _resolver_cne(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     return aliases
 
 
+AGREGADOS = ("total", "pais", "regiao", "estrangeiro")
+
+
+def _pais_no_estrangeiro(rows: Sequence[Resultado], above: dict[str, str], cut: int) -> list[str]:
+    """Return the parent of each row abroad: the row above that its code points to.
+
+    The codes of the continents changed with the years and do not always
+    prefix those of their countries. When a row of the level finds no row
+    above it, the source does not print that hierarchy, and every row of the
+    level hangs from "Estrangeiro".
+    """
+    found = [above.get(row.codigo[:cut].ljust(6, "0")) for row in rows]
+    return [parent or ESTRANGEIRO for parent in found] if all(found) else [ESTRANGEIRO] * len(rows)
+
+
+def _resolver_da_fonte(
+    rows: Sequence[Resultado], orgao: str, ref: Referencia
+) -> dict[Chave, Alias]:
+    """Tie the rows of the levels only the source defines: abroad, and constituencies."""
+    aliases: dict[Chave, Alias] = {}
+    above: dict[str, str] = {}
+    for nivel, cut in zip(NIVEIS_ESTRANGEIRO, (0, 2, 4), strict=True):
+        group = [row for row in rows if (row.orgao, row.nivel) == (orgao, nivel)]
+        parents = _pais_no_estrangeiro(group, above, cut)
+        above = {}
+        for row, pai_id in zip(group, parents, strict=True):
+            pedido = Pedido(row.codigo, row.nome, pai_id, row.fonte_local)
+            alias = ref.da_fonte(pedido, nivel, sistema="SGMAI")
+            aliases[_chave(row)] = alias
+            above[row.codigo] = alias.territorio_id
+    regiao = ORGAOS[orgao].regiao
+    for row in rows:
+        if (row.orgao, row.nivel) == (orgao, NIVEL_CIRCULO):
+            pedido = Pedido(row.codigo, row.nome, regiao, row.fonte_local)
+            aliases[_chave(row)] = ref.da_fonte(pedido, NIVEL_CIRCULO, sistema="SGMAI")
+    return aliases
+
+
+def _agregado(row: Resultado, ref: Referencia) -> Alias:
+    """Tie a total: by its name, or to the region of the organ in a regional act."""
+    regiao = ORGAOS[row.orgao].regiao
+    if row.nivel == "regiao" and regiao is not None:
+        return Alias(regiao, "agregado", True)
+    return ref.agregado(row.nivel, row.nome, row.fonte_local)
+
+
 def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie the rows of an SGMAI workbook, level by level, following its own codes.
 
     The codes are hierarchical: the first four characters of a freguesia are
     its concelho. A workbook that has concelhos under the prefixes 19 or 20
-    uses the island districts of 1970 for all the islands.
+    uses the island districts of 1970 for all the islands, and so does one
+    whose concelhos are all under 22.
     """
     rows = fonte.parsed.resultados
-    antigo = any(row.nivel == "concelho" and row.codigo[:2] in ("19", "20") for row in rows)
+    prefixes = {row.codigo[:2] for row in rows if row.nivel == "concelho"}
+    # A workbook of Madeira alone has every concelho under the old district of Funchal.
+    antigo = bool(prefixes & {"19", "20"}) or prefixes == {"22"}
     aliases: dict[Chave, Alias] = {
-        _chave(row): ref.agregado(row.nivel, row.nome, row.fonte_local)
-        for row in rows
-        if row.nivel in ("pais", "regiao")
+        _chave(row): _agregado(row, ref) for row in rows if row.nivel in AGREGADOS
     }
     for orgao in sorted({row.orgao for row in rows}):
-        for nivel in ("distrito", "concelho"):
+        aliases.update(_resolver_da_fonte(rows, orgao, ref))
+        for nivel in ("distrito", "ilha", "concelho"):
             group = [row for row in rows if (row.orgao, row.nivel) == (orgao, nivel)]
             aliases.update(
                 _grupo(group, [None] * len(group), nivel, ref, sistema="SGMAI", antigo=antigo)
