@@ -8,6 +8,7 @@ only links to the raw files.
 from __future__ import annotations
 
 import shutil
+from collections import Counter
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -28,6 +29,10 @@ pytestmark = [
 # up to the voters, totals that differ from the sum of their parts, seats that
 # differ from d'Hondt without a note, and rows of territories no INE list has at
 # the reference date. Any other figure means a source file or the pipeline changed.
+# The CNE tables of the legislative elections add rows whose votes do not add up
+# (one in 1979, 1983 and 1995, two in 2011, four in 2002, five in 1999, six in 1985
+# and 2005), a seat that differs from d'Hondt (1983) and, in 1976, the four island
+# districts of the time.
 ESPERADO = {
     "pr-1976-06-27": (0, 0, 0, 3),
     "pr-1980-12-07": (0, 0, 0, 0),
@@ -42,10 +47,10 @@ ESPERADO = {
     "pr-2021-01-24": (0, 0, 0, 0),
     "pr-2026-01-18": (0, 0, 0, 0),
     "pr-2026-02-08": (0, 0, 0, 0),
-    "ar-2002-03-17": (0, 0, 0, 3),
-    "ar-2005-02-20": (0, 0, 0, 3),
+    "ar-2002-03-17": (4, 0, 0, 3),
+    "ar-2005-02-20": (6, 0, 0, 3),
     "ar-2009-09-27": (0, 0, 0, 0),
-    "ar-2011-06-05": (0, 0, 0, 0),
+    "ar-2011-06-05": (2, 0, 0, 0),
     "ar-2015-10-04": (0, 0, 0, 0),
     "ar-2019-10-06": (0, 1, 0, 0),
     "ar-2022-01-30": (0, 0, 0, 0),
@@ -79,15 +84,15 @@ ESPERADO = {
     "al-2021-09-26": (0, 0, 7, 0),
     "al-2025-10-12": (0, 0, 5, 0),
     "ac-1975-04-25": (0, 0, 0, 1),
-    "ar-1976-04-25": (0, 0, 0, 1),
-    "ar-1979-12-02": (0, 0, 0, 0),
+    "ar-1976-04-25": (0, 0, 0, 5),
+    "ar-1979-12-02": (1, 0, 0, 0),
     "ar-1980-10-05": (0, 0, 0, 0),
-    "ar-1983-04-25": (0, 0, 0, 2),
-    "ar-1985-10-06": (0, 2, 0, 1),
+    "ar-1983-04-25": (1, 0, 1, 2),
+    "ar-1985-10-06": (6, 2, 0, 1),
     "ar-1987-07-19": (0, 0, 0, 1),
     "ar-1991-10-06": (0, 2, 0, 0),
-    "ar-1995-10-01": (0, 10, 0, 26),
-    "ar-1999-10-10": (0, 0, 0, 3),
+    "ar-1995-10-01": (1, 10, 0, 26),
+    "ar-1999-10-10": (5, 0, 0, 3),
 }
 CHECKS = ("soma-votos", "soma-filhos", "dhondt", "territorio-fora-da-referencia")
 
@@ -151,13 +156,18 @@ def test_acts_with_results_abroad_add_up(data: Path) -> None:
     found = checked("ar-2024-03-10", data)
     assert found["soma-total"].linhas == []
     assert found["soma-mandatos"].linhas == []
-    assert [row[1:] for row in found["territorio-da-fonte"].linhas] == [
-        ("consulado", 24),
-        ("continente", 2),
-        ("pais-estrangeiro", 15),
+    assert found["territorio-da-fonte"].linhas == [
+        ("ar-2024-03-10/cne-quadro", "continente", 2),
+        ("ar-2024-03-10/sgmai", "consulado", 24),
+        ("ar-2024-03-10/sgmai", "continente", 2),
+        ("ar-2024-03-10/sgmai", "pais-estrangeiro", 15),
     ]
-    chosen = pq.read_table(data / "processed" / "ar-2024-03-10" / "resultado.parquet").to_pylist()
-    seats = {r["nivel"]: r["mandatos"] for r in chosen if r["nivel"] in ("total", "pais")}
+    by_source = pq.read_table(data / "processed" / "ar-2024-03-10" / "resultado_fonte.parquet")
+    seats = {
+        r["nivel"]: r["mandatos"]
+        for r in by_source.to_pylist()
+        if r["nivel"] in ("total", "pais") and r["fonte_id"] == "ar-2024-03-10/sgmai"
+    }
     assert seats == {"total": 230, "pais": 226}
     # The islands of the Azores elect 52 members and the compensation circle 5.
     acores = pq.read_table(data / "processed" / "alraa-2024-02-04" / "resultado.parquet")
@@ -168,6 +178,35 @@ def test_acts_with_results_abroad_add_up(data: Path) -> None:
     assert by_level == {"ilha": 52, "regiao": 57}
     # The first round of 1986 prints two rows twice among the freguesias.
     assert len(checked("pr-1986-01-26", data)["soma-filhos"].linhas) == 2
+
+
+# Seats of the lists over the constituencies of each CNE table. The table of 1983
+# prints one seat too many in the constituency outside Europe.
+MANDATOS_AR = {1976: 263, 1979: 250, 1980: 250, 1983: 251, 1985: 250, 1987: 250}
+LEGISLATIVAS = sorted(ato_id for ato_id in ESPERADO if ato_id.startswith("ar-"))
+
+
+@pytest.mark.parametrize("ato_id", LEGISLATIVAS)
+def test_parliament_acts_have_the_definitive_count_by_constituency(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)
+    year = ATOS[ato_id].data.year
+    fonte_id = f"{ato_id}/cne-quadro"
+    chosen = pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
+    definitive = [r for r in chosen if r["apuramento"] == "definitivo"]
+    assert {r["fonte_id"] for r in definitive} == {fonte_id}
+    levels = Counter(r["nivel"] for r in definitive)
+    # In 1976 the islands were four districts; since 1979 they are two regions.
+    expected = {"distrito": 22} if year == 1976 else {"distrito": 18, "regiao": 2}
+    assert levels == {**expected, "continente": 2, "total": 1}
+    assert found["sem-definitivo"].linhas == []
+    assert found["so-provisorio"].linhas == []
+    # The table reuses the emigration constituencies of the SGMAI workbook, if it has them.
+    abroad = {r["territorio_id"][:4] for r in definitive if r["nivel"] == "continente"}
+    assert abroad == ({"SG-E"} if year >= 2009 else {"CN-E"})
+    options = pq.read_table(data / "processed" / ato_id / "resultado_opcao.parquet").to_pylist()
+    keys = {r["territorio_id"] for r in definitive if r["nivel"] != "total"}
+    seats = sum(o["mandatos"] or 0 for o in options if o["territorio_id"] in keys)
+    assert seats == MANDATOS_AR.get(year, 230)
 
 
 # Per act with an official map: definitive rows of the freguesias, seats that differ
