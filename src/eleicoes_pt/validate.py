@@ -116,6 +116,9 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         SELECT 'territorio', territorio_id, count(*) FROM territorio GROUP BY ALL HAVING count(*) > 1
         UNION ALL
         SELECT 'fonte', fonte_id, count(*) FROM fonte GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'fonte_ficheiro', concat_ws(' ', fonte_id, ficheiro), count(*)
+        FROM fonte_ficheiro GROUP BY ALL HAVING count(*) > 1
         ORDER BY ALL
         """,
     ),
@@ -189,6 +192,7 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         SELECT f.fonte_id, f.titulo, f.ficheiro FROM fonte f
         WHERE f.entidade <> 'INE'
           AND NOT EXISTS (SELECT 1 FROM resultado_fonte r WHERE r.fonte_id = f.fonte_id)
+          AND NOT EXISTS (SELECT 1 FROM candidatura c WHERE c.fonte_id = f.fonte_id)
         ORDER BY ALL
         """,
     ),
@@ -265,7 +269,10 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         WITH e AS (
             SELECT fonte_id, orgao, territorio_id, sigla_chave, any_value(sigla) AS sigla,
                    count(*) AS eleitos
-            FROM candidatura WHERE eleito AND sigla_chave IS NOT NULL GROUP BY ALL
+            FROM candidatura
+            WHERE eleito AND sigla_chave IS NOT NULL
+              AND fonte_id IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+            GROUP BY ALL
         ), m AS (
             SELECT fonte_id, orgao, territorio_id, sigla_chave, sigla, mandatos
             FROM resultado_opcao_fonte
@@ -275,6 +282,63 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
                coalesce(m.mandatos, 0) AS mandatos, coalesce(e.eleitos, 0) AS eleitos
         FROM m FULL JOIN e USING (fonte_id, orgao, territorio_id, sigla_chave)
         WHERE coalesce(m.mandatos, 0) <> coalesce(e.eleitos, 0)
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "eleitos-candidatos",
+        "aviso",
+        "Eleitos nomeados numa lista de candidatos em número diferente dos mandatos da lista",
+        """
+        WITH c AS (
+            SELECT fonte_id, orgao, territorio_id, sigla_chave, any_value(sigla) AS sigla,
+                   count(*) FILTER (WHERE eleito) AS eleitos
+            FROM candidatura
+            WHERE fonte_id NOT IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+            GROUP BY ALL
+        ), dito AS (
+            -- Territories where the source says of every name whether it was elected.
+            SELECT fonte_id, orgao, territorio_id FROM candidatura
+            GROUP BY ALL HAVING bool_and(eleito IS NOT NULL)
+        )
+        SELECT c.fonte_id, c.orgao, c.territorio_id, c.sigla, o.fonte_id AS fonte_dos_mandatos,
+               o.mandatos, c.eleitos
+        FROM c JOIN dito USING (fonte_id, orgao, territorio_id)
+        JOIN resultado_opcao o USING (orgao, territorio_id, sigla_chave)
+        WHERE o.mandatos IS NOT NULL AND o.mandatos <> c.eleitos
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "candidatos-sem-lista",
+        "aviso",
+        "Listas com candidatos nomeados e sem resultados no mesmo território",
+        """
+        SELECT c.fonte_id, c.orgao, c.territorio_id, c.sigla, count(*) AS nomes
+        FROM candidatura c
+        WHERE c.fonte_id NOT IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+          AND NOT EXISTS (
+              SELECT 1 FROM resultado_opcao_fonte o
+              WHERE o.orgao = c.orgao AND o.territorio_id = c.territorio_id
+                AND o.sigla_chave = c.sigla_chave)
+        GROUP BY ALL ORDER BY ALL
+        """,
+    ),
+    (
+        "listas-sem-candidatos",
+        "info",
+        "Listas com resultados e sem candidatos nomeados, nos territórios com listas de candidatos",
+        """
+        WITH t AS (
+            SELECT DISTINCT fonte_id, orgao, territorio_id FROM candidatura
+            WHERE fonte_id NOT IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+        )
+        SELECT t.fonte_id, o.orgao, o.territorio_id, o.sigla, o.votos
+        FROM t JOIN resultado_opcao o USING (orgao, territorio_id)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM candidatura c
+            WHERE c.fonte_id = t.fonte_id AND c.orgao = o.orgao
+              AND c.territorio_id = o.territorio_id AND c.sigla_chave = o.sigla_chave)
         ORDER BY ALL
         """,
     ),

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import shutil
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -16,12 +17,14 @@ import pytest
 
 from eleicoes_pt.atos import ATOS, ORGAOS
 from eleicoes_pt.build import build
+from eleicoes_pt.pessoas import Registo, atos_com_candidaturas, construir, ler_ato
 from eleicoes_pt.validate import Verificacao, passou, validate
 
 DATA = Path(__file__).parent.parent / "data"
 
 pytestmark = [
     pytest.mark.slow,
+    pytest.mark.candidatos,
     pytest.mark.skipif(not (DATA / "raw" / "sgmai").is_dir(), reason="no local raw data"),
 ]
 
@@ -161,6 +164,8 @@ def test_acts_with_results_abroad_add_up(data: Path) -> None:
         ("ar-2024-03-10/sgmai", "consulado", 24),
         ("ar-2024-03-10/sgmai", "continente", 2),
         ("ar-2024-03-10/sgmai", "pais-estrangeiro", 15),
+        # The lists of the two constituencies abroad, in the territories the results define.
+        ("ar-2024-03-10/sgmai-candidatos", "continente", 2),
     ]
     by_source = pq.read_table(data / "processed" / "ar-2024-03-10" / "resultado_fonte.parquet")
     seats = {
@@ -242,5 +247,80 @@ def test_acts_with_an_official_map_have_the_definitive_count(
     keys = {(r["fonte_id"], r["orgao"], r["territorio_id"]) for r in aside}
     assert not [o for o in options if (o["fonte_id"], o["orgao"], o["territorio_id"]) in keys]
     assert all(r["inscritos"] is not None for r in aside)
-    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet")
-    assert people.num_rows == elected
+    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
+    assert sum(1 for p in people if p["fonte_id"] == f"{ato_id}/cne-mapa") == elected
+
+
+# Per act whose results site publishes names: the names on its lists, those of
+# whom the site says whether they were elected, and those elected. The sites of
+# 2015 and 2019 give no names of elected; those of the local elections give the
+# head of each list for the câmara and say which list has its president.
+CANDIDATOS = {
+    "ar-2015-10-04": (4524, 0, 0),
+    "ar-2019-10-06": (5979, 0, 0),
+    "ar-2022-01-30": (5260, 5260, 230),
+    "ar-2024-03-10": (4633, 4633, 230),
+    "ar-2025-05-18": (4757, 4757, 230),
+    "pe-2019-05-26": (483, 483, 21),
+    "pe-2024-06-09": (478, 478, 21),
+    "alram-2019-09-22": (1598, 0, 0),
+    "alram-2023-09-24": (1222, 1222, 47),
+    "alram-2024-05-26": (1316, 1316, 47),
+    "alram-2025-03-23": (1316, 1316, 47),
+    "alraa-2024-02-04": (976, 976, 57),
+    "al-2017-10-01": (1404, 308, 308),
+    "al-2021-09-26": (1572, 308, 308),
+    "al-2025-10-12": (1583, 308, 308),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(CANDIDATOS))
+def test_acts_have_the_names_on_their_lists(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)
+    fonte_id = f"{ato_id}/sgmai-candidatos"
+    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
+    rows = [p for p in people if p["fonte_id"] == fonte_id]
+    said = sum(p["eleito"] is not None for p in rows)
+    assert (len(rows), said, sum(p["eleito"] is True for p in rows)) == CANDIDATOS[ato_id]
+    # Every list with names has results in the same territory, and where the site
+    # names those elected they are as many as the seats of the list.
+    assert found["candidatos-sem-lista"].linhas == []
+    assert found["eleitos-candidatos"].linhas == []
+    assert found["dados-pessoais"].linhas == []
+    files = pq.read_table(data / "processed" / ato_id / "fonte_ficheiro.parquet").to_pylist()
+    assert sum(f["fonte_id"] == fonte_id for f in files) >= 1
+
+
+def test_people_are_linked_by_name_and_context_never_by_name_alone(data: Path) -> None:
+    acts = ("al-2017-10-01", "al-2021-09-26", "ar-2022-01-30", "ar-2024-03-10", "alraa-2024-02-04")
+    for ato_id in acts:
+        build(ato_id, data)
+    counts = construir(data)
+    processed = data / "processed"
+    rows = [
+        row for ato_id in atos_com_candidaturas(processed) for row in ler_ato(processed, ato_id)
+    ]
+    assert counts["pessoa_ligacao"] == len(rows)
+    by_id = {row.candidatura_id: row for row in rows}
+    links = pq.read_table(processed / "_pessoas" / "pessoa_ligacao.parquet").to_pylist()
+    people: dict[str, list[Registo]] = {}
+    for link in links:
+        people.setdefault(link["pessoa_id"], []).append(by_id[link["candidatura_id"]])
+        assert (link["metodo"] == "sem-ligacao") == (link["confianca"] is None)
+        assert link["revista"] is False
+    assert len(people) == counts["pessoa"]
+    several = [found for found in people.values() if len(found) > 1]
+    assert len(several) > 10_000
+    for found in several:
+        # One name; one place, or an island with the constituency of compensation.
+        assert len({row.nome for row in found}) == 1
+        assert len({row.lugar for row in found if row.lugar is not None}) == 1
+        for ato_id in {row.ato_id for row in found}:
+            here = [row for row in found if row.ato_id == ato_id]
+            for orgao in {row.orgao for row in here}:
+                places = {(row.territorio_id, row.nivel) for row in here if row.orgao == orgao}
+                assert len(places) == 1 or {nivel for _, nivel in places} == {"ilha", "circulo"}
+        if len({row.ato_id for row in found}) > 1 or len({row.orgao for row in found}) > 1:
+            assert found[0].completo
+        dates = sorted({row.dia for row in found})
+        assert all((b - a).days <= 12 * 366 for a, b in pairwise(dates))

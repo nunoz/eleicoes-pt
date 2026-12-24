@@ -451,6 +451,52 @@ class Referencia:
             raise TerritorioError(f"{where}: {nome!r} names {len(found)} {nivel}s of the act")
         return Alias(found[0], "nome", True) if found else None
 
+    def ja_definido_com_codigo(self, nivel: str, codigo: str, sistema: str) -> Alias | None:
+        """Return the territory a source of the same body defined under this code.
+
+        Two files of one body about one act share its codes, even where they
+        word the name differently ("Compensação", "Circulo Compensação").
+        """
+        found = [
+            t
+            for t in self.extra.values()
+            if (t.nivel, t.codigo, t.sistema) == (nivel, codigo, sistema)
+        ]
+        return Alias(found[0].territorio_id, "codigo", False) if len(found) == 1 else None
+
+    def por_nome(self, nivel: str, nome: str, acima: str | None, where: str) -> Alias:
+        """Tie a row that has no usable code, by its name.
+
+        Where several territories of the level share the name, the one that
+        has a territory called ``acima`` above it is meant; a region answers
+        to its short name ("Açores").
+        """
+        found = self._por_nome.get((None, nivel, chave_nome(nome)), [])
+        if len(found) > 1 and acima is not None:
+            wanted = chave_nome(acima)
+            found = [
+                territorio_id
+                for territorio_id in found
+                if any(
+                    name == wanted or name.endswith(f" {wanted}")
+                    for name in self._nomes_acima(territorio_id)
+                )
+            ]
+        if len(found) != 1:
+            raise TerritorioError(
+                f"{where}: {nome!r} under {acima!r} names {len(found)} {nivel}s of the list"
+            )
+        return Alias(found[0], "nome", True)
+
+    def _nomes_acima(self, territorio_id: str) -> list[str]:
+        names: list[str] = []
+        current = self.por_id[territorio_id].pai_id
+        while current is not None:
+            above = self.obter(current)
+            names.append(chave_nome(above.nome))
+            current = above.pai_id
+        return names
+
     def _candidato(self, pedido: Pedido, nivel: str, antigo: bool) -> tuple[Territorio | None, str]:
         """Return the territory the printed code names at this level, and the method."""
         territorio_id, metodo = pedido.codigo, "codigo"

@@ -136,7 +136,10 @@ def test_elected_people_carry_only_the_allowed_fields(built: dict[str, Path]) ->
         (None, None, 2),
         (None, None, 3),
     ]
-    assert plenary[0]["candidatura_id"] == f"{A2021}/AF/051002/-/001"
+    # The identifier names the source: another one may give the same list its own way.
+    assert plenary[0]["candidatura_id"] == f"{A2021}/cne-mapa/AF/051002/-/001"
+    # A map of those elected does not say whether a name was effective on its list.
+    assert {p["efetivo"] for p in people} == {None}
 
 
 def test_wrong_printed_codes_are_resolved_by_name_and_recorded(built: dict[str, Path]) -> None:

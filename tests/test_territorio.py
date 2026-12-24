@@ -19,6 +19,7 @@ from eleicoes_pt.territorio import (
     Alias,
     Pedido,
     Referencia,
+    Territorio,
     TerritorioError,
     chave_nome,
     parse_ine,
@@ -402,3 +403,41 @@ def test_a_territory_another_source_defined_is_found_by_its_name(ref: Referencia
     ref.da_fonte(Pedido("21", "Europa", abroad, "h!1"), "continente", sistema="CNE")
     with pytest.raises(TerritorioError, match="'Europa' names 2 continentes of the act"):
         ref.ja_definido("continente", "Europa", "g!4")
+
+
+def test_a_territory_another_source_defined_is_found_by_its_code() -> None:
+    ref = _homonyms()
+    pedido = Pedido("510000", "Circulo Compensação", "PT-20", "f!1")
+    circle = ref.da_fonte(pedido, "circulo", sistema="SGMAI")
+    assert ref.ja_definido("circulo", "Compensação", "g!1") is None
+    # The same body uses the same code, whatever it calls the constituency.
+    assert ref.ja_definido_com_codigo("circulo", "510000", "SGMAI") == Alias(
+        circle.territorio_id, "codigo", False
+    )
+    assert ref.ja_definido_com_codigo("circulo", "510000", "CNE") is None
+    assert ref.ja_definido_com_codigo("continente", "510000", "SGMAI") is None
+
+
+def _homonyms() -> Referencia:
+    lagoa = [
+        Territorio("08", "INE", "08", "distrito", "Faro", None, "f!1"),
+        Territorio("0806", "INE", "0806", "concelho", "Lagoa", "08", "f!2"),
+        Territorio("42", "INE", "42", "ilha", "Ilha de São Miguel", "PT-20", "f!3"),
+        Territorio("4201", "INE", "4201", "concelho", "Lagoa", "42", "f!4"),
+        Territorio("4203", "INE", "4203", "concelho", "Nordeste", "42", "f!5"),
+        Territorio("PT-20", "APP", "PT-20", "regiao", "Região Autónoma dos Açores", None, None),
+    ]
+    return Referencia(lagoa)
+
+
+def test_a_row_without_a_code_is_tied_by_its_name_and_what_is_above_it() -> None:
+    ref = _homonyms()
+    assert ref.por_nome("concelho", "NORDESTE", None, "f!1") == Alias("4203", "nome", True)
+    assert ref.por_nome("concelho", "Lagoa", "Faro", "f!2") == Alias("0806", "nome", True)
+    # A region answers to its short name, two levels up.
+    assert ref.por_nome("concelho", "Lagoa", "Açores", "f!3") == Alias("4201", "nome", True)
+    for above in (None, "Beja"):
+        with pytest.raises(TerritorioError, match="'Lagoa' under .* names [02] concelhos"):
+            ref.por_nome("concelho", "Lagoa", above, "f!4")
+    with pytest.raises(TerritorioError, match="'Tavira' under 'Faro' names 0 concelhos"):
+        ref.por_nome("concelho", "Tavira", "Faro", "f!5")
