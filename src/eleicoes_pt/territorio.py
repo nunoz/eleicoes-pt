@@ -435,6 +435,22 @@ class Referencia:
             )
         return Alias(novo.territorio_id, "fonte", True)
 
+    def ja_definido(self, nivel: str, nome: str, where: str) -> Alias | None:
+        """Return the territory another source of the act defined under this name.
+
+        Two sources of one act that both report "Europa" mean the same
+        constituency; the second is tied to the territory of the first.
+        """
+        key = chave_nome(nome)
+        found = [
+            t.territorio_id
+            for t in self.extra.values()
+            if t.nivel == nivel and chave_nome(t.nome) == key
+        ]
+        if len(found) > 1:
+            raise TerritorioError(f"{where}: {nome!r} names {len(found)} {nivel}s of the act")
+        return Alias(found[0], "nome", True) if found else None
+
     def _candidato(self, pedido: Pedido, nivel: str, antigo: bool) -> tuple[Territorio | None, str]:
         """Return the territory the printed code names at this level, and the method."""
         territorio_id, metodo = pedido.codigo, "codigo"

@@ -71,6 +71,29 @@ def _sgmai(ato: str, url: str, role: str = "sgmai") -> SourceFile:
     return SourceFile(ato, role, url, f"sgmai/{tipo}/{year}/{ato}_{name}{suffix}", "SGMAI")
 
 
+# The CNE table of results by constituency of each election to the Assembleia da
+# República, under ``CNE``. The addresses follow no single pattern.
+_QUADROS_AR = (
+    ("ar-1976-04-25", "eleicoes/1976_ar/docs_geral/1976_ar_quadro_resultados.zip"),
+    ("ar-1979-12-02", "eleicoes/1979_ar/docs_geral/1979_ar_quadro_resultados.zip"),
+    ("ar-1980-10-05", "eleicoes/1980_ar/docs_geral/1980_ar_quadro_resultados.zip"),
+    ("ar-1983-04-25", "eleicoes/1983_ar/docs_geral/1983_ar_quadro_resultados.zip"),
+    ("ar-1985-10-06", "eleicoes/1985_ar/docs_geral/1985_ar_quadro_resultados.zip"),
+    ("ar-1987-07-19", "eleicoes/1987_ar/docs_geral/1987_ar_quadro_resultados.zip"),
+    ("ar-1991-10-06", "eleicoes/1991_ar/docs_geral/1991_ar_quadro_resultados.zip"),
+    ("ar-1995-10-01", "eleicoes/1995_ar/docs_geral/1995_ar_quadro_resultados.zip"),
+    ("ar-1999-10-10", "eleicoes/1999_ar/docs_geral/1999_ar_quadro_resultados.zip"),
+    ("ar-2002-03-17", "eleicoes/2002_ar/docs_geral/2002_ar_quadro_resultados.zip"),
+    ("ar-2005-02-20", "eleicoes/2005_ar/docs_geral/2005_ar_quadro_resultados.zip"),
+    ("ar-2009-09-27", "eleicoes/2009_ar/docs_geral/2009_ar_quadro_resultados.zip"),
+    ("ar-2011-06-05", "eleicoes/2011_ar/docs_geral/2011_ar_quadro_resultados.zip"),
+    ("ar-2015-10-04", "2015ar-quadro_resultados.zip"),
+    ("ar-2019-10-06", "ar2019-quadro-resultados.zip"),
+    ("ar-2022-01-30", "2022ar_quadro_resultados.zip"),
+    ("ar-2024-03-10", "eleicoes/2024_ar/docs_geral/2024_ar_quadro_resultados.zip"),
+    ("ar-2025-05-18", "eleicoes/2025_ar/docs_geral/2025_ar_mapa_resultados.zip"),
+)
+
 # Assembleia Constituinte and Assembleia da República: one workbook per act, and a
 # second one for the voters abroad from 1995 to 2005.
 _AR = (
@@ -211,6 +234,17 @@ CATALOGUE: tuple[SourceFile, ...] = (
     # The vote of the Europe constituency was repeated in March 2022.
     _sgmai(
         "ar-2022-01-30", f"{SGMAI_AR}/AR2022/AR_2022_Globais_REPEU.xlsx", "sgmai-repeticao-europa"
+    ),
+    *(
+        SourceFile(
+            ato,
+            "cne-quadro",
+            f"{CNE}/{name}",
+            f"cne/ar/{ato[3:7]}/quadro_resultados.zip",
+            "CNE",
+            max_bytes=2_000_000,
+        )
+        for ato, name in _QUADROS_AR
     ),
     # Presidência da República, Parlamento Europeu, assembleias regionais.
     *(_sgmai(ato, url) for ato, url in _PR),

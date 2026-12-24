@@ -27,7 +27,7 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from eleicoes_pt import catalogue, manifest, overrides, sgmai_ar, sgmai_largo
+from eleicoes_pt import catalogue, cne_quadro_ar, manifest, overrides, sgmai_ar, sgmai_largo
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Parsed, Resultado
@@ -57,6 +57,7 @@ TITULOS = {
     "sgmai-am": "Resultados do escrutínio provisório — Assembleia Municipal",
     "sgmai-af": "Resultados do escrutínio provisório — Assembleia de Freguesia",
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
+    "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
     "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
     "ine-2025": "Código da Divisão Administrativa — revisão de 2025",
 }
@@ -282,6 +283,16 @@ def _ler(
                 workdir=Path(workdir),
                 correcoes=_correcoes_do_mapa(item, correcoes or overrides.Correcoes()),
             )
+    if item.role == "cne-quadro":
+        with tempfile.TemporaryDirectory() as workdir:
+            return cne_quadro_ar.read_archive(
+                path,
+                ato_id=ato.ato_id,
+                data_ato=ato.data,
+                orgao=ato.orgaos[0],
+                origem=item.path,
+                workdir=Path(workdir),
+            )
     raise BuildError(f"{item.path}: no parser for the role {item.role!r}")
 
 
@@ -399,6 +410,28 @@ def _agregado(row: Resultado, ref: Referencia) -> Alias:
     return ref.agregado(row.nivel, row.nome, row.fonte_local)
 
 
+def _resolver_quadro(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the rows of a CNE table by constituency: by name, never by its numbers.
+
+    An emigration constituency is the one an earlier source of the act defined
+    under the same name, or else a territory this source defines.
+    """
+    rows = fonte.parsed.resultados
+    aliases = {_chave(row): _agregado(row, ref) for row in rows if row.nivel in AGREGADOS}
+    districts = [row for row in rows if row.nivel == "distrito"]
+    aliases.update(_grupo(districts, [None] * len(districts), "distrito", ref, sistema="CNE"))
+    for row in rows:
+        if row.nivel != "continente":
+            continue
+        alias = ref.ja_definido("continente", row.nome, row.fonte_local)
+        if alias is None:
+            abroad = ref.agregado("estrangeiro", "", row.fonte_local).territorio_id
+            pedido = Pedido(row.codigo, row.nome, abroad, row.fonte_local)
+            alias = ref.da_fonte(pedido, "continente", sistema="CNE")
+        aliases[_chave(row)] = alias
+    return aliases
+
+
 def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie the rows of an SGMAI workbook, level by level, following its own codes.
 
@@ -443,6 +476,8 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     try:
         if fonte.item.role == "cne-mapa":
             aliases = _resolver_cne(fonte, ref)
+        elif fonte.item.role == "cne-quadro":
+            aliases = _resolver_quadro(fonte, ref)
         else:
             aliases = _resolver_sgmai(fonte, ref)
     except TerritorioError as error:
@@ -675,7 +710,9 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
     )
     tables["fonte"].append(_linha_fonte(ref_id, ref_item, ref_entry, {}, _titulo(ref_item, ato)))
 
-    items = catalogue.files_for(ato_id)
+    # The table by constituency comes last: it reuses the territories abroad that
+    # the other sources of the act define.
+    items = sorted(catalogue.files_for(ato_id), key=lambda item: item.role == "cne-quadro")
     if not items:
         raise BuildError(f"{ato_id}: no source files in the catalogue")
     correcoes = _correcoes_do_ato(ato_id, data, items)
