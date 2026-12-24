@@ -6,8 +6,9 @@ assembleia municipal e assembleia de freguesia), europeias, regionais dos Açore
 referendos nacionais. Para cada ato: resultados por território ao maior detalhe disponível, listas,
 candidatos e eleitos, sempre com a indicação da fonte.
 
-> **Estado:** em construção. Ainda não há dados publicados. A cobertura prevista e as lacunas
-> conhecidas estão em [docs/coverage.md](docs/coverage.md).
+> **Estado:** em construção. Estão carregadas e validadas as autárquicas de 2017 e de 2021
+> ([relatórios de qualidade](docs/quality/README.md)); ainda não há dados publicados. A cobertura
+> prevista e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md).
 
 ## Princípios
 

@@ -66,7 +66,7 @@ Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10
 | Conteúdo | Atos | Formato | Estado |
 |---|---|---|---|
 | Mapa oficial (cópia do Diário da República) | todos os atos desde 1975, exceto autárquicas 1976–1985 | PDF; os antigos são digitalizações (1975 com OCR fraco, 1985 e 1987 só imagem, autárquicas 1989–1997 só imagem) | V em amostras |
-| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | V 2025 e 2017; L restantes |
+| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | V 2025, 2017 e 2021 (os dois últimos carregados); L restantes |
 | Quadro de resultados por círculo | legislativas 1976–2025 | ZIP com ODS e XLSX | V 1976, 1985, 2025; L restantes |
 | Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V 1976, 2005; L restantes |
 | Regionais 1976–1996 consolidado | `res_alr.pdf` | PDF com texto: totais por círculo e eleitos | V |
@@ -75,6 +75,21 @@ Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10
 
 A CNE declara que os mapas das autárquicas de 1976, 1979, 1982 e 1985 não foram publicados no Diário
 da República.
+
+O que a leitura dos mapas de 2017 e 2021 mostrou (cada arquivo tem quatro tabelas: resultados,
+percentagens e mandatos, eleitos, anexo de coligações e grupos de cidadãos):
+
+- **Os códigos impressos não são fiáveis.** No mapa de resultados de 2017 as linhas de Aljustrel e a
+  câmara de Almodôvar têm códigos de distrito; no de 2021 o mapa de eleitos e o anexo dão códigos
+  numéricos às oito uniões de Barcelos que têm letras. Os nomes são coerentes entre tabelas, por isso
+  as tabelas juntam-se pelo nome e o código é depois verificado contra a lista do INE (ADR 0007).
+- **As tabelas contradizem-se em casos pontuais**: siglas escritas de outra forma («B.E.» e «BE»,
+  «ipc» e «IPC»), uma coligação com mais um partido no mapa de eleitos, mandatos em falta para uma
+  lista. Publica-se o que cada tabela diz e os casos ficam nos relatórios de qualidade.
+- **Notas de rodapé** como «(1)» nos nomes remetem para uma legenda no fim do mapa de resultados,
+  que é guardada (`fonte_nota`). «(P)» marca plenário de cidadãos eleitores.
+- Os nomes das uniões de freguesias vêm por extenso; o SGMAI abrevia-os e omite «União das
+  freguesias de».
 
 ### Diário da República
 
@@ -97,6 +112,9 @@ Classificação «Código da divisão administrativa», em `https://smi.ine.pt/V
 | 315, 308, 89, 53, 323 | Alterações entre recenseamentos, 1970–2021 | PDF |
 
 O ficheiro 10636 tem erros de código e não é usado.
+
+A coluna de 2021 do ficheiro 10586 é a lista de referência do território para as autárquicas de 2017
+e 2021 (29 distritos e ilhas, 308 municípios, 3 092 freguesias, com os nomes oficiais).
 
 ### DGT — Carta Administrativa Oficial de Portugal (CAOP)
 

@@ -30,6 +30,19 @@ Erros do projeto de origem que não se herdam: «autárquicas 2005» iguais a 19
 1982–2009, oito freguesias de Barcelos filtradas, inscritos recalculados a partir de percentagens,
 códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 
+## Estado
+
+| Fase | Estado |
+|---|---|
+| 0 Descoberta | concluída |
+| 1 Estrutura | concluída |
+| 2 Piloto | concluída em 2026-12-24: autárquicas de 2017 e 2021 carregadas e validadas ([relatórios](quality/README.md)) |
+| 3a a 5 | por fazer |
+
+Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
+INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013
+entram na Fase 3a, com os atos que precisam delas (`territorio_correspondencia` e vigências).
+
 ## Fases
 
 | Fase | Entrega | Portão |

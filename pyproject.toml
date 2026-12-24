@@ -19,7 +19,13 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
-dependencies = []
+dependencies = [
+    "duckdb~=2.0.1",
+    "httpx~=0.29.0",
+    "pyarrow~=27.0.0",
+    "python-calamine~=0.11.0",
+    "pyyaml~=6.0.5",
+]
 
 [project.urls]
 Repository = "https://github.com/nunoz/eleicoes-pt"
@@ -60,6 +66,9 @@ extend-select = ["I", "UP", "B", "S", "RUF100", "BLE001", "C901"]
 # The hooks run git and the project's own tools with fixed argument lists and
 # no shell; `git` is resolved from PATH because its location varies by machine.
 ".claude/hooks/*" = ["S603", "S607"]
+# The checks are SQL text built only from module constants (table names and a
+# shared predicate); values always travel as bound parameters.
+"src/eleicoes_pt/validate.py" = ["S608"]
 
 [tool.pytest.ini_options]
 addopts = ["-ra", "--strict-markers", "--strict-config"]

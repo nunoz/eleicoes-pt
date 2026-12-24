@@ -1,15 +1,31 @@
 """Command-line entry point.
 
-Pipeline commands (fetch, build, validate, export) are added phase by phase;
-the scaffold only reports the version so the entry point is wired and tested.
+    eleicoes-pt groups                    list the groups in the catalogue
+    eleicoes-pt fetch <group>             download the catalogued raw files of a group
+    eleicoes-pt build <act>               build the processed tables of an act
+    eleicoes-pt validate <act> [--report] check the tables and write the quality report
+
+Paths default to the repository layout (``data/raw``, ``data/manifest.yaml``)
+relative to the current directory.
 """
 
 from __future__ import annotations
 
 import argparse
+import logging
 from collections.abc import Sequence
+from pathlib import Path
 
-from eleicoes_pt import __version__
+from eleicoes_pt import __version__, catalogue, manifest
+from eleicoes_pt.atos import ATOS
+from eleicoes_pt.build import BuildError, build
+from eleicoes_pt.fetch import Fetcher, FetchError
+from eleicoes_pt.manifest import ManifestError
+from eleicoes_pt.model import ParseError
+from eleicoes_pt.territorio import TerritorioError
+from eleicoes_pt.validate import ValidationError, passou, relatorio, validate
+
+log = logging.getLogger("eleicoes_pt")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -19,12 +35,90 @@ def build_parser() -> argparse.ArgumentParser:
         description="Pipeline for the open dataset of Portuguese elections since 1974.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument("--data", type=Path, default=Path("data"), help="data directory")
+    commands = parser.add_subparsers(dest="command")
+    commands.add_parser("groups", help="list the groups in the catalogue")
+    fetch = commands.add_parser("fetch", help="download the raw files of a group")
+    fetch.add_argument("group", help="a group from `eleicoes-pt groups`")
+    build_command = commands.add_parser("build", help="build the processed tables of an act")
+    build_command.add_argument("act", choices=sorted(ATOS))
+    check = commands.add_parser("validate", help="check the processed tables of an act")
+    check.add_argument("act", choices=sorted(ATOS))
+    check.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
     return parser
+
+
+def run_fetch(group: str, data: Path, fetcher: Fetcher | None = None) -> int:
+    """Fetch every catalogued file of ``group`` and update the manifest."""
+    wanted = catalogue.files_for(group)
+    if not wanted:
+        log.error("unknown group %r; known groups: %s", group, ", ".join(catalogue.groups()))
+        return 2
+    manifest_path = data / "manifest.yaml"
+    entries = manifest.load(manifest_path)
+    fetcher = fetcher or Fetcher.create(data / "raw")
+    status = 0
+    for item in wanted:
+        known = entries.get(item.path)
+        try:
+            entry = fetcher.fetch(
+                item.url, item.path, item.source, known=known, max_bytes=item.max_bytes
+            )
+        except FetchError as error:
+            log.error("fetch failed: %s", error)
+            status = 1
+            continue
+        if entry is known:
+            log.info("unchanged %s", item.path)
+        else:
+            log.info("fetched   %s (%d bytes)", item.path, entry.bytes)
+            entries[item.path] = entry
+            manifest.save(manifest_path, entries)  # after each file: a failure keeps progress
+    return status
+
+
+def run_build(act: str, data: Path) -> int:
+    """Build the processed tables of ``act``; a source that does not fit fails the build."""
+    try:
+        counts = build(act, data)
+    except (BuildError, ManifestError, ParseError, TerritorioError) as error:
+        log.error("build failed: %s", error)
+        return 1
+    for name, rows in counts.items():
+        log.info("%-22s %7d rows", name, rows)
+    return 0
+
+
+def run_validate(act: str, data: Path, report: Path | None) -> int:
+    """Check ``act``; exit status 1 when a check of severity ``erro`` finds anything."""
+    try:
+        results = validate(act, data)
+        text = relatorio(ATOS[act], data, results) if report else None
+    except ValidationError as error:
+        log.error("validation failed: %s", error)
+        return 1
+    for result in results:
+        log.info("%-5s %-30s %6d", result.gravidade, result.id, len(result.linhas))
+    if report and text is not None:
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(text, encoding="utf-8")
+        log.info("report written to %s", report)
+    return 0 if passou(results) else 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line and return the process exit status."""
-    build_parser().parse_args(argv)
+    args = build_parser().parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if args.command == "groups":
+        print("\n".join(catalogue.groups()))
+        return 0
+    if args.command == "fetch":
+        return run_fetch(args.group, args.data)
+    if args.command == "build":
+        return run_build(args.act, args.data)
+    if args.command == "validate":
+        return run_validate(args.act, args.data, args.report)
     return 0
 
 

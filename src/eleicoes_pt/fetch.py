@@ -1,0 +1,221 @@
+"""Polite, restricted HTTP fetching of official source files.
+
+Everything fetched is untrusted input. The fetcher therefore
+
+* only talks HTTPS to hosts on an explicit allowlist, redirects included;
+* identifies itself honestly and obeys ``robots.txt`` and its crawl delay;
+* waits between requests to the same host;
+* caps the size of every download and records its SHA-256;
+* fails loudly: a network or HTTP error is never turned into a missing file.
+
+The network is isolated behind ``httpx.Client``, so tests inject a mock
+transport and a fake clock.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import time
+import urllib.robotparser
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+import httpx
+
+from eleicoes_pt import __version__
+from eleicoes_pt.manifest import Entry, sha256_of
+
+USER_AGENT = f"eleicoes-pt/{__version__} (+https://github.com/nunoz/eleicoes-pt)"
+
+# Host -> minimum seconds between requests. A host absent from this table is
+# refused. `robots.txt` may raise the delay, never lower it.
+ALLOWED_HOSTS: dict[str, float] = {
+    "www.sg.mai.gov.pt": 2.0,
+    "www.eleicoes.mai.gov.pt": 1.0,
+    "www.cne.pt": 10.0,
+    "smi.ine.pt": 2.0,
+    "www.dgterritorio.gov.pt": 2.0,
+}
+
+DEFAULT_MAX_BYTES = 150_000_000
+MAX_REDIRECTS = 5
+_CHUNK = 1 << 16
+
+
+class FetchError(RuntimeError):
+    """A download was refused or failed."""
+
+
+@dataclass
+class Fetcher:
+    """Downloads files from allowlisted hosts into the raw data directory."""
+
+    client: httpx.Client
+    raw_root: Path
+    sleep: Callable[[float], None] = time.sleep
+    clock: Callable[[], float] = time.monotonic
+    today: Callable[[], date] = date.today
+    _last_request: dict[str, float] = field(default_factory=dict)
+    _robots: dict[str, urllib.robotparser.RobotFileParser | None] = field(default_factory=dict)
+
+    @classmethod
+    def create(cls, raw_root: Path) -> Fetcher:
+        """Return a fetcher with the project's default HTTP settings."""
+        client = httpx.Client(
+            headers={"User-Agent": USER_AGENT, "Accept": "*/*"},
+            timeout=httpx.Timeout(60.0, connect=20.0),
+            follow_redirects=False,  # redirects are followed by hand, host by host
+        )
+        return cls(client=client, raw_root=raw_root)
+
+    # ------------------------------------------------------------ policy
+
+    @staticmethod
+    def _host_of(url: str) -> str:
+        parts = urlsplit(url)
+        if parts.scheme != "https":
+            raise FetchError(f"{url}: only https is allowed")
+        host = parts.hostname or ""
+        if host not in ALLOWED_HOSTS:
+            raise FetchError(f"{url}: host {host!r} is not on the allowlist")
+        if parts.username or parts.password:
+            raise FetchError(f"{url}: credentials in a URL are not allowed")
+        return host
+
+    def _robots_for(self, host: str) -> urllib.robotparser.RobotFileParser | None:
+        """Return the parsed robots.txt of a host, or None if it has none."""
+        if host not in self._robots:
+            self._wait(host)
+            response = self.client.get(f"https://{host}/robots.txt")
+            if response.status_code == httpx.codes.OK:
+                parser = urllib.robotparser.RobotFileParser()
+                parser.parse(response.text.splitlines())
+                self._robots[host] = parser
+            elif response.status_code in (httpx.codes.NOT_FOUND, httpx.codes.GONE):
+                self._robots[host] = None
+            else:
+                raise FetchError(
+                    f"https://{host}/robots.txt: HTTP {response.status_code}; "
+                    "refusing to fetch without knowing the rules"
+                )
+        return self._robots[host]
+
+    def _delay_for(self, host: str) -> float:
+        delay = ALLOWED_HOSTS[host]
+        robots = self._robots.get(host)
+        if robots is not None:
+            crawl_delay = robots.crawl_delay(USER_AGENT)
+            if crawl_delay is not None:
+                delay = max(delay, float(crawl_delay))
+        return delay
+
+    def _wait(self, host: str) -> None:
+        """Sleep until the per-host delay since the previous request has passed."""
+        last = self._last_request.get(host)
+        if last is not None:
+            remaining = self._delay_for(host) - (self.clock() - last)
+            if remaining > 0:
+                self.sleep(remaining)
+        self._last_request[host] = self.clock()
+
+    def _check_allowed(self, url: str) -> str:
+        host = self._host_of(url)
+        robots = self._robots_for(host)
+        if robots is not None and not robots.can_fetch(USER_AGENT, url):
+            raise FetchError(f"{url}: disallowed by robots.txt")
+        return host
+
+    # ---------------------------------------------------------- download
+
+    def _destination(self, relative: str) -> Path:
+        """Resolve a manifest path inside the raw root, refusing escapes."""
+        root = self.raw_root.resolve()
+        target = (root / relative).resolve()
+        if not target.is_relative_to(root) or target == root:
+            raise FetchError(f"{relative}: destination escapes the raw data directory")
+        return target
+
+    def fetch(
+        self,
+        url: str,
+        relative: str,
+        source: str,
+        *,
+        known: Entry | None = None,
+        max_bytes: int = DEFAULT_MAX_BYTES,
+    ) -> Entry:
+        """Download ``url`` to ``raw_root/relative`` and return its manifest entry.
+
+        If ``known`` describes a file already on disk with the same URL, size and
+        checksum, nothing is requested and ``known`` is returned unchanged.
+        """
+        try:
+            return self._fetch(url, relative, source, known, max_bytes)
+        except httpx.HTTPError as error:
+            raise FetchError(f"{url}: {type(error).__name__}: {error}") from error
+
+    def _fetch(
+        self, url: str, relative: str, source: str, known: Entry | None, max_bytes: int
+    ) -> Entry:
+        target = self._destination(relative)
+        if (
+            known is not None
+            and known.url == url
+            and target.is_file()
+            and target.stat().st_size == known.bytes
+            and sha256_of(target) == known.sha256
+        ):
+            return known
+
+        current = url
+        for _ in range(MAX_REDIRECTS + 1):
+            host = self._check_allowed(current)
+            self._wait(host)
+            with self.client.stream("GET", current) as response:
+                if response.is_redirect:
+                    location = response.headers.get("location")
+                    if not location:
+                        raise FetchError(f"{current}: redirect without a location")
+                    current = urljoin(current, location)
+                    continue
+                if response.status_code != httpx.codes.OK:
+                    raise FetchError(f"{current}: HTTP {response.status_code}")
+                declared = response.headers.get("content-length")
+                if declared is not None and declared.isdigit() and int(declared) > max_bytes:
+                    raise FetchError(f"{current}: {declared} bytes exceeds the {max_bytes} limit")
+                size, digest = self._save(response, target, max_bytes, current)
+            return Entry(
+                path=relative,
+                url=url,
+                fetched=self.today().isoformat(),
+                bytes=size,
+                sha256=digest,
+                source=source,
+            )
+        raise FetchError(f"{url}: more than {MAX_REDIRECTS} redirects")
+
+    @staticmethod
+    def _save(response: httpx.Response, target: Path, max_bytes: int, url: str) -> tuple[int, str]:
+        """Stream a response to ``target`` atomically; return its size and SHA-256."""
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(target.name + ".part")
+        digest = hashlib.sha256()
+        size = 0
+        try:
+            with partial.open("wb") as handle:
+                for chunk in response.iter_bytes(_CHUNK):
+                    size += len(chunk)
+                    if size > max_bytes:
+                        raise FetchError(f"{url}: body exceeds the {max_bytes} byte limit")
+                    digest.update(chunk)
+                    handle.write(chunk)
+            if size == 0:
+                raise FetchError(f"{url}: empty body")
+            os.replace(partial, target)
+        finally:
+            partial.unlink(missing_ok=True)
+        return size, digest.hexdigest()

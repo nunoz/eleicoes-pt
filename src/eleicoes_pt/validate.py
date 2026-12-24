@@ -1,0 +1,529 @@
+"""Check the processed tables of one act and write its quality report.
+
+Each check is a query over the Parquet tables (DuckDB, in memory, read-only)
+that returns the rows breaking a rule. There are three severities:
+
+* ``erro``: the pipeline is wrong or incomplete (duplicate keys, rows without
+  provenance, unknown territories, missing coverage). Any row fails the act.
+* ``aviso``: the sources disagree with a rule or with themselves (votes that do
+  not add up, seats that differ from d'Hondt). The figures are published as the
+  source prints them and every case is listed; nothing is corrected.
+* ``info``: facts worth showing (provisional against definitive, how territory
+  codes were resolved).
+
+The report is a document of the project, so its text is in Portuguese.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+import duckdb
+import pyarrow.parquet as pq
+
+from eleicoes_pt.atos import ATOS, Ato
+from eleicoes_pt.build import SCHEMAS
+from eleicoes_pt.dhondt import EmpateError, dhondt
+
+# What a candidacy row may hold (docs/adr/0006-dados-pessoais.md).
+CAMPOS_CANDIDATURA = {
+    "candidatura_id",
+    "ato_id",
+    "orgao",
+    "territorio_id",
+    "sigla_chave",
+    "sigla",
+    "ordem",
+    "nome",
+    "efetivo",
+    "eleito",
+    "fonte_id",
+    "fonte_local",
+}
+
+_FACTOS = (
+    "resultado_fonte",
+    "resultado_opcao_fonte",
+    "resultado",
+    "resultado_opcao",
+    "candidatura",
+    "territorio_alias",
+)
+# The level at which each organ is elected.
+_ELEGE = (
+    "((orgao IN ('CM', 'AM') AND nivel = 'concelho') OR (orgao = 'AF' AND nivel = 'freguesia'))"
+)
+
+
+class ValidationError(RuntimeError):
+    """The processed tables of an act cannot be read."""
+
+
+@dataclass(frozen=True, slots=True)
+class Verificacao:
+    """The outcome of one check: the rows that break the rule."""
+
+    id: str
+    gravidade: str  # erro, aviso or info
+    descricao: str
+    colunas: tuple[str, ...]
+    linhas: list[tuple[object, ...]]
+
+
+def _uniao(colunas: str, tabelas: Sequence[str] = _FACTOS) -> str:
+    return " UNION ALL ".join(f"SELECT '{t}' AS tabela, {colunas} FROM {t}" for t in tabelas)
+
+
+# (id, severity, description, SQL). The SQL is fixed text assembled from the
+# constants of this module: no value from the data or from the command line is
+# ever interpolated into it (hence S608 is switched off for this file).
+SQL: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "chaves-unicas",
+        "erro",
+        "Chaves repetidas numa tabela",
+        """
+        SELECT 'resultado_fonte' AS tabela, concat_ws(' ', orgao, territorio_id, fonte_id) AS chave,
+               count(*) AS linhas FROM resultado_fonte GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'resultado_opcao_fonte', concat_ws(' ', orgao, territorio_id, fonte_id, sigla_chave),
+               count(*) FROM resultado_opcao_fonte GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'resultado', concat_ws(' ', orgao, territorio_id), count(*)
+        FROM resultado GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'resultado_opcao', concat_ws(' ', orgao, territorio_id, sigla_chave), count(*)
+        FROM resultado_opcao GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'candidatura', candidatura_id, count(*) FROM candidatura GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'territorio', territorio_id, count(*) FROM territorio GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'fonte', fonte_id, count(*) FROM fonte GROUP BY ALL HAVING count(*) > 1
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "proveniencia",
+        "erro",
+        "Linhas sem fonte, sem localização na fonte ou com fonte desconhecida",
+        f"""
+        SELECT t.tabela, t.fonte_id, t.fonte_local
+        FROM ({_uniao("fonte_id, fonte_local")}) t LEFT JOIN fonte f USING (fonte_id)
+        WHERE t.fonte_id IS NULL OR f.fonte_id IS NULL
+           OR t.fonte_local IS NULL OR trim(t.fonte_local) = ''
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "territorio-conhecido",
+        "erro",
+        "Linhas ligadas a um território que não está na lista de referência",
+        f"""
+        SELECT DISTINCT t.tabela, t.territorio_id
+        FROM ({_uniao("territorio_id")}) t LEFT JOIN territorio x USING (territorio_id)
+        WHERE x.territorio_id IS NULL
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "cobertura",
+        "erro",
+        "Órgãos em falta: territórios com resultado diferentes dos esperados para o ato",
+        f"""
+        WITH n AS (
+            SELECT orgao, nivel, count(DISTINCT territorio_id) AS encontrados
+            FROM resultado WHERE {_ELEGE} GROUP BY ALL
+        )
+        SELECT e.orgao, e.nivel, coalesce(n.encontrados, 0) AS encontrados, e.esperados
+        FROM (VALUES ('CM', 'concelho', $concelhos::BIGINT), ('AM', 'concelho', $concelhos::BIGINT),
+                     ('AF', 'freguesia', $freguesias::BIGINT)) e(orgao, nivel, esperados)
+        LEFT JOIN n USING (orgao, nivel)
+        WHERE coalesce(n.encontrados, 0) <> e.esperados
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "sem-definitivo",
+        "aviso",
+        "Órgãos sem linha na fonte definitiva (fica o resultado provisório)",
+        f"""
+        SELECT r.orgao, r.territorio_id, t.nome, r.mensagem
+        FROM resultado r JOIN territorio t USING (territorio_id)
+        WHERE r.apuramento <> 'definitivo' AND {_ELEGE.replace("nivel", "r.nivel")}
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "votantes-inscritos",
+        "aviso",
+        "Mais votantes do que inscritos",
+        """
+        SELECT fonte_id, orgao, territorio_id, inscritos, votantes, mensagem, fonte_local
+        FROM resultado_fonte WHERE votantes > inscritos ORDER BY ALL
+        """,
+    ),
+    (
+        "soma-votos",
+        "aviso",
+        "Brancos + nulos + votos nas listas diferente do número de votantes",
+        """
+        SELECT r.fonte_id, r.orgao, r.territorio_id, r.votantes,
+               r.brancos + r.nulos + o.votos AS soma, r.mensagem, r.fonte_local
+        FROM resultado_fonte r
+        JOIN (SELECT fonte_id, orgao, territorio_id, sum(votos) AS votos
+              FROM resultado_opcao_fonte GROUP BY ALL) o USING (fonte_id, orgao, territorio_id)
+        WHERE r.brancos + r.nulos + o.votos <> r.votantes
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "soma-filhos",
+        "aviso",
+        "Total de um território diferente da soma dos territórios que o compõem (mesma fonte)",
+        """
+        WITH filhos AS (
+            SELECT r.fonte_id, r.orgao, t.pai_id AS territorio_id,
+                   sum(r.inscritos) AS inscritos, sum(r.votantes) AS votantes,
+                   sum(r.brancos) AS brancos, sum(r.nulos) AS nulos,
+                   count(*) AS n, count(r.votantes) AS com_valores
+            FROM resultado_fonte r JOIN territorio t USING (territorio_id)
+            GROUP BY ALL
+        )
+        SELECT p.fonte_id, p.orgao, p.territorio_id,
+               p.inscritos, f.inscritos AS soma_inscritos, p.votantes, f.votantes AS soma_votantes,
+               p.brancos, f.brancos AS soma_brancos, p.nulos, f.nulos AS soma_nulos
+        FROM resultado_fonte p JOIN filhos f USING (fonte_id, orgao, territorio_id)
+        WHERE f.n = f.com_valores
+          AND (p.inscritos, p.votantes, p.brancos, p.nulos)
+              IS DISTINCT FROM (f.inscritos, f.votantes, f.brancos, f.nulos)
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "eleitos-mandatos",
+        "aviso",
+        "Número de eleitos nomeados diferente dos mandatos da lista (mesma fonte)",
+        """
+        WITH e AS (
+            SELECT fonte_id, orgao, territorio_id, sigla_chave, any_value(sigla) AS sigla,
+                   count(*) AS eleitos
+            FROM candidatura WHERE eleito AND sigla_chave IS NOT NULL GROUP BY ALL
+        ), m AS (
+            SELECT fonte_id, orgao, territorio_id, sigla_chave, sigla, mandatos
+            FROM resultado_opcao_fonte
+            WHERE fonte_id IN (SELECT DISTINCT fonte_id FROM candidatura)
+        )
+        SELECT fonte_id, orgao, territorio_id, coalesce(m.sigla, e.sigla) AS sigla,
+               coalesce(m.mandatos, 0) AS mandatos, coalesce(e.eleitos, 0) AS eleitos
+        FROM m FULL JOIN e USING (fonte_id, orgao, territorio_id, sigla_chave)
+        WHERE coalesce(m.mandatos, 0) <> coalesce(e.eleitos, 0)
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "eleitos-sem-lista",
+        "info",
+        "Eleitos em plenário de cidadãos eleitores (sem lista)",
+        """
+        SELECT fonte_id, orgao, territorio_id, count(*) AS eleitos
+        FROM candidatura WHERE sigla_chave IS NULL GROUP BY ALL ORDER BY ALL
+        """,
+    ),
+    (
+        "provisorio-definitivo",
+        "info",
+        "Participação diferente entre o apuramento provisório e o definitivo",
+        """
+        SELECT d.orgao, d.territorio_id,
+               p.inscritos AS inscritos_prov, d.inscritos AS inscritos_def,
+               p.votantes AS votantes_prov, d.votantes AS votantes_def,
+               p.brancos AS brancos_prov, d.brancos AS brancos_def,
+               p.nulos AS nulos_prov, d.nulos AS nulos_def
+        FROM resultado_fonte d JOIN resultado_fonte p USING (orgao, territorio_id)
+        WHERE d.apuramento = 'definitivo' AND p.apuramento = 'provisorio'
+          AND (d.inscritos, d.votantes, d.brancos, d.nulos)
+              IS DISTINCT FROM (p.inscritos, p.votantes, p.brancos, p.nulos)
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "provisorio-definitivo-listas",
+        "info",
+        "Votos ou mandatos de uma lista diferentes entre o provisório e o definitivo",
+        """
+        WITH pares AS (
+            SELECT d.orgao, d.territorio_id, d.fonte_id AS fonte_def, p.fonte_id AS fonte_prov
+            FROM resultado_fonte d JOIN resultado_fonte p USING (orgao, territorio_id)
+            WHERE d.apuramento = 'definitivo' AND p.apuramento = 'provisorio'
+        ), d AS (
+            SELECT o.* FROM resultado_opcao_fonte o
+            JOIN pares x ON (o.orgao, o.territorio_id, o.fonte_id) = (x.orgao, x.territorio_id, x.fonte_def)
+        ), p AS (
+            SELECT o.* FROM resultado_opcao_fonte o
+            JOIN pares x ON (o.orgao, o.territorio_id, o.fonte_id) = (x.orgao, x.territorio_id, x.fonte_prov)
+        )
+        SELECT orgao, territorio_id, coalesce(d.sigla, p.sigla) AS sigla,
+               p.votos AS votos_prov, d.votos AS votos_def,
+               p.mandatos AS mandatos_prov, d.mandatos AS mandatos_def
+        FROM d FULL JOIN p USING (orgao, territorio_id, sigla_chave)
+        WHERE d.votos IS DISTINCT FROM p.votos OR d.mandatos IS DISTINCT FROM p.mandatos
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "territorio-por-nome",
+        "info",
+        "Linhas cujo código impresso na fonte não é válido e que foram ligadas pelo nome",
+        """
+        SELECT a.fonte_id, a.orgao, a.codigo_fonte, a.nome_fonte, a.territorio_id, t.nome
+        FROM territorio_alias a JOIN territorio t USING (territorio_id)
+        WHERE a.metodo <> 'codigo' ORDER BY ALL
+        """,
+    ),
+    (
+        "territorio-nome-diferente",
+        "info",
+        "Linhas da fonte definitiva com nome diferente do nome de referência (código aceite)",
+        """
+        SELECT a.fonte_id, a.orgao, a.territorio_id, a.nome_fonte, t.nome
+        FROM territorio_alias a JOIN territorio t USING (territorio_id)
+        JOIN fonte f ON f.fonte_id = a.fonte_id
+        WHERE NOT a.nome_confere AND f.apuramento = 'definitivo' ORDER BY ALL
+        """,
+    ),
+)
+
+
+def abrir(ato_id: str, data: Path) -> duckdb.DuckDBPyConnection:
+    """Return an in-memory connection with one view per processed table of the act."""
+    directory = data / "processed" / ato_id
+    connection = duckdb.connect()
+    for name in SCHEMAS:
+        path = directory / f"{name}.parquet"
+        if not path.is_file():
+            raise ValidationError(f"{path}: missing; run `eleicoes-pt build {ato_id}` first")
+        connection.register(name, pq.read_table(path))
+    return connection
+
+
+def _dhondt(connection: duckdb.DuckDBPyConnection) -> list[Verificacao]:
+    """Compare the published seats with d'Hondt, source by source."""
+    rows = connection.execute(
+        f"""
+        SELECT r.fonte_id, r.orgao, r.territorio_id, r.mandatos, r.mensagem,
+               list(o.sigla ORDER BY o.sigla_chave), list(o.votos ORDER BY o.sigla_chave),
+               list(o.mandatos ORDER BY o.sigla_chave)
+        FROM resultado_fonte r
+        JOIN resultado_opcao_fonte o USING (fonte_id, orgao, territorio_id)
+        WHERE {_ELEGE.replace("nivel", "r.nivel")}
+        GROUP BY ALL ORDER BY ALL
+        """
+    ).fetchall()
+    plain: list[tuple[object, ...]] = []
+    noted: list[tuple[object, ...]] = []
+    ties: list[tuple[object, ...]] = []
+    for fonte_id, orgao, territorio_id, mandatos, mensagem, siglas, votos, publicados in rows:
+        if any(v is None for v in votos) or any(m is None for m in publicados):
+            continue  # the source gives no seats per list at this level
+        # Seats to allocate: the total the source prints, else the sum over its lists.
+        mandatos = sum(publicados) if mandatos is None else mandatos
+        if mandatos == 0:
+            continue
+        try:
+            computed = dhondt(dict(zip(siglas, votos, strict=True)), mandatos)
+        except EmpateError as error:
+            ties.append((fonte_id, orgao, territorio_id, str(error)))
+            continue
+        differences = "; ".join(
+            f"{sigla}: {publicado} publicados, {computed[sigla]} pelo método"
+            for sigla, publicado in zip(siglas, publicados, strict=True)
+            if publicado != computed[sigla]
+        )
+        if differences:
+            target = noted if mensagem else plain
+            target.append((fonte_id, orgao, territorio_id, differences, mensagem))
+    columns = ("fonte_id", "orgao", "territorio_id", "diferenca", "mensagem")
+    return [
+        Verificacao(
+            "dhondt",
+            "aviso",
+            "Mandatos publicados diferentes do método de Hondt, sem nota na fonte",
+            columns,
+            plain,
+        ),
+        Verificacao(
+            "dhondt-com-nota",
+            "info",
+            "Mandatos publicados diferentes do método de Hondt, em linhas que a fonte anota",
+            columns,
+            noted,
+        ),
+        Verificacao(
+            "dhondt-empate",
+            "info",
+            "Empate entre listas com os mesmos votos: o método não decide o último mandato",
+            ("fonte_id", "orgao", "territorio_id", "empate"),
+            ties,
+        ),
+    ]
+
+
+def _dados_pessoais(connection: duckdb.DuckDBPyConnection) -> Verificacao:
+    columns = [row[0] for row in connection.execute("DESCRIBE candidatura").fetchall()]
+    extra = sorted(set(columns) - CAMPOS_CANDIDATURA)
+    return Verificacao(
+        "dados-pessoais",
+        "erro",
+        "Colunas de candidatura fora das permitidas pelo ADR 0006",
+        ("coluna",),
+        [(column,) for column in extra],
+    )
+
+
+def validate(ato_id: str, data: Path) -> list[Verificacao]:
+    """Run every check on the processed tables of one act."""
+    ato = ATOS.get(ato_id)
+    if ato is None:
+        raise ValidationError(f"unknown act {ato_id!r}")
+    connection = abrir(ato_id, data)
+    try:
+        results: list[Verificacao] = []
+        for check_id, gravidade, descricao, sql in SQL:
+            parameters = (
+                {"concelhos": ato.concelhos, "freguesias": ato.freguesias}
+                if "$concelhos" in sql
+                else {}
+            )
+            cursor = connection.execute(sql, parameters)
+            columns = tuple(column[0] for column in cursor.description or ())
+            results.append(Verificacao(check_id, gravidade, descricao, columns, cursor.fetchall()))
+        results.extend(_dhondt(connection))
+        results.append(_dados_pessoais(connection))
+        return results
+    finally:
+        connection.close()
+
+
+def passou(results: Sequence[Verificacao]) -> bool:
+    """Return whether no check of severity ``erro`` found anything."""
+    return not any(r.linhas for r in results if r.gravidade == "erro")
+
+
+# ------------------------------------------------------------------- report
+
+
+def _celula(value: object) -> str:
+    if value is None:
+        return ""
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
+def _tabela(colunas: Sequence[str], linhas: Sequence[Sequence[object]]) -> list[str]:
+    return [
+        "| " + " | ".join(colunas) + " |",
+        "|" + "---|" * len(colunas),
+        *("| " + " | ".join(_celula(v) for v in linha) + " |" for linha in linhas),
+    ]
+
+
+def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: int = 15) -> str:
+    """Return the quality report of one act, in Markdown."""
+    connection = abrir(ato.ato_id, data)
+    try:
+        fontes = connection.execute(
+            "SELECT fonte_id, entidade, titulo, apuramento, consultado, atualizado, url "
+            "FROM fonte ORDER BY fonte_id"
+        ).fetchall()
+        notas = connection.execute(
+            "SELECT fonte_id, marcador, texto FROM fonte_nota ORDER BY ALL"
+        ).fetchall()
+        contagens = [
+            (name, connection.execute(f"SELECT count(*) FROM {name}").fetchall()[0][0])
+            for name in SCHEMAS
+        ]
+        cobertura = connection.execute(
+            f"""
+            SELECT r.orgao, r.nivel, r.apuramento, count(*) AS territorios,
+                   sum(r.inscritos) AS inscritos, sum(r.votantes) AS votantes,
+                   sum(o.mandatos) AS mandatos
+            FROM resultado r
+            LEFT JOIN (SELECT orgao, territorio_id, sum(mandatos) AS mandatos
+                       FROM resultado_opcao GROUP BY ALL) o USING (orgao, territorio_id)
+            WHERE {_ELEGE.replace("nivel", "r.nivel")} GROUP BY ALL ORDER BY ALL
+            """
+        ).fetchall()
+    finally:
+        connection.close()
+    erros = sum(len(r.linhas) for r in results if r.gravidade == "erro")
+    avisos = sum(len(r.linhas) for r in results if r.gravidade == "aviso")
+    lines = [
+        f"# Qualidade dos dados — {ato.designacao}",
+        "",
+        f"Ato `{ato.ato_id}`. Relatório gerado por `eleicoes-pt validate {ato.ato_id}` sobre as",
+        "tabelas processadas; não é editado à mão.",
+        "",
+        (
+            f"**Resultado: {'aprovado' if erros == 0 else 'reprovado'}** — {erros} erros, "
+            f"{avisos} avisos."
+        ),
+        "",
+        "- **Erro**: falha do pipeline (chaves, proveniência, território, cobertura). Reprova o ato.",
+        "- **Aviso**: a fonte não cumpre uma regra ou contradiz-se. Os valores são publicados tal",
+        "  como a fonte os dá e cada caso fica listado; nada é corrigido.",
+        "- **Info**: factos úteis para quem usa os dados.",
+        "",
+        "## Fontes",
+        "",
+        *_tabela(
+            ("fonte", "entidade", "título", "apuramento", "consultado", "atualizado", "endereço"),
+            fontes,
+        ),
+        "",
+        "## Cobertura",
+        "",
+        "Linhas escolhidas por órgão, ao nível a que o órgão é eleito, e fonte de onde vêm.",
+        "",
+        *_tabela(
+            (
+                "órgão",
+                "nível",
+                "apuramento",
+                "territórios",
+                "inscritos",
+                "votantes",
+                "mandatos das listas",
+            ),
+            cobertura,
+        ),
+        "",
+        "Linhas por tabela: " + ", ".join(f"`{name}` {count}" for name, count in contagens) + ".",
+        "",
+        "## Verificações",
+        "",
+        *_tabela(
+            ("verificação", "gravidade", "casos", "regra"),
+            [(f"`{r.id}`", r.gravidade, len(r.linhas), r.descricao) for r in results],
+        ),
+        "",
+    ]
+    for result in results:
+        if not result.linhas:
+            continue
+        shown = result.linhas[:exemplos]
+        lines += [f"### `{result.id}` — {result.descricao}", ""]
+        if len(result.linhas) > len(shown):
+            lines += [f"{len(result.linhas)} casos; os primeiros {len(shown)}:", ""]
+        lines += [*_tabela(result.colunas, shown), ""]
+    if notas:
+        lines += [
+            "## Notas das fontes",
+            "",
+            "Notas de rodapé publicadas pela própria fonte, transcritas.",
+            "",
+            *_tabela(("fonte", "marcador", "texto"), notas),
+            "",
+        ]
+    return "\n".join(lines)

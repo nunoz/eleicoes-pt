@@ -1,0 +1,137 @@
+"""Row types shared by every parser, and small helpers to build them safely.
+
+Parsers turn one source into these rows and nothing else: they do not merge
+sources, resolve territories or decide which figure is canonical. Each row keeps
+``fonte_local``, the place inside the source file where it was read.
+
+Territory codes are text exactly as the source prints them, normalised only to
+six characters (``DDCCFF``). They may contain letters and are never integers.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+ORGAOS_LOCAIS = ("CM", "AM", "AF")
+NIVEIS = ("pais", "regiao", "distrito", "concelho", "freguesia")
+
+CODIGO = re.compile(r"^\d{4}[0-9A-Z]{2}$")
+
+
+class ParseError(ValueError):
+    """A source file does not have the layout the parser expects."""
+
+
+@dataclass(frozen=True, slots=True)
+class Resultado:
+    """Turnout figures of one organ in one territory, as one source prints them."""
+
+    ato_id: str
+    orgao: str
+    codigo: str
+    nivel: str
+    nome: str
+    nome_pai: str | None  # name of the concelho, when the source prints it on the row
+    inscritos: int | None
+    votantes: int | None
+    brancos: int | None
+    nulos: int | None
+    mandatos: int | None
+    mensagem: str | None
+    fonte_local: str
+
+
+@dataclass(frozen=True, slots=True)
+class ResultadoOpcao:
+    """Votes and seats of one list in one territory, as one source prints them."""
+
+    ato_id: str
+    orgao: str
+    codigo: str
+    nivel: str
+    sigla: str
+    denominacao: str | None
+    votos: int | None
+    mandatos: int | None
+    fonte_local: str
+
+
+@dataclass(frozen=True, slots=True)
+class Eleito:
+    """One elected person: the name as published and the position within the list."""
+
+    ato_id: str
+    orgao: str
+    codigo: str
+    sigla: str | None  # None where no list stood (a plenary of electors)
+    ordem: int
+    nome: str
+    fonte_local: str
+
+
+@dataclass(slots=True)
+class Parsed:
+    """Everything one source yields for one act."""
+
+    resultados: list[Resultado] = field(default_factory=list)
+    opcoes: list[ResultadoOpcao] = field(default_factory=list)
+    eleitos: list[Eleito] = field(default_factory=list)
+    notas: dict[str, str] = field(default_factory=dict)
+
+    def extend(self, other: Parsed) -> None:
+        """Append the rows of ``other``; notes must not contradict each other."""
+        self.resultados.extend(other.resultados)
+        self.opcoes.extend(other.opcoes)
+        self.eleitos.extend(other.eleitos)
+        for key, value in other.notas.items():
+            if self.notas.setdefault(key, value) != value:
+                raise ParseError(f"conflicting {key}: {self.notas[key]!r} and {value!r}")
+
+
+def codigo_de(value: object, where: str) -> str:
+    """Return a six-character territory code from a cell, or raise.
+
+    Spreadsheets sometimes store codes as numbers and drop the leading zero, so
+    a five-character code gets it back; that is the only repair made here.
+    Anything else that is not a valid code is an error, never a guess.
+    """
+    if isinstance(value, bool):
+        raise ParseError(f"{where}: {value!r} is not a territory code")
+    if isinstance(value, float):
+        if not value.is_integer():
+            raise ParseError(f"{where}: {value!r} is not a territory code")
+        value = int(value)
+    text = str(value).strip().upper()
+    if len(text) == 5:
+        text = f"0{text}"
+    if not CODIGO.match(text) or text.startswith("00"):
+        raise ParseError(f"{where}: {value!r} is not a territory code")
+    return text
+
+
+def inteiro(value: object, where: str) -> int | None:
+    """Return a non-negative integer from a cell; an empty cell is None."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, bool):
+        raise ParseError(f"{where}: {value!r} is not a count")
+    if isinstance(value, float):
+        if not value.is_integer():
+            raise ParseError(f"{where}: {value!r} is not a whole number")
+        value = int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        if not text.isdecimal():
+            raise ParseError(f"{where}: {value!r} is not a count")
+        value = int(text)
+    if not isinstance(value, int) or value < 0:
+        raise ParseError(f"{where}: {value!r} is not a count")
+    return value
+
+
+def texto(value: object) -> str:
+    """Return a cell as trimmed text with inner whitespace collapsed."""
+    return " ".join(str(value).split()) if value is not None else ""

@@ -1,0 +1,461 @@
+"""Build the processed tables of one act from its raw source files.
+
+Steps, each failing loudly rather than guessing:
+
+1. every raw file is checked against ``data/manifest.yaml`` (size and sha256);
+2. each source is parsed on its own, into rows that keep where they were read;
+3. every row is tied to a territory of the reference list (``territorio``);
+4. the tables are written as Parquet under ``data/processed/<ato_id>/``.
+
+Sources are never merged: ``resultado_fonte`` and ``resultado_opcao_fonte``
+hold what each source publishes, side by side. ``resultado`` and
+``resultado_opcao`` repeat, for each organ and territory, the rows of the
+source with precedence (definitive over provisional), and say which one it is.
+
+The output is deterministic: same raw files, same bytes.
+"""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from eleicoes_pt import catalogue, manifest
+from eleicoes_pt.atos import ATOS, Ato
+from eleicoes_pt.cne_mapa_al import chave_sigla, normalizar, read_archive
+from eleicoes_pt.model import Parsed, Resultado
+from eleicoes_pt.sgmai_al import read_workbook
+from eleicoes_pt.territorio import Alias, Referencia, Territorio, chave_nome, read_ine
+
+Linha = dict[str, object]
+
+# Precedence between sources of the same organ and territory.
+PRECEDENCIA = {"definitivo": 2, "provisorio": 1}
+
+# Titles of the sources, as shown to readers of the data (Portuguese).
+TITULOS = {
+    "sgmai-cm": "Resultados do escrutínio provisório — Câmara Municipal",
+    "sgmai-am": "Resultados do escrutínio provisório — Assembleia Municipal",
+    "sgmai-af": "Resultados do escrutínio provisório — Assembleia de Freguesia",
+    "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
+    "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
+}
+
+_INT = pa.int64()
+_STR = pa.string()
+_RESULTADO = [
+    ("ato_id", _STR),
+    ("orgao", _STR),
+    ("territorio_id", _STR),
+    ("nivel", _STR),
+    ("fonte_id", _STR),
+    ("apuramento", _STR),
+    ("inscritos", _INT),
+    ("votantes", _INT),
+    ("brancos", _INT),
+    ("nulos", _INT),
+    ("mandatos", _INT),
+    ("mensagem", _STR),
+    ("fonte_local", _STR),
+]
+_OPCAO = [
+    ("ato_id", _STR),
+    ("orgao", _STR),
+    ("territorio_id", _STR),
+    ("fonte_id", _STR),
+    ("sigla_chave", _STR),
+    ("sigla", _STR),
+    ("denominacao", _STR),
+    ("votos", _INT),
+    ("mandatos", _INT),
+    ("fonte_local", _STR),
+]
+SCHEMAS: dict[str, pa.Schema] = {
+    "ato": pa.schema(
+        [
+            ("ato_id", _STR),
+            ("tipo", _STR),
+            ("data", pa.date32()),
+            ("designacao", _STR),
+            ("ambito", _STR),
+        ]
+    ),
+    "fonte": pa.schema(
+        [
+            ("fonte_id", _STR),
+            ("entidade", _STR),
+            ("titulo", _STR),
+            ("tipo", _STR),
+            ("apuramento", _STR),
+            ("url", _STR),
+            ("ficheiro", _STR),
+            ("consultado", _STR),
+            ("bytes", _INT),
+            ("sha256", _STR),
+            ("atualizado", _STR),
+        ]
+    ),
+    "fonte_nota": pa.schema([("fonte_id", _STR), ("marcador", _STR), ("texto", _STR)]),
+    "territorio": pa.schema(
+        [
+            ("territorio_id", _STR),
+            ("sistema", _STR),
+            ("codigo", _STR),
+            ("nivel", _STR),
+            ("nome", _STR),
+            ("pai_id", _STR),
+            ("fonte_id", _STR),
+            ("fonte_local", _STR),
+        ]
+    ),
+    "territorio_alias": pa.schema(
+        [
+            ("ato_id", _STR),
+            ("fonte_id", _STR),
+            ("orgao", _STR),
+            ("codigo_fonte", _STR),
+            ("nome_fonte", _STR),
+            ("territorio_id", _STR),
+            ("metodo", _STR),
+            ("nome_confere", pa.bool_()),
+            ("fonte_local", _STR),
+        ]
+    ),
+    "resultado_fonte": pa.schema(_RESULTADO),
+    "resultado_opcao_fonte": pa.schema(_OPCAO),
+    "resultado": pa.schema(_RESULTADO),
+    "resultado_opcao": pa.schema(_OPCAO),
+    "candidatura": pa.schema(
+        [
+            ("candidatura_id", _STR),
+            ("ato_id", _STR),
+            ("orgao", _STR),
+            ("territorio_id", _STR),
+            ("sigla_chave", _STR),
+            ("sigla", _STR),
+            ("ordem", _INT),
+            ("nome", _STR),
+            ("eleito", pa.bool_()),
+            ("fonte_id", _STR),
+            ("fonte_local", _STR),
+        ]
+    ),
+}
+
+
+class BuildError(RuntimeError):
+    """The raw files of an act cannot be turned into consistent tables."""
+
+
+@dataclass(frozen=True, slots=True)
+class Fonte:
+    """One source file of the act, verified and parsed."""
+
+    fonte_id: str
+    item: catalogue.SourceFile
+    entry: manifest.Entry
+    parsed: Parsed
+
+    @property
+    def apuramento(self) -> str:
+        """Return whether the source is a provisional or a definitive count."""
+        return self.parsed.notas["apuramento"]
+
+
+def _verified(
+    item: catalogue.SourceFile, data: Path, entries: dict[str, manifest.Entry]
+) -> manifest.Entry:
+    entry = entries.get(item.path)
+    if entry is None:
+        raise BuildError(f"{item.path}: not in the manifest; run `eleicoes-pt fetch {item.group}`")
+    try:
+        manifest.verify(entry, data / "raw")
+    except manifest.ManifestError as error:
+        raise BuildError(str(error)) from error
+    return entry
+
+
+def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
+    if item.role.startswith("sgmai-"):
+        return read_workbook(
+            path,
+            ato_id=ato.ato_id,
+            data_ato=ato.data,
+            orgao=item.role.removeprefix("sgmai-").upper(),
+            origem=item.path,
+        )
+    if item.role == "cne-mapa":
+        with tempfile.TemporaryDirectory() as workdir:
+            return read_archive(path, ato_id=ato.ato_id, origem=item.path, workdir=Path(workdir))
+    raise BuildError(f"{item.path}: no parser for the role {item.role!r}")
+
+
+def _resolver_cne(fonte: Fonte, ref: Referencia) -> dict[tuple[str, str], Alias]:
+    """Tie the rows of the official map to territories: concelhos first, then freguesias."""
+    rows = fonte.parsed.resultados
+    aliases: dict[tuple[str, str], Alias] = {}
+    concelhos: dict[str, str] = {}
+    for row in rows:
+        if row.orgao != "AF":
+            alias = ref.resolver(row.codigo, row.nome, "concelho", None, row.fonte_local)
+            if (
+                concelhos.setdefault(normalizar(row.nome), alias.territorio_id)
+                != alias.territorio_id
+            ):
+                raise BuildError(f"{row.fonte_local}: {row.nome!r} resolves to two concelhos")
+            aliases[(row.orgao, row.codigo)] = alias
+    for row in rows:
+        if row.orgao == "AF":
+            pai_id = concelhos.get(normalizar(row.nome_pai or ""))
+            if pai_id is None:
+                raise BuildError(f"{row.fonte_local}: concelho {row.nome_pai!r} has no row")
+            aliases[(row.orgao, row.codigo)] = ref.resolver(
+                row.codigo, row.nome, "freguesia", pai_id, row.fonte_local
+            )
+    return aliases
+
+
+def _resolver(fonte: Fonte, ref: Referencia) -> dict[tuple[str, str], Alias]:
+    """Tie every row of a source to a territory; no two rows may share one."""
+    rows = fonte.parsed.resultados
+    repeated = [key for key, n in Counter((r.orgao, r.codigo) for r in rows).items() if n > 1]
+    if repeated:
+        raise BuildError(
+            f"{fonte.fonte_id}: printed codes repeated within an organ: {repeated[:5]}"
+        )
+    if fonte.item.role == "cne-mapa":
+        aliases = _resolver_cne(fonte, ref)
+    else:
+        aliases = {}
+        for row in rows:
+            territorio_id = ref.por_codigo(row.codigo, (row.nivel,), row.fonte_local)
+            confere = chave_nome(row.nome) == chave_nome(ref.por_id[territorio_id].nome)
+            aliases[(row.orgao, row.codigo)] = Alias(territorio_id, "codigo", confere)
+    shared = [
+        key
+        for key, n in Counter((o, a.territorio_id) for (o, _), a in aliases.items()).items()
+        if n > 1
+    ]
+    if shared:
+        raise BuildError(f"{fonte.fonte_id}: two rows resolve to the same territory: {shared[:5]}")
+    return aliases
+
+
+def _linha_resultado(row: Resultado, fonte: Fonte, territorio_id: str) -> Linha:
+    return {
+        "ato_id": row.ato_id,
+        "orgao": row.orgao,
+        "territorio_id": territorio_id,
+        "nivel": row.nivel,
+        "fonte_id": fonte.fonte_id,
+        "apuramento": fonte.apuramento,
+        "inscritos": row.inscritos,
+        "votantes": row.votantes,
+        "brancos": row.brancos,
+        "nulos": row.nulos,
+        "mandatos": row.mandatos,
+        "mensagem": row.mensagem,
+        "fonte_local": row.fonte_local,
+    }
+
+
+def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
+    """Return the rows one source contributes to each table."""
+    aliases = _resolver(fonte, ref)
+    tables: dict[str, list[Linha]] = {
+        "territorio_alias": [],
+        "resultado_fonte": [],
+        "resultado_opcao_fonte": [],
+        "candidatura": [],
+    }
+    for row in fonte.parsed.resultados:
+        alias = aliases[(row.orgao, row.codigo)]
+        tables["territorio_alias"].append(
+            {
+                "ato_id": row.ato_id,
+                "fonte_id": fonte.fonte_id,
+                "orgao": row.orgao,
+                "codigo_fonte": row.codigo,
+                "nome_fonte": row.nome,
+                "territorio_id": alias.territorio_id,
+                "metodo": alias.metodo,
+                "nome_confere": alias.nome_confere,
+                "fonte_local": row.fonte_local,
+            }
+        )
+        tables["resultado_fonte"].append(_linha_resultado(row, fonte, alias.territorio_id))
+    for option in fonte.parsed.opcoes:
+        tables["resultado_opcao_fonte"].append(
+            {
+                "ato_id": option.ato_id,
+                "orgao": option.orgao,
+                "territorio_id": aliases[(option.orgao, option.codigo)].territorio_id,
+                "fonte_id": fonte.fonte_id,
+                "sigla_chave": chave_sigla(option.sigla),
+                "sigla": option.sigla,
+                "denominacao": option.denominacao,
+                "votos": option.votos,
+                "mandatos": option.mandatos,
+                "fonte_local": option.fonte_local,
+            }
+        )
+    for person in fonte.parsed.eleitos:
+        territorio_id = aliases[(person.orgao, person.codigo)].territorio_id
+        key = chave_sigla(person.sigla) if person.sigla else None
+        tables["candidatura"].append(
+            {
+                "candidatura_id": "/".join(
+                    (person.ato_id, person.orgao, territorio_id, key or "-", f"{person.ordem:03d}")
+                ),
+                "ato_id": person.ato_id,
+                "orgao": person.orgao,
+                "territorio_id": territorio_id,
+                "sigla_chave": key,
+                "sigla": person.sigla,
+                "ordem": person.ordem,
+                "nome": person.nome,
+                "eleito": True,
+                "fonte_id": fonte.fonte_id,
+                "fonte_local": person.fonte_local,
+            }
+        )
+    return tables
+
+
+def _canonico(resultados: list[Linha], opcoes: list[Linha]) -> tuple[list[Linha], list[Linha]]:
+    """Return, per organ and territory, the rows of the source with precedence."""
+    chosen: dict[tuple[object, object], Linha] = {}
+    for row in resultados:
+        key = (row["orgao"], row["territorio_id"])
+        current = chosen.get(key)
+        rank = PRECEDENCIA[str(row["apuramento"])]
+        if current is None or rank > PRECEDENCIA[str(current["apuramento"])]:
+            chosen[key] = row
+        elif rank == PRECEDENCIA[str(current["apuramento"])]:
+            raise BuildError(
+                f"{key}: {row['fonte_id']} and {current['fonte_id']} have the same precedence"
+            )
+    kept = [
+        option
+        for option in opcoes
+        if chosen[(option["orgao"], option["territorio_id"])]["fonte_id"] == option["fonte_id"]
+    ]
+    return list(chosen.values()), kept
+
+
+def _linha_fonte(
+    fonte_id: str, item: catalogue.SourceFile, entry: manifest.Entry, notas: dict[str, str]
+) -> Linha:
+    return {
+        "fonte_id": fonte_id,
+        "entidade": item.source,
+        "titulo": TITULOS[item.role],
+        "tipo": "oficial",
+        "apuramento": notas.get("apuramento"),
+        "url": entry.url,
+        "ficheiro": entry.path,
+        "consultado": str(entry.fetched),
+        "bytes": entry.bytes,
+        "sha256": entry.sha256,
+        "atualizado": notas.get("atualizado"),
+    }
+
+
+def _linhas_territorio(territorios: Iterable[Territorio], fonte_id: str) -> list[Linha]:
+    return [
+        {
+            "territorio_id": t.territorio_id,
+            "sistema": t.sistema,
+            "codigo": t.codigo,
+            "nivel": t.nivel,
+            "nome": t.nome,
+            "pai_id": t.pai_id,
+            "fonte_id": fonte_id if t.sistema == "INE" else None,
+            "fonte_local": t.fonte_local,
+        }
+        for t in territorios
+    ]
+
+
+def _escrever(out: Path, name: str, rows: list[Linha]) -> int:
+    """Write one table, sorted by its leading columns, replacing it atomically."""
+    schema = SCHEMAS[name]
+
+    def key(row: Linha) -> tuple[str, ...]:
+        return tuple("" if row[column] is None else str(row[column]) for column in schema.names)
+
+    table = pa.Table.from_pylist(sorted(rows, key=key), schema=schema)
+    partial = out / f"{name}.parquet.part"
+    pq.write_table(table, partial, compression="zstd")
+    os.replace(partial, out / f"{name}.parquet")
+    return table.num_rows
+
+
+def build(ato_id: str, data: Path) -> dict[str, int]:
+    """Build the tables of one act under ``data/processed/<ato_id>/``; return row counts."""
+    ato = ATOS.get(ato_id)
+    if ato is None:
+        raise BuildError(f"unknown act {ato_id!r}; known acts: {', '.join(sorted(ATOS))}")
+    entries = manifest.load(data / "manifest.yaml")
+
+    # The territory reference list.
+    ref_item = next(
+        (i for i in catalogue.files_for("territorio") if i.role == ato.territorio_ref), None
+    )
+    if ref_item is None:
+        raise BuildError(
+            f"{ato_id}: no catalogue entry for the territory list {ato.territorio_ref!r}"
+        )
+    ref_entry = _verified(ref_item, data, entries)
+    ref_id = f"territorio/{ref_item.role}"
+    territorios = read_ine(data / "raw" / ref_item.path, ato.territorio_data, ref_item.path)
+    ref = Referencia(territorios)
+    for nivel, expected in (("concelho", ato.concelhos), ("freguesia", ato.freguesias)):
+        if ref.contar(nivel) != expected:
+            raise BuildError(
+                f"{ref_item.path}: {ref.contar(nivel)} {nivel}s, the act expects {expected}"
+            )
+
+    tables: dict[str, list[Linha]] = {name: [] for name in SCHEMAS}
+    tables["ato"].append(
+        {
+            "ato_id": ato.ato_id,
+            "tipo": ato.tipo,
+            "data": ato.data,
+            "designacao": ato.designacao,
+            "ambito": ato.ambito,
+        }
+    )
+    tables["territorio"] = _linhas_territorio(territorios, ref_id)
+    tables["fonte"].append(_linha_fonte(ref_id, ref_item, ref_entry, {}))
+
+    items = catalogue.files_for(ato_id)
+    if not items:
+        raise BuildError(f"{ato_id}: no source files in the catalogue")
+    for item in items:
+        entry = _verified(item, data, entries)
+        fonte = Fonte(
+            f"{ato_id}/{item.role}", item, entry, _ler(item, ato, data / "raw" / item.path)
+        )
+        tables["fonte"].append(_linha_fonte(fonte.fonte_id, item, entry, fonte.parsed.notas))
+        tables["fonte_nota"].extend(
+            {"fonte_id": fonte.fonte_id, "marcador": key.removeprefix("nota "), "texto": text}
+            for key, text in fonte.parsed.notas.items()
+            if key.startswith("nota ")
+        )
+        for name, rows in _linhas_da_fonte(fonte, ref).items():
+            tables[name].extend(rows)
+    tables["resultado"], tables["resultado_opcao"] = _canonico(
+        tables["resultado_fonte"], tables["resultado_opcao_fonte"]
+    )
+
+    out = data / "processed" / ato_id
+    out.mkdir(parents=True, exist_ok=True)
+    return {name: _escrever(out, name, rows) for name, rows in tables.items()}

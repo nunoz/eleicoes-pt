@@ -56,3 +56,18 @@ audit:
 # Dependencies with a newer release than the lock (manual, batched upgrades).
 deps-check:
     uv tree --outdated --depth 1
+
+# Fetch, build and validate one act (needs the network for files not yet in data/raw/).
+ingest ato:
+    uv run eleicoes-pt fetch territorio
+    uv run eleicoes-pt fetch {{ato}}
+    uv run eleicoes-pt build {{ato}}
+    uv run eleicoes-pt validate {{ato}} --report docs/quality/{{ato}}.md
+
+# Check the processed tables of one act and rewrite its quality report.
+validate ato:
+    uv run eleicoes-pt validate {{ato}} --report docs/quality/{{ato}}.md
+
+# Slow tests: build and validate the pilot acts from the full files in data/raw/.
+test-data:
+    uv run pytest -m slow --no-cov
