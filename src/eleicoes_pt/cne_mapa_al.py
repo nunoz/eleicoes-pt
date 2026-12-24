@@ -32,8 +32,8 @@ from __future__ import annotations
 import re
 import unicodedata
 import zipfile
-from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from python_calamine import CalamineWorkbook
@@ -58,8 +58,11 @@ Valores = dict[str, tuple[str, int, str | None]]  # column -> (sigla, value, nam
 
 _PLACEHOLDER = re.compile(r"\[([A-Z])\]")
 _ANNEX_SIGLA = re.compile(r"\[([A-Z])\]\s*SIGLA")
+_ANNEX_JUNTO = re.compile(r"\[([A-Z])\]\s*SIGLA - DENOMINAÇÃO")
+_ANNEX_CELL = re.compile(r"\[(.+?) - (.+)\]", re.DOTALL)
 _NOTA = re.compile(r"\s*(\((?:\d+|[A-Za-z])\))\s*$")
-_LEGENDA = re.compile(r"\s*(\((?:\d+|[A-Za-z])\))\s*(.*)")
+# The legend of 2013 opens its notes with "1)", later maps with "(1)".
+_LEGENDA = re.compile(r"\s*\(?(\d+|[A-Za-z])\)\s*(.*)")
 _BRACKETED = re.compile(r"\[([^\]]+)\]")
 
 # Limits for reading the archive: the maps are a few megabytes each.
@@ -169,10 +172,14 @@ def parse_anexo(rows: Sequence[Row], origem: str) -> dict[Chave, Letras]:
     start = _find_header(rows, origem)
     header = rows[start]
     c_org = _column_of([header], "ÓRG", origem)
+    labels = [texto(cell).upper() for cell in header]
+    # In 2013 the sigla and the name of a list share one cell.
+    junto = any(_ANNEX_JUNTO.fullmatch(label) for label in labels)
+    pattern = _ANNEX_JUNTO if junto else _ANNEX_SIGLA
     letters = {
         match.group(1): index
-        for index, cell in enumerate(header)
-        if (match := _ANNEX_SIGLA.fullmatch(texto(cell).upper()))
+        for index, label in enumerate(labels)
+        if (match := pattern.fullmatch(label))
     }
     if not letters:
         raise ParseError(f"{origem}: no '[A]SIGLA' columns in the annex header")
@@ -181,10 +188,22 @@ def parse_anexo(rows: Sequence[Row], origem: str) -> dict[Chave, Letras]:
         entry: Letras = {}
         for letter, index in letters.items():
             sigla = texto(linha.cell(index))
-            if sigla:
+            if not sigla:
+                continue
+            if junto:
+                entry[letter] = _sigla_e_nome(sigla, linha.where)
+            else:
                 entry[letter] = (sigla, texto(linha.cell(index + 1)) or None)
         decoded[linha.chave] = entry
     return decoded
+
+
+def _sigla_e_nome(cell: str, where: str) -> tuple[str, str | None]:
+    """Split a '[SIGLA - DENOMINAÇÃO]' cell of the annex of 2013."""
+    match = _ANNEX_CELL.fullmatch(cell)
+    if match is None:
+        raise ParseError(f"{where}: {cell!r} is not '[SIGLA - DENOMINAÇÃO]'")
+    return match.group(1).strip(), match.group(2).strip() or None
 
 
 def _colunas(rows: Sequence[Row], start: int, first: int, origem: str) -> Colunas:
@@ -312,7 +331,7 @@ def _legenda(rows: Sequence[Row], after: int) -> dict[str, str]:
     for line in lines:
         match = _LEGENDA.match(line)
         if match:
-            marker = str(match.group(1)).upper()
+            marker = f"({str(match.group(1)).upper()})"
             notes[marker] = str(match.group(2)).strip()
         elif marker and line:
             notes[marker] = f"{notes[marker]} {line}"
@@ -335,8 +354,8 @@ def _turnout(linha: Linha, columns: dict[str, int]) -> tuple[dict[str, int | Non
 
 def _ler_mandatos(
     mapa_ii: Sequence[Row], anexo: dict[Chave, Letras], origem: str
-) -> dict[Chave, Valores]:
-    """Read map II: the seats of each list, per row, keyed by column."""
+) -> tuple[dict[Chave, Valores], dict[Chave, tuple[str, str]]]:
+    """Read map II: the seats of each list, per row and column, and each row's code and name."""
     start = _find_header(mapa_ii, origem)
     c_org = _column_of(mapa_ii[start - 1 : start + 1], "ÓRG", origem)
     colunas = _colunas(mapa_ii, start, c_org + 1, origem)
@@ -344,10 +363,72 @@ def _ler_mandatos(
     for index in colunas.todas():
         if (texto(units[index]), texto(units[index + 1])) != ("%", "M"):
             raise ParseError(f"{origem}: column {index} is not a '%'/'M' pair")
-    return {
-        linha.chave: _valores(linha, colunas, anexo.get(linha.chave, {}), 2)
-        for linha in _linhas(mapa_ii, start + 2, c_org, origem)
-    }
+    seats: dict[Chave, Valores] = {}
+    codigos: dict[Chave, tuple[str, str]] = {}
+    for linha in _linhas(mapa_ii, start + 2, c_org, origem):
+        seats[linha.chave] = _valores(linha, colunas, anexo.get(linha.chave, {}), 2)
+        codigo = codigo_de(linha.cell(0), linha.where)
+        codigos[linha.chave] = (codigo, linha.freguesia or linha.concelho)
+    return seats, codigos
+
+
+def _pares(
+    linhas: Sequence[Linha], codigos_ii: dict[Chave, tuple[str, str]], origem_ii: str
+) -> tuple[dict[Chave, Chave], dict[str, str]]:
+    """Pair each row of map I with its row of map II; return the pairs and notes.
+
+    The tables are joined by organ and names. A row of map I whose name map II
+    does not have is paired with the one row of map II, of the same organ,
+    concelho and code, that no row of map I names: the 2013 map calls one
+    freguesia by two names. Anything else unpaired is an error.
+    """
+    chaves = {linha.chave for linha in linhas}
+    orphans: dict[tuple[str, str, str], list[Chave]] = {}
+    for chave, (codigo, _) in codigos_ii.items():
+        if chave not in chaves:
+            orphans.setdefault((chave[0], chave[1], codigo), []).append(chave)
+    pares: dict[Chave, Chave] = {}
+    notas: dict[str, str] = {}
+    for linha in linhas:
+        if linha.chave in codigos_ii:
+            pares[linha.chave] = linha.chave
+            continue
+        codigo = codigo_de(linha.cell(0), linha.where)
+        found = orphans.pop((linha.orgao, linha.chave[1], codigo), [])
+        if len(found) != 1:
+            raise ParseError(f"{linha.where}: {linha.chave} is in map I but not in map II")
+        pares[linha.chave] = found[0]
+        notas[f"nota nome {linha.orgao} {codigo}"] = (
+            f"O mapa II chama «{codigos_ii[found[0]][1]}» ao território a que o mapa I chama "
+            f"«{linha.freguesia or linha.concelho}»; as duas linhas têm o mesmo código."
+        )
+    if orphans:
+        missing = sorted(chave for group in orphans.values() for chave in group)
+        raise ParseError(f"{origem_ii}: in map II but not in map I: {missing[:5]}")
+    return pares, notas
+
+
+def _votos_e_mandatos(
+    linha: Linha,
+    colunas: Colunas,
+    do_anexo: Letras,
+    seats: Valores,
+    motivo: str | None,
+) -> tuple[Valores, dict[str, int]]:
+    """Return the votes and seats of a row, or nothing for a row set aside.
+
+    A row a correction sets aside (``motivo``) must still be unreadable as
+    printed: a correction the source no longer needs is an error.
+    """
+    if motivo is None:
+        votos = _valores(linha, colunas, do_anexo, 1)
+        return votos, _juntar(votos, seats, linha.where)
+    try:
+        votos = _valores(linha, colunas, do_anexo, 1)
+        _juntar(votos, seats, linha.where)
+    except ParseError:
+        return {}, {}
+    raise ParseError(f"{linha.where}: {linha.chave} reads as printed; its correction is stale")
 
 
 def parse_mapa(
@@ -358,11 +439,22 @@ def parse_mapa(
     *,
     ato_id: str,
     origens: tuple[str, str, str, str],
+    sem_votos: Mapping[Chave, str] | None = None,
+    blocos: Mapping[Chave, Chave] | None = None,
+    motivos: Mapping[Chave, str] | None = None,
 ) -> Parsed:
-    """Parse the four tables of one official map into rows."""
+    """Parse the four tables of one official map into rows.
+
+    The last three arguments come from versioned corrections. ``sem_votos``
+    names the rows of map I whose votes per list are not loaded, with the
+    reason: they cannot be read as printed; their turnout and their elected are
+    kept. ``blocos`` gives the row of map I that a block of map III belongs to
+    when its heading names none, and ``motivos`` the reason for each.
+    """
     o_i, o_ii, o_iii, o_anexo = origens
+    por_ler = dict(sem_votos or {})
     anexo = parse_anexo(anexo_rows, o_anexo)
-    mandatos = _ler_mandatos(mapa_ii, anexo, o_ii)
+    mandatos, codigos_ii = _ler_mandatos(mapa_ii, anexo, o_ii)
     parsed = Parsed(notas={"apuramento": "definitivo"})
 
     # Map I: turnout and votes. Its rows are the base of the output.
@@ -378,13 +470,19 @@ def parse_mapa(
     colunas = _colunas(mapa_i, start, turnout_columns["nulos"] + 1, o_i)
     listas: dict[Chave, dict[str, str]] = {}  # per row: label key -> sigla as in map I
     codigos: dict[Chave, str] = {}
+    livres: set[Chave] = set()  # rows set aside: their list labels are not known
     last_row = start
-    for linha in _linhas(mapa_i, start + 1, c_org, o_i):
+    linhas = list(_linhas(mapa_i, start + 1, c_org, o_i))
+    if not linhas:
+        raise ParseError(f"{o_i}: no data rows")
+    pares, notas = _pares(linhas, codigos_ii, o_ii)
+    parsed.notas.update(notas)
+    for linha in linhas:
         last_row = int(linha.where.rsplit("!", 1)[1])
-        if linha.chave not in mandatos:
-            raise ParseError(f"{linha.where}: {linha.chave} is in map I but not in map II")
-        votos = _valores(linha, colunas, anexo.get(linha.chave, {}), 1)
-        seats = _juntar(votos, mandatos[linha.chave], linha.where)
+        motivo = por_ler.pop(linha.chave, None)
+        votos, seats = _votos_e_mandatos(
+            linha, colunas, anexo.get(linha.chave, {}), mandatos[pares[linha.chave]], motivo
+        )
         codigo = codigo_de(linha.cell(0), linha.where)
         codigos[linha.chave] = codigo
         # Labels map III may use for each list: its sigla and its full name.
@@ -393,6 +491,12 @@ def parse_mapa(
         listas[linha.chave] = aliases
         nivel = "freguesia" if linha.orgao == "AF" else "concelho"
         figures, nota = _turnout(linha, turnout_columns)
+        mensagem = f"nota {nota}" if nota else None
+        if motivo is not None:
+            livres.add(linha.chave)
+            marcador = f"nota correção {linha.orgao} {codigo}"
+            parsed.notas[marcador] = f"Votos por lista não carregados. {motivo}"
+            mensagem = f"{mensagem}; {marcador}" if mensagem else marcador
         parsed.resultados.append(
             Resultado(
                 ato_id=ato_id,
@@ -406,7 +510,7 @@ def parse_mapa(
                 brancos=figures["brancos"],
                 nulos=figures["nulos"],
                 mandatos=None,  # the map prints seats per list only, never a total
-                mensagem=f"nota {nota}" if nota else None,
+                mensagem=mensagem,
                 fonte_local=linha.where,
             )
         )
@@ -424,106 +528,206 @@ def parse_mapa(
             )
             for column, (sigla, value, name) in votos.items()
         )
-    if not codigos:
-        raise ParseError(f"{o_i}: no data rows")
-    missing = sorted(set(mandatos) - set(codigos))
-    if missing:
-        raise ParseError(f"{o_ii}: in map II but not in map I: {missing[:5]}")
+    if por_ler:
+        raise ParseError(f"{o_i}: corrections for rows the map does not have: {sorted(por_ler)}")
     for marker, note in _legenda(mapa_i, last_row).items():
         parsed.notas[f"nota {marker}"] = note
 
-    parsed.eleitos.extend(_parse_eleitos(mapa_iii, listas, codigos, ato_id, o_iii))
+    do_mapa_i = LinhasI(listas, livres, codigos)
+    for printed, chave in (blocos or {}).items():
+        marcador = f"nota correção eleitos {chave[0]} {codigos.get(chave, '')}".rstrip()
+        parsed.notas[marcador] = (
+            "Os eleitos deste território vêm no mapa III sob outro nome. "
+            f"{(motivos or {}).get(printed, '')}"
+        ).rstrip()
+    parsed.eleitos.extend(_parse_eleitos(mapa_iii, do_mapa_i, blocos or {}, ato_id, o_iii))
     return parsed
 
 
+@dataclass(frozen=True, slots=True)
+class LinhaIII:
+    """One line of a block of map III: where it is, its cells, whether it is list labels."""
+
+    where: str
+    cells: dict[int, str]
+    rotulos: bool = False
+
+
 def _blocos(
-    rows: Sequence[Row], origem: str
-) -> Iterator[tuple[Chave, list[tuple[str, dict[int, str]]]]]:
-    """Yield each block of map III: its key and its non-empty rows (where, cells)."""
+    rows: Sequence[Row], origem: str, conhecidas: Collection[Chave]
+) -> Iterator[tuple[Chave, list[LinhaIII]]]:
+    """Yield each block of map III: its key and its non-empty lines.
+
+    ``conhecidas`` are the keys of the rows of map I.
+    """
     start = _find_header(rows, origem)
     c_org = _column_of([rows[start]], "ÓRG", origem)
     chave: Chave | None = None
-    body: list[tuple[str, dict[int, str]]] = []
+    body: list[tuple[str, Row]] = []
     for number, row in enumerate(rows[start + 1 :], start=start + 2):
         where = f"{origem}!{number}"
         cells = {i: texto(c) for i, c in enumerate(row) if texto(c)}
         if not cells:
             continue
+        if _sem_codigo(cells, c_org, conhecidas):
+            # One heading of the 2013 map lacks its code cell: names and organ sit one
+            # column to the left. Blocks are keyed by names, so it is read as a heading.
+            row = ["", *row]
+            cells = {index + 1: cell for index, cell in cells.items()}
         if cells.get(c_org) in ORGAOS_LOCAIS and not isinstance(row[1], (int, float)):
             if chave is not None:
-                yield chave, body
+                yield chave, _linhas_do_bloco(body)
             chave, body = _chave(cells[c_org], row, where)[0], []
         elif chave is None:
             raise ParseError(f"{where}: text before the first block: {list(cells.values())!r}")
         else:
-            body.append((where, cells))
+            body.append((where, row))
     if chave is not None:
-        yield chave, body
+        yield chave, _linhas_do_bloco(body)
+
+
+def _sem_codigo(cells: dict[int, str], c_org: int, conhecidas: Collection[Chave]) -> bool:
+    """Tell whether a row of map III is a block heading printed without its code.
+
+    Only a row that names a row of map I counts: a line of list labels may end
+    in a list called ``AF``.
+    """
+    if c_org < 2 or cells.get(c_org - 1) not in ORGAOS_LOCAIS or 0 not in cells:
+        return False
+    if not set(cells) <= set(range(c_org)):
+        return False
+    concelho = normalizar(separar_nota(cells[0])[0])
+    freguesia = normalizar(separar_nota(cells.get(1, "") if c_org > 2 else "")[0])
+    return (cells[c_org - 1], concelho, freguesia) in conhecidas
+
+
+def _empilhadas(row: Row) -> dict[int, list[str]]:
+    """Return the lines of each filled cell of a row."""
+    return {
+        index: [line.strip() for line in str(cell).splitlines() if line.strip()]
+        for index, cell in enumerate(row)
+        if texto(cell)
+    }
+
+
+def _linhas_do_bloco(body: Sequence[tuple[str, Row]]) -> list[LinhaIII]:
+    """Return the lines of one block of map III.
+
+    The 2013 map prints each list in one cell: its label, then its elected, on
+    separate lines, so every cell of the first row has several lines. Such a
+    block is unfolded, and the first line of each of its rows is list labels.
+    Later maps print one row per line; a line break inside one of their cells
+    is only a line break.
+    """
+    if not body:
+        return []
+    first = _empilhadas(body[0][1])
+    if not all(len(lines) > 1 for lines in first.values()):
+        return [
+            LinhaIII(where, {i: texto(c) for i, c in enumerate(row) if texto(c)})
+            for where, row in body
+        ]
+    linhas: list[LinhaIII] = []
+    for where, row in body:
+        columns = _empilhadas(row)
+        for depth in range(max(len(lines) for lines in columns.values())):
+            cells = {i: lines[depth] for i, lines in columns.items() if depth < len(lines)}
+            linhas.append(LinhaIII(where, cells, rotulos=depth == 0))
+    return linhas
 
 
 def _eleitos_do_bloco(
-    body: list[tuple[str, dict[int, str]]], known: dict[str, str]
+    body: Sequence[LinhaIII], known: dict[str, str], *, livre: bool = False
 ) -> Iterator[tuple[str, str | None, int, str]]:
     """Yield (where, sigla, position, name) for the names of one block.
 
     Where no list stood (a plenary of electors) the names come without labels
-    and have no sigla. Otherwise the first row is always list labels. A later row is a second row of labels
-    only if every cell is a list of that territory not yet used; anything else
-    is names. A label that matches no list of map I is kept as printed, so the
-    mismatch stays visible downstream.
+    and have no sigla. Otherwise the first line is always list labels. A later
+    line is a second line of labels only if the layout says so or if every cell
+    is a list of that territory not yet used; anything else is names. A label
+    that matches no list of map I is kept as printed, so the mismatch stays
+    visible downstream. ``livre`` marks a row whose lists were not loaded: its
+    labels are all kept as printed.
     """
-    if not known:  # no list stood: a plenary of electors, the names come without labels
-        names = [(where, name) for where, cells in body for name in cells.values()]
+    if not known and not livre:  # no list stood: a plenary, the names come without labels
+        names = [(line.where, name) for line in body for name in line.cells.values()]
         yield from ((where, None, ordem, name) for ordem, (where, name) in enumerate(names, 1))
         return
     columns: dict[int, str] = {}
     counts: dict[str, int] = {}
     siglas = set(known.values())
-    for where, cells in body:
-        labels = {i: known.get(chave_sigla(v.lstrip("+ ")), v) for i, v in cells.items()}
+    for line in body:
+        labels = {i: known.get(chave_sigla(v.lstrip("+ ")), v) for i, v in line.cells.items()}
         distinct = len(set(labels.values())) == len(labels)
         fresh = distinct and all(v in siglas and v not in counts for v in labels.values())
-        if not columns or fresh:
+        if not columns or fresh or line.rotulos:
             if not distinct or set(labels.values()) & set(counts):
-                raise ParseError(f"{where}: repeated list label in {list(cells.values())!r}")
+                found = list(line.cells.values())
+                raise ParseError(f"{line.where}: repeated list label in {found!r}")
             columns = labels
             counts.update(dict.fromkeys(labels.values(), 0))
             continue
-        for index, name in cells.items():
+        for index, name in line.cells.items():
             sigla = columns.get(index)
             if sigla is None:
-                raise ParseError(f"{where}: name {name!r} under no list label")
+                raise ParseError(f"{line.where}: name {name!r} under no list label")
             if " " not in name:
-                raise ParseError(f"{where}: {name!r} is neither a known list nor a full name")
+                raise ParseError(f"{line.where}: {name!r} is neither a known list nor a full name")
             counts[sigla] += 1
-            yield where, sigla, counts[sigla], name
+            yield line.where, sigla, counts[sigla], name
+
+
+@dataclass(frozen=True, slots=True)
+class LinhasI:
+    """What map I says of its rows, as map III needs it."""
+
+    listas: dict[Chave, dict[str, str]]  # per row: label key -> sigla as in map I
+    livres: set[Chave]  # rows set aside: their list labels are not known
+    codigos: dict[Chave, str]
 
 
 def _parse_eleitos(
     rows: Sequence[Row],
-    listas: dict[Chave, dict[str, str]],
-    codigos: dict[Chave, str],
+    do_mapa_i: LinhasI,
+    renomeados: Mapping[Chave, Chave],
     ato_id: str,
     origem: str,
 ) -> list[Eleito]:
-    """Read map III: the elected of each organ and territory, in list order."""
+    """Read map III: the elected of each organ and territory, in list order.
+
+    ``renomeados`` gives, for a block whose heading names no row of map I, the
+    row a versioned correction says it is. A correction for a block that is
+    not there, or whose heading does name a row, is an error.
+    """
     eleitos: list[Eleito] = []
     seen: set[Chave] = set()
-    for chave, body in _blocos(rows, origem):
-        if chave in seen or chave not in listas:
-            raise ParseError(f"{origem}: block {chave} is repeated or is not in map I")
+    pending = dict(renomeados)
+    for printed, body in _blocos(rows, origem, do_mapa_i.listas):
+        chave = printed
+        if printed in pending:
+            if printed in do_mapa_i.listas:
+                raise ParseError(f"{origem}: block {printed} is in map I; its correction is stale")
+            chave = pending.pop(printed)
+        if chave in seen or chave not in do_mapa_i.listas:
+            raise ParseError(f"{origem}: block {printed} is repeated or is not in map I")
         seen.add(chave)
         eleitos.extend(
             Eleito(
                 ato_id=ato_id,
                 orgao=chave[0],
-                codigo=codigos[chave],
+                codigo=do_mapa_i.codigos[chave],
                 sigla=sigla,
                 ordem=ordem,
                 nome=name,
                 fonte_local=where,
             )
-            for where, sigla, ordem, name in _eleitos_do_bloco(body, listas[chave])
+            for where, sigla, ordem, name in _eleitos_do_bloco(
+                body, do_mapa_i.listas[chave], livre=chave in do_mapa_i.livres
+            )
+        )
+    if pending:
+        raise ParseError(
+            f"{origem}: corrections for blocks map III does not have: {sorted(pending)}"
         )
     return eleitos
 
@@ -545,6 +749,32 @@ def role_of(name: str) -> str | None:
     if re.search(r"mapa_?i|mapa_1|resultados", lowered):
         return "mapa_i"
     return None
+
+
+def _unica_folha(path: Path, where: str) -> Sequence[Row]:
+    """Return the rows of the only sheet of a workbook that has any, from 'CÓD' on.
+
+    The archive of 2013 keeps two empty sheets beside each table and puts a
+    column before the code, empty except for a number on the rows that a
+    rectification changed. That column is dropped; anything else in it is an
+    unexpected layout.
+    """
+    book = CalamineWorkbook.from_path(str(path))
+    sheets = [
+        book.get_sheet_by_name(name).to_python(skip_empty_area=False) for name in book.sheet_names
+    ]
+    filled = [rows for rows in sheets if any(texto(cell) for row in rows for cell in row)]
+    if len(filled) != 1:
+        raise ParseError(f"{where} has {len(filled)} sheets with content, expected one")
+    rows = filled[0]
+    margin = next(
+        (row.index(cell) for row in rows for cell in row if texto(cell).upper() == "CÓD"), 0
+    )
+    for number, row in enumerate(rows, start=1):
+        for cell in row[:margin]:
+            if texto(cell) and not isinstance(cell, (int, float)):
+                raise ParseError(f"{where}!{number}: {cell!r} before the code column")
+    return [row[margin:] for row in rows] if margin else rows
 
 
 def read_tables(
@@ -581,11 +811,7 @@ def _read_tables(
                     raise ParseError(f"{origem}: {member.filename} is {member.file_size} bytes")
                 target = workdir / f"{role}{suffix}"
                 target.write_bytes(archive.read(member))
-                book = CalamineWorkbook.from_path(str(target))
-                if len(book.sheet_names) != 1:
-                    raise ParseError(f"{origem}: {member.filename} has several sheets")
-                sheet = book.get_sheet_by_name(book.sheet_names[0])
-                tables[role] = sheet.to_python(skip_empty_area=False)
+                tables[role] = _unica_folha(target, f"{origem}: {member.filename}")
                 names[role] = f"{origem}:{member.filename}"
     missing = sorted(set(ROLES) - set(tables))
     if missing:
@@ -593,9 +819,21 @@ def _read_tables(
     return tables, names
 
 
-def read_archive(path: Path, *, ato_id: str, origem: str, workdir: Path) -> Parsed:
+@dataclass(frozen=True, slots=True)
+class Correcoes:
+    """The versioned corrections that apply to one archive (see ``parse_mapa``)."""
+
+    sem_votos: Mapping[Chave, str] = field(default_factory=dict[Chave, str])
+    blocos: Mapping[Chave, Chave] = field(default_factory=dict[Chave, Chave])
+    motivos: Mapping[Chave, str] = field(default_factory=dict[Chave, str])
+
+
+def read_archive(
+    path: Path, *, ato_id: str, origem: str, workdir: Path, correcoes: Correcoes | None = None
+) -> Parsed:
     """Read and parse the CNE archive. ``origem`` is its manifest path."""
     tables, names = read_tables(path, origem=origem, workdir=workdir)
+    correcoes = correcoes or Correcoes()
     return parse_mapa(
         tables["mapa_i"],
         tables["mapa_ii"],
@@ -603,4 +841,7 @@ def read_archive(path: Path, *, ato_id: str, origem: str, workdir: Path) -> Pars
         tables["anexo"],
         ato_id=ato_id,
         origens=(names["mapa_i"], names["mapa_ii"], names["mapa_iii"], names["anexo"]),
+        sem_votos=correcoes.sem_votos,
+        blocos=correcoes.blocos,
+        motivos=correcoes.motivos,
     )

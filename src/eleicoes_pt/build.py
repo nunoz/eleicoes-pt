@@ -27,9 +27,9 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from eleicoes_pt import catalogue, manifest, sgmai_ar, sgmai_largo
+from eleicoes_pt import catalogue, manifest, overrides, sgmai_ar, sgmai_largo
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
-from eleicoes_pt.cne_mapa_al import chave_sigla, normalizar, read_archive
+from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Parsed, Resultado
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
@@ -216,7 +216,47 @@ def _verified(
     return entry
 
 
-def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
+def _correcoes_do_mapa(item: catalogue.SourceFile, correcoes: overrides.Correcoes) -> Correcoes:
+    """Return the corrections of one official map, keyed as its reader keys rows."""
+    rows = [row for row in correcoes.linhas_sem_votos if row.fonte == item.path]
+    blocks = [block for block in correcoes.blocos_de_eleitos if block.fonte == item.path]
+    printed = [
+        (block.orgao, normalizar(block.concelho), normalizar(block.freguesia_no_mapa_iii))
+        for block in blocks
+    ]
+    return Correcoes(
+        sem_votos={
+            (row.orgao, normalizar(row.concelho), normalizar(row.freguesia)): row.nota()
+            for row in rows
+        },
+        blocos={
+            key: (block.orgao, normalizar(block.concelho), normalizar(block.freguesia))
+            for key, block in zip(printed, blocks, strict=True)
+        },
+        motivos={key: block.nota() for key, block in zip(printed, blocks, strict=True)},
+    )
+
+
+def _correcoes_do_ato(
+    ato_id: str, data: Path, items: Sequence[catalogue.SourceFile]
+) -> overrides.Correcoes:
+    """Load the corrections of an act; each must name a file the act uses."""
+    try:
+        correcoes = overrides.load(data / "overrides", ato_id)
+    except overrides.OverrideError as error:
+        raise BuildError(str(error)) from error
+    unknown = sorted(correcoes.fontes - {item.path for item in items})
+    if unknown:
+        raise BuildError(f"{ato_id}: corrections for files the act does not use: {unknown}")
+    return correcoes
+
+
+def _ler(
+    item: catalogue.SourceFile,
+    ato: Ato,
+    path: Path,
+    correcoes: overrides.Correcoes | None = None,
+) -> Parsed:
     if item.role == "sgmai" and ato.leitor == "sgmai-ar":
         return sgmai_ar.read_workbook(
             path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
@@ -235,7 +275,13 @@ def _ler(item: catalogue.SourceFile, ato: Ato, path: Path) -> Parsed:
         )
     if item.role == "cne-mapa":
         with tempfile.TemporaryDirectory() as workdir:
-            return read_archive(path, ato_id=ato.ato_id, origem=item.path, workdir=Path(workdir))
+            return read_archive(
+                path,
+                ato_id=ato.ato_id,
+                origem=item.path,
+                workdir=Path(workdir),
+                correcoes=_correcoes_do_mapa(item, correcoes or overrides.Correcoes()),
+            )
     raise BuildError(f"{item.path}: no parser for the role {item.role!r}")
 
 
@@ -632,6 +678,7 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
     items = catalogue.files_for(ato_id)
     if not items:
         raise BuildError(f"{ato_id}: no source files in the catalogue")
+    correcoes = _correcoes_do_ato(ato_id, data, items)
     for item in items:
         entry = _verified(item, data, entries)
         if item.role in POR_LER:
@@ -640,7 +687,10 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
             )
             continue
         fonte = Fonte(
-            f"{ato_id}/{item.role}", item, entry, _ler(item, ato, data / "raw" / item.path)
+            f"{ato_id}/{item.role}",
+            item,
+            entry,
+            _ler(item, ato, data / "raw" / item.path, correcoes),
         )
         tables["fonte"].append(
             _linha_fonte(fonte.fonte_id, item, entry, fonte.notas, _titulo(item, ato))

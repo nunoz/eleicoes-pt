@@ -366,3 +366,31 @@ def test_command_line_builds_validates_and_reports(
 
     (data / "raw" / "cne/al/2021/mapa_oficial.zip").write_bytes(b"not the file in the manifest")
     assert main(["--data", str(data), "build", A2021]) == 1
+
+
+def test_corrections_are_checked_against_the_act(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = _prepare(tmp_path, A2021, monkeypatch)
+    overrides = data / "overrides"
+    overrides.mkdir()
+    entry = (
+        "linhas_sem_votos:\n"
+        "  - fonte: {fonte}\n"
+        "    orgao: CM\n"
+        "    concelho: ANADIA\n"
+        '    freguesia: ""\n'
+        "    motivo: Motivo.\n"
+        "    evidencia: Evidência.\n"
+    )
+    file = overrides / f"{A2021}.yaml"
+    file.write_text("linhas_sem_votos: texto\n", encoding="utf-8")
+    with pytest.raises(BuildError, match="linhas_sem_votos must be a list"):
+        build(A2021, data)
+    file.write_text(entry.format(fonte="cne/al/2017/mapa_oficial.zip"), encoding="utf-8")
+    with pytest.raises(BuildError, match="corrections for files the act does not use"):
+        build(A2021, data)
+    # The row reads as printed: a correction that sets it aside is stale.
+    file.write_text(entry.format(fonte="cne/al/2021/mapa_oficial.zip"), encoding="utf-8")
+    with pytest.raises(ParseError, match="reads as printed; its correction is stale"):
+        build(A2021, data)
