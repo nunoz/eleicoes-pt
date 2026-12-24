@@ -1,0 +1,44 @@
+# Local hooks only: every tool comes from uv.lock or from the machine, so the
+# hooks need no network and run the same versions as `just check` and CI.
+# Install once per clone with `just setup`.
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: no-commit-to-main
+        name: no commit on main (work on a branch, merge by pull request)
+        entry: bash -c 'test "$(git branch --show-current)" != "main"'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
+        stages: [pre-commit]
+      - id: ruff-format
+        name: ruff format --check
+        entry: uv run ruff format --check --force-exclude
+        language: system
+        types_or: [python, pyi]
+        stages: [pre-commit]
+      - id: repo-guard
+        name: no raw data, large files or personal paths
+        entry: uv run python scripts/repo_guard.py
+        language: system
+        stages: [pre-commit]
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        entry: gitleaks git --pre-commit --staged --no-banner --redact
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+      - id: just-check
+        name: just check (full local gate before a push)
+        entry: just check
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

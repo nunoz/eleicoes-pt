@@ -1,0 +1,82 @@
+# Dependency policy: every dependency is declared here with a compatible-release
+# bound (`~=`) at minor level, and `uv.lock` pins the exact versions. The lock is
+# generated (`uv lock`), never edited by hand. Crossing a minor version is a
+# deliberate change in its own pull request (`just deps-check` lists candidates).
+[project]
+name = "eleicoes-pt"
+version = "0.1.0"
+description = "Open dataset of every Portuguese election since 25 April 1974"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nuno Serrano" }]
+requires-python = ">=3.12"
+keywords = ["elections", "portugal", "open-data"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Portuguese",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/nunoz/eleicoes-pt"
+Issues = "https://github.com/nunoz/eleicoes-pt/issues"
+
+[project.scripts]
+eleicoes-pt = "eleicoes_pt.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "basedpyright~=1.40.3",
+    "hypothesis~=6.178.0",
+    "pip-licenses~=6.0.2",
+    "pre-commit~=4.7.0",
+    "pytest~=9.2.0",
+    "pytest-cov~=7.1.0",
+    "ruff~=0.17.8",
+    "rust-just~=1.60.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["data", "site"]
+
+[tool.ruff.lint]
+# I: import order; UP: modern syntax; B: likely bugs; S: security (bandit);
+# RUF100: unused noqa; BLE001: blind except; C901: complexity.
+extend-select = ["I", "UP", "B", "S", "RUF100", "BLE001", "C901"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, and hook and script tests drive git through subprocess.
+"tests/*" = ["S101", "S603", "S607"]
+# The hooks run git and the project's own tools with fixed argument lists and
+# no shell; `git` is resolved from PATH because its location varies by machine.
+".claude/hooks/*" = ["S603", "S607"]
+
+[tool.pytest.ini_options]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+testpaths = ["tests"]
+markers = ["slow: needs the full local data set (not run in CI)"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["eleicoes_pt"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.basedpyright]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+include = ["src", "scripts", "tests", ".claude/hooks"]
+exclude = ["**/__pycache__", ".venv", "data", "site"]

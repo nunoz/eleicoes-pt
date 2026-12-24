@@ -1,0 +1,73 @@
+# eleicoes-pt
+
+Open dataset and static site of every Portuguese election since 25 April 1974. Public repository.
+
+## Language
+
+- Code, comments, docstrings, log and error messages, tests, commits and pull requests: **en-GB**.
+- `docs/`, `README.md`, issue templates and the site: **pt-PT**.
+- Domain terms stay in Portuguese, without accents in identifiers: `concelho`, `freguesia`, `lista`,
+  `mandato`, `ato`, `orgao`, `territorio`.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `uv sync` | install the locked environment |
+| `uv run just check` | lint, format check, types, repo guard, secrets, tests, licences |
+| `uv run just format` | apply formatting and safe fixes |
+| `uv run just test` | fast tests only |
+
+Never pipe a check into another command (`| tail`, `| tee`): the exit status is lost. Redirect to a
+file under `$TMPDIR` and read it.
+
+## Rules that are easy to break
+
+1. **Never invent data.** A value the source does not publish is a gap in `docs/coverage.md`. Never
+   recompute a published value (for example electors from a percentage), never guess a code.
+2. **Official sources first** (ADR 0004). A community source needs a missing official one, a stated
+   licence, `oficial = false` and a pinned commit. Media are for cross-checking only.
+3. **Every fact row carries `fonte_id` and `fonte_local`.** Values from two sources are never merged
+   into one row; provisional and definitive results are kept side by side.
+4. **Raw files stay in `data/raw/`**, outside git, each with an entry in `data/manifest.yaml` (URL,
+   date, size, sha256). Processed data is not committed either; it ships as a GitHub Release.
+5. **Manual corrections go in `data/overrides/*.yaml`** with source and reason, never into
+   processed data.
+6. **Territory codes are text**, may contain letters, and change over time. Never filter with
+   `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
+7. **Personal data** (ADR 0006): only name, act, organ, territory, list, position, effective or
+   alternate, elected. Never link two candidacies by name alone.
+8. **Downloads are untrusted input**: verify the checksum, cap the size, extract archives safely,
+   parse XML with `defusedxml`, no `pickle`, no `eval`. HTTP goes through the project's client
+   (allowlisted hosts, honest User-Agent, robots.txt and per-host rate limit respected).
+9. **No personal path, secret or large file** in the repository. `scripts/repo_guard.py` and
+   gitleaks enforce it; do not work around them.
+10. **A network failure fails the fetch.** It never turns into a missing territory.
+
+## Workflow
+
+- One branch and one pull request per phase or batch; no commit on `main`.
+- Conventional Commits, small commits, no attribution lines.
+- `uv run just check` green before every push; **one push per pull request** to keep CI runs few.
+- CI is a single job on pull requests. Data validation and the site build run locally and their
+  reports are committed under `docs/quality/`.
+- A decision that changes an ADR gets a new ADR; update `docs/coverage.md` whenever a cell changes
+  state.
+- Publishing the site needs the owner's explicit go-ahead.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `src/eleicoes_pt/` | pipeline package |
+| `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
+| `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each) |
+| `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |
+| `docs/adr/` | decisions; `docs/sources.md`, `docs/coverage.md`, `docs/roadmap.md` |
+| `.claude/` | hooks, agents and skills for Claude Code |
+
+## Parsers
+
+Pure functions: bytes or text in, rows out; I/O lives in the fetch layer. Each parser has a fixture
+and a test, checks the act date found inside the file, and fails loudly on an unexpected layout
+rather than skipping rows. Duplicate keys fail the build; nothing is de-duplicated silently.

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: >-
+  If you use this dataset, please cite it as below and also credit the
+  official sources listed with each table.
+title: "eleicoes-pt: open dataset of Portuguese elections since 1974"
+type: dataset
+authors:
+  - family-names: Serrano
+    given-names: Nuno
+repository-code: "https://github.com/nunoz/eleicoes-pt"
+url: "https://github.com/nunoz/eleicoes-pt"
+license: MIT
+keywords:
+  - elections
+  - Portugal
+  - open data
+version: 0.1.0
+date-released: "2026-12-24"

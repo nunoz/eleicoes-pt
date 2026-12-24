@@ -1,0 +1,12 @@
+# Provenance of every raw source file used by the pipeline. The files themselves
+# live in data/raw/ and are not redistributed (docs/adr/0005).
+#
+# One entry per file:
+#   path:     location under data/raw/
+#   url:      where it was fetched from
+#   fetched:  date of the fetch (ISO 8601)
+#   bytes:    size
+#   sha256:   checksum of the bytes as fetched
+#   source:   identifier of the publishing body, as in docs/sources.md
+version: 1
+files: []
