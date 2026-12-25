@@ -49,8 +49,9 @@ O sítio de consulta é estático e é escrito pelo próprio pacote a partir das
 ([ADR 0013](docs/adr/0013-sitio-estatico-em-python.md),
 [ADR 0015](docs/adr/0015-consulta-com-filtros-no-navegador.md)): uma página por ato; uma consulta com
 filtros por eleição, ato, órgão e território até à freguesia, com indicadores, tabelas ordenáveis,
-evolução entre atos em gráfico e descarga em CSV; pesquisa de territórios, partidos e candidatos com
-filtros; e a fonte junto de cada tabela. Ainda não está publicado. Com os dados construídos em local:
+evolução entre atos em gráfico e descarga em CSV; as listas e os eleitos de cada território
+([ADR 0016](docs/adr/0016-listas-e-eleitos-por-territorio.md)); pesquisa de territórios, partidos e
+candidatos com filtros; e a fonte junto de cada tabela. Ainda não está publicado. Com os dados construídos em local:
 
 ```bash
 uv run just site
