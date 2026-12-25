@@ -36,6 +36,16 @@ class ParseError(ValueError):
     """A source file does not have the layout the parser expects."""
 
 
+def curto(value: object, limite: int = 40) -> str:
+    """Return a piece of source text quoted and cut short, for an error message.
+
+    Source text is untrusted and may be very long; a message says enough with
+    its first characters.
+    """
+    text = str(value)
+    return repr(text if len(text) <= limite else text[:limite] + "…")
+
+
 @dataclass(frozen=True, slots=True)
 class Resultado:
     """Turnout figures of one organ in one territory, as one source prints them."""

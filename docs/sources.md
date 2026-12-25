@@ -21,7 +21,7 @@ Base `SG` = `https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral/EleicoesReferen
 | Legislativas 1976–2005 | `SG/AssembleiaRepublica/Documents/AR{ano}.xls`; emigração em `AR{ano}_VOT_RESID_ESTRANG.xls` (1995–2005) | XLS | V 1991, 1999; L restantes |
 | Legislativas 2009–2025 | `…/AR{2009,_2011,_2015}_Globais.xls`, `AR_2019_Globais.xlsx`, `AR{ano}/AR_{ano}_Globais.xlsx` | XLS/XLSX, folhas por nível, país e consulado | V 2011; L restantes |
 | Presidenciais 1976–2026 | `SG/PresidenciaRepublica/Documents/PR_{ano}.xlsx` (1986: `_1`, `_2`); `PR_{ano}_Globais.xls(x)` desde 2011 | XLSX/XLS | V 1976, 2001, 2026 (1.ª volta); L restantes |
-| Europeias 1987–1999 | `SG/ParlamentoEuropeu/Documents/PE{87,89,94,99}.zip` | ZIP com texto de largura fixa | V 1987, 1999; L 1989, 1994 |
+| Europeias 1987–1999 | `SG/ParlamentoEuropeu/Documents/PE{87,89,94,99}.zip` | ZIP com texto de largura fixa | V e carregados |
 | Europeias 2004–2024 | `…/PE2004_RPais.xls`, `PE{2009,2014}_Globais.xls`, `PE2019_Globais.xlsx`, `PE-2024/PE2024_Globais.xlsx` | XLS/XLSX | V 2004, 2019; L restantes |
 | Autárquicas 1976–2009 | `SG/AutarquiasLocais/Documents/AL-1976 a 2009/resultados_eleicoes_{CM,AM,AF}_{ano}.xlsx` | XLSX, folhas distrito, concelho, freguesia | V CM 1976; AM 1976 em parte; L restantes |
 | Autárquicas 2013–2025 | `…/Resultados_eleicoes_{órgão}_2013.xlsx`, `resultados_eleicoes_{órgão}_2017.xlsx`, `Autarquicas-2021/…`, `Resultadoseleitorais/Documents/AL2025/resultados_eleicoes_AUT25_{órgão}.xlsx` | XLSX | V AF 2017; L restantes |
@@ -31,7 +31,8 @@ Base `SG` = `https://www.sg.mai.gov.pt/pt/AdministracaoEleitoral/EleicoesReferen
 Notas: os ficheiros abertos dizem «Escrutínio provisório». Os 42 ficheiros das autárquicas respondem
 (HTTP 200). O servidor ignora pedidos parciais e há ficheiros grandes (AF 2017: 33 MB), pelo que a
 leitura tem de ser em fluxo. Não foram encontrados no SGMAI: regionais dos Açores antes de 2024, da
-Madeira antes de 2007, nem folhas de cálculo dos referendos.
+Madeira antes de 2007, nem folhas de cálculo dos referendos (o de 2007 lê-se do sítio de resultados,
+abaixo).
 
 O que a leitura das 42 folhas das autárquicas (1976–2025) mostrou:
 
@@ -89,7 +90,20 @@ O que a leitura das folhas da Constituinte e das legislativas de 1975 a 1999 mos
   guardados;
 - o livro das legislativas de 2005 repete tudo numa folha no formato de 1975–1999; não é lida
   (fica anotada);
-- as europeias de 1987 a 1999 são ZIP com texto de largura fixa e têm outro leitor, por fazer.
+- as europeias de 1987 a 1999 são ZIP com texto de largura fixa (`sgmai_texto`), em dois formatos:
+  - **1987, 1989, 1994:** três membros `Pe<aa>d.txt`, `Pe<aa>c.txt` e `Pe<aa>f.txt` (distritos,
+    regiões e país; concelhos; freguesias), em CP850. Registo: código (6), nome (30), mensagem
+    (3), n.º de concelhos (3) e de freguesias (4), um campo sempre a zero (3), inscritos,
+    votantes, brancos e nulos (7 cada) e um grupo por lista — sigla (9), votos (7), mandatos (3).
+    Sem data: o ano está no nome dos membros. Os códigos das ilhas são os dos distritos de 1970
+    (19 a 22), como nas folhas das legislativas da época;
+  - **1999:** um membro `ELPE` com registos de 820 caracteres, descritos em `pe99fich.doc`, no
+    próprio arquivo: tipo de linha (P, R, D, C, F), tipo de eleição, data (`ddmmaa`), mandatos e
+    mandatos por atribuir, percentagens e vinte grupos de lista. A data e o tipo de eleição são
+    conferidos em cada registo; as percentagens não são lidas;
+  - o significado das mensagens (100, 500, 600 e as dos concelhos criados em 1998) só consta de
+    `pe99msg.doc`, no arquivo de 1999, e é usado nas palavras dessa nota também para os anteriores;
+  - os mandatos só se leem no registo nacional: nos restantes, os campos estão a zero.
 
 ### SGMAI — microsítios de resultados
 
@@ -98,7 +112,7 @@ O que a leitura das folhas da Constituinte e das legislativas de 1975 a 1999 mos
 | Geração | Atos | Como serve os dados |
 |---|---|---|
 | HTML estático | 1999–2002 | árvore de diretórios por distrito, concelho, freguesia |
-| HTML pré-gerado | 2004–2007 (inclui referendo de 2007) | páginas por território |
+| HTML pré-gerado | 2004–2007 (inclui referendo de 2007) | páginas por território; **referendo de 2007 carregado** |
 | JSON estático `static-data/` | 2009–2019 | `territory-results`, `territory-children`, `candidates` |
 | JSON estático `assets/static/`, chaves `LOCAL-DDCCFF` | 2021–2024 | resultados; estrangeiro em `FOREIGN-…` |
 | JSON estático com identificadores inteiros | autárquicas 2025, presidenciais 2026 | identificadores opacos, sem código INE |
@@ -134,6 +148,14 @@ Os JSON de resultados não trazem nomes de eleitos.
 
 ### SGMAI — outros documentos
 
+Referendo de 2007 (`/referendoIVG2007/`): uma página por território, `R<código>.html` (resultados) e
+`C<código>.html` (comparação com junho de 1998, que contém os mesmos valores de 2007). São lidas as
+4 589 páginas `C` (país, 2 regiões, 18 distritos, 308 concelhos, 4 260 freguesias), a um pedido por
+segundo, seguindo os menus de cada página a partir de `C0.html`; ficam guardadas num só arquivo com
+uma entrada no manifesto ([ADR 0012](adr/0012-paginas-pdf-e-referendos.md)). As páginas trazem o ano
+do ato, não a data, e um contador de freguesias por apurar, que é zero em todas. As páginas servidas
+incluem um script de telemetria da rede de distribuição, que não é dado e não é lido.
+
 - Listas de candidatos admitidos em PDF: legislativas 2022, 2024, 2025 (por círculo), 2002; 1999 em
   `.doc` (inclui deputados eleitos); presidenciais 2016, 2021, 2026; europeias 2004, 2019, 2024. (L)
 - Registo dos Eleitos Locais: listas de presidentes de câmara e de junta de 2013, 2017, 2021 e 2025.
@@ -150,7 +172,8 @@ Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10
 | Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | 2013, 2017, 2021 e 2025 carregados; 2009 só tem o mapa I, sem anexo (V): não carregado |
 | Quadro de resultados por círculo | legislativas 1976–2025 (18 atos) | ZIP com ODS e XLSX ou XLS | **carregados** os 18 |
 | Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V 1976, 2005; L restantes |
-| Regionais 1976–1996 consolidado | `res_alr.pdf` | PDF com texto: totais por círculo e eleitos | V |
+| Mapa oficial dos referendos | 1998-06-28 (`resultados_rn_2_98.pdf`), 1998-11-08 (`resultados_rn_4_98.pdf`), 2007 (`resultados_rn_1_2007.pdf`) | PDF com texto, cifrado sem palavra-passe; uma linha nacional. O de novembro de 1998 tem também a pergunta regional por região proposta. O PDF por distrito de 2007 é só imagem | **carregados** os três (total nacional) |
+| Regionais 1976–1996 consolidado | `res_alr.pdf` | livro de 75 páginas, texto e gráficos: totais por círculo e eleitos | V; leitor por escrever |
 | Listas de candidaturas (sorteio) | autárquicas 2013, 2017, 2025 | folha de cálculo ao nível da lista, sem nomes de pessoas | V 2017, 2025 |
 | Listas de candidatos | legislativas 2025, regionais 2024 e 2025 | PDF por círculo | N |
 

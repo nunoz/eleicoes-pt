@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 
@@ -32,6 +32,8 @@ ORGAOS: dict[str, Orgao] = {
         # printed with the continents.
         Orgao("AR", "Assembleia da República", _LOCAL, (*_CIRCULOS, "continente")),
         Orgao("PR", "Presidente da República", _LOCAL, ()),
+        # A national referendum: answers instead of lists, and no seats.
+        Orgao("REF", "Referendo nacional", _LOCAL, ()),
         # One national constituency: seats are allotted on the whole count.
         Orgao("PE", "Parlamento Europeu", _LOCAL, ("total",)),
         Orgao(
@@ -227,6 +229,7 @@ _DESIGNACAO = {
     "PR": "Eleição do Presidente da República",
     "AR": "Eleição da Assembleia da República",
     "PE": "Eleição dos deputados ao Parlamento Europeu eleitos em Portugal",
+    "REF": "Referendo nacional",
     "ALRAM": "Eleição da Assembleia Legislativa da Região Autónoma da Madeira",
     "ALRAA": "Eleição da Assembleia Legislativa da Região Autónoma dos Açores",
 }
@@ -253,6 +256,37 @@ def _largo(
     )
 
 
+# European elections read from the archives of fixed-width text: (date, concelhos,
+# freguesias, date of the reference list). The counts are the records of each
+# archive for territories that existed at the act.
+_TEXTOS = (
+    (date(1987, 7, 19), 305, 4161, date(1991, 12, 31)),
+    (date(1989, 6, 18), 305, 4183, date(1991, 12, 31)),
+    (date(1994, 6, 12), 305, 4221, date(2001, 12, 31)),
+    (date(1999, 6, 13), 308, 4241, date(2001, 12, 31)),
+)
+
+
+def _texto(dia: date, concelhos: int, freguesias: int, referencia: date) -> Ato:
+    ato = _largo("PE", dia, concelhos, freguesias, referencia)
+    return replace(ato, leitor="sgmai-texto")
+
+
+# National referendums read from the pages of a results site, as the acts above.
+# The official maps of 1998 give the country alone: those acts have no territory
+# below it.
+_REFERENDOS = (
+    (date(1998, 6, 28), 0, 0, date(2001, 12, 31)),
+    (date(1998, 11, 8), 0, 0, date(2001, 12, 31)),
+    (date(2007, 2, 11), 308, 4260, date(2011, 12, 31)),
+)
+
+
+def _referendo(dia: date, concelhos: int, freguesias: int, referencia: date) -> Ato:
+    ato = _largo("REF", dia, concelhos, freguesias, referencia)
+    return replace(ato, leitor="sgmai-referendo")
+
+
 def _presidencial(dia: date, volta: str, concelhos: int, freguesias: int, referencia: date) -> Ato:
     return _largo("PR", dia, concelhos, freguesias, referencia, volta)
 
@@ -264,5 +298,7 @@ ATOS: dict[str, Ato] = {
         *(_parlamento(*row) for row in _PARLAMENTO),
         *(_presidencial(*row) for row in _PRESIDENCIAIS),
         *(_largo(*row) for row in _LARGOS),
+        *(_texto(*row) for row in _TEXTOS),
+        *(_referendo(*row) for row in _REFERENDOS),
     )
 }

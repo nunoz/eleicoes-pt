@@ -17,10 +17,10 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
-from eleicoes_pt import __version__, catalogue, manifest
+from eleicoes_pt import __version__, catalogue, manifest, sgmai_referendo
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import BuildError, build
-from eleicoes_pt.fetch import Fetcher, FetchError
+from eleicoes_pt.fetch import Fetcher, FetchError, Seguir
 from eleicoes_pt.manifest import ManifestError
 from eleicoes_pt.model import ParseError
 from eleicoes_pt.pessoas import PessoasError, construir, resumo
@@ -51,6 +51,26 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# How the pages of a source published as a tree of pages lead to one another.
+SEGUIR: dict[str, Seguir] = {catalogue.REFERENDO: sgmai_referendo.ligacoes}
+
+
+def _fetch_one(
+    fetcher: Fetcher, item: catalogue.SourceFile, known: manifest.Entry | None
+) -> manifest.Entry:
+    if item.paginas:
+        return fetcher.crawl(
+            item.url,
+            item.path,
+            item.source,
+            SEGUIR[item.role],
+            max_pages=item.paginas,
+            known=known,
+            max_bytes=item.max_bytes,
+        )
+    return fetcher.fetch(item.url, item.path, item.source, known=known, max_bytes=item.max_bytes)
+
+
 def run_fetch(group: str, data: Path, fetcher: Fetcher | None = None) -> int:
     """Fetch every catalogued file of ``group`` and update the manifest."""
     wanted = catalogue.files_for(group)
@@ -64,10 +84,8 @@ def run_fetch(group: str, data: Path, fetcher: Fetcher | None = None) -> int:
     for item in wanted:
         known = entries.get(item.path)
         try:
-            entry = fetcher.fetch(
-                item.url, item.path, item.source, known=known, max_bytes=item.max_bytes
-            )
-        except FetchError as error:
+            entry = _fetch_one(fetcher, item, known)
+        except (FetchError, ParseError) as error:
             log.error("fetch failed: %s", error)
             status = 1
             continue

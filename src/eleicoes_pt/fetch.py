@@ -8,6 +8,9 @@ Everything fetched is untrusted input. The fetcher therefore
 * caps the size of every download and records its SHA-256;
 * fails loudly: a network or HTTP error is never turned into a missing file.
 
+A source published as a tree of small pages is fetched page by page, from its
+first page, and kept as one archive with one manifest entry (ADR 0012).
+
 The network is isolated behind ``httpx.Client``, so tests inject a mock
 transport and a fake clock.
 """
@@ -16,9 +19,12 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
+import shutil
 import time
 import urllib.robotparser
-from collections.abc import Callable
+import zipfile
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -43,6 +49,12 @@ ALLOWED_HOSTS: dict[str, float] = {
 
 DEFAULT_MAX_BYTES = 150_000_000
 MAX_REDIRECTS = 5
+MAX_PAGE_BYTES = 500_000
+MAX_TREE_BYTES = 200_000_000  # of all the pages of one tree, before they are packed
+PAGES_FOLDER = ".paginas"  # beside the archive, while its pages are being fetched
+_PAGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\.html")
+# What a page leads to: its name and bytes in, the names of other pages out.
+Seguir = Callable[[str, bytes], Sequence[str]]
 _CHUNK = 1 << 16
 
 
@@ -159,7 +171,14 @@ class Fetcher:
             raise FetchError(f"{url}: {type(error).__name__}: {error}") from error
 
     def _fetch(
-        self, url: str, relative: str, source: str, known: Entry | None, max_bytes: int
+        self,
+        url: str,
+        relative: str,
+        source: str,
+        known: Entry | None,
+        max_bytes: int,
+        *,
+        redirects: bool = True,
     ) -> Entry:
         target = self._destination(relative)
         if (
@@ -178,6 +197,8 @@ class Fetcher:
             with self.client.stream("GET", current) as response:
                 if response.is_redirect:
                     location = response.headers.get("location")
+                    if not redirects:
+                        raise FetchError(f"{current}: unexpected redirect")
                     if not location:
                         raise FetchError(f"{current}: redirect without a location")
                     current = urljoin(current, location)
@@ -197,6 +218,104 @@ class Fetcher:
                 source=source,
             )
         raise FetchError(f"{url}: more than {MAX_REDIRECTS} redirects")
+
+    def crawl(
+        self,
+        url: str,
+        relative: str,
+        source: str,
+        seguir: Seguir,
+        *,
+        max_pages: int,
+        known: Entry | None = None,
+        max_bytes: int = DEFAULT_MAX_BYTES,
+    ) -> Entry:
+        """Download the tree of pages that starts at ``url`` into one archive.
+
+        Every page lives in the folder of ``url``; ``seguir`` reads a page and
+        names the pages it leads to. Until the whole tree is there the pages
+        are kept in a folder beside the archive, so that a fetch that failed
+        goes on from where it stopped; the archive is written last and the
+        folder is then removed. One page that cannot be fetched fails the fetch,
+        a page is never taken from a redirect, and a page ``seguir`` refuses is
+        not kept for the next attempt.
+        """
+        target = self._destination(relative)
+        if (
+            known is not None
+            and known.url == url
+            and target.is_file()
+            and target.stat().st_size == known.bytes
+            and sha256_of(target) == known.sha256
+        ):
+            return known
+        base, _, first = url.rpartition("/")
+        folder = relative + PAGES_FOLDER
+        if (self.raw_root / folder).is_symlink():
+            raise FetchError(f"{folder}: the folder of the pages is a symbolic link")
+        queue, seen, total = [first], {first}, 0
+        try:
+            for name in queue:  # grows while it is walked
+                size, leads_to = self._page(base, folder, name, source, seguir)
+                total += size
+                if total > MAX_TREE_BYTES:
+                    raise FetchError(f"{url}: the pages exceed the {MAX_TREE_BYTES} byte limit")
+                for found in leads_to:
+                    if found not in seen:
+                        seen.add(found)
+                        queue.append(found)
+                if len(queue) > max_pages:
+                    raise FetchError(f"{url}: more than {max_pages} pages")
+        except httpx.HTTPError as error:
+            raise FetchError(f"{url}: {type(error).__name__}: {error}") from error
+        size = self._pack(target, self._destination(folder), sorted(queue), max_bytes, url)
+        shutil.rmtree(self._destination(folder))
+        return Entry(
+            path=relative,
+            url=url,
+            fetched=self.today().isoformat(),
+            bytes=size,
+            sha256=sha256_of(target),
+            source=source,
+        )
+
+    def _page(
+        self, base: str, folder: str, name: str, source: str, seguir: Seguir
+    ) -> tuple[int, Sequence[str]]:
+        """Fetch one page of a tree unless it is there; return its size and where it leads."""
+        if not _PAGE.fullmatch(name):
+            raise FetchError(f"{base}/: unexpected page name {name[:60]!r}")
+        relative = f"{folder}/{name}"
+        page = self._destination(relative)
+        if page.is_file() and page.stat().st_size > MAX_PAGE_BYTES:
+            page.unlink()  # not a page this class saved: it is asked for again
+        if not page.is_file():
+            self._fetch(f"{base}/{name}", relative, source, None, MAX_PAGE_BYTES, redirects=False)
+        content = page.read_bytes()
+        try:
+            return len(content), seguir(name, content)
+        except Exception:
+            page.unlink(missing_ok=True)
+            raise
+
+    @staticmethod
+    def _pack(target: Path, folder: Path, names: Sequence[str], max_bytes: int, url: str) -> int:
+        """Write the pages to one archive, the same bytes for the same pages."""
+        partial = target.with_name(target.name + ".part")
+        try:
+            with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as archive:
+                for name in names:
+                    info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    info.external_attr = 0o644 << 16
+                    archive.writestr(info, (folder / name).read_bytes())
+            size = partial.stat().st_size
+            if size > max_bytes:
+                raise FetchError(f"{url}: the archive exceeds the {max_bytes} byte limit")
+            os.replace(partial, target)
+        finally:
+            partial.unlink(missing_ok=True)
+        return size
 
     @staticmethod
     def _save(response: httpx.Response, target: Path, max_bytes: int, url: str) -> tuple[int, str]:
