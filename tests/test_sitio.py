@@ -14,7 +14,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from eleicoes_pt import build, cli, pessoas, sitio
+from eleicoes_pt import build, catalogue, cli, geografia, manifest, pessoas, sitio
 from eleicoes_pt.sitio import dados, markdown, paginas
 from eleicoes_pt.sitio import pessoas as sitio_pessoas
 
@@ -414,6 +414,7 @@ def test_the_site_is_written_with_sources_next_to_every_result(
         "resultados": 7 + 8 + 2,
         "historicos": 7,
         "pessoas": 2,
+        "limites": 0,
         "paginas": 3 + 5 + 7,
     }
     pages = sorted(out.rglob("*.html"))
@@ -487,6 +488,10 @@ def test_the_site_is_written_with_sources_next_to_every_result(
     assert summary["atos"][AR][1:4] == ["2024-03-10", "AR", ["AR"]]
     # the levels at which each organ has names, for the page of lists
     assert summary["atos"][AR][5] == {}
+    # no boundaries were built: no act has a map, and nothing about maps is written
+    assert all(act[6] == [] for act in summary["atos"].values())
+    assert not (out / "dados" / "geo").exists() and not list(out.rglob("mapa.json"))
+    assert "Limites dos mapas" not in (out / "fontes.html").read_text(encoding="utf-8")
     assert summary["atos"][AL][5] == {"AF": ["concelho"], "CM": ["concelho"]}
     assert summary["atos"][AR][4][f"{AR}/comunidade"] == [
         "Comunidade — Resultados <Comunidade>",
@@ -839,6 +844,74 @@ def test_candidates_for_president_are_results_and_stay_without_the_lists(
 REPO = Path(__file__).parent.parent
 
 
+def _limites(data: Path, edicao: str, territorios: dict[str, list[object]]) -> None:
+    """Lay out the boundaries of one edition as ``eleicoes-pt geo`` leaves them."""
+    folder = data / "processed" / geografia.PASTA / edicao
+    folder.mkdir(parents=True)
+    shape = [0, 0, 10, 10]
+    documents: dict[str, dict[str, list[object]]] = {}
+    for code, (name, nivel) in territorios.items():
+        doc = {"distrito": "base", "regiao": "base", "concelho": "concelho"}.get(
+            str(nivel), f"freguesia-{code[:2]}"
+        )
+        documents.setdefault(doc, {})[code] = [name, shape, "M0,0l10,0 0,10z"]
+    for doc, shapes in documents.items():
+        (folder / f"{doc}.json").write_text(
+            json.dumps({"edicao": edicao, "limites": shapes}), encoding="utf-8"
+        )
+    (folder / "indice.json").write_text(
+        json.dumps({"edicao": edicao, "territorios": territorios}), encoding="utf-8"
+    )
+
+
+def test_an_act_gets_a_map_only_where_its_territories_are_those_of_an_edition(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    lisboa: dict[str, list[object]] = {
+        "110000": ["Lisboa", "distrito"],
+        "110600": ["Lisboa", "concelho"],
+        "110601": ["Ajuda & Belém", "freguesia"],
+    }
+    _limites(data, "2024", lisboa)
+    # a later edition gives the parish another name: the acts are not drawn with it
+    _limites(data, "2025", {**lisboa, "110601": ["Ajuda", "freguesia"]})
+    entries = {
+        item.path: manifest.Entry(item.path, item.url, "2026-12-25", 1, "0" * 64, "DGT")
+        for item in catalogue.files_for(catalogue.GEOGRAFIA)
+    }
+    manifest.save(data / "manifest.yaml", entries)
+    out = tmp_path / "site"
+    counts = sitio.construir(data, docs, out)
+    summary = json.loads((out / "dados" / "atos.json").read_text(encoding="utf-8"))
+    assert summary["atos"][AL][6] == ["base", "concelho", "freguesia"]
+    guide = json.loads((out / "dados" / "atos" / AL / "mapa.json").read_text(encoding="utf-8"))
+    assert guide == {
+        "base": {"11": "2024"},
+        "concelho": {"11": "2024"},
+        "freguesia": {"11": "2024"},
+    }
+    # the shapes of the edition in use are copied, without its index; the other edition is not
+    copied = sorted(
+        path.relative_to(out / "dados" / "geo").as_posix()
+        for path in (out / "dados" / "geo").rglob("*")
+    )
+    assert copied == ["2024", "2024/base.json", "2024/concelho.json", "2024/freguesia-11.json"]
+    assert counts["limites"] == 3
+    sources = (out / "fontes.html").read_text(encoding="utf-8")
+    assert 'id="limites"' in sources and "CAOP 2024" in sources and "CAOP 2025" not in sources
+    assert "CC BY 4.0" in sources and "CAOP_Continente_2024-gpkg.zip" in sources
+    assert "geo2.dgterritorio.gov.pt" not in sources  # the host of the edition not in use
+
+    # an index that is not one stops the site, and the previous one stays
+    (data / "processed" / geografia.PASTA / "2024" / "indice.json").write_text(
+        "[]", encoding="utf-8"
+    )
+    with pytest.raises(sitio.SitioError, match="boundaries"):
+        sitio.construir(data, docs, out)
+    assert (out / "dados" / "geo" / "2024" / "base.json").is_file()
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_the_logic_of_the_script_passes_its_own_tests(tmp_path: Path) -> None:
     """Run the tests of the script's pure logic with the test runner that comes with node."""
@@ -884,10 +957,19 @@ def test_the_site_of_the_local_data_set_is_whole(tmp_path: Path) -> None:
         assert tables >= 1 and act.count('<p class="fonte">Fonte: ') == tables, ato_id
         assert '<section id="fontes">' in act, ato_id
     rows = 0
+    shapes = out / "dados" / "geo"
     for path in (out / "dados" / "atos").rglob("*.json"):
         document = json.loads(path.read_text(encoding="utf-8"))
+        if path.name == "mapa.json":
+            # every group a guide names has its shapes in the site, under the edition it says
+            for layer, groups in document.items():
+                for group, edicao in groups.items():
+                    name = f"freguesia-{group}" if layer == "freguesia" else layer
+                    assert (shapes / edicao / f"{name}.json").is_file(), (path, layer, group)
+            continue
         assert all(0 <= row[9] < len(document["fontes"]) for row in document["linhas"]), path
         units = set(document.get("unidades", []))
         rows += sum(1 for row in document["linhas"] if path.stem != "topo" or row[0] not in units)
     assert rows == counts["resultados"]  # every row is in one document, the units also on top
+    assert counts["limites"] == len(list(shapes.rglob("*.json")))
     assert not (out / "dados" / "pessoas").exists()

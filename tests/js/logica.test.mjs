@@ -8,6 +8,11 @@ import {
   abaixo,
   abstencao,
   atribuirCores,
+  caixaDeTodas,
+  classesDoMapa,
+  coresDoMapa,
+  lugarNoMapa,
+  semAntepassados,
   contem,
   csv,
   contagemDeNomes,
@@ -134,4 +139,74 @@ test("names follow the votes of their lists, then the source and the position", 
   // a list the source does not name is one list, last among those without votes
   const semSigla = ordenarNomes([[null, null, 1, true, 0, null, "x"], ["A", null, 1, true, 0, null, "y"]]);
   assert.deepEqual(semSigla.map((linha) => linha[0]), [null, "A"]);
+});
+
+test("a map gives a hue to three lists at most, the usual one where the three can be told apart", () => {
+  // PS (5) and PSD (2) cannot be neighbours in their usual hues: the first keeps its own
+  const cores = coresDoMapa(["PS", "PPD/PSD", "CH", "PCP-PEV"]);
+  assert.equal(cores.get("PS"), 5);
+  assert.equal(cores.get("CH"), 7);
+  assert.equal(cores.get("PCP-PEV"), 0);
+  const dadas = ["PS", "PPD/PSD", "CH"].map((sigla) => cores.get(sigla));
+  assert.equal(new Set(dadas).size, 3);
+  assert.ok(dadas.every((cor) => cor >= 1 && cor <= 8));
+  // every pair of the hues given passes the check of any two neighbours
+  const pares = new Set(["12", "13", "23", "14", "34", "15", "45", "16", "56", "27", "37", "47", "57", "67", "18", "38", "78"]);
+  for (const siglas of [["PS", "PPD/PSD", "CH"], ["CH", "PS", "IL"], ["A", "B", "C"], ["PCP", "PS", "CDS"], ["PPD/PSD.CDS-PP", "CH", "X"]]) {
+    const tres = [...coresDoMapa(siglas).values()].sort((a, b) => a - b);
+    assert.equal(new Set(tres).size, 3);
+    for (let i = 0; i < 3; i += 1) for (let j = i + 1; j < 3; j += 1) assert.ok(pares.has(`${tres[i]}${tres[j]}`), `${siglas}: ${tres}`);
+  }
+  assert.deepEqual([...coresDoMapa(["PPD/PSD.CDS-PP", "CH"])], [["PPD/PSD.CDS-PP", 2], ["CH", 7]]);
+  assert.deepEqual([...coresDoMapa([])], []);
+  // the same lists in the same order get the same hues
+  assert.deepEqual([...coresDoMapa(["B", "A"])], [...coresDoMapa(["B", "A"])]);
+});
+
+test("the classes of a map have the same width in whole points and cover every share", () => {
+  const { limites, de } = classesDoMapa([26.4, 38.2, 61.9, null]);
+  assert.deepEqual(limites, [20, 30, 40, 50, 60, 70]);
+  assert.equal(de(26.4), 0);
+  assert.equal(de(61.9), 4);
+  assert.equal(de(40), 2);
+  assert.equal(de(null), null);
+  assert.deepEqual(classesDoMapa([41.2, 43.9]).limites, [41, 42, 43, 44, 45, 46]);
+  assert.deepEqual(classesDoMapa([0, 100]).limites, [0, 20, 40, 60, 80, 100]);
+  assert.equal(classesDoMapa([0, 100]).de(100), 4);
+  assert.deepEqual(classesDoMapa([50]).limites, [50, 51, 52, 53, 54, 55]);
+  // no class goes past 100 %
+  assert.deepEqual(classesDoMapa([45, 92]).limites, [0, 20, 40, 60, 80, 100]);
+  assert.deepEqual(classesDoMapa([60, 91]).limites, [50, 60, 70, 80, 90, 100]);
+  assert.deepEqual(classesDoMapa([97.2, 99.9]).limites, [95, 96, 97, 98, 99, 100]);
+  assert.equal(classesDoMapa([97.2, 99.9]).de(99.9), 4);
+  assert.equal(classesDoMapa([60, 91]).de(60), 1);
+  const vazio = classesDoMapa([null, undefined]);
+  assert.deepEqual(vazio.limites, []);
+  assert.equal(vazio.de(10), null);
+});
+
+test("the shape of a territory is looked up by level and group, only where the act has boundaries", () => {
+  const guia = { base: { 11: "2024", "PT-20": "2025" }, concelho: { 11: "2024" }, freguesia: { 11: "2024" } };
+  assert.deepEqual(lugarNoMapa("110000", "distrito", guia), { edicao: "2024", doc: "base", tid: "110000" });
+  assert.deepEqual(lugarNoMapa("110600", "concelho", guia), { edicao: "2024", doc: "concelho", tid: "110600" });
+  assert.deepEqual(lugarNoMapa("110601", "freguesia", guia), { edicao: "2024", doc: "freguesia-11", tid: "110601" });
+  assert.deepEqual(lugarNoMapa("PT-20", "regiao", guia), { edicao: "2025", doc: "base", tid: "PT-20" });
+  assert.equal(lugarNoMapa("PT-30", "regiao", guia), null);
+  assert.equal(lugarNoMapa("120000", "distrito", guia), null);
+  assert.equal(lugarNoMapa("SG-E800000", "continente", guia), null);
+  assert.equal(lugarNoMapa("110000", "distrito", null), null);
+  assert.equal(lugarNoMapa("constructor", "regiao", { base: {} }), null);
+  assert.equal(lugarNoMapa("__proto__", "regiao", guia), null);
+});
+
+test("a territory under another that is drawn is left out, and the box holds every shape", () => {
+  const linha = (id, pai) => [id, id, "x", pai];
+  const linhas = [linha("PT-20", "PT"), linha("420000", "PT-20"), linha("420100", "420000"), linha("110000", "PT")];
+  const pais = new Map([["PT-20", "PT"], ["420000", "PT-20"], ["420100", "420000"], ["110000", "PT"], ["PT", null]]);
+  assert.deepEqual(semAntepassados(linhas, pais).map((l) => l[0]), ["PT-20", "110000"]);
+  // an ancestor that is not one of the rows hides nothing
+  assert.deepEqual(semAntepassados([linhas[2], linhas[3]], pais).map((l) => l[0]), ["420100", "110000"]);
+  assert.deepEqual(caixaDeTodas([[0, 0, 10, 10], [20, -10, 100, 5]], 0), [0, -10, 100, 20]);
+  assert.deepEqual(caixaDeTodas([[0, 0, 100, 50]], 0.1), [-10, -10, 120, 70]);
+  assert.equal(caixaDeTodas([]), null);
 });

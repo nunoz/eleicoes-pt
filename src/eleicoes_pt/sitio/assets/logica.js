@@ -273,3 +273,113 @@ export function contagemDeNomes(linhas) {
     semDizer: linhas.filter((linha) => linha[C.ELEITO] !== true && linha[C.ELEITO] !== false).length,
   };
 }
+
+// --- Maps -----------------------------------------------------------------------
+
+// The positions of the palette that can be told apart whatever two of them
+// touch, in the light and in the dark page: on a map any two territories may be
+// neighbours, and no four of the eight hues pass that check (docs/adr/0017).
+const TRIOS = [
+  [1, 2, 3],
+  [1, 3, 4],
+  [1, 4, 5],
+  [1, 5, 6],
+  [2, 3, 7],
+  [3, 4, 7],
+  [4, 5, 7],
+  [5, 6, 7],
+  [1, 3, 8],
+  [3, 7, 8],
+];
+export const MAXIMO_NO_MAPA = 3;
+export const CLASSES_DO_MAPA = 5;
+
+/**
+ * Give the lists of a map a position in the palette. `siglas` come with the
+ * one that wins most territories first; the first three get a hue, the usual
+ * one of the list where the three can be told apart with it, and the others
+ * get none (0).
+ */
+export function coresDoMapa(siglas) {
+  const primeiras = siglas.slice(0, MAXIMO_NO_MAPA);
+  let melhor = null;
+  for (const trio of TRIOS) {
+    const dadas = new Map();
+    let pontos = 0;
+    primeiras.forEach((sigla, i) => {
+      const { cor } = preferida(sigla);
+      if (!trio.includes(cor) || [...dadas.values()].includes(cor)) return;
+      dadas.set(sigla, cor);
+      pontos += 2 ** (MAXIMO_NO_MAPA - i);
+    });
+    const livres = trio.filter((cor) => ![...dadas.values()].includes(cor));
+    for (const sigla of primeiras) if (!dadas.has(sigla)) dadas.set(sigla, livres.shift());
+    if (!melhor || pontos > melhor.pontos) melhor = { pontos, dadas };
+  }
+  return new Map(siglas.map((sigla) => [sigla, melhor?.dadas.get(sigla) ?? 0]));
+}
+
+/**
+ * Classes of equal width, in whole percentage points, that cover shares given
+ * in percent (as `parte` gives them). Gives the bounds of the classes and the
+ * class of a share, from 0.
+ */
+export function classesDoMapa(partes) {
+  const pontos = partes.filter((valor) => Number.isFinite(valor));
+  if (!pontos.length) return { limites: [], de: () => null };
+  const menor = Math.min(...pontos);
+  const maior = Math.max(...pontos);
+  let passo = 1;
+  let base = Math.floor(menor);
+  for (const p of [1, 2, 5, 10, 20]) {
+    passo = p;
+    base = Math.floor(menor / p) * p;
+    // a share never passes 100 %: the classes end there at most
+    if (maior <= 100) base = Math.max(0, Math.min(base, 100 - p * CLASSES_DO_MAPA));
+    if (base + p * CLASSES_DO_MAPA >= maior) break;
+  }
+  const limites = Array.from({ length: CLASSES_DO_MAPA + 1 }, (_, i) => base + i * passo);
+  const de = (valor) =>
+    Number.isFinite(valor) ? Math.max(0, Math.min(CLASSES_DO_MAPA - 1, Math.floor((valor - base) / passo))) : null;
+  return { limites, de };
+}
+
+const CAMADA = { regiao: "base", distrito: "base", ilha: "base", concelho: "concelho", freguesia: "freguesia" };
+
+/**
+ * Where the shape of a territory is: the edition, the document and the code,
+ * or null where the act has no boundaries for it. `guia` is the map guide of
+ * the act: layer -> group -> edition.
+ */
+export function lugarNoMapa(tid, nivel, guia) {
+  const camada = CAMADA[nivel];
+  if (!camada || typeof tid !== "string" || tid.length < 2) return null;
+  const grupo = nivel === "regiao" ? tid : tid.slice(0, 2);
+  const grupos = guia?.[camada];
+  if (!grupos || !Object.hasOwn(grupos, grupo)) return null;
+  return { edicao: grupos[grupo], doc: camada === "freguesia" ? `freguesia-${grupo}` : camada, tid };
+}
+
+/** Leave out the rows that have another of the rows above them: its shape covers theirs. */
+export function semAntepassados(linhas, pais) {
+  const ids = new Set(linhas.map((linha) => linha[T.ID]));
+  return linhas.filter((linha) => {
+    let pai = linha[T.PAI];
+    for (let passos = 0; pai !== null && pai !== undefined && passos < 12; passos += 1) {
+      if (ids.has(pai)) return false;
+      pai = pais.get(pai);
+    }
+    return true;
+  });
+}
+
+/** The box that holds every box given ([x0, y0, x1, y1]), with a margin around it. */
+export function caixaDeTodas(caixas, margem = 0.03) {
+  if (!caixas.length) return null;
+  const x0 = Math.min(...caixas.map((c) => c[0]));
+  const y0 = Math.min(...caixas.map((c) => c[1]));
+  const x1 = Math.max(...caixas.map((c) => c[2]));
+  const y1 = Math.max(...caixas.map((c) => c[3]));
+  const folga = Math.max(x1 - x0, y1 - y0, 1) * margem;
+  return [x0 - folga, y0 - folga, x1 - x0 + 2 * folga, y1 - y0 + 2 * folga];
+}
