@@ -69,9 +69,9 @@ file under `$TMPDIR` and read it.
 
 | Path | Content |
 |---|---|
-| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013), `exportar.py` the release archives |
+| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
-| `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each) |
+| `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each); `tests/js/` tests the site's script logic, run by pytest through `node --test` when node is installed |
 | `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |
 | `docs/adr/` | decisions; `docs/sources.md`, `docs/coverage.md`, `docs/roadmap.md` |
 | `docs/quality/` | one generated report per loaded act; never edited by hand |

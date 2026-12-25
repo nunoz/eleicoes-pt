@@ -20,3 +20,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0012](0012-paginas-pdf-e-referendos.md) | Fontes em árvore de páginas, mapas em PDF e referendos | aceite |
 | [0013](0013-sitio-estatico-em-python.md) | Sítio estático gerado pelo pacote Python | aceite |
 | [0014](0014-regionais-dos-mapas-e-do-livro-da-cne.md) | Regionais de 1976 a 2020: mapas oficiais e livro da CNE | aceite |
+| [0015](0015-consulta-com-filtros-no-navegador.md) | Consulta com filtros, indicadores e gráficos no navegador | aceite |
