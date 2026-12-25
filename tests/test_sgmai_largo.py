@@ -11,10 +11,17 @@ import pyarrow.parquet as pq
 import pytest
 from conftest import raw_data, write_xlsx
 
+from eleicoes_pt import catalogue
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import build
 from eleicoes_pt.model import Parsed, ParseError
-from eleicoes_pt.sgmai_largo import layout_de, nivel_da_folha, read_sheets, read_workbook
+from eleicoes_pt.sgmai_largo import (
+    layout_de,
+    nivel_da_folha,
+    read_sheets,
+    read_sheets_com_titulo,
+    read_workbook,
+)
 from eleicoes_pt.validate import passou, validate
 
 Rows = list[list[object]]
@@ -723,3 +730,134 @@ def test_regional_acts_are_built_and_validated(
     assert results["dhondt"].linhas == []
     assert results["soma-filhos"].linhas == []
     assert [row[1:] for row in results["territorio-da-fonte"].linhas] == [("circulo", 2)]
+
+
+AR2022 = "ar-2022-01-30"
+JANEIRO = "ELEIÇÃO PARA A ASSEMBLEIA DA REPÚBLICA - 30 de Janeiro de 2022"
+REPETIDA = "ELEIÇÃO PARA A ASSEMBLEIA DA REPÚBLICA 2022 (Repetição Círculo da Europa)"
+
+
+def de_2022(sheets: Sheets, titulos: dict[str, str]) -> Sheets:
+    """The presidential workbook above as one of the parliament of 2022, sheet by sheet."""
+    found: Sheets = {}
+    for name, rows in sheets.items():
+        level = name.removeprefix("PR_2011_").removeprefix("PR_2001_")
+        body = [[2022.0 if cell == 2011.0 else cell for cell in row] for row in rows[len(TITULO) :]]
+        found[f"AR_2022_{level}"] = [["", titulos.get(level, JANEIRO)], *body]
+    return found
+
+
+def repeticao() -> Sheets:
+    """The workbook of the repeated vote: fewer voters in Europe, consulates grouped anew."""
+    sheets = presidenciais()
+    europa = (40.0, 8.0, 0.0, 1.0, *votos(4.0, 3.0))
+    fora = linha(800000.0, "Estrangeiro", 100.0, 28.0, 1.0, 2.0, *votos(14.0, 11.0))
+    sheets["PR_2011_Globais"][4] = linha(
+        990000.0, "Resultados Globais", 450.0, 238.0, 8.0, 12.0, *votos(114.0, 104.0)
+    )
+    sheets["PR_2011_Globais"][6] = fora
+    sheets["PR_2011_Continente"][4] = linha(810000.0, "Europa", *europa)
+    sheets["PR_2011_Continente"][7] = fora
+    sheets["PR_2011_País"][4] = linha(810200.0, "Alemanha", *europa)
+    # The code of Berlim under another name, and no row for Brasília.
+    sheets["PR_2001_Consulado"][4:6] = [linha("810201", "Postos Consulares da Alemanha", *europa)]
+    titles = {level: REPETIDA for level in ("Globais", "Continente", "País", "Consulado")}
+    return de_2022(sheets, titles)
+
+
+def test_only_the_sheets_of_the_repeated_vote_are_read_from_its_workbook() -> None:
+    day = date(2022, 1, 30)
+    parsed = read_sheets_com_titulo(
+        dict(repeticao()),
+        titulo="repetição",
+        ato_id=AR2022,
+        data_ato=day,
+        orgao="AR",
+        origem="r.xlsx",
+    )
+    assert Counter(row.nivel for row in parsed.resultados) == {
+        "total": 1,
+        "pais": 1,
+        "estrangeiro": 1,
+        "continente": 2,
+        "pais-estrangeiro": 2,
+        "consulado": 1,
+    }
+    assert parsed.notas["nota folhas de outra votação"].endswith(
+        "não foram lidas deste ficheiro: AR_2022_Distrito_Reg.Autónoma, AR_2022_Concelho, "
+        "AR_2022_Freguesia."
+    )
+    whole = ler(repeticao(), "AR", day)
+    assert "nota folhas de outra votação" not in whole.notas
+    assert Counter(row.nivel for row in whole.resultados)["freguesia"] == 3
+    with pytest.raises(ParseError, match="no sheet has 'Segunda' in its title"):
+        read_sheets_com_titulo(
+            dict(repeticao()),
+            titulo="Segunda",
+            ato_id=AR2022,
+            data_ato=day,
+            orgao="AR",
+            origem="r.xlsx",
+        )
+
+
+def test_the_workbook_of_a_repeated_vote_replaces_the_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    roles = ("sgmai", "sgmai-repeticao-europa")
+    kept = tuple(i for i in catalogue.CATALOGUE if i.group != AR2022 or i.role in roles)
+    monkeypatch.setattr(catalogue, "CATALOGUE", kept)
+    paths = {i.role: i.path for i in kept if i.group == AR2022}
+    ato = ATOS[AR2022]
+    books = {
+        paths["sgmai"]: de_2022(presidenciais(), {}),
+        paths["sgmai-repeticao-europa"]: repeticao(),
+        "ine/codigos_1960_2021.xlsx": {"Compara": comparison(ato.territorio_data.isoformat())},
+    }
+    data = raw_data(tmp_path, books)
+    monkeypatch.setitem(ATOS, AR2022, dataclasses.replace(ato, concelhos=2, freguesias=3))
+
+    build(AR2022, data)
+
+    def table(name: str) -> list[dict[str, object]]:
+        return pq.read_table(data / "processed" / AR2022 / f"{name}.parquet").to_pylist()
+
+    first, second = (f"{AR2022}/{role}" for role in roles)
+    territories = {t["territorio_id"]: t for t in table("territorio")}
+    # The code of Berlim names something else in the second workbook: a territory of its own.
+    regrouped = territories["SG-E810201-R"]
+    assert (regrouped["codigo"], regrouped["nome"], regrouped["pai_id"]) == (
+        "810201",
+        "Postos Consulares da Alemanha",
+        "SG-E810200",
+    )
+    assert territories["SG-E810201"]["nome"] == "Berlim"
+    chosen = {r["territorio_id"]: (r["fonte_id"], r["votantes"]) for r in table("resultado")}
+    assert chosen["TOTAL"] == (second, 238)
+    assert chosen["EST"] == (second, 28)
+    assert chosen["SG-E810000"] == (second, 8)
+    assert chosen["SG-E810200"] == (second, 8)
+    assert chosen["SG-E810201-R"] == (second, 8)
+    assert chosen["SG-E920300"] == (second, 20)
+    assert chosen["110000"] == (first, 180)
+    # What only the first workbook has, at a level the second reports, is not a result.
+    assert "SG-E810201" not in chosen
+    assert "SG-E920301" not in chosen
+    assert not {"SG-E810201", "SG-E920301"} & {o["territorio_id"] for o in table("resultado_opcao")}
+    # Both counts stay side by side, each with its source.
+    both = {(r["fonte_id"], r["territorio_id"]): r["votantes"] for r in table("resultado_fonte")}
+    assert (both[first, "SG-E810200"], both[second, "SG-E810200"]) == (10, 8)
+    assert both[first, "SG-E920301"] == 20
+    notes = {(n["fonte_id"], n["marcador"]) for n in table("fonte_nota")}
+    assert (second, "folhas de outra votação") in notes
+
+    results = validate(AR2022, data)
+    found = {r.id: r for r in results}
+    assert passou(results)
+    assert found["fonte-substituida"].linhas == [
+        (first, "AR", "consulado", "SG-E810201", "Berlim"),
+        (first, "AR", "consulado", "SG-E920301", "Brasília"),
+    ]
+    # The second workbook has the total and the constituencies abroad only: not added up.
+    for check in ("fonte-por-ler", "soma-circulos", "soma-circulos-listas", "soma-total"):
+        assert found[check].linhas == [], check

@@ -64,7 +64,8 @@ O que a leitura das folhas da Constituinte e das legislativas de 1975 a 1999 mos
 - **Mandatos só nas linhas de país, região e distrito**; abaixo disso as colunas trazem zeros.
 - **Emigração fora da folha.** De 1995 a 2005 há um segundo ficheiro, com outro formato em cada
   ano (um quadro simples em 1995; folhas por continente, por mesa e, em 2002 e 2005, listas de
-  candidatos depois).
+  candidatos depois). Lido por continente, país e consulado; as folhas por mesa, de cadernos e de
+  candidatos não são lidas ([ADR 0018](adr/0018-emigracao-1995-2005-e-votacao-repetida.md)).
 - Coerência interna: em nenhuma das cerca de 45 000 linhas a soma de brancos, nulos e votos nas
   listas difere dos votantes.
 

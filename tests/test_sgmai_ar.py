@@ -258,14 +258,36 @@ def test_an_act_is_built_and_validated(tmp_path: Path, monkeypatch: pytest.Monke
     assert [r[2] for r in {r.id: r for r in validate(A1976, data)}["dhondt"].linhas] == []
 
 
-def test_a_catalogued_file_without_a_parser_is_listed_and_not_read(
+def abroad(
+    codes: tuple[str, str, str, str],
+    name: str,
+    votes: tuple[int, int],
+    seats: tuple[int, int] | None = None,
+) -> list[object]:
+    """One row of the workbook of the vote abroad of 1995: no blank or void ballots."""
+    cells: list[object] = [*codes, name, 200.0, float(sum(votes)), 50.0, 0.0, 0.0, 0.0, 0.0]
+    for index, sigla in enumerate(("PS", "PPD")):
+        cells += [sigla, float(votes[index]), 50.0, float(seats[index]) if seats else ""]
+    return cells[:-1]
+
+
+def test_the_vote_abroad_of_1995_is_built_from_its_own_workbook(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     without_the_cne_table(monkeypatch)
     a1995 = "ar-1995-10-01"
+    emigration: Rows = [
+        abroad(("0", "0", "00", "00"), "TOTAL (EUROPA+FORA DA EUROPA)", (90, 70), (3, 1)),
+        abroad(("1", "0", "00", "00"), "CIRCULO EUROPA", (50, 60), (1, 1)),
+        abroad(("1", "1", "02", "00"), "ALEMANHA", (50, 60)),
+        abroad(("1", "1", "02", "01"), "CONSULADO DE BERLIM", (50, 60)),
+        abroad(("2", "0", "00", "00"), "CIRCULO FORA DA EUROPA", (40, 10), (2, 0)),
+        abroad(("2", "1", "00", "00"), "CONTINENTE ÁFRICA", (40, 10)),
+        abroad(("2", "1", "01", "00"), "ANGOLA", (40, 10)),
+    ]
     books = {
         "sgmai/ar/1995/ar-1995-10-01_sgmai.xls": {"AR95": sheet()},
-        "sgmai/ar/1995/ar-1995-10-01_estrangeiro.xls": {"Sheet1": [["TOTAL", 1.0]]},
+        "sgmai/ar/1995/ar-1995-10-01_estrangeiro.xls": {"Sheet1": emigration},
         "ine/codigos_1960_2021.xlsx": {"Compara": comparison()},
     }
     data = raw_data(tmp_path, books)
@@ -276,13 +298,47 @@ def test_a_catalogued_file_without_a_parser_is_listed_and_not_read(
 
     counts = build(a1995, data)
     assert counts["fonte"] == 3
+
+    def table(name: str) -> list[dict[str, object]]:
+        return pq.read_table(data / "processed" / a1995 / f"{name}.parquet").to_pylist()
+
+    fonte_id = f"{a1995}/sgmai-estrangeiro"
+    source = next(f for f in table("fonte") if f["fonte_id"] == fonte_id)
+    assert source["titulo"] == (
+        "Resultados eleitorais dos residentes no estrangeiro — Assembleia da República"
+    )
+    assert source["apuramento"] == "provisorio"
+    territories = {t["territorio_id"]: t for t in table("territorio")}
+    parents = {key: t["pai_id"] for key, t in territories.items()}
+    # A continent hangs from its constituency, which hangs from the vote abroad.
+    assert parents["SG-E210100"] == "SG-E210000"
+    assert parents["SG-E210000"] == "SG-E200000"
+    assert parents["SG-E200000"] == "EST"
+    assert parents["SG-E110201"] == "SG-E110200"
+    assert parents["SG-E110200"] == "SG-E100000"
+    assert territories["SG-E200000"]["nome"] == "FORA DA EUROPA"
+    ties = {a["codigo_fonte"]: a["territorio_id"] for a in table("territorio_alias")}
+    assert ties["000000"] == "EST"
+    chosen = {r["territorio_id"]: r for r in table("resultado")}
+    assert chosen["EST"]["fonte_id"] == fonte_id
+    assert (chosen["SG-E100000"]["inscritos"], chosen["SG-E100000"]["votantes"]) == (200, 110)
+    seats = {
+        (o["territorio_id"], o["sigla"]): o["mandatos"]
+        for o in table("resultado_opcao")
+        if o["fonte_id"] == fonte_id
+    }
+    assert seats["SG-E200000", "PS"] == 2
+    assert seats["SG-E210000", "PS"] is None
+    notes = {n["marcador"]: n["texto"] for n in table("fonte_nota") if n["fonte_id"] == fonte_id}
+    assert str(notes["data"]).startswith("A folha não imprime a data nem o ano do ato")
+
     results = validate(a1995, data)
+    found = {r.id: r for r in results}
     assert passou(results)
-    unread = {r.id: r for r in results}["fonte-por-ler"].linhas
-    assert unread == [
-        (
-            f"{a1995}/sgmai-estrangeiro",
-            "Resultados eleitorais dos residentes no estrangeiro — Assembleia da República",
-            "sgmai/ar/1995/ar-1995-10-01_estrangeiro.xls",
-        )
+    for check in ("fonte-por-ler", "sem-definitivo", "fonte-substituida", "dhondt"):
+        assert found[check].linhas == [], check
+    assert [row for row in found["territorio-da-fonte"].linhas if row[0] == fonte_id] == [
+        (fonte_id, "consulado", 1),
+        (fonte_id, "continente", 3),
+        (fonte_id, "pais-estrangeiro", 2),
     ]

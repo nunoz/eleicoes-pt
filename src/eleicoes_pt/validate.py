@@ -171,6 +171,22 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
           AND (r.orgao, r.nivel) IN (
               SELECT orgao, nivel FROM resultado_fonte WHERE apuramento = 'definitivo'
           )
+          -- a continent inside a constituency is a part of it, not a constituency
+          AND NOT EXISTS (
+              SELECT 1 FROM territorio p
+              WHERE p.territorio_id = t.pai_id AND p.nivel = t.nivel
+          )
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "fonte-substituida",
+        "info",
+        "Linhas de uma fonte substituída por outra que não as tem: ficam só em resultado_fonte",
+        """
+        SELECT f.fonte_id, f.orgao, f.nivel, f.territorio_id, t.nome
+        FROM resultado_fonte f JOIN territorio t USING (territorio_id)
+        ANTI JOIN resultado r USING (orgao, territorio_id)
         ORDER BY ALL
         """,
     ),
@@ -462,14 +478,15 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         WITH partes AS (
             SELECT fonte_id, orgao, sum(inscritos) AS inscritos, sum(votantes) AS votantes,
                    sum(brancos) AS brancos, sum(nulos) AS nulos,
-                   count(*) FILTER (WHERE nivel = 'continente') AS fora
+                   count(*) FILTER (WHERE nivel = 'continente') AS fora,
+                   count(*) FILTER (WHERE nivel <> 'continente') AS dentro
             FROM resultado_fonte WHERE {_ELEGE} GROUP BY ALL
         )
         SELECT t.fonte_id, t.orgao, t.inscritos, p.inscritos AS soma_inscritos,
                t.votantes, p.votantes AS soma_votantes, t.brancos, p.brancos AS soma_brancos,
                t.nulos, p.nulos AS soma_nulos
         FROM resultado_fonte t JOIN partes p USING (fonte_id, orgao)
-        WHERE t.nivel = 'total' AND p.fora > 0
+        WHERE t.nivel = 'total' AND p.fora > 0 AND p.dentro > 0
           AND (t.inscritos, t.votantes, t.brancos, t.nulos)
               IS DISTINCT FROM (p.inscritos, p.votantes, p.brancos, p.nulos)
         ORDER BY ALL
@@ -483,13 +500,18 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         WITH partes AS (
             SELECT o.fonte_id, o.orgao, o.sigla_chave, sum(o.votos) AS votos,
                    sum(o.mandatos) AS mandatos,
-                   count(*) FILTER (WHERE r.nivel = 'continente') AS fora
+                   count(*) FILTER (WHERE r.nivel = 'continente') AS fora,
+                   count(*) FILTER (WHERE r.nivel <> 'continente') AS dentro
             FROM resultado_opcao_fonte o
             JOIN resultado_fonte r USING (fonte_id, orgao, territorio_id)
             WHERE {_ELEGE.replace("nivel", "r.nivel").replace("orgao =", "r.orgao =")}
             GROUP BY ALL
         ),
-        fontes AS (SELECT fonte_id, orgao FROM partes GROUP BY ALL HAVING sum(fora) > 0)
+        -- a source that has only the constituencies abroad cannot be added up to its total
+        fontes AS (
+            SELECT fonte_id, orgao FROM partes GROUP BY ALL
+            HAVING sum(fora) > 0 AND sum(dentro) > 0
+        )
         SELECT t.fonte_id, t.orgao, o.sigla, o.votos, p.votos AS soma_votos,
                o.mandatos, p.mandatos AS soma_mandatos
         FROM resultado_fonte t

@@ -50,16 +50,17 @@ concelhos e freguesias, com os mandatos por lista nos distritos e regiões.
 | Legislativas 1985-10-06 | 305 | 4 095 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 13 | [ar-1985-10-06](quality/ar-1985-10-06.md) |
 | Legislativas 1987-07-19 | 305 | 4 161 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 1 | [ar-1987-07-19](quality/ar-1987-07-19.md) |
 | Legislativas 1991-10-06 | 305 | 4 208 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 2 | [ar-1991-10-06](quality/ar-1991-10-06.md) |
-| Legislativas 1995-10-01 | 305 | 4 221 | carregado | dois círculos, no quadro da CNE; ficheiro do SGMAI por ler | quadro por círculo | 39 | [ar-1995-10-01](quality/ar-1995-10-01.md) |
-| Legislativas 1999-10-10 | 308 | 4 241 | carregado | dois círculos, no quadro da CNE; ficheiro do SGMAI por ler | quadro por círculo | 9 | [ar-1999-10-10](quality/ar-1999-10-10.md) |
+| Legislativas 1995-10-01 | 305 | 4 221 | carregado | 13 países, 17 consulados (ficheiro próprio); dois círculos no quadro da CNE | quadro por círculo | 38 | [ar-1995-10-01](quality/ar-1995-10-01.md) |
+| Legislativas 1999-10-10 | 308 | 4 241 | carregado | 12 países, 17 consulados (ficheiro próprio); dois círculos no quadro da CNE | quadro por círculo | 8 | [ar-1999-10-10](quality/ar-1999-10-10.md) |
 
 Nestes dez atos:
 
 - as folhas não dizem que apuramento publicam; ficam marcadas como provisórias (ADR 0004) e a
   marcação é dita na tabela `fonte_nota`;
 - os círculos da emigração não estão na folha: a linha nacional traz o total de mandatos da
-  assembleia e uma nota a dizer que os quatro mandatos do estrangeiro não estão incluídos. Os
-  ficheiros da emigração de 1995 e 1999 estão descarregados e por ler;
+  assembleia e uma nota a dizer que os quatro mandatos do estrangeiro não estão incluídos. Em
+  1995 e 1999 a emigração vem de um ficheiro próprio do SGMAI, por continente, país e consulado
+  ([ADR 0018](adr/0018-emigracao-1995-2005-e-votacao-repetida.md));
 - os Açores aparecem como uma só região, mesmo em 1975 e 1976, quando eram três círculos;
 - as folhas trazem a mesma lista de territórios em todos os anos e dizem quais não existiam à data
   do ato; esses não são carregados. Uma freguesia cujos votos foram contados noutra fica com a nota
@@ -111,13 +112,13 @@ as legislativas desde 2002, as europeias desde 2004 e as regionais ([ADR 0009](a
 | Presidenciais 2021-01-24 | 308 | 3 092 | 59 países, 99 consulados | 0 | [pr-2021-01-24](quality/pr-2021-01-24.md) |
 | Presidenciais 2026-01-18 | 308 | 3 259 | 68 países, 109 consulados | 0 | [pr-2026-01-18](quality/pr-2026-01-18.md) |
 | Presidenciais 2026-02-08 | 308 | 3 259 | 66 países, 107 consulados | 0 | [pr-2026-02-08](quality/pr-2026-02-08.md) |
-| Legislativas 2002-03-17 | 308 | 4 252 | não está na folha | 8 | [ar-2002-03-17](quality/ar-2002-03-17.md) |
-| Legislativas 2005-02-20 | 308 | 4 252 | não está na folha | 10 | [ar-2005-02-20](quality/ar-2005-02-20.md) |
+| Legislativas 2002-03-17 | 308 | 4 252 | 12 países, 17 consulados (ficheiro próprio) | 7 | [ar-2002-03-17](quality/ar-2002-03-17.md) |
+| Legislativas 2005-02-20 | 308 | 4 252 | 11 países, 17 consulados (ficheiro próprio) | 9 | [ar-2005-02-20](quality/ar-2005-02-20.md) |
 | Legislativas 2009-09-27 | 308 | 4 260 | 9 países, 11 consulados | 0 | [ar-2009-09-27](quality/ar-2009-09-27.md) |
 | Legislativas 2011-06-05 | 308 | 4 260 | 9 países, 11 consulados | 2 | [ar-2011-06-05](quality/ar-2011-06-05.md) |
 | Legislativas 2015-10-04 | 308 | 3 092 | 12 países, 23 consulados | 0 | [ar-2015-10-04](quality/ar-2015-10-04.md) |
 | Legislativas 2019-10-06 | 308 | 3 092 | 14 países, 26 consulados | 1 | [ar-2019-10-06](quality/ar-2019-10-06.md) |
-| Legislativas 2022-01-30 | 308 | 3 092 | 17 países, 34 consulados | 1 | [ar-2022-01-30](quality/ar-2022-01-30.md) |
+| Legislativas 2022-01-30 | 308 | 3 092 | 16 países, 31 consulados (votação repetida na Europa) | 0 | [ar-2022-01-30](quality/ar-2022-01-30.md) |
 | Legislativas 2024-03-10 | 308 | 3 092 | 15 países, 24 consulados | 0 | [ar-2024-03-10](quality/ar-2024-03-10.md) |
 | Legislativas 2025-05-18 | 308 | 3 092 | 16 países, 17 consulados | 0 | [ar-2025-05-18](quality/ar-2025-05-18.md) |
 | Europeias 1987-07-19 | 305 | 4 161 | não está no ficheiro | 1 | [pe-1987-07-19](quality/pe-1987-07-19.md) |
@@ -161,11 +162,16 @@ resultados por círculo da CNE está carregado nas dezoito eleições de 1976 a 
 regiões (em 1976, os quatro distritos insulares), os dois círculos da emigração e o total, com
 votos e mandatos por lista. Em `resultado`, essas linhas são as do quadro; o país, os concelhos, as
 freguesias e os consulados continuam a ser os do apuramento provisório, e cada linha diz de que
-fonte e de que apuramento vem. Os círculos da emigração de 1976 a 2005, que as folhas do SGMAI não
-trazem, passam a existir por esta via.
+fonte e de que apuramento vem. Os círculos da emigração de 1976 a 1991, que as folhas do SGMAI não
+trazem, existem por esta via.
 
-Estão **descarregados e por ler** (catalogados em `data/manifest.yaml`): emigração das legislativas
-de 1995 a 2005 e a repetição da votação no círculo da Europa em 2022.
+**Emigração de 1995 a 2005 e votação repetida de 2022**
+([ADR 0018](adr/0018-emigracao-1995-2005-e-votacao-repetida.md)): os ficheiros próprios do SGMAI
+com o voto dos residentes no estrangeiro em 1995, 1999, 2002 e 2005 estão carregados, por
+continente, país e consulado, como apuramento provisório; os dois círculos continuam a valer pelo
+quadro da CNE. Em 2022, o ficheiro da votação repetida no círculo da Europa substitui o de 30 de
+janeiro nas folhas que traz; os números de janeiro ficam em `resultado_fonte`. Nenhum ficheiro de
+resultados catalogado fica por ler.
 
 O que cada fonte dá:
 
@@ -199,14 +205,14 @@ O que cada fonte dá:
 | AR | 1985-10-06 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
 | AR | 1987-07-19 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
 | AR | 1991-10-06 | SG, freguesia, só território nacional — **carregado** | CNE: quadro por círculo — **carregado** e mapa (L) | mapa (L) | sem fonte | analisador |
-| AR | 1995-10-01 | SG, freguesia — **carregado**; emigração em ficheiro próprio (V, por ler) | CNE: quadro por círculo — **carregado** | mapa (L) | sem fonte | analisador |
-| AR | 1999-10-10 | SG, freguesia — **carregado**; emigração por país e mesa (V, por ler) | CNE: quadro por círculo — **carregado** | mapa (L); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
-| AR | 2002-03-17, 2005-02-20 | SG, freguesia — **carregado**; emigração em ficheiro próprio (V, por ler) | CNE: quadro por círculo — **carregado** | mapa (L) | 2002: PDF (L) | analisador |
+| AR | 1995-10-01 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | mapa (L) | sem fonte | analisador |
+| AR | 1999-10-10 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** (as folhas por mesa não foram lidas) | CNE: quadro por círculo — **carregado** | mapa (L); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
+| AR | 2002-03-17, 2005-02-20 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | mapa (L) | 2002: PDF (L); listas dos dois círculos da emigração nas folhas «Candidatos» do ficheiro da emigração (por ler) | analisador |
 | AR | 2009-09-27 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | mapa (L) | sem ficheiros no sítio (404) | fácil |
 | AR | 2011-06-05 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa (L) | sem ficheiros no sítio (404) | fácil |
 | AR | 2015-10-04 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa (L); o sítio não os nomeia | MAI JSON, listas completas — **carregado** | fácil |
 | AR | 2019-10-06 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa (L); o sítio não os nomeia | MAI JSON, listas completas — **carregado** | fácil |
-| AR | 2022-01-30 | SG, freguesia, país e consulado — **carregado**; repetição do círculo da Europa em ficheiro próprio (por ler); MAI JSON | CNE: quadro por círculo — **carregado** | MAI JSON — **carregado**; mapa (L) | MAI JSON, listas completas — **carregado**; PDF por círculo (L) | fácil |
+| AR | 2022-01-30 | SG, freguesia, país e consulado — **carregado**; repetição do círculo da Europa, de ficheiro próprio — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | MAI JSON — **carregado**; mapa (L) | MAI JSON, listas completas — **carregado**; PDF por círculo (L) | fácil |
 | AR | 2024-03-10 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | MAI JSON — **carregado**; mapa (L) | MAI JSON, listas completas — **carregado**; PDF por círculo (L) | fácil |
 | AR | 2025-05-18 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | MAI JSON — **carregado**; mapa | MAI JSON, listas completas — **carregado** | fácil |
 
@@ -384,8 +390,10 @@ sem mandatos.
 | Listas sem nome nas autárquicas de 2025 | O SGMAI atribui votos a uma lista sem sigla em 14 linhas (Marinha Grande, Barcelos, Esposende); ficam com a sigla vazia |
 | Somas que não fecham no SGMAI | 1976: seis linhas em que brancos + nulos + listas ≠ votantes; 2001: treze totais diferentes da soma das partes; 1997 e 2005: uma linha cada. Listadas, sem correção |
 | Emigração nas legislativas de 1975 a 1991 | As folhas do SGMAI só têm o território nacional; de 1976 a 1991 os dois círculos de fora vêm do quadro da CNE, carregado; os de 1975 só constam do mapa, que não foi lido |
-| Emigração nas legislativas de 1995 a 2005 | Ficheiros próprios do SGMAI, descarregados e por ler; listados em cada relatório como `fonte-por-ler` |
-| Repetição da votação no círculo da Europa em 2022 | Ficheiro próprio do SGMAI, descarregado e por ler; a folha carregada é a da votação de 30 de janeiro |
+| Emigração nas legislativas de 1995 a 2005 por mesa de voto | Os ficheiros do SGMAI têm folhas por mesa (1999 a 2005) e de cadernos eleitorais; não foram lidas: o modelo não desce abaixo do consulado |
+| Data na folha da emigração de 1995 | A folha não imprime data nem ano; a ligação ao ato vem do endereço e da soma de controlo no manifesto. No ficheiro de 1999 as folhas dos continentes têm «2002» no título; lidas depois de conferidas com a folha `TOTAL`, com nota na fonte |
+| Candidatos dos círculos da emigração em 2002 e 2005 | As folhas «Candidatos» dos ficheiros da emigração trazem as listas dos dois círculos; fonte oficial encontrada, por ler |
+| Territórios de janeiro de 2022 que a votação repetida não tem | Barcelona, Madrid, «Restantes Postos Consulares da Espanha», Países Baixos e Haia: o ficheiro de março junta-os noutras linhas. Ficam só em `resultado_fonte`, listados em `fonte-substituida` |
 | Estrangeiro nas presidenciais de 1976 a 2006 e nas europeias de 2004 | Não está nas folhas do SGMAI; só consta dos mapas da CNE, que não foram lidos |
 | Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Só consta do mapa da CNE, que não foi lido |
 | Estrangeiro nas europeias de 1987 a 1999 e mandatos por lista em 1999 | Não estão nos ficheiros de texto do SGMAI; ficam para os mapas da CNE |
