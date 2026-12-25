@@ -20,6 +20,9 @@ SGMAI_REG = f"{SGMAI}/EleicoesReferendos/Regionais/Documents"
 CNE = "https://www.cne.pt/sites/default/files/dl"
 INE = "https://smi.ine.pt/Versao/Download"
 MAI = "https://www.eleicoes.mai.gov.pt"
+DGT = "https://www.dgterritorio.gov.pt/sites/default/files/ficheiros-cartografia"
+DGT_GEO = "https://geo2.dgterritorio.gov.pt/caop"
+GEOGRAFIA = "geografia"  # the group of the boundary files the maps are drawn from
 
 ORGAOS_LOCAIS = ("CM", "AM", "AF")
 
@@ -175,6 +178,19 @@ CATALOGUE: tuple[SourceFile, ...] = (
     ),
     SourceFile("territorio", "ine-1960-2021", f"{INE}/10586", "ine/codigos_1960_2021.xlsx", "INE"),
     SourceFile("territorio", "ine-2013", f"{INE}/9160", "ine/correspondencia_2013.xlsx", "INE"),
+    # Boundaries: the official administrative map (CAOP), one archive per part of the country.
+    # The 2024 edition has the parishes of 2013 to 2025; the 2025 one those in force since.
+    *(
+        SourceFile(
+            GEOGRAFIA,
+            f"caop-{versao}",
+            f"{base}/CAOP_{parte}_{versao}-gpkg.zip",
+            f"dgt/caop/{versao}/CAOP_{parte}_{versao}-gpkg.zip",
+            "DGT",
+        )
+        for versao, base in (("2024", DGT), ("2025", DGT_GEO))
+        for parte in ("Continente", "RAA", "RAM")
+    ),
     # Autárquicas 1976 to 2009: provisional results only, one folder for the ten acts.
     *(
         item

@@ -357,6 +357,7 @@ sem mandatos.
 | Nomes dos deputados eleitos em 2015 e 2019 (AR) e 2019 (Madeira) | Os sítios do SGMAI não os distinguem nas listas; só constam dos mapas oficiais, que não foram lidos |
 | Candidatos às europeias de 2009 e 2014, às legislativas de 2009 e 2011 e à Madeira de 2015 | Os sítios do SGMAI não têm ficheiros de candidatos (404) |
 | Candidatos às legislativas antes de 1999 e às europeias antes de 2004 | Nenhuma fonte encontrada |
+| Mapas com limites anteriores a 2024 | Só as edições de 2024 e 2025 da CAOP estão carregadas. Um ato é desenhado onde tem os mesmos códigos e nomes de uma delas: freguesias inteiras de 2013 em diante, concelhos desde 1999, ilhas dos Açores desde 1992; o resto fica sem mapa ([quality/mapas.md](quality/mapas.md), [ADR 0017](adr/0017-mapas-com-a-caop.md)) |
 | Regionais dos Açores 1976–2020 abaixo do círculo | Sem ficheiro oficial; o portal regional devolveu um desafio anti-robô e não foi contornado |
 | Regionais da Madeira 1976–2004 abaixo do concelho | Sem ficheiro oficial encontrado |
 | Referendos de 1998 abaixo do país | Os mapas oficiais só têm o total nacional; o SGMAI não publica folhas dos referendos. A coluna «1998» do sítio de 2007 é um recálculo sobre as freguesias de 2007, não o resultado de 1998 |

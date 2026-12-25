@@ -17,7 +17,7 @@ from importlib import resources
 from pathlib import Path
 
 from eleicoes_pt.atos import ORGAOS
-from eleicoes_pt.sitio import dados, markdown, paginas, pessoas
+from eleicoes_pt.sitio import dados, mapas, markdown, paginas, pessoas
 from eleicoes_pt.sitio.dados import SitioError
 from eleicoes_pt.sitio.dados import nome_seguro as _nome
 
@@ -239,6 +239,7 @@ def _escrever_sitio(
     resumo: dict[str, list[object]] = {}
     counts = {"atos": 0, "documentos": 0, "resultados": 0}
     gente = pessoas.ler(data) if com_pessoas else None
+    limites = mapas.ler(data)
     listas = out / "dados" / "pessoas" / "listas"
     for ato_id in ids:
         ato = dados.ler_ato(ato_id, data)
@@ -263,6 +264,8 @@ def _escrever_sitio(
             {f.fonte_id: [f"{f.entidade} — {f.titulo}", f.oficial] for f in ato.fontes},
             # the levels at which each organ has lists of names; empty in a site without them
             pessoas.escrever_listas(ato, gente, listas) if gente else {},
+            # the layers of the map the act has boundaries for; empty where none were built
+            mapas.escrever_guia(ato, limites, out) if limites else [],
         ]
         counts["atos"] += 1
         counts["resultados"] += len(ato.resultados)
@@ -276,7 +279,9 @@ def _escrever_sitio(
     counts["historicos"] = len(acumulado.historico)
     counts["pessoas"] = pessoas.escrever_pessoas(gente, out / "dados" / "pessoas") if gente else 0
     _escrever(out / "index.html", paginas.pagina_inicial(indice, counts["resultados"]))
-    _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes))
+    counts["limites"] = mapas.copiar(limites, data, out) if limites else 0
+    origens = mapas.origens(limites, data) if limites else []
+    _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes, origens))
     _escrever(out / "consulta.html", paginas.pagina_de_consulta())
     _escrever(out / "listas.html", paginas.pagina_de_listas(gente is not None))
     _dinamicas(out, gente is not None)

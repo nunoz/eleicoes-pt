@@ -72,6 +72,11 @@ validate ato:
 link:
     uv run eleicoes-pt link
 
+# Fetch the official boundaries (CAOP) and build the shapes of the maps (data/processed/_geografia).
+geo:
+    uv run eleicoes-pt fetch geografia
+    uv run eleicoes-pt geo --report docs/quality/mapas.md
+
 # Slow tests: build and validate every act from the full files in data/raw/.
 test-data:
     uv run pytest -m slow --no-cov

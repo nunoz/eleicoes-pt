@@ -13,6 +13,7 @@ from html import escape
 
 from eleicoes_pt.atos import MESES, ORGAOS
 from eleicoes_pt.sitio.dados import Ato, Fonte, Linha, cobertura
+from eleicoes_pt.sitio.mapas import Origem
 
 NOME = "Eleições em Portugal"
 REPOSITORIO = "https://github.com/nunoz/eleicoes-pt"
@@ -350,8 +351,33 @@ def pagina_inicial(atos: Sequence[tuple[str, str, str, str]], linhas: int) -> st
     )
 
 
-def pagina_de_fontes(atos: Iterable[tuple[str, str, Sequence[Fonte]]]) -> str:
-    """Return the page that lists every source of every act."""
+def _limites(origens: Sequence[Origem]) -> str:
+    """Return the section of the page of sources about the boundaries of the maps."""
+    if not origens:
+        return ""
+    rows = "".join(
+        f"<tr><td>CAOP {escape(origem.edicao)}</td><td>Direção-Geral do Território</td>"
+        f'<td><a href="{escape(origem.url)}" rel="noopener noreferrer">'
+        f"{escape(origem.url.rsplit('/', 1)[-1])}</a></td>"
+        f"<td>{escape(origem.consultado)}</td></tr>"
+        for origem in origens
+    )
+    return (
+        '<h2 id="limites">Limites dos mapas</h2><p>Os mapas são desenhados com a Carta '
+        "Administrativa Oficial de Portugal (CAOP), da Direção-Geral do Território, sob licença "
+        "CC BY 4.0. A geometria foi simplificada por este projeto, e as partes de um território a "
+        "mais de 50 km da sua parte principal (as ilhas Selvagens) não são desenhadas; os limites "
+        "são os da edição indicada em cada mapa, que podem diferir dos da data do ato.</p>"
+        '<div class="rolar"><table><thead><tr><th scope="col">Edição</th>'
+        '<th scope="col">Entidade</th><th scope="col">Ficheiro</th>'
+        f'<th scope="col">Consultado em</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    )
+
+
+def pagina_de_fontes(
+    atos: Iterable[tuple[str, str, Sequence[Fonte]]], origens: Sequence[Origem] = ()
+) -> str:
+    """Return the page that lists every source of every act, and of the maps."""
     rows = []
     for ato_id, name, fontes in atos:
         rows.extend(
@@ -371,6 +397,7 @@ def pagina_de_fontes(atos: Iterable[tuple[str, str, Sequence[Fonte]]]) -> str:
         '<div class="rolar"><table><thead><tr><th scope="col">Ato</th><th scope="col">Entidade</th>'
         '<th scope="col">Fonte</th><th scope="col">Apuramento</th><th scope="col">Origem</th>'
         f'<th scope="col">Consultada em</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+        + _limites(origens)
     )
     return pagina("Fontes", body, descricao="Fontes oficiais de cada ato.", atual="fontes.html")
 

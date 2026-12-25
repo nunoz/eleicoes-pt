@@ -707,7 +707,120 @@ button:disabled {
   align-items: center;
 }
 
+/* Maps. The five steps of one hue are checked as an ordered ramp against each
+   page colour, and the lists of a map use at most three hues (docs/adr/0017). */
+:root {
+  --mapa-1: #84b9f3;
+  --mapa-2: #519ced;
+  --mapa-3: #257de0;
+  --mapa-4: #1b64be;
+  --mapa-5: #0e3d7e;
+  --mapa-outra: #8b939c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mapa-1: #1757ac;
+    --mapa-2: #2370cd;
+    --mapa-3: #338ced;
+    --mapa-4: #6aabf1;
+    --mapa-5: #b6d5f8;
+    --mapa-outra: #6d757e;
+  }
+}
+
+.mapa-caixa {
+  position: relative;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.mapa {
+  display: block;
+  width: 100%;
+  max-height: 78vh;
+}
+
+.limite {
+  fill: var(--faixa);
+  fill-rule: evenodd; /* a hole in a territory is another territory, never painted over */
+  stroke: var(--fundo);
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mapa .limite {
+  cursor: pointer;
+}
+
+.mapa .limite.ativo {
+  stroke: var(--texto);
+  stroke-width: 2px;
+}
+
+.limite.c1 { fill: var(--serie-1); }
+.limite.c2 { fill: var(--serie-2); }
+.limite.c3 { fill: var(--serie-3); }
+.limite.c4 { fill: var(--serie-4); }
+.limite.c5 { fill: var(--serie-5); }
+.limite.c6 { fill: var(--serie-6); }
+.limite.c7 { fill: var(--serie-7); }
+.limite.c8 { fill: var(--serie-8); }
+.limite.q1 { fill: var(--mapa-1); }
+.limite.q2 { fill: var(--mapa-2); }
+.limite.q3 { fill: var(--mapa-3); }
+.limite.q4 { fill: var(--mapa-4); }
+.limite.q5 { fill: var(--mapa-5); }
+.limite.outra { fill: var(--mapa-outra); }
+
+.limite.vazio {
+  fill: var(--fundo);
+  stroke: var(--suave);
+  stroke-dasharray: 3 2;
+}
+
+.amostra {
+  flex: none;
+}
+
+.mapa-leitura {
+  position: absolute;
+  z-index: 1;
+  max-width: 17rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--suave);
+  border-radius: 4px;
+  background: var(--fundo);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.mapa-leitura dl {
+  margin: 0.25rem 0 0;
+}
+
+.mapa-leitura dl div {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.mapa-leitura dt {
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+.mapa-leitura dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (forced-colors: active) {
+  .limite {
+    stroke: CanvasText;
+  }
+
   .barra-valor {
     background: CanvasText;
   }

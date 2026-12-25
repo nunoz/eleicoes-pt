@@ -45,6 +45,7 @@ ALLOWED_HOSTS: dict[str, float] = {
     "www.cne.pt": 10.0,
     "smi.ine.pt": 2.0,
     "www.dgterritorio.gov.pt": 2.0,
+    "geo2.dgterritorio.gov.pt": 2.0,
 }
 
 DEFAULT_MAX_BYTES = 150_000_000

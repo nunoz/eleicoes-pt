@@ -274,6 +274,42 @@ files:
   bytes: 89473
   sha256: 63920c53878bb84a3abe42ba785faffe3712ce0134cdf66b8c4f4250ce59a24b
   source: CNE
+- path: dgt/caop/2024/CAOP_Continente_2024-gpkg.zip
+  url: https://www.dgterritorio.gov.pt/sites/default/files/ficheiros-cartografia/CAOP_Continente_2024-gpkg.zip
+  fetched: '2026-12-25'
+  bytes: 108922076
+  sha256: a51b2458f703799f89224ac5f3521133f7b3f1495cf8af091d7e8920183858c5
+  source: DGT
+- path: dgt/caop/2024/CAOP_RAA_2024-gpkg.zip
+  url: https://www.dgterritorio.gov.pt/sites/default/files/ficheiros-cartografia/CAOP_RAA_2024-gpkg.zip
+  fetched: '2026-12-25'
+  bytes: 15267785
+  sha256: 4d09e2dab336d5552c97de736bc7f1dabc9dda7a9db363aa615d3ea2cab13687
+  source: DGT
+- path: dgt/caop/2024/CAOP_RAM_2024-gpkg.zip
+  url: https://www.dgterritorio.gov.pt/sites/default/files/ficheiros-cartografia/CAOP_RAM_2024-gpkg.zip
+  fetched: '2026-12-25'
+  bytes: 14914823
+  sha256: 3b4d803e9b6bbc84bd0cf5fb5b7eda2e2cb59f644386bab3ac82c661b059aa58
+  source: DGT
+- path: dgt/caop/2025/CAOP_Continente_2025-gpkg.zip
+  url: https://geo2.dgterritorio.gov.pt/caop/CAOP_Continente_2025-gpkg.zip
+  fetched: '2026-12-25'
+  bytes: 111647845
+  sha256: 87cd67f4b1fbadf23d9324e6fb231ff05531e4db347af36ccc7c6cbabe3ecd1d
+  source: DGT
+- path: dgt/caop/2025/CAOP_RAA_2025-gpkg.zip
+  url: https://geo2.dgterritorio.gov.pt/caop/CAOP_RAA_2025-gpkg.zip
+  fetched: '2026-12-25'
+  bytes: 15909724
+  sha256: b0e3b4fe5544647eb4593e0222c6430fae7e50c97f953d8ceae10707c4df9dcf
+  source: DGT
+- path: dgt/caop/2025/CAOP_RAM_2025-gpkg.zip
+  url: https://geo2.dgterritorio.gov.pt/caop/CAOP_RAM_2025-gpkg.zip
+  fetched: '2026-12-25'
+  bytes: 15235290
+  sha256: ae568ca2006e91205601309ff46bc8ae0cc73236165f095f8aa99a5b9a17e5d6
+  source: DGT
 - path: ine/codigos_1960_2021.xlsx
   url: https://smi.ine.pt/Versao/Download/10586
   fetched: '2026-12-24'

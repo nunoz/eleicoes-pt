@@ -25,6 +25,7 @@ import {
 } from "./base.js";
 import { barra, linhas as graficoDeLinhas } from "./grafico.js";
 import { listas } from "./listas.js";
+import { mapa } from "./mapa.js";
 import {
   MAXIMO_DE_SERIES,
   T,
@@ -41,9 +42,11 @@ import {
 } from "./logica.js";
 import { tabela } from "./tabela.js";
 
+const MAPA = "mapa";
 const SEPARADORES = [
   ["resultados", "Resultados"],
   ["territorios", "Territórios"],
+  [MAPA, "Mapa"],
   ["evolucao", "Evolução"],
 ];
 // The view of names lives on a page of its own, which asks not to be indexed.
@@ -94,8 +97,12 @@ export async function consulta(caixa) {
   const atosDe = (tipo) => porData.filter((ato) => resumo.atos[ato][2] === tipo);
   // On the page of names the consultation shows the lists; on any other, that view is a link to it.
   const pagina = fixo ? `${raiz}atos/${fixo}.html` : comNomes ? `${raiz}listas.html` : `${raiz}consulta.html`;
-  const separadores = (estado) =>
-    comNomes || temListas(estado.ato, estado.org) ? [...SEPARADORES, [LISTAS, "Listas e eleitos"]] : SEPARADORES;
+  // An act has a map where its territories are those of an edition of the administrative map.
+  const temMapa = (ato) => Boolean(resumo.atos[ato][6]?.length);
+  const separadores = (estado) => {
+    const vistas = SEPARADORES.filter(([id]) => id !== MAPA || temMapa(estado.ato));
+    return comNomes || temListas(estado.ato, estado.org) ? [...vistas, [LISTAS, "Listas e eleitos"]] : vistas;
+  };
   // Where the options are people (candidates for President), the one picked is kept here and not in the address.
   const naMemoria = { ato: "", lista: "" };
   // Lists picked for the chart of each territory and organ, kept while the page lives.
@@ -113,8 +120,13 @@ export async function consulta(caixa) {
       org: orgaos.includes(p.get("org")) ? p.get("org") : orgaos[0],
       u: p.get("u") ?? "",
       t: p.get("t") ?? "",
-      sep: comNomes ? LISTAS : SEPARADORES.some(([id]) => id === p.get("sep")) ? p.get("sep") : "resultados",
+      sep: comNomes
+        ? LISTAS
+        : SEPARADORES.some(([id]) => id === p.get("sep") && (id !== MAPA || temMapa(ato)))
+          ? p.get("sep")
+          : "resultados",
       niv: p.get("niv") ?? "",
+      med: p.get("med") === "abs" ? "abs" : "",
       lista: tipo in OPCAO ? (naMemoria.ato === ato ? naMemoria.lista : "") : (p.get("lista") ?? ""),
     };
   }
@@ -126,6 +138,7 @@ export async function consulta(caixa) {
     t: estado.t,
     sep: estado.sep === "resultados" || estado.sep === LISTAS ? "" : estado.sep,
     niv: estado.niv,
+    med: estado.sep === MAPA ? estado.med : "",
     lista: estado.tipo in OPCAO ? "" : estado.lista,
   });
 
@@ -135,7 +148,7 @@ export async function consulta(caixa) {
     Object.assign(naMemoria, { ato: novo.ato, lista: novo.tipo in OPCAO ? novo.lista : "" });
     if ((novo.sep === LISTAS) !== comNomes) {
       // the names are on their own page, and the other views are not on it
-      const destino = { ...endereco(novo), ato: novo.ato, niv: "", lista: "" };
+      const destino = { ...endereco(novo), ato: novo.ato, niv: "", med: "", lista: "" };
       location.assign(ligacaoPara(`${raiz}${novo.sep === LISTAS ? "listas" : "consulta"}.html`, destino));
       return;
     }
@@ -289,11 +302,13 @@ export async function consulta(caixa) {
 
   // --- Territories under the one chosen ---------------------------------------
 
-  // A row with the document it came from: each document numbers its own lists and sources.
-  const comDoc = (doc) => (linha) => ({ linha, doc });
+  // A row with the document it came from, which numbers its own lists and sources, and the unit
+  // that document is of: a territory outside the top document is read in its unit.
+  const comDoc = (doc, u) => (linha) => ({ linha, doc, u });
 
-  async function territorios(estado, arvore, painel, minha) {
-    const { topo, doc, linha, raizes, filhos, noTopo } = arvore;
+  // The rows under the territory chosen, at the level asked for; nothing when another view was asked meanwhile.
+  async function reunir(estado, arvore, painel, minha) {
+    const { topo, doc, u, linha, raizes, filhos, noTopo } = arvore;
     const naRaiz = raizes.some((raizDoAto) => raizDoAto[T.ID] === linha[T.ID]);
     const diretos = filhos(linha[T.ID]);
     // At a root with nothing under it (a total), every territory of the act is listed.
@@ -308,16 +323,17 @@ export async function consulta(caixa) {
     let linhas;
     if (!nivel) {
       const base = tudo ? topo.linhas.filter((l) => noTopo.has(l[T.PAI])) : diretos;
-      linhas = base.map((l) => comDoc(topo.linhas.includes(l) ? topo : doc)(l));
+      linhas = base.map((l) => (topo.linhas.includes(l) ? comDoc(topo, "") : comDoc(doc, u))(l));
     } else if (!naRaiz) {
-      linhas = abaixo(doc.linhas, linha[T.ID]).filter((l) => l[T.NIVEL] === nivel).map(comDoc(doc));
+      linhas = abaixo(doc.linhas, linha[T.ID]).filter((l) => l[T.NIVEL] === nivel).map(comDoc(doc, u));
     } else {
       por(painel, el("p", { class: "menor", text: "A carregar…" }));
       const ids = topo.unidades.filter((unidade) => NOME_SEGURO.test(unidade));
       const partes = await Promise.all(ids.map((unidade) => carregar(`atos/${estado.ato}/${estado.org}/${unidade}.json`)));
-      if (minha !== vez) return;
+      if (minha !== vez) return null;
       // the units under this root; under a total, all of them
       const sob = new Set([linha[T.ID], ...abaixo(topo.linhas, linha[T.ID]).map((l) => l[T.ID])]);
+      const unidadeDe = new Map(partes.map((parte, i) => [parte, ids[i]]));
       const docs = [topo, ...partes.filter((_, i) => tudo || sob.has(ids[i]))];
       // a unit is in the top document and in its own: the first one found is kept
       const vistos = new Set();
@@ -325,9 +341,17 @@ export async function consulta(caixa) {
         d.linhas
           .filter((l) => l[T.NIVEL] === nivel && (d !== topo || tudo || sob.has(l[T.ID])))
           .filter((l) => !vistos.has(l[T.ID]) && vistos.add(l[T.ID]))
-          .map(comDoc(d)),
+          .map(comDoc(d, unidadeDe.get(d) ?? "")),
       );
     }
+    return { linhas, niveis, nivel, tudo, diretos };
+  }
+
+  async function territorios(estado, arvore, painel, minha) {
+    const reunidas = await reunir(estado, arvore, painel, minha);
+    if (!reunidas) return;
+    const { linhas, niveis, nivel, tudo, diretos } = reunidas;
+    const { topo, linha } = arvore;
 
     const nomes = new Map();
     for (const d of new Set([topo, ...linhas.map((item) => item.doc)])) {
@@ -363,12 +387,12 @@ export async function consulta(caixa) {
           titulo: "Território",
           cabecalho: true,
           valor: ({ linha: l }) => l[T.NOME],
-          celula: ({ linha: l }) => {
-            const ligacao = el("a", { href: ligacaoPara(pagina, endereco({ ...estado, ...arvore.destino(l[T.ID]), niv: TODOS })), text: l[T.NOME] });
+          celula: ({ linha: l, u: unidade }) => {
+            const ligacao = el("a", { href: ligacaoPara(pagina, endereco({ ...estado, ...arvore.destino(l[T.ID], unidade), niv: TODOS })), text: l[T.NOME] });
             ligacao.addEventListener("click", (evento) => {
               if (evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
               evento.preventDefault();
-              ir({ ...arvore.destino(l[T.ID]), niv: TODOS });
+              ir({ ...arvore.destino(l[T.ID], unidade), niv: TODOS });
             });
             return ligacao;
           },
@@ -694,9 +718,10 @@ export async function consulta(caixa) {
         .filter((l) => l[T.PAI] === tid && !vistos.has(l[T.ID]) && vistos.add(l[T.ID]))
         .sort((a, b) => ordemDoNivel(a[T.NIVEL]) - ordemDoNivel(b[T.NIVEL]) || a[T.NOME].localeCompare(b[T.NOME], "pt"));
     };
-    // Where a territory is read: a unit in its own document, the rest of the top in the top one.
-    const destino = (tid) => ({
-      u: unidades.has(tid) ? tid : noTopo.has(tid) ? "" : u,
+    // Where a territory is read: a unit in its own document, the rest of the top in the top one,
+    // and any other in the unit it came from (the one in view, unless another is given).
+    const destino = (tid, unidade = u) => ({
+      u: unidades.has(tid) ? tid : noTopo.has(tid) ? "" : unidade,
       t: tid === padrao[T.ID] ? "" : tid,
     });
     const arvore = { topo, doc, u, linha, caminho, raizes, filhos, destino, noTopo };
@@ -749,6 +774,20 @@ export async function consulta(caixa) {
     caixa.removeAttribute("aria-busy");
     if (estado.sep === LISTAS) await listas({ resumo, estado: actual, arvore, painel, ir, atual: () => minha === vez });
     else if (estado.sep === "territorios") await territorios(actual, arvore, painel, minha);
+    else if (estado.sep === MAPA) {
+      const reunidas = await reunir(actual, arvore, painel, minha);
+      if (reunidas) {
+        await mapa({
+          estado: actual,
+          arvore,
+          painel,
+          ir,
+          atual: () => minha === vez,
+          reunidas,
+          fonteDe: (id) => fonte(resumo, estado.ato, id, fixo ? "" : undefined),
+        });
+      }
+    }
     else if (estado.sep === "evolucao") await historia(actual, arvore, painel);
     else por(painel, ...resultados(actual, doc, linha).filter(Boolean));
     if (minha === vez) reporFoco(caixa, foco);
