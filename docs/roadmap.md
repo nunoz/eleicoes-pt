@@ -49,6 +49,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 9 Mapas | concluída em 2026-12-25: limites das edições de 2024 e 2025 da CAOP (DGT), simplificados pelo projeto, e separador «Mapa» na consulta, por lista mais votada, percentagem de uma lista ou abstenção ([ADR 0017](adr/0017-mapas-com-a-caop.md)). 84 dos 86 atos têm mapa em algum nível ([quality/mapas.md](quality/mapas.md)). Verificada no navegador em local |
 | 10 Sítio publicado | 2026-12-25, por decisão do responsável: o sítio está em <https://nunoz.github.io/eleicoes-pt/>, construído **sem as listas de candidatos** (`just site --sem-pessoas`) e publicado com `just publish` no ramo `gh-pages`. As listas de candidatos e a ligação de pessoas continuam por publicar, à espera das condições de [privacy.md](privacy.md) |
 | 11 Emigração e votação repetida | concluída em 2026-12-25: voto dos residentes no estrangeiro nas legislativas de 1995, 1999, 2002 e 2005 por continente, país e consulado, dos ficheiros próprios do SGMAI, e votação repetida no círculo da Europa em 2022 ([ADR 0018](adr/0018-emigracao-1995-2005-e-votacao-repetida.md)); nenhum ficheiro de resultados catalogado fica por ler |
+| 12 Correspondência entre territórios | concluída em 2026-12-25: tabela `territorio_correspondencia` das listas e correspondências do INE (1981 a 2025) e histórico por freguesia no sítio, por linhagem ([ADR 0019](adr/0019-correspondencia-entre-territorios.md)) |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013
@@ -61,9 +62,9 @@ atos, passa para a Fase 4, onde é usada.
 
 Desvio na Fase 4: o sítio não usa Astro, DuckDB-WASM, MapLibre nem Pagefind (ADR 0013). A consulta
 com filtros, indicadores, tabelas ordenáveis, gráficos e descarga em CSV entrou depois, na Fase 7
-([ADR 0015](adr/0015-consulta-com-filtros-no-navegador.md)), sem mudar essa escolha. Fica como
-lacuna do sítio o histórico e a comparação ao nível da freguesia, porque a tabela
-`territorio_correspondencia` não foi construída e os códigos de freguesia mudam entre revisões. Os
+([ADR 0015](adr/0015-consulta-com-filtros-no-navegador.md)), sem mudar essa escolha. O histórico
+ao nível da freguesia, que ficou então como lacuna, entrou na fase 12 com a tabela
+`territorio_correspondencia`. Os
 mapas chegaram na fase 9, e a medição com Lighthouse e axe foi feita localmente em 2026-12-25
 (resultados em [`quality/objectives.md`](quality/objectives.md)); não corre na integração contínua.
 

@@ -259,8 +259,10 @@ e 2021 (29 distritos e ilhas, 308 municípios, 3 092 freguesias, com os nomes of
 
 As sete datas do ficheiro 10586 estão alinhadas por território: cada linha dá o código e o nome que
 o mesmo território teve em cada data. É essa correspondência que traduz os códigos antigos das ilhas
-e é dela que sairá a tabela `territorio_correspondencia`. O ficheiro 10678 (revisão de 2025) é a
-referência das autárquicas de 2025.
+e, com as correspondências de 2013 (9160) e de 2025 (10677 e 10698), é dela que sai a tabela
+`territorio_correspondencia` ([ADR 0019](adr/0019-correspondencia-entre-territorios.md),
+[relatório](quality/correspondencia.md)). O ficheiro 10678 (revisão de 2025) é a referência das
+autárquicas de 2025.
 
 ### DGT — Carta Administrativa Oficial de Portugal (CAOP)
 

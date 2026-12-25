@@ -20,6 +20,7 @@ Open dataset and static site of every Portuguese election since 25 April 1974. P
 | `uv run just ingest <ato_id>` | fetch, build and validate one act (`al-2021-09-26`) |
 | `uv run just validate <ato_id>` | re-check the processed tables and rewrite `docs/quality/<ato_id>.md` |
 | `uv run just link` | link the candidacies of every built act into people (`data/processed/_pessoas`) |
+| `uv run just territorios` | build the table that ties the territories of one INE list to the next (`data/processed/_territorio`) and `docs/quality/correspondencia.md` |
 | `uv run just geo` | fetch the CAOP boundaries (284 MB) and build the map shapes (`data/processed/_geografia`) and `docs/quality/mapas.md` |
 | `uv run just test-data` | slow tests on the full local data set (not run in CI) |
 | `uv run just site` | write the static site into `site/dist` (add `--sem-pessoas` to leave candidate lists out) |
@@ -45,6 +46,8 @@ file under `$TMPDIR` and read it.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
    A map draws an act only where codes **and** names are those of the CAOP edition (ADR 0017).
+   Two acts are tied only through `territorio_correspondencia` (ADR 0019), and the results of
+   different territories are never added up or split.
 7. **Personal data** (ADR 0006, ADR 0011): only name, act, organ, territory, list, position,
    effective or alternate, elected. Never link two candidacies by name alone, and never write a
    name to a log, an error message or a quality report: counts and candidacy identifiers only.
@@ -71,7 +74,7 @@ file under `$TMPDIR` and read it.
 
 | Path | Content |
 |---|---|
-| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `exportar.py` the release archives |
+| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each); `tests/js/` tests the site's script logic, run by pytest through `node --test` when node is installed |
 | `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |

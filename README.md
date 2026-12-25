@@ -17,7 +17,7 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > oficial nacional. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI
 > ([relatórios de qualidade](docs/quality/README.md)). Os resultados dos 86 atos estão publicados na
-> [versão 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0); o sítio de consulta
+> [versão 0.3.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.3.0); o sítio de consulta
 > está em <https://nunoz.github.io/eleicoes-pt/>, sem as listas de candidatos, que ainda não estão
 > publicadas. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
 > estado de cada objetivo em [docs/quality/objectives.md](docs/quality/objectives.md).
@@ -119,7 +119,7 @@ For each one it aims to provide results at the finest territorial level availabl
 and elected people, always with the source stated.
 
 **Status:** all 86 general acts are loaded and validated. The results of all 86 are published as
-[release 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0) and the website is at
+[release 0.3.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.3.0) and the website is at
 <https://nunoz.github.io/eleicoes-pt/>; candidate lists are not published yet. Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
 
 - Official sources come first; nothing is invented; every row carries its provenance.

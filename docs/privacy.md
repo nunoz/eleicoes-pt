@@ -3,7 +3,7 @@
 Este documento descreve que dados pessoais o projeto trata, com que fundamento, e como exercer
 direitos. A decisão de fundo está no [ADR 0006](adr/0006-dados-pessoais.md).
 
-> **Estado:** a versão 0.2.0 dos dados e o sítio publicado (<https://nunoz.github.io/eleicoes-pt/>)
+> **Estado:** a versão 0.3.0 dos dados e o sítio publicado (<https://nunoz.github.io/eleicoes-pt/>)
 > têm só resultados. Os únicos nomes de pessoas que contêm são os dos candidatos à Presidência da
 > República, que são as opções de voto desses atos. As listas de candidatos não estão publicadas,
 > nem nos dados nem no sítio: os pontos assinalados com «por definir» têm de estar preenchidos pelo
