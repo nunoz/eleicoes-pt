@@ -1,0 +1,104 @@
+// A table whose columns order the rows and that shows a long list in parts.
+
+import { el, numero } from "./base.js";
+import { ordenar } from "./logica.js";
+
+const PASSO = 100;
+
+function conteudo(coluna, linha) {
+  const valor = (coluna.celula ?? coluna.valor)(linha);
+  if (valor instanceof Node || Array.isArray(valor)) return valor;
+  if (valor === null || valor === undefined || valor === "") return "—";
+  return typeof valor === "number" ? numero(valor) : String(valor);
+}
+
+/**
+ * Build a table. A column is { titulo, valor, celula, n, cabecalho }: `valor`
+ * gives what the rows are ordered by (a column without it does not order),
+ * `celula` what is shown where that differs, `n` aligns figures to the right
+ * and `cabecalho` marks the cell that names the row.
+ * `ordem` is { coluna, sentido } with the position of a column and 1 or -1.
+ * Returns the node and a function that gives the rows in the order shown.
+ */
+export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem resultados." }) {
+  let atual = ordem;
+  let mostradas = PASSO;
+  const corpo = el("tbody");
+  const pe = el("div", { class: "pe-da-tabela" });
+
+  const ordenadas = () =>
+    atual && colunas[atual.coluna]?.valor ? ordenar(linhas, colunas[atual.coluna].valor, atual.sentido) : linhas;
+
+  const cabecas = colunas.map((coluna, i) => {
+    const th = el("th", { scope: "col", class: coluna.n ? "n" : null });
+    if (!coluna.valor) {
+      th.textContent = coluna.titulo;
+      return th;
+    }
+    const botao = el("button", { type: "button", class: "ordenar", text: coluna.titulo });
+    botao.addEventListener("click", () => {
+      // figures start with the largest, names with the first
+      const primeiro = coluna.n ? -1 : 1;
+      atual = { coluna: i, sentido: atual?.coluna === i ? -atual.sentido : primeiro };
+      mostradas = PASSO;
+      desenhar();
+    });
+    th.append(botao);
+    return th;
+  });
+
+  function desenhar() {
+    cabecas.forEach((th, i) => {
+      if (!colunas[i].valor) return;
+      th.setAttribute("aria-sort", atual?.coluna === i ? (atual.sentido > 0 ? "ascending" : "descending") : "none");
+    });
+    const todas = ordenadas();
+    corpo.replaceChildren(
+      ...todas.slice(0, mostradas).map((linha) =>
+        el(
+          "tr",
+          {},
+          colunas.map((coluna) =>
+            coluna.cabecalho
+              ? el("th", { scope: "row" }, conteudo(coluna, linha))
+              : el("td", { class: coluna.n ? "n" : null }, conteudo(coluna, linha)),
+          ),
+        ),
+      ),
+    );
+    if (!todas.length) {
+      pe.replaceChildren(el("p", { class: "menor", text: vazio }));
+    } else if (todas.length > mostradas) {
+      const mais = el("button", { type: "button", text: `Mostrar mais ${Math.min(PASSO, todas.length - mostradas)}` });
+      mais.addEventListener("click", () => {
+        mostradas += PASSO;
+        desenhar();
+      });
+      pe.replaceChildren(
+        el("p", { class: "menor", text: `A mostrar ${numero(mostradas)} de ${numero(todas.length)}.` }),
+        mais,
+      );
+    } else {
+      pe.replaceChildren();
+    }
+  }
+
+  desenhar();
+  const no = el(
+    "div",
+    {},
+    el(
+      "div",
+      { class: "rolar" },
+      el(
+        "table",
+        {},
+        legenda ? el("caption", { class: "oculto", text: legenda }) : null,
+        el("thead", {}, el("tr", {}, cabecas)),
+        corpo,
+      ),
+    ),
+    pe,
+  );
+  return { no, linhas: ordenadas };
+}

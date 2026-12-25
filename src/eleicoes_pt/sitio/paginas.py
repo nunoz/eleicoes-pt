@@ -22,6 +22,7 @@ CSP = (
 )
 NAVEGACAO = (
     ("index.html", "Atos eleitorais"),
+    ("consulta.html", "Consultar"),
     ("territorios.html", "Territórios"),
     ("partidos.html", "Partidos e listas"),
     ("pessoas.html", "Candidatos"),
@@ -242,14 +243,12 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool) -> str:
     for orgao in ato.orgaos:
         parts.append(f"<h2>{escape(ORGAOS[orgao].nome)}</h2>")
         parts.extend(_resumo(ato, orgao, row) for row in ato.raizes(orgao))
-    organs = ",".join(ato.orgaos)
-    names = "|".join(ORGAOS[orgao].nome for orgao in ato.orgaos)
     parts.append(
         "<section><h2>Por território</h2>"
-        f'<div id="explorador" data-ato="{escape(ato.ato_id)}" data-orgaos="{escape(organs)}" '
-        f'data-opcao="{OPCAO.get(ato.tipo, "Lista")}" data-nomes="{escape(names)}">'
-        "<noscript><p>A consulta por território precisa de JavaScript. Os mesmos dados estão "
-        'nos ficheiros descritos em <a href="../sobre.html">Sobre</a>.</p></noscript></div></section>'
+        "<p>Escolha o órgão e o território; os indicadores, a lista de territórios e a evolução "
+        "acompanham a escolha, e o endereço da página guarda-a.</p>"
+        f'<div id="consulta" class="consulta" data-ato="{escape(ato.ato_id)}">{_SEM_SCRIPT}</div>'
+        "</section>"
     )
     parts.append(_fontes_do_ato(ato))
     extra = []
@@ -268,6 +267,28 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool) -> str:
         "\n".join(parts),
         raiz="../",
         descricao=f"Resultados e fontes: {ato.designacao}.",
+    )
+
+
+_SEM_SCRIPT = (
+    "<noscript><p>A consulta por território precisa de JavaScript. Os mesmos dados estão nos "
+    "ficheiros descritos em «Sobre».</p></noscript>"
+)
+
+
+def pagina_de_consulta() -> str:
+    """Return the page where any act is consulted by organ and territory."""
+    body = (
+        "<h1>Consultar resultados</h1>"
+        '<p class="lead">Escolha a eleição, o ato, o órgão e o território. O endereço da página '
+        "guarda a escolha, para a poder partilhar.</p>"
+        f'<div id="consulta" class="consulta">{_SEM_SCRIPT}</div>'
+    )
+    return pagina(
+        "Consultar resultados",
+        body,
+        descricao="Resultados de qualquer ato eleitoral, por órgão e por território, com filtros.",
+        atual="consulta.html",
     )
 
 
@@ -291,6 +312,7 @@ def pagina_inicial(atos: Sequence[tuple[str, str, str, str]], linhas: int) -> st
         f'<p class="lead">{len(atos)} atos eleitorais e {numero(linhas)} resultados por território, '
         "até à freguesia onde a fonte os dá. Cada número vem de uma fonte oficial identificada, e "
         'o que não existe nas fontes está dito em <a href="cobertura.html">Cobertura</a>.</p>'
+        '<p><a class="botao" href="consulta.html">Consultar resultados com filtros</a></p>'
         '<form class="procura" role="search" id="procura-territorio" action="territorios.html">'
         '<label for="q">Procurar um território</label>'
         '<input id="q" name="q" type="search" autocomplete="off" placeholder="concelho, freguesia, distrito">'
@@ -343,7 +365,7 @@ def pagina_dinamica(
     indexar: bool = True,
     so_com_script: bool = False,
 ) -> str:
-    """Return a page that a script fills: a search box and an empty region.
+    """Return a page that a script fills: a search box, its filters and an empty region.
 
     With ``so_com_script`` the form starts disabled and the script enables it,
     so that what is typed can never be sent to the server as a query string.
@@ -355,6 +377,7 @@ def pagina_dinamica(
         f'<label for="q">Procurar</label>'
         f'<input id="q" name="q" type="search" autocomplete="off"{off}>'
         f"<button{off}>Procurar</button></form>"
+        f'<div id="filtros-{identificador}" class="filtros"></div>'
         f'<div id="{identificador}" aria-live="polite">'
         "<noscript><p>Esta página precisa de JavaScript.</p></noscript></div>"
     )

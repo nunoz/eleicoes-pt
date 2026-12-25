@@ -7,7 +7,11 @@ out when the acts were built, so they are not here either.
 
 The search index is cut by the first two letters of the last word of the name
 and the candidacies by the first characters of the identifier of the person,
-to keep each file small.
+to keep each file small. An index entry is [person, name, candidacies, year of
+the latest act, kinds of act, elected in any]: the last two let the search be
+narrowed without loading the candidacies, and say nothing the candidacies do
+not. "Elected in any" is true where a source says so, false where every source
+says the person was not, and absent where some source does not say.
 Without the tables of people (``eleicoes-pt link``) nothing is written and the
 site is built without names.
 """
@@ -16,6 +20,7 @@ from __future__ import annotations
 
 import unicodedata
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -37,6 +42,19 @@ def chave(nome: str) -> str:
     words = sem_acentos(nome).split()
     start = words[-1][:2] if words else ""
     return start if len(start) == 2 and start.isalpha() else OUTRAS
+
+
+def eleito_em_algum(valores: Iterable[object]) -> bool | None:
+    """Say whether a person was elected in any candidacy, as far as the sources say.
+
+    True where one says so. Where none does and one does not say, the answer is
+    not known: a source that names no elected person does not make anyone "not
+    elected".
+    """
+    seen = list(valores)
+    if any(value is True for value in seen):
+        return True
+    return False if all(value is False for value in seen) else None
 
 
 def _candidaturas(data: Path) -> dict[str, list[object]]:
@@ -91,13 +109,15 @@ def escrever_pessoas(data: Path, out: Path) -> int:
         row = rows.get(str(link["candidatura_id"]))
         if row is not None:
             people[str(link["pessoa_id"])].append([*row, link["metodo"]])
-    index: dict[str, list[tuple[str, str, int, int]]] = defaultdict(list)
+    index: dict[str, list[tuple[str, str, int, int, str, bool | None]]] = defaultdict(list)
     details: dict[str, dict[str, list[list[object]]]] = defaultdict(dict)
     for pessoa_id, candidacies in people.items():
         candidacies.sort(key=lambda row: (ATOS[str(row[0])].data, str(row[0]), str(row[1])))
         name = str(candidacies[-1][8])  # as the latest act prints it
         year = ATOS[str(candidacies[-1][0])].data.year
-        index[chave(name)].append((pessoa_id, name, len(candidacies), year))
+        kinds = " ".join(sorted({ATOS[str(row[0])].tipo for row in candidacies}))
+        elected = eleito_em_algum(row[6] for row in candidacies)
+        index[chave(name)].append((pessoa_id, name, len(candidacies), year, kinds, elected))
         details[pessoa_id[2:4]][pessoa_id] = candidacies
     for key, entries in index.items():
         entries.sort(key=lambda entry: (entry[1], entry[0]))

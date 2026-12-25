@@ -1,0 +1,245 @@
+// Logic of the site that needs neither a page nor the network, so that it can
+// be tested with `node --test`. Nothing here changes a figure of the data set:
+// shares and abstention are worked out for reading only, from the figures of
+// one row.
+
+export const ORDEM_NIVEL = [
+  "total",
+  "pais",
+  "estrangeiro",
+  "continente",
+  "pais-estrangeiro",
+  "consulado",
+  "regiao",
+  "distrito",
+  "ilha",
+  "circulo",
+  "concelho",
+  "freguesia",
+];
+
+// Positions in a row of a results document (see sitio/dados.py).
+export const T = {
+  ID: 0,
+  NOME: 1,
+  NIVEL: 2,
+  PAI: 3,
+  INSCRITOS: 4,
+  VOTANTES: 5,
+  BRANCOS: 6,
+  NULOS: 7,
+  MANDATOS: 8,
+  FONTE: 9,
+  MENSAGEM: 10,
+  VOTOS: 11,
+};
+
+export const MAXIMO_DE_SERIES = 8;
+
+export function semAcentos(texto) {
+  return String(texto ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+const vazio = (valor) => valor === null || valor === undefined || valor === "";
+
+/** Order rows by a value; rows without it go last whatever the direction. */
+export function ordenar(linhas, valor, sentido = 1) {
+  return linhas
+    .map((linha, i) => [linha, i, valor(linha)])
+    .sort(([, i, a], [, j, b]) => {
+      if (vazio(a) || vazio(b)) return vazio(a) - vazio(b) || i - j;
+      const ordem =
+        typeof a === "number" && typeof b === "number"
+          ? a - b
+          : String(a).localeCompare(String(b), "pt", { numeric: true, sensitivity: "base" });
+      return sentido * ordem || i - j;
+    })
+    .map(([linha]) => linha);
+}
+
+/** Say whether a text has every word of a search, whatever the accents and the case. */
+export function contem(texto, procura) {
+  const onde = semAcentos(texto);
+  return semAcentos(procura)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((palavra) => onde.includes(palavra));
+}
+
+/** A share in percent, or null where it cannot be taken. */
+export function parte(quanto, todo) {
+  if (!Number.isInteger(quanto) || !Number.isInteger(todo) || todo <= 0) return null;
+  return (100 * quanto) / todo;
+}
+
+/** Electors who did not vote: only where both figures exist and agree. */
+export function abstencao(inscritos, votantes) {
+  if (!Number.isInteger(inscritos) || !Number.isInteger(votantes) || votantes > inscritos) return null;
+  return inscritos - votantes;
+}
+
+/** The option with most votes of a row, and whether another has as many. */
+export function maisVotada(linha) {
+  const [primeira, segunda] = linha[T.VOTOS];
+  if (!primeira || !Number.isInteger(primeira[1])) return null;
+  return { opcao: primeira[0], votos: primeira[1], empate: Boolean(segunda) && segunda[1] === primeira[1] };
+}
+
+/** Every row under a territory, at any depth. */
+export function abaixo(linhas, tid) {
+  const porPai = new Map();
+  for (const linha of linhas) {
+    if (!porPai.has(linha[T.PAI])) porPai.set(linha[T.PAI], []);
+    porPai.get(linha[T.PAI]).push(linha);
+  }
+  const achadas = [];
+  const vistos = new Set([tid]);
+  const fila = [tid];
+  while (fila.length) {
+    for (const linha of porPai.get(fila.shift()) ?? []) {
+      if (vistos.has(linha[T.ID])) continue;
+      vistos.add(linha[T.ID]);
+      achadas.push(linha);
+      fila.push(linha[T.ID]);
+    }
+  }
+  return achadas;
+}
+
+/** Order levels from the widest to the narrowest; unknown ones last. */
+export function ordemDoNivel(nivel) {
+  const ordem = ORDEM_NIVEL.indexOf(nivel);
+  return ordem < 0 ? ORDEM_NIVEL.length : ordem;
+}
+
+/** Short labels for acts on an axis: the year, with the month where a year repeats. */
+export function rotulosDeAtos(datas) {
+  const porAno = new Map();
+  for (const data of datas) porAno.set(data.slice(0, 4), (porAno.get(data.slice(0, 4)) ?? 0) + 1);
+  return datas.map((data) => (porAno.get(data.slice(0, 4)) > 1 ? `${data.slice(5, 7)}/${data.slice(0, 4)}` : data.slice(0, 4)));
+}
+
+/**
+ * The series of a territory across acts, from the rows of its history that
+ * belong to one organ, oldest first. A row is [act, organ, electors, voters,
+ * blank, null, seats, count, source, [[sigla, votes, seats], ...]].
+ * Where several lists of an act share a sigla, the most voted one counts.
+ */
+export function evolucao(linhas) {
+  const valores = new Map();
+  const pico = new Map();
+  linhas.forEach((linha, i) => {
+    for (const [sigla, votos] of linha[9]) {
+      const share = parte(votos, linha[3]);
+      if (share === null) continue;
+      if (!valores.has(sigla)) valores.set(sigla, new Array(linhas.length).fill(null));
+      const serie = valores.get(sigla);
+      if (serie[i] !== null) continue;
+      serie[i] = share;
+      pico.set(sigla, Math.max(pico.get(sigla) ?? 0, share));
+    }
+  });
+  return {
+    abstencao: linhas.map((linha) => parte(abstencao(linha[2], linha[3]), linha[2])),
+    siglas: [...valores.keys()].sort((a, b) => pico.get(b) - pico.get(a) || a.localeCompare(b, "pt")),
+    valores,
+  };
+}
+
+// The hue a well-known list is drawn in, where it is free: the position in
+// the palette of the charts, which is checked as a whole (docs/adr/0015).
+const PREFERIDA = new Map([
+  ["ps", 5],
+  ["ppd/psd", 2],
+  ["psd", 2],
+  ["ppd", 2],
+  ["ad", 2],
+  ["pcp", 8],
+  ["pcp-pev", 8],
+  ["cdu", 8],
+  ["apu", 8],
+  ["fepu", 8],
+  ["cds", 1],
+  ["cds-pp", 1],
+  ["ch", 7],
+  ["il", 3],
+  ["l", 4],
+  ["pan", 6],
+]);
+
+const ORDEM_PREFERIDA = [...PREFERIDA.keys()];
+
+// The usual hue of a list and how strong its claim to it is: a list by its
+// own name before an alliance it leads, and the names in the order above.
+function preferida(sigla) {
+  const nome = semAcentos(sigla).trim();
+  const [chave, aliada] = PREFERIDA.has(nome) ? [nome, 0] : [nome.split(".")[0], 1];
+  if (!PREFERIDA.has(chave)) return { cor: 0, vez: Infinity };
+  return { cor: PREFERIDA.get(chave), vez: aliada * ORDEM_PREFERIDA.length + ORDEM_PREFERIDA.indexOf(chave) };
+}
+
+/**
+ * Give each series a position in the palette, 1 to 8. A series keeps the
+ * position it had; a well-known list takes its usual hue where it is free; the
+ * others take the free positions in order. Past eight, a series gets none (0).
+ */
+export function atribuirCores(siglas, anteriores = new Map()) {
+  const cores = new Map();
+  const usadas = new Set();
+  const dar = (sigla, cor) => {
+    if (!cor || usadas.has(cor) || cores.has(sigla)) return;
+    cores.set(sigla, cor);
+    usadas.add(cor);
+  };
+  for (const sigla of siglas) dar(sigla, anteriores.get(sigla));
+  const comVez = siglas.map((sigla) => [sigla, preferida(sigla)]).sort((x, y) => x[1].vez - y[1].vez);
+  for (const [sigla, { cor }] of comVez) dar(sigla, cor);
+  for (const sigla of siglas) {
+    for (let cor = 1; cor <= MAXIMO_DE_SERIES && !cores.has(sigla); cor += 1) dar(sigla, cor);
+    if (!cores.has(sigla)) cores.set(sigla, 0);
+  }
+  return cores;
+}
+
+/** Round ticks from zero that cover a largest value. */
+export function graduacao(maior) {
+  const alvo = Math.max(maior, 1);
+  // past the round steps the step grows with the value: a wrong figure never asks for more ticks
+  const passo = [1, 2, 5, 10, 20, 25, 50].find((p) => alvo / p <= 5) ?? Math.ceil(alvo / 5);
+  const marcas = [];
+  for (let marca = 0; marca < alvo + passo; marca += passo) marcas.push(marca);
+  return marcas;
+}
+
+/**
+ * A table as CSV text for a spreadsheet: `;` between cells, as pt-PT
+ * spreadsheets expect. A text that a spreadsheet would run as a formula gets
+ * an apostrophe before it, also behind spaces or in full-width signs. A text
+ * read by a program that splits cells on commas is not covered.
+ */
+export function csv(cabecalhos, linhas) {
+  const celula = (valor) => {
+    if (vazio(valor)) return "";
+    if (typeof valor === "number") return String(valor);
+    let texto = String(valor);
+    if (/^[\s\u0000]*[=+\-@＝＋－＠]/.test(texto)) texto = `'${texto}`;
+    return /[";\n\r]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
+  };
+  return [cabecalhos, ...linhas].map((linha) => linha.map(celula).join(";")).join("\r\n") + "\r\n";
+}
+
+/**
+ * Say whether a name answers a search by name: the last word typed starts the
+ * last word of the name, and every other word typed starts some word of it.
+ */
+export function nomeCorresponde(nome, palavras) {
+  const partes = semAcentos(nome).split(/\s+/).filter(Boolean);
+  const ultima = palavras[palavras.length - 1] ?? "";
+  return (
+    (partes[partes.length - 1] ?? "").startsWith(ultima) &&
+    palavras.slice(0, -1).every((palavra) => partes.some((parte) => parte.startsWith(palavra)))
+  );
+}
