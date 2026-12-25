@@ -1,0 +1,757 @@
+"""The static site: its data documents, its pages and what it must never contain."""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import date
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+
+from eleicoes_pt import build, cli, pessoas, sitio
+from eleicoes_pt.sitio import dados, markdown, paginas
+from eleicoes_pt.sitio import pessoas as sitio_pessoas
+
+AR = "ar-2024-03-10"
+AL = "al-2021-09-26"
+ACORES = "alraa-2024-02-04"
+VAZIOS = frozenset({"meta", "link", "input", "br", "hr", "img"})
+INE = "territorio/ine-1960-2021"
+
+
+def _escrever(
+    folder: Path, schemas: dict[str, pa.Schema], **tables: list[dict[str, object]]
+) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, rows in tables.items():
+        pq.write_table(pa.Table.from_pylist(rows, schema=schemas[name]), folder / f"{name}.parquet")
+
+
+def _lugar(tid: str, nivel: str, nome: str, pai: str | None) -> dict[str, object]:
+    return {
+        "territorio_id": tid,
+        "sistema": "INE",
+        "codigo": tid,
+        "nivel": nivel,
+        "nome": nome,
+        "pai_id": pai,
+        "fonte_id": INE,
+        "fonte_local": "x",
+    }
+
+
+def _fonte(
+    fonte_id: str, entidade: str, apuramento: str | None, tipo: str = "oficial"
+) -> dict[str, object]:
+    return {
+        "fonte_id": fonte_id,
+        "entidade": entidade,
+        "titulo": f"Resultados <{entidade}>",
+        "tipo": tipo,
+        "apuramento": apuramento,
+        "url": f"https://example.org/{entidade.lower()}?a=1&b=2",
+        "ficheiro": "f.xlsx",
+        "consultado": "2026-12-24",
+        "bytes": 1,
+        "sha256": "0" * 64,
+    }
+
+
+def _ato(
+    data: Path,
+    ato_id: str,
+    tipo: str,
+    dia: date,
+    lugares: list[dict[str, object]],
+    linhas: list[tuple[str, str, str, int, list[tuple[str, int, int | None]]]],
+    fontes: list[dict[str, object]],
+    candidaturas: list[dict[str, object]] | None = None,
+) -> None:
+    """Write the processed tables of a small act: (organ, territory, source, voters, votes)."""
+    niveis = {str(place["territorio_id"]): str(place["nivel"]) for place in lugares}
+    resultado, opcoes = [], []
+    for orgao, tid, fonte_id, votantes, votos in linhas:
+        resultado.append(
+            {
+                "ato_id": ato_id,
+                "orgao": orgao,
+                "territorio_id": tid,
+                "nivel": niveis[tid],
+                "fonte_id": fonte_id,
+                "apuramento": "definitivo" if fonte_id.endswith("cne") else "provisorio",
+                "inscritos": 2 * votantes,
+                "votantes": votantes,
+                "brancos": 1,
+                "nulos": None,
+                "mandatos": 3 if niveis[tid] == "distrito" else None,
+                "mensagem": "Falta apurar <1> freguesia" if tid == "110601" else None,
+                "fonte_local": "x",
+            }
+        )
+        opcoes.extend(
+            {
+                "ato_id": ato_id,
+                "orgao": orgao,
+                "territorio_id": tid,
+                "fonte_id": fonte_id,
+                "sigla_chave": sigla,
+                "sigla": sigla,
+                "denominacao": "Partido <B>" if sigla == "B&B" else None,
+                "votos": quantos,
+                "mandatos": mandatos,
+                "fonte_local": "x",
+            }
+            for sigla, quantos, mandatos in votos
+        )
+    _escrever(
+        data / "processed" / ato_id,
+        build.SCHEMAS,
+        ato=[
+            {
+                "ato_id": ato_id,
+                "tipo": tipo,
+                "data": dia,
+                "designacao": f"Ato de {dia}",
+                "ambito": "nacional",
+            }
+        ],
+        fonte=fontes,
+        fonte_nota=[
+            {"fonte_id": fontes[0]["fonte_id"], "marcador": "nota <x>", "texto": "Texto & nota"}
+        ],
+        fonte_ficheiro=[
+            {"fonte_id": fontes[0]["fonte_id"], "ficheiro": f"{n}.xlsx"} for n in range(2)
+        ],
+        territorio=lugares,
+        resultado=resultado,
+        resultado_opcao=opcoes,
+        candidatura=candidaturas or [],
+    )
+
+
+def _candidatura(cid: str, ato_id: str, orgao: str, nome: str, ordem: int) -> dict[str, object]:
+    return {
+        "candidatura_id": cid,
+        "ato_id": ato_id,
+        "orgao": orgao,
+        "territorio_id": "110600",
+        "sigla_chave": "A",
+        "sigla": "A",
+        "efetivo": ordem == 1,
+        "ordem": ordem,
+        "nome": nome,
+        "eleito": True if ordem == 1 else None,
+        "fonte_id": f"{ato_id}/sgmai",
+        "fonte_local": "x",
+    }
+
+
+@pytest.fixture
+def projeto(tmp_path: Path) -> tuple[Path, Path]:
+    """Lay out three small built acts, the tables of people and the documents."""
+    data, docs = tmp_path / "data", tmp_path / "docs"
+    pais = [_lugar("PT", "pais", "Portugal", None)]
+    lisboa = [
+        _lugar("110000", "distrito", "Lisboa", "PT"),
+        _lugar("110600", "concelho", "Lisboa", "110000"),
+        _lugar("110601", "freguesia", "Ajuda & Belém", "110600"),
+    ]
+    fora = [
+        _lugar("TOTAL", "total", "Território nacional e estrangeiro", None),
+        _lugar("EST", "estrangeiro", "Estrangeiro", None),
+        _lugar("SG-E800000", "continente", "Europa", "EST"),
+    ]
+    votos = [("A", 60, 2), ("B&B", 30, 1), ("<script>alert(1)</script>", 5, None)]
+    _ato(
+        data,
+        AR,
+        "AR",
+        date(2024, 3, 10),
+        pais + lisboa + fora,
+        [
+            ("AR", "TOTAL", f"{AR}/cne", 300, votos),
+            ("AR", "PT", f"{AR}/sgmai", 200, votos),
+            ("AR", "EST", f"{AR}/sgmai", 100, votos),
+            ("AR", "110000", f"{AR}/cne", 100, votos),
+            ("AR", "110600", f"{AR}/sgmai", 100, votos),
+            ("AR", "110601", f"{AR}/sgmai", 100, votos),
+            ("AR", "SG-E800000", f"{AR}/sgmai", 100, votos),
+        ],
+        [
+            _fonte(f"{AR}/cne", "CNE", "definitivo"),
+            _fonte(f"{AR}/sgmai", "SGMAI", "provisorio"),
+            _fonte(f"{AR}/comunidade", "Comunidade", None, tipo="comunitaria"),
+        ],
+    )
+    _ato(
+        data,
+        AL,
+        "AL",
+        date(2021, 9, 26),
+        pais + lisboa,
+        [
+            (orgao, tid, f"{AL}/sgmai", 100, votos[:2])
+            for orgao in ("CM", "AF")
+            for tid in ("PT", "110000", "110600", "110601")
+        ],
+        [_fonte(f"{AL}/sgmai", "SGMAI", "provisorio")],
+        [
+            _candidatura("c1", AL, "CM", "Pessoa Fictícia Árvore", 1),
+            _candidatura("c2", AL, "AF", "PESSOA FICTICIA ARVORE", 2),
+            _candidatura("c3", AL, "CM", "Outra Pessoa 9", 3),
+        ],
+    )
+    _ato(
+        data,
+        ACORES,
+        "ALRAA",
+        date(2024, 2, 4),
+        [
+            *pais,
+            _lugar("PT-20", "regiao", "Açores", "PT"),
+            _lugar("490000", "ilha", "Corvo", "PT-20"),
+        ],
+        [
+            ("ALRAA", "PT-20", f"{ACORES}/sgmai", 50, votos[:1]),
+            ("ALRAA", "490000", f"{ACORES}/sgmai", 50, votos[:1]),
+        ],
+        [_fonte(f"{ACORES}/sgmai", "SGMAI", "provisorio")],
+    )
+    _escrever(
+        data / "processed" / pessoas.PASTA,
+        pessoas.SCHEMAS,
+        pessoa=[],
+        pessoa_ligacao=[
+            {"candidatura_id": "c1", "pessoa_id": "p-" + "ab" * 8, "metodo": "mesmo-ato-e-lista"},
+            {"candidatura_id": "c2", "pessoa_id": "p-" + "ab" * 8, "metodo": "mesmo-ato-e-lista"},
+            {"candidatura_id": "c3", "pessoa_id": "p-" + "cd" * 8, "metodo": "sem-ligacao"},
+            {"candidatura_id": "gone", "pessoa_id": "p-" + "ef" * 8, "metodo": "sem-ligacao"},
+        ],
+    )
+    (docs / "quality").mkdir(parents=True)
+    (docs / "coverage.md").write_text(
+        "# Cobertura\n\nVer [privacidade](privacy.md), [o relatório](quality/al-2021-09-26.md#avisos),\n"
+        "[o código](../src/x.py), [um ADR](adr/0001-stack.md) e [fora](../../x).\n",
+        encoding="utf-8",
+    )
+    (docs / "privacy.md").write_text("# Privacidade\n\nTexto.\n", encoding="utf-8")
+    (docs / "quality" / "README.md").write_text(
+        "# Qualidade\n\n| Ato | Relatório |\n|---|---|\n| x | [al](al-2021-09-26.md) |\n",
+        encoding="utf-8",
+    )
+    (docs / "quality" / f"{AL}.md").write_text("# Relatório\n\n- um `a|b`\n", encoding="utf-8")
+    return data, docs
+
+
+class _Pagina(HTMLParser):
+    """Check that a page is well formed and collect what the tests look at."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.abertos: list[str] = []
+        self.atributos: list[tuple[str, dict[str, str | None]]] = []
+        self.texto: list[str] = []
+        self.erros: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.atributos.append((tag, dict(attrs)))
+        if tag not in VAZIOS:
+            self.abertos.append(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if not self.abertos or self.abertos.pop() != tag:
+            self.erros.append(f"unexpected </{tag}>")
+
+    def handle_data(self, data: str) -> None:
+        self.texto.append(data)
+
+
+def _ler(path: Path) -> _Pagina:
+    page = _Pagina()
+    page.feed(path.read_text(encoding="utf-8"))
+    page.close()
+    assert not page.erros, f"{path.name}: {page.erros[:3]}"
+    assert not page.abertos, f"{path.name}: left open {page.abertos}"
+    return page
+
+
+# --- Markdown -----------------------------------------------------------------
+
+
+def test_markdown_covers_what_the_documents_use() -> None:
+    html = markdown.para_html(
+        "# Título\n\nUm *texto* com **força**, `có|digo` e [ligação](a.md).\ncontinua <https://e.pt/x>\n\n"
+        "- um\n  continua\n  - dentro\n- dois\n\n1. primeiro\n2. segundo\n\n"
+        "| A | B |\n|---|:---:|\n| `x|y` | z \\| w |\n\n> citação\n> [l](b.md)\n\n## Fim\ntexto",
+        lambda url: f"/{url}",
+        nivel=1,
+    )
+    assert "<h2>Título</h2>" in html
+    assert "<h3>Fim</h3>\n<p>texto</p>" in html
+    assert "<em>texto</em> com <strong>força</strong>, <code>có|digo</code>" in html
+    assert '<a href="/a.md">ligação</a>. continua' in html
+    assert '<a href="/https://e.pt/x">https://e.pt/x</a>' in html  # passed through ``ligar``
+    assert "<ul><li>um continua<ul><li>dentro</li></ul></li><li>dois</li></ul>" in html
+    assert "<ol><li>primeiro</li><li>segundo</li></ol>" in html
+    assert '<th scope="col">A</th><th scope="col">B</th>' in html
+    assert "<td><code>x|y</code></td><td>z | w</td>" in html
+    assert '<blockquote><p>citação <a href="/b.md">l</a></p></blockquote>' in html
+
+
+def test_markdown_escapes_text_and_drops_unsafe_links() -> None:
+    html = markdown.para_html(
+        "<script>alert(1)</script> & [x](javascript:alert) [y](data:text/html,x) "
+        '[z](https://e.pt/"a) <https://e.pt/?a=1&b=2>\n\n###### fundo',
+        nivel=3,
+    )
+    assert "<script" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt; &amp;" in html
+    assert "javascript:" not in html.replace("x(javascript:alert)", "")
+    assert 'href="data:' not in html
+    assert '<a href="https://e.pt/&quot;a" rel="noopener noreferrer">z</a>' in html
+    assert '<a href="https://e.pt/?a=1&amp;b=2" rel="noopener noreferrer">' in html
+    assert "<h6>fundo</h6>" in html
+    assert markdown.para_html("") == ""
+
+
+# --- Data ---------------------------------------------------------------------
+
+
+def test_documents_cut_an_act_by_the_territory_below_each_root(projeto: tuple[Path, Path]) -> None:
+    data, _ = projeto
+    assert dados.atos_construidos(data) == [AL, ACORES, AR]
+    ato = dados.ler_ato(AR, data)
+    assert ato.orgaos == ("AR",)
+    assert [row["territorio_id"] for row in ato.raizes("AR")] == ["TOTAL", "PT", "EST"]
+    assert ato.unidade("PT") is None
+    assert ato.unidade("110601") == "110000"
+    assert ato.unidade("SG-E800000") == "SG-E800000"
+    assert ato.unidade("unknown") is None
+    docs = dados.documentos(ato)
+    assert sorted(docs) == ["AR/110000", "AR/SG-E800000", "AR/topo"]
+    top = docs["AR/topo"]
+    assert top["unidades"] == ["110000", "SG-E800000"]
+    assert [row[0] for row in top["linhas"]] == ["EST", "PT", "TOTAL", "110000", "SG-E800000"]  # type: ignore[index, union-attr]
+    unit = docs["AR/110000"]
+    assert unit["opcoes"] == [
+        ["A", None],
+        ["B&B", "Partido <B>"],
+        ["<script>alert(1)</script>", None],
+    ]
+    assert unit["fontes"] == [f"{AR}/cne", f"{AR}/sgmai"]
+    assert unit["linhas"][0] == [  # type: ignore[index]
+        "110000", "Lisboa", "distrito", "PT", 200, 100, 1, None, 3, 0, None,
+        [[0, 60, 2], [1, 30, 1], [2, 5, None]],
+    ]  # fmt: skip
+    assert unit["linhas"][2][9:11] == [1, "Falta apurar <1> freguesia"]  # type: ignore[index]
+    assert dados.cobertura(ato)[0] == ("AR", "concelho", f"{AR}/sgmai", 1)
+
+    # An act with no row for the country: its top is the region.
+    acores = dados.ler_ato(ACORES, data)
+    assert [row["territorio_id"] for row in acores.raizes("ALRAA")] == ["PT-20"]
+    assert sorted(dados.documentos(acores)) == ["ALRAA/PT-20", "ALRAA/topo"]
+
+    with pytest.raises(dados.SitioError, match="not built"):
+        dados.ler_ato("pe-2024-06-09", data)
+
+
+def test_the_acts_are_gathered_into_histories_an_index_and_parties(
+    projeto: tuple[Path, Path],
+) -> None:
+    data, _ = projeto
+    acumulado = dados.Acumulado()
+    for ato_id in dados.atos_construidos(data):
+        acumulado.juntar(dados.ler_ato(ato_id, data))
+    assert sorted(acumulado.historico) == [
+        "110000",
+        "110600",
+        "490000",
+        "EST",
+        "PT",
+        "PT-20",
+        "TOTAL",
+    ]
+    lisboa = acumulado.historico["110600"]
+    assert (lisboa["nome"], lisboa["nivel"]) == ("Lisboa", "concelho")
+    assert [row[:2] for row in lisboa["atos"]] == [[AL, "CM"], [AL, "AF"], [AR, "AR"]]  # type: ignore[union-attr]
+    assert lisboa["atos"][2][7:] == [  # type: ignore[index]
+        "provisorio", f"{AR}/sgmai", [["A", 60, 2], ["B&B", 30, 1], ["<script>alert(1)</script>", 5, None]],
+    ]  # fmt: skip
+    assert acumulado.territorios["110601"] == [
+        "110601",
+        "Ajuda & Belém",
+        "freguesia",
+        "Lisboa",
+        AR,
+        "110000",
+    ]
+    assert acumulado.territorios["PT"][3:] == [None, AR, None]
+    assert [AR, "AR", "A", 60, 2] in acumulado.partidos
+    assert [AL, "CM", "B&B", 30, 1] in acumulado.partidos
+
+
+# --- The whole site -----------------------------------------------------------
+
+
+def test_the_site_is_written_with_sources_next_to_every_result(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    counts = sitio.construir(data, docs, out)
+    assert counts == {
+        "atos": 3,
+        "documentos": 3 + 4 + 2,
+        "resultados": 7 + 8 + 2,
+        "historicos": 7,
+        "pessoas": 2,
+        "paginas": 3 + 5 + 5,
+    }
+    pages = sorted(out.rglob("*.html"))
+    assert len(pages) == counts["paginas"]
+    for path in pages:
+        page = _ler(path)
+        root = "../" * (len(path.relative_to(out).parts) - 1)
+        tags = dict(page.atributos)
+        assert tags["html"] == {"lang": "pt-PT"}
+        assert (
+            "meta",
+            {"http-equiv": "Content-Security-Policy", "content": paginas.CSP},
+        ) in page.atributos
+        assert tags["body"] == {"data-raiz": root}
+        for tag, attrs in page.atributos:
+            assert not [name for name in attrs if name.startswith("on") or name == "style"], path
+            if tag == "script":
+                assert attrs == {"type": "module", "src": f"{root}assets/app.js"}
+            assert tag not in {"style", "iframe", "object", "embed", "base"}
+            for name in ("href", "src", "action"):
+                target = attrs.get(name)
+                if target is None or target.startswith(("https://", "#")):
+                    continue
+                assert not re.match(r"[a-z]+:|//", target), f"{path.name}: {target}"
+                assert (path.parent / target.partition("#")[0]).is_file(), f"{path.name}: {target}"
+
+    act = (out / "atos" / f"{AR}.html").read_text(encoding="utf-8")
+    assert act.count('<section class="resumo">') == 3  # total, country, abroad
+    assert act.count('<p class="fonte">Fonte: <a href="#fontes">') == 3
+    assert "CNE — Resultados &lt;CNE&gt;, apuramento definitivo" in act
+    assert (
+        'Resultados &lt;Comunidade&gt; <strong class="selo">fonte não oficial</strong></th>'
+        "<td>Comunidade</td>" in act
+    )
+    assert 'href="https://example.org/cne?a=1&amp;b=2" rel="noopener noreferrer"' in act
+    assert "<strong>nota &lt;x&gt;</strong>: Texto &amp; nota" in act and "(2 ficheiros)" in act
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in act and "<script>alert" not in act
+    assert 'id="f-cne" data-fonte="CNE — Resultados &lt;CNE&gt;, apuramento definitivo"' in act
+    assert 'data-ato="ar-2024-03-10" data-orgaos="AR" data-opcao="Lista"' in act
+    assert "Relatório de qualidade" not in act
+    local = (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
+    assert 'href="../qualidade/al-2021-09-26.html"' in local and "3 candidaturas com nome" in local
+    assert 'data-orgaos="CM,AF"' in local
+
+    sources = (out / "fontes.html").read_text(encoding="utf-8")
+    assert sources.count("<tr><td>") == 5 and 'class="selo">não oficial' in sources
+    first = (out / "index.html").read_text(encoding="utf-8")
+    assert '<a href="atos/ar-2024-03-10.html">10 de março de 2024</a>' in first
+    assert "3 atos eleitorais e 17 resultados" in first
+    cover = (out / "cobertura.html").read_text(encoding="utf-8")
+    assert 'href="privacidade.html"' in cover
+    assert 'href="qualidade/al-2021-09-26.html#avisos"' in cover
+    assert f'href="{paginas.REPOSITORIO}/blob/main/src/x.py"' in cover
+    assert f'href="{paginas.REPOSITORIO}/blob/main/docs/adr/0001-stack.md"' in cover
+    assert f'<a href="{paginas.REPOSITORIO}" rel="noopener noreferrer">fora</a>' in cover
+    assert 'href="../qualidade/al-2021-09-26.html"' in (out / "qualidade" / "index.html").read_text(
+        encoding="utf-8"
+    )
+
+    summary = json.loads((out / "dados" / "atos.json").read_text(encoding="utf-8"))
+    assert summary["orgaos"]["AR"] == "Assembleia da República"
+    assert summary["atos"][AR][1:4] == ["2024-03-10", "AR", ["AR"]]
+    assert summary["atos"][AR][4][f"{AR}/comunidade"] == [
+        "Comunidade — Resultados <Comunidade>",
+        False,
+    ]
+    for path in (out / "dados").rglob("*.json"):
+        json.loads(path.read_text(encoding="utf-8"))
+    assert (out / "dados" / "atos" / AR / "AR" / "110000.json").is_file()
+    assert (out / "dados" / "historico" / "PT-20.json").is_file()
+    assert (out / ".nojekyll").is_file()
+    # The page of candidates is left to crawlers, which then read its noindex.
+    assert (out / "robots.txt").read_text() == "User-agent: *\nDisallow: /dados/pessoas/\n"
+
+
+def test_the_same_data_gives_the_same_site_and_only_its_own_folder_is_cleared(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out)
+    before = {path.relative_to(out): path.read_bytes() for path in out.rglob("*") if path.is_file()}
+    (out / "stale.html").write_text("old")
+    sitio.construir(data, docs, out)
+    after = {path.relative_to(out): path.read_bytes() for path in out.rglob("*") if path.is_file()}
+    assert after == before
+
+    foreign = tmp_path / "foreign"
+    foreign.mkdir()
+    (foreign / "keep.txt").write_text("mine")
+    with pytest.raises(sitio.SitioError, match="refusing to clear"):
+        sitio.construir(data, docs, foreign)
+    assert (foreign / "keep.txt").read_text() == "mine"
+    with pytest.raises(sitio.SitioError, match="not a folder"):
+        sitio.construir(data, docs, foreign / "keep.txt")
+    (docs / "privacy.md").unlink()
+    with pytest.raises(sitio.SitioError, match=r"docs/privacy\.md: missing"):
+        sitio.construir(data, docs, tmp_path / "other")
+    with pytest.raises(sitio.SitioError, match="no act is built"):
+        sitio.construir(tmp_path / "empty", docs, tmp_path / "none")
+
+
+# --- People -------------------------------------------------------------------
+
+
+def test_people_files_hold_only_the_published_fields(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out)
+    folder = out / "dados" / "pessoas"
+    assert json.loads((folder / "indice.json").read_text()) == ["0", "ar"]
+    person = "p-" + "ab" * 8
+    assert json.loads((folder / "indice-ar.json").read_text()) == [
+        [person, "Pessoa Fictícia Árvore", 2, 2021]
+    ]
+    assert json.loads((folder / "indice-0.json").read_text()) == [
+        ["p-" + "cd" * 8, "Outra Pessoa 9", 1, 2021]
+    ]
+    rows = json.loads((folder / "ab.json").read_text())[person]
+    assert rows == [
+        [
+            AL,
+            "AF",
+            "Lisboa",
+            "A",
+            2,
+            False,
+            None,
+            f"{AL}/sgmai",
+            "PESSOA FICTICIA ARVORE",
+            "mesmo-ato-e-lista",
+        ],
+        [
+            AL,
+            "CM",
+            "Lisboa",
+            "A",
+            1,
+            True,
+            True,
+            f"{AL}/sgmai",
+            "Pessoa Fictícia Árvore",
+            "mesmo-ato-e-lista",
+        ],
+    ]
+    page = _ler(out / "pessoas.html")
+    assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) in page.atributos
+    assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) not in _ler(
+        out / "index.html"
+    ).atributos
+    # No name of a candidate is on a page: names are only in the files the search reads.
+    for path in out.rglob("*.html"):
+        assert "Fictícia" not in path.read_text(encoding="utf-8")
+
+    assert [sitio_pessoas.chave(name) for name in ("Ana Ávila", "José", "X Y Z", "", "A 1o")] == [
+        "av", "jo", "0", "0", "0",
+    ]  # fmt: skip
+
+
+def test_the_site_can_be_built_without_any_name(projeto: tuple[Path, Path], tmp_path: Path) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    assert sitio.construir(data, docs, out, com_pessoas=False)["pessoas"] == 0
+    assert not (out / "dados" / "pessoas").exists()
+    assert "construída sem as listas" in (out / "pessoas.html").read_text(encoding="utf-8")
+    for path in out.rglob("*"):
+        if path.is_file():
+            assert b"Fict" not in path.read_bytes(), path
+
+    for name in pessoas.SCHEMAS:  # the same when the acts were never linked
+        (data / "processed" / pessoas.PASTA / f"{name}.parquet").unlink()
+    assert sitio.construir(data, docs, out)["pessoas"] == 0
+
+
+# --- Command line and assets --------------------------------------------------
+
+
+def test_the_command_writes_the_site_and_logs_no_name(
+    projeto: tuple[Path, Path], tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "out"
+    with caplog.at_level("INFO"):
+        assert cli.main(["--data", str(data), "site", "--docs", str(docs), "--out", str(out)]) == 0
+    assert (out / "index.html").is_file() and (out / "dados" / "pessoas" / "indice.json").is_file()
+    assert "Fict" not in caplog.text and "site written to" in caplog.text
+    assert (
+        cli.main(
+            ["--data", str(data), "site", "--docs", str(docs), "--out", str(out), "--sem-pessoas"]
+        )
+        == 0
+    )
+    assert not (out / "dados" / "pessoas").exists()
+    assert (
+        cli.main(["--data", str(tmp_path / "none"), "site", "--docs", str(docs), "--out", str(out)])
+        == 1
+    )
+
+
+def test_the_script_and_the_style_sheet_stay_self_contained(
+    tmp_path: Path, projeto: tuple[Path, Path]
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out)
+    script = (out / "assets" / "app.js").read_text(encoding="utf-8")
+    for banned in (
+        "innerHTML",
+        "outerHTML",
+        "insertAdjacentHTML",
+        "document.write",
+        "eval(",
+        "http://",
+        "https://",
+    ):
+        assert banned not in script, banned
+    sheet = (out / "assets" / "estilo.css").read_text(encoding="utf-8")
+    assert "url(" not in sheet and "@import" not in sheet
+    assert "'unsafe-inline'" not in paginas.CSP and "default-src 'none'" in paginas.CSP
+
+
+def test_a_failed_run_leaves_the_previous_site_and_nothing_else_is_cleared(
+    projeto: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out)
+    before = {path.relative_to(out): path.read_bytes() for path in out.rglob("*") if path.is_file()}
+
+    # A name on the suppression list that an act still has: the act was not rebuilt.
+    (data / "overrides").mkdir()
+    lista = data / "overrides" / "supressao.yaml"
+    lista.write_text("nomes:\n  - nome: Outra Pessoa 9\n", encoding="utf-8")
+    with pytest.raises(sitio.SitioError, match=r"rebuild \['al-2021-09-26'\]") as error:
+        sitio.construir(data, docs, out)
+    assert "Pessoa" not in str(error.value)
+    after = {path.relative_to(out): path.read_bytes() for path in out.rglob("*") if path.is_file()}
+    assert after == before and not (tmp_path / "site.novo").exists()
+    assert sitio.construir(data, docs, out, com_pessoas=False)["pessoas"] == 0  # no name, no check
+    lista.write_text("nomes: 3\n", encoding="utf-8")
+    with pytest.raises(sitio.SitioError, match="expected the list nomes"):
+        sitio.construir(data, docs, out)
+    lista.unlink()
+
+    # A checkout that holds a copy of the site is not ours to clear.
+    (out / ".git").mkdir()
+    with pytest.raises(sitio.SitioError, match="refusing to clear"):
+        sitio.construir(data, docs, out)
+    (out / ".git").rmdir()
+    with pytest.raises(sitio.SitioError, match="refusing to clear"):
+        sitio.construir(data, docs, tmp_path)
+    monkeypatch.chdir(tmp_path / "docs")
+    (tmp_path / "docs" / sitio.MARCA).write_text("")
+    with pytest.raises(sitio.SitioError, match="holds"):
+        sitio.construir(data, tmp_path / "elsewhere", tmp_path / "docs")
+    (tmp_path / "docs" / sitio.MARCA).unlink()
+    link = tmp_path / "link"
+    link.symlink_to(out, target_is_directory=True)
+    with pytest.raises(sitio.SitioError, match="not a folder"):
+        sitio.construir(data, docs, link)
+    stray = tmp_path / "site.novo"
+    stray.mkdir()
+    (stray / "keep.txt").write_text("mine")
+    with pytest.raises(sitio.SitioError, match="remove it"):
+        sitio.construir(data, docs, out)
+    assert (stray / "keep.txt").read_text() == "mine"
+
+
+def test_a_source_address_must_be_https(projeto: tuple[Path, Path], tmp_path: Path) -> None:
+    data, docs = projeto
+    path = data / "processed" / ACORES / "fonte.parquet"
+    rows = pq.read_table(path).to_pylist()
+    rows[0]["url"] = "javascript:alert(1)"
+    pq.write_table(pa.Table.from_pylist(rows, schema=build.SCHEMAS["fonte"]), path)
+    with pytest.raises(sitio.SitioError, match="not https"):
+        sitio.construir(data, docs, tmp_path / "site")
+    assert not (tmp_path / "site").exists() and not (tmp_path / "site.novo").exists()
+
+
+def test_candidates_for_president_are_results_and_stay_without_the_lists(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    presidenciais = "pr-2021-01-24"
+    _ato(
+        data,
+        presidenciais,
+        "PR",
+        date(2021, 1, 24),
+        [_lugar("PT", "pais", "Portugal", None)],
+        [("PR", "PT", f"{presidenciais}/sgmai", 100, [("Candidato Presidencial Um", 60, None)])],
+        [_fonte(f"{presidenciais}/sgmai", "SGMAI", "provisorio")],
+    )
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out, com_pessoas=False)
+    page = (out / "atos" / f"{presidenciais}.html").read_text(encoding="utf-8")
+    assert '<th scope="col">Candidato</th>' in page and "Candidato Presidencial Um" in page
+    assert 'data-opcao="Candidato"' in page
+    # Not a party: the page of parties and lists leaves these acts out.
+    assert "Presidencial" not in (out / "dados" / "partidos.json").read_text(encoding="utf-8")
+    form = [
+        attrs for tag, attrs in _ler(out / "pessoas.html").atributos if tag in {"input", "button"}
+    ]
+    assert all("disabled" in attrs for attrs in form) and len(form) == 2
+    open_form = [attrs for tag, attrs in _ler(out / "partidos.html").atributos if tag == "button"]
+    assert open_form == [{}]
+
+
+# --- The full local data set (slow, never in CI) ------------------------------
+
+REPO = Path(__file__).parent.parent
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not (REPO / "data" / "processed").is_dir(), reason="no local processed data")
+def test_the_site_of_the_local_data_set_is_whole(tmp_path: Path) -> None:
+    built = dados.atos_construidos(REPO / "data")
+    out = tmp_path / "site"
+    counts = sitio.construir(REPO / "data", REPO / "docs", out, com_pessoas=False)
+    assert counts["atos"] == len(built) and counts["pessoas"] == 0
+    pages = sorted(out.rglob("*.html"))
+    assert len(pages) == counts["paginas"]
+    for path in pages:
+        page = _ler(path)
+        for _, attrs in page.atributos:
+            for name in ("href", "src", "action"):
+                target = attrs.get(name)
+                if target is None or target.startswith(("https://", "#")):
+                    continue
+                assert (path.parent / target.partition("#")[0]).is_file(), f"{path.name}: {target}"
+    for ato_id in built:
+        act = (out / "atos" / f"{ato_id}.html").read_text(encoding="utf-8")
+        tables = act.count('<section class="resumo">')
+        # Every table of results names its source, and every source is listed below.
+        assert tables >= 1 and act.count('<p class="fonte">Fonte: ') == tables, ato_id
+        assert '<section id="fontes">' in act, ato_id
+    rows = 0
+    for path in (out / "dados" / "atos").rglob("*.json"):
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert all(0 <= row[9] < len(document["fontes"]) for row in document["linhas"]), path
+        units = set(document.get("unidades", []))
+        rows += sum(1 for row in document["linhas"] if path.stem != "topo" or row[0] not in units)
+    assert rows == counts["resultados"]  # every row is in one document, the units also on top
+    assert not (out / "dados" / "pessoas").exists()

@@ -5,6 +5,8 @@
     eleicoes-pt build <act>               build the processed tables of an act
     eleicoes-pt validate <act> [--report] check the tables and write the quality report
     eleicoes-pt link                      link the candidacies of every built act into people
+    eleicoes-pt site [--out]              write the static site from the processed tables
+    eleicoes-pt export [--versao]         write the archives of a version of the data set
 
 Paths default to the repository layout (``data/raw``, ``data/manifest.yaml``)
 relative to the current directory.
@@ -17,9 +19,10 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
-from eleicoes_pt import __version__, catalogue, manifest, sgmai_referendo
+from eleicoes_pt import __version__, catalogue, manifest, sgmai_referendo, sitio
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import BuildError, build
+from eleicoes_pt.exportar import ExportError, exportar
 from eleicoes_pt.fetch import Fetcher, FetchError, Seguir
 from eleicoes_pt.manifest import ManifestError
 from eleicoes_pt.model import ParseError
@@ -48,6 +51,23 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("act", choices=sorted(ATOS))
     check.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
     commands.add_parser("link", help="link the candidacies of every built act into people")
+    export = commands.add_parser("export", help="write the archives of a version of the data set")
+    export.add_argument("--versao", default=__version__, help="version, such as 0.1.0")
+    export.add_argument("--out", type=Path, default=Path("dist/dados"), help="output directory")
+    export.add_argument(
+        "--com-pessoas",
+        action="store_true",
+        help="also write the archive with the names of candidates (needs the suppression list)",
+    )
+    export.add_argument(
+        "--parcial", action="store_true", help="accept that some known acts are not built"
+    )
+    site = commands.add_parser("site", help="write the static site from the processed tables")
+    site.add_argument("--docs", type=Path, default=Path("docs"), help="documents directory")
+    site.add_argument("--out", type=Path, default=Path("site/dist"), help="output directory")
+    site.add_argument(
+        "--sem-pessoas", action="store_true", help="leave the lists of candidates out"
+    )
     return parser
 
 
@@ -141,6 +161,33 @@ def run_link(data: Path) -> int:
     return 0
 
 
+def run_export(
+    data: Path, out: Path, versao: str, *, com_pessoas: bool = False, completo: bool = True
+) -> int:
+    """Write the archives of a version of the data set; sizes only, never a name."""
+    try:
+        sizes = exportar(data, out, versao, com_pessoas=com_pessoas, completo=completo)
+    except ExportError as error:
+        log.error("version not written: %s", error)
+        return 1
+    for name, size in sizes.items():
+        log.info("%-48s %12d bytes", name, size)
+    return 0
+
+
+def run_site(data: Path, docs: Path, out: Path, *, com_pessoas: bool = True) -> int:
+    """Write the static site from the processed tables; counts only, never a name."""
+    try:
+        counts = sitio.construir(data, docs, out, com_pessoas=com_pessoas)
+    except sitio.SitioError as error:
+        log.error("site not written, the previous output is left as it was: %s", error)
+        return 1
+    for name, count in counts.items():
+        log.info("%-12s %8d", name, count)
+    log.info("site written to %s", out)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line and return the process exit status."""
     args = build_parser().parse_args(argv)
@@ -156,6 +203,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_validate(args.act, args.data, args.report)
     if args.command == "link":
         return run_link(args.data)
+    if args.command == "export":
+        return run_export(
+            args.data,
+            args.out,
+            args.versao,
+            com_pessoas=args.com_pessoas,
+            completo=not args.parcial,
+        )
+    if args.command == "site":
+        return run_site(args.data, args.docs, args.out, com_pessoas=not args.sem_pessoas)
     return 0
 
 
