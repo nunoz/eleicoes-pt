@@ -24,6 +24,7 @@ import {
   raiz,
 } from "./base.js";
 import { barra, linhas as graficoDeLinhas } from "./grafico.js";
+import { listas } from "./listas.js";
 import {
   MAXIMO_DE_SERIES,
   T,
@@ -45,6 +46,8 @@ const SEPARADORES = [
   ["territorios", "Territórios"],
   ["evolucao", "Evolução"],
 ];
+// The view of names lives on a page of its own, which asks not to be indexed.
+const LISTAS = "listas";
 const RAIZ_PREFERIDA = ["TOTAL", "PT"];
 const SERIES_DE_INICIO = 6;
 const SIGLAS_A_VISTA = 14;
@@ -81,10 +84,18 @@ export async function consulta(caixa) {
   const resumo = await carregar("atos.json");
   const conhecido = (ato) => typeof ato === "string" && Object.hasOwn(resumo.atos, ato);
   const fixo = conhecido(caixa.dataset.ato) ? caixa.dataset.ato : "";
-  const porData = Object.keys(resumo.atos).sort((a, b) => resumo.atos[b][1].localeCompare(resumo.atos[a][1]));
+  const comNomes = caixa.dataset.nomes === "sim";
+  const temListas = (ato, org) => Boolean(resumo.atos[ato][5]?.[org]?.length);
+  const maisRecentes = Object.keys(resumo.atos).sort((a, b) => resumo.atos[b][1].localeCompare(resumo.atos[a][1]));
+  // The page of names offers the acts that have names, where any has.
+  const dosNomes = maisRecentes.filter((ato) => resumo.atos[ato][3].some((org) => temListas(ato, org)));
+  const porData = comNomes && dosNomes.length ? dosNomes : maisRecentes;
   const tipos = resumo.tipos.filter(([codigo]) => porData.some((ato) => resumo.atos[ato][2] === codigo));
   const atosDe = (tipo) => porData.filter((ato) => resumo.atos[ato][2] === tipo);
-  const pagina = fixo ? `${raiz}atos/${fixo}.html` : `${raiz}consulta.html`;
+  // On the page of names the consultation shows the lists; on any other, that view is a link to it.
+  const pagina = fixo ? `${raiz}atos/${fixo}.html` : comNomes ? `${raiz}listas.html` : `${raiz}consulta.html`;
+  const separadores = (estado) =>
+    comNomes || temListas(estado.ato, estado.org) ? [...SEPARADORES, [LISTAS, "Listas e eleitos"]] : SEPARADORES;
   // Where the options are people (candidates for President), the one picked is kept here and not in the address.
   const naMemoria = { ato: "", lista: "" };
   // Lists picked for the chart of each territory and organ, kept while the page lives.
@@ -94,7 +105,7 @@ export async function consulta(caixa) {
   function lerEstado() {
     const p = procura();
     let ato = fixo || p.get("ato") || "";
-    if (!conhecido(ato)) ato = atosDe(p.get("tipo"))[0] ?? porData[0];
+    if (!conhecido(ato) || !porData.includes(ato)) ato = atosDe(p.get("tipo"))[0] ?? porData[0];
     const [, , tipo, orgaos] = resumo.atos[ato];
     return {
       ato,
@@ -102,7 +113,7 @@ export async function consulta(caixa) {
       org: orgaos.includes(p.get("org")) ? p.get("org") : orgaos[0],
       u: p.get("u") ?? "",
       t: p.get("t") ?? "",
-      sep: SEPARADORES.some(([id]) => id === p.get("sep")) ? p.get("sep") : "resultados",
+      sep: comNomes ? LISTAS : SEPARADORES.some(([id]) => id === p.get("sep")) ? p.get("sep") : "resultados",
       niv: p.get("niv") ?? "",
       lista: tipo in OPCAO ? (naMemoria.ato === ato ? naMemoria.lista : "") : (p.get("lista") ?? ""),
     };
@@ -113,7 +124,7 @@ export async function consulta(caixa) {
     org: resumo.atos[estado.ato][3].length > 1 ? estado.org : "",
     u: estado.u,
     t: estado.t,
-    sep: estado.sep === "resultados" ? "" : estado.sep,
+    sep: estado.sep === "resultados" || estado.sep === LISTAS ? "" : estado.sep,
     niv: estado.niv,
     lista: estado.tipo in OPCAO ? "" : estado.lista,
   });
@@ -122,6 +133,12 @@ export async function consulta(caixa) {
     const novo = { ...lerEstado(), ...mudancas };
     if (conhecido(novo.ato)) novo.tipo = resumo.atos[novo.ato][2];
     Object.assign(naMemoria, { ato: novo.ato, lista: novo.tipo in OPCAO ? novo.lista : "" });
+    if ((novo.sep === LISTAS) !== comNomes) {
+      // the names are on their own page, and the other views are not on it
+      const destino = { ...endereco(novo), ato: novo.ato, niv: "", lista: "" };
+      location.assign(ligacaoPara(`${raiz}${novo.sep === LISTAS ? "listas" : "consulta"}.html`, destino));
+      return;
+    }
     escreverProcura(endereco(novo), { substituir });
     mostrar(foco).catch((erro) => falha(caixa, erro));
   }
@@ -689,7 +706,7 @@ export async function consulta(caixa) {
     const abas = el(
       "div",
       { class: "abas", role: "tablist", "aria-label": "Vistas" },
-      SEPARADORES.map(([id, nome]) => {
+      separadores(estado).map(([id, nome], i, todos) => {
         const aba = el("button", {
           type: "button",
           role: "tab",
@@ -703,9 +720,10 @@ export async function consulta(caixa) {
         aba.addEventListener("keydown", (evento) => {
           const passo = { ArrowLeft: -1, ArrowRight: 1 }[evento.key];
           if (!passo) return;
-          const i = SEPARADORES.findIndex(([outro]) => outro === id);
-          const [seguinte] = SEPARADORES[(i + passo + SEPARADORES.length) % SEPARADORES.length];
-          ir({ sep: seguinte }, false, { id: `aba-${seguinte}` });
+          const [seguinte] = todos[(i + passo + todos.length) % todos.length];
+          // a view on another page is only reached by choosing it: the arrows just move to its tab
+          if ((seguinte === LISTAS) !== comNomes) document.getElementById(`aba-${seguinte}`)?.focus();
+          else ir({ sep: seguinte }, false, { id: `aba-${seguinte}` });
           evento.preventDefault();
         });
         return aba;
@@ -729,7 +747,8 @@ export async function consulta(caixa) {
       painel,
     );
     caixa.removeAttribute("aria-busy");
-    if (estado.sep === "territorios") await territorios(actual, arvore, painel, minha);
+    if (estado.sep === LISTAS) await listas({ resumo, estado: actual, arvore, painel, ir, atual: () => minha === vez });
+    else if (estado.sep === "territorios") await territorios(actual, arvore, painel, minha);
     else if (estado.sep === "evolucao") await historia(actual, arvore, painel);
     else por(painel, ...resultados(actual, doc, linha).filter(Boolean));
     if (minha === vez) reporFoco(caixa, foco);

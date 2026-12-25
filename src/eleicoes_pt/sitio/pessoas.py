@@ -14,6 +14,15 @@ not. "Elected in any" is true where a source says so, false where every source
 says the person was not, and absent where some source does not say.
 Without the tables of people (``eleicoes-pt link``) nothing is written and the
 site is built without names.
+
+The lists of an act are written beside them, cut as its results are: one
+document for the territories at the top of the tree and one for each unit
+below a root, with [list, effective, position, elected, source, person, name]
+for every name a source gives at a territory, and an index of the territories
+that have names: [territory, name, level, name of the parent, document, lists,
+rows, rows given as elected]. Nothing is merged: where two sources name the
+same seat, both rows are there, each with its source, and both are counted. The
+count of elected is absent where no source of the territory says who was.
 """
 
 from __future__ import annotations
@@ -21,15 +30,18 @@ from __future__ import annotations
 import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pyarrow.parquet as pq
 
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.pessoas import PASTA, PessoasError, carregar_supressao
-from eleicoes_pt.sitio.dados import SitioError, escrever
+from eleicoes_pt.sitio.dados import ORDEM_NIVEL, Ato, SitioError, escrever, nome_seguro
 
 OUTRAS = "0"  # the index file of names whose last word does not start with two letters
+TOPO = "topo"  # the lists document of the territories above every unit
+INDICE = "indice"  # the index of the territories of an organ that have names
 
 
 def sem_acentos(text: str) -> str:
@@ -57,8 +69,47 @@ def eleito_em_algum(valores: Iterable[object]) -> bool | None:
     return False if all(value is False for value in seen) else None
 
 
-def _candidaturas(data: Path) -> dict[str, list[object]]:
-    """Return, by candidacy, what the site shows of it, with the name last.
+@dataclass(frozen=True, slots=True)
+class Candidatura:
+    """One name a source gives in a list, with what the site shows of it."""
+
+    candidatura_id: str
+    ato_id: str
+    orgao: str
+    territorio_id: str
+    lugar: str
+    sigla: str | None  # absent where the source names no list
+    ordem: int | None
+    efetivo: bool | None
+    eleito: bool | None
+    fonte_id: str
+    nome: str
+
+    def da_pessoa(self) -> list[object]:
+        """Return the row of the candidacy among those of its person, with the name last."""
+        return [
+            self.ato_id,
+            self.orgao,
+            self.lugar,
+            self.sigla,
+            self.ordem,
+            self.efetivo,
+            self.eleito,
+            self.fonte_id,
+            self.nome,
+        ]
+
+
+@dataclass(slots=True)
+class Nomes:
+    """Every candidacy the site may show, by act, and the person each is tied to."""
+
+    por_ato: dict[str, list[Candidatura]] = field(default_factory=dict)
+    ligacoes: dict[str, tuple[str, str]] = field(default_factory=dict)
+
+
+def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
+    """Return the candidacies of every act.
 
     An act built before the suppression list last changed still has the names
     the list removes: it stops the site, as it stops the linking.
@@ -68,7 +119,7 @@ def _candidaturas(data: Path) -> dict[str, list[object]]:
     except PessoasError as error:
         raise SitioError(str(error)) from error
     stale: set[str] = set()
-    found: dict[str, list[object]] = {}
+    found: dict[str, list[Candidatura]] = {}
     for path in sorted((data / "processed").glob("*/candidatura.parquet")):
         ato_id = path.parent.name
         if ato_id not in ATOS:
@@ -77,38 +128,138 @@ def _candidaturas(data: Path) -> dict[str, list[object]]:
             str(t["territorio_id"]): str(t["nome"])
             for t in pq.read_table(path.with_name("territorio.parquet")).to_pylist()
         }
+        rows = found.setdefault(ato_id, [])
         for row in pq.read_table(path).to_pylist():
             if supressao.abrange(ato_id, str(row["nome"])):
                 stale.add(ato_id)
             tid = str(row["territorio_id"])
-            found[str(row["candidatura_id"])] = [
-                ato_id,
-                row["orgao"],
-                places.get(tid, tid),
-                row["sigla"],
-                row["ordem"],
-                row["efetivo"],
-                row["eleito"],
-                row["fonte_id"],
-                str(row["nome"]),
-            ]
+            rows.append(
+                Candidatura(
+                    candidatura_id=str(row["candidatura_id"]),
+                    ato_id=ato_id,
+                    orgao=str(row["orgao"]),
+                    territorio_id=tid,
+                    lugar=places.get(tid, tid),
+                    sigla=None if row["sigla"] is None else str(row["sigla"]),
+                    ordem=row["ordem"],
+                    efetivo=row["efetivo"],
+                    eleito=row["eleito"],
+                    fonte_id=str(row["fonte_id"]),
+                    nome=str(row["nome"]),
+                )
+            )
     if stale:
         raise SitioError(f"acts built before the suppression list changed; rebuild {sorted(stale)}")
     return found
 
 
-def escrever_pessoas(data: Path, out: Path) -> int:
-    """Write the index and the candidacies of every person; return how many people."""
-    folder = data / "processed" / PASTA
-    links_path = folder / "pessoa_ligacao.parquet"
+def ler(data: Path) -> Nomes | None:
+    """Read the candidacies and their people; None where the people were not linked."""
+    links_path = data / "processed" / PASTA / "pessoa_ligacao.parquet"
     if not links_path.is_file():
-        return 0
-    rows = _candidaturas(data)
+        return None
+    return Nomes(
+        por_ato=_candidaturas(data),
+        ligacoes={
+            str(link["candidatura_id"]): (str(link["pessoa_id"]), str(link["metodo"]))
+            for link in pq.read_table(links_path).to_pylist()
+        },
+    )
+
+
+def _ordem(row: Candidatura) -> tuple[str, str, bool, int, str]:
+    return (row.sigla or "", row.fonte_id, row.efetivo is False, row.ordem or 0, row.candidatura_id)
+
+
+def _listas_do_orgao(
+    ato: Ato, rows: list[Candidatura], nomes: Nomes
+) -> tuple[dict[str, dict[str, object]], list[list[object]]]:
+    """Return the lists documents of one organ, by name, and the index of their territories."""
+    places: dict[str, dict[str, list[Candidatura]]] = {}
+    for row in rows:
+        document = ato.unidade(row.territorio_id) or TOPO
+        places.setdefault(document, {}).setdefault(row.territorio_id, []).append(row)
+    documents: dict[str, dict[str, object]] = {}
+    index: list[list[object]] = []
+    for name, territories in sorted(places.items()):
+        fontes: dict[str, int] = {}
+        content: dict[str, list[list[object]]] = {}
+        for tid, mine in sorted(territories.items()):
+            content[tid] = [
+                [
+                    row.sigla,
+                    row.efetivo,
+                    row.ordem,
+                    row.eleito,
+                    fontes.setdefault(row.fonte_id, len(fontes)),
+                    nomes.ligacoes.get(row.candidatura_id, (None, None))[0],
+                    row.nome,
+                ]
+                for row in sorted(mine, key=_ordem)
+            ]
+            place = ato.territorios[tid]
+            parent = ato.territorios.get(place.pai_id or "")
+            index.append(
+                [
+                    tid,
+                    place.nome,
+                    place.nivel,
+                    parent.nome if parent else None,
+                    name,
+                    len({row.sigla for row in mine}),
+                    len(mine),
+                    # not a count where no source says who was elected
+                    None
+                    if all(row.eleito is None for row in mine)
+                    else sum(row.eleito is True for row in mine),
+                ]
+            )
+        documents[name] = {
+            "ato": ato.ato_id,
+            "orgao": rows[0].orgao,
+            "fontes": list(fontes),
+            "territorios": content,
+        }
+    return documents, sorted(index, key=lambda entry: str(entry[0]))
+
+
+def escrever_listas(ato: Ato, nomes: Nomes, out: Path) -> dict[str, list[str]]:
+    """Write the lists of one act; return the levels that have names, by organ."""
+    by_organ: dict[str, list[Candidatura]] = defaultdict(list)
+    for row in nomes.por_ato.get(ato.ato_id, []):
+        by_organ[row.orgao].append(row)
+    levels: dict[str, list[str]] = {}
+    for orgao, rows in sorted(by_organ.items()):
+        missing = sorted({row.territorio_id for row in rows} - set(ato.territorios))
+        if missing:
+            raise SitioError(
+                f"{ato.ato_id} {orgao}: candidacies in unknown territories {missing[:5]}"
+            )
+        folder = out / nome_seguro(ato.ato_id) / nome_seguro(orgao)
+        documents, index = _listas_do_orgao(ato, rows, nomes)
+        if INDICE in documents:
+            raise SitioError(
+                f"{ato.ato_id} {orgao}: a territory is named as the index of the lists"
+            )
+        for name, document in documents.items():
+            escrever(folder / f"{nome_seguro(name)}.json", document)
+        escrever(folder / f"{INDICE}.json", index)
+        found = {str(entry[2]) for entry in index}
+        levels[orgao] = sorted(
+            found,
+            key=lambda n: (ORDEM_NIVEL.index(n) if n in ORDEM_NIVEL else len(ORDEM_NIVEL), n),
+        )
+    return levels
+
+
+def escrever_pessoas(nomes: Nomes, out: Path) -> int:
+    """Write the index and the candidacies of every person; return how many people."""
     people: dict[str, list[list[object]]] = defaultdict(list)
-    for link in pq.read_table(links_path).to_pylist():
-        row = rows.get(str(link["candidatura_id"]))
-        if row is not None:
-            people[str(link["pessoa_id"])].append([*row, link["metodo"]])
+    for rows in nomes.por_ato.values():
+        for row in rows:
+            link = nomes.ligacoes.get(row.candidatura_id)
+            if link is not None:
+                people[link[0]].append([*row.da_pessoa(), link[1]])
     index: dict[str, list[tuple[str, str, int, int, str, bool | None]]] = defaultdict(list)
     details: dict[str, dict[str, list[list[object]]]] = defaultdict(dict)
     for pessoa_id, candidacies in people.items():

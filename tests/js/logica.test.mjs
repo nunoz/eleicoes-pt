@@ -10,11 +10,13 @@ import {
   atribuirCores,
   contem,
   csv,
+  contagemDeNomes,
   evolucao,
   graduacao,
   maisVotada,
   nomeCorresponde,
   ordenar,
+  ordenarNomes,
   parte,
   rotulosDeAtos,
 } from "./logica.mjs";
@@ -111,4 +113,25 @@ test("a name answers a search by its last word and by the start of the others", 
   assert.ok(nomeCorresponde("Pessoa Fictícia Árvore", ["fic", "arvore"]));
   assert.ok(!nomeCorresponde("Pessoa Fictícia Árvore", ["pessoa"]));
   assert.ok(!nomeCorresponde("Pessoa Fictícia Árvore", ["x", "arvore"]));
+});
+
+test("names follow the votes of their lists, then the source and the position", () => {
+  // [sigla, effective, position, elected, source, person, name]
+  const linhas = [
+    ["B", true, 2, false, 0, null, "b2"],
+    ["A", false, 1, null, 0, null, "a-sup"],
+    ["B", true, 1, true, 0, null, "b1"],
+    ["A", true, 1, true, 1, null, "a1-other"],
+    ["A", true, 1, null, 0, null, "a1"],
+    ["Z", null, 1, true, 0, null, "z1"],
+  ];
+  const ordem = ordenarNomes(linhas, new Map([["B", 90], ["A", 10]])).map((linha) => linha[6]);
+  assert.deepEqual(ordem, ["b1", "b2", "a1", "a-sup", "a1-other", "z1"]);
+  assert.deepEqual(ordenarNomes(linhas).map((linha) => linha[0]), ["A", "A", "A", "B", "B", "Z"]);
+  assert.equal(linhas[0][6], "b2"); // the rows given are left as they were
+  assert.deepEqual(contagemDeNomes(linhas), { nomes: 6, listas: 3, eleitos: 3, semDizer: 2 });
+  assert.deepEqual(contagemDeNomes([]), { nomes: 0, listas: 0, eleitos: 0, semDizer: 0 });
+  // a list the source does not name is one list, last among those without votes
+  const semSigla = ordenarNomes([[null, null, 1, true, 0, null, "x"], ["A", null, 1, true, 0, null, "y"]]);
+  assert.deepEqual(semSigla.map((linha) => linha[0]), [null, "A"]);
 });

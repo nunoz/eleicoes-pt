@@ -235,8 +235,11 @@ def _fontes_do_ato(ato: Ato) -> str:
     )
 
 
-def pagina_do_ato(ato: Ato, *, com_relatorio: bool) -> str:
-    """Return the page of one act; it lives in ``atos/``."""
+def pagina_do_ato(ato: Ato, *, com_relatorio: bool, com_pessoas: bool = True) -> str:
+    """Return the page of one act; it lives in ``atos/``.
+
+    Without ``com_pessoas`` the page does not point to lists the site does not have.
+    """
     parts = [f"<h1>{escape(ato.designacao)}</h1>"]
     if dia(ato) not in ato.designacao:
         parts.append(f'<p class="menor">{dia(ato)}</p>')
@@ -256,9 +259,11 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool) -> str:
         extra.append(
             f'<a href="../qualidade/{escape(ato.ato_id)}.html">Relatório de qualidade deste ato</a>'
         )
-    if ato.candidaturas:
+    if ato.candidaturas and com_pessoas:
         extra.append(
-            f'{numero(ato.candidaturas)} candidaturas com nome: <a href="../pessoas.html">pesquisar</a>'
+            f"{numero(ato.candidaturas)} candidaturas com nome: "
+            f'<a href="../listas.html?ato={escape(ato.ato_id)}">ver por território</a> ou '
+            '<a href="../pessoas.html">procurar por nome</a>'
         )
     if extra:
         parts.append("<p>" + " · ".join(extra) + "</p>")
@@ -290,6 +295,25 @@ def pagina_de_consulta() -> str:
         descricao="Resultados de qualquer ato eleitoral, por órgão e por território, com filtros.",
         atual="consulta.html",
     )
+
+
+def pagina_de_listas(com_pessoas: bool) -> str:
+    """Return the page that shows the lists and the elected of a territory.
+
+    It is the consultation with one more view. The names are on a page of
+    their own so that it can ask search engines not to index it.
+    """
+    intro = (
+        '<p class="lead">Nomes que as fontes oficiais publicam nas listas de candidatos e nos '
+        "mapas de eleitos, por ato, órgão e território. "
+        '<a href="pessoas.html">Procurar por nome</a> · '
+        '<a href="privacidade.html">Privacidade e retificação</a>.</p>'
+        if com_pessoas
+        else '<p class="lead">Esta versão do sítio foi construída sem as listas de candidatos.</p>'
+    )
+    view = f'<div id="consulta" class="consulta" data-nomes="sim">{_SEM_SCRIPT}</div>'
+    body = f"<h1>Listas e eleitos</h1>{intro}{view if com_pessoas else ''}"
+    return pagina("Listas e eleitos", body, atual="pessoas.html", indexar=False)
 
 
 def pagina_inicial(atos: Sequence[tuple[str, str, str, str]], linhas: int) -> str:

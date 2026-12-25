@@ -19,11 +19,11 @@ from pathlib import Path
 from eleicoes_pt.atos import ORGAOS
 from eleicoes_pt.sitio import dados, markdown, paginas, pessoas
 from eleicoes_pt.sitio.dados import SitioError
+from eleicoes_pt.sitio.dados import nome_seguro as _nome
 
 __all__ = ["SitioError", "construir"]
 
 MARCA = ".eleicoes-pt-site"  # says a folder was written by this command
-_NOME_SEGURO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 _DOCUMENTOS = {
     "docs/coverage.md": "cobertura.html",
     "docs/privacy.md": "privacidade.html",
@@ -120,12 +120,6 @@ def _escrever(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _nome(value: str) -> str:
-    if not _NOME_SEGURO.fullmatch(value):
-        raise SitioError(f"{value!r} cannot name a file of the site")
-    return value
-
-
 def _recursos(out: Path) -> None:
     source = resources.files("eleicoes_pt.sitio") / "assets"
     for item in source.iterdir():
@@ -187,6 +181,7 @@ def _dinamicas(out: Path, com_pessoas: bool) -> None:
     people = (
         "<p>Nomes que as fontes oficiais publicam nas listas de candidatos e nos mapas de eleitos. "
         "A ligação entre atos é automática e prudente: em caso de dúvida, não liga. "
+        '<a href="listas.html">Ver as listas e os eleitos por ato e território</a> · '
         '<a href="privacidade.html">Privacidade e retificação</a>.</p>'
         if com_pessoas
         else "<p>Esta versão do sítio foi construída sem as listas de candidatos.</p>"
@@ -243,6 +238,8 @@ def _escrever_sitio(
     fontes: list[tuple[str, str, tuple[dados.Fonte, ...]]] = []
     resumo: dict[str, list[object]] = {}
     counts = {"atos": 0, "documentos": 0, "resultados": 0}
+    gente = pessoas.ler(data) if com_pessoas else None
+    listas = out / "dados" / "pessoas" / "listas"
     for ato_id in ids:
         ato = dados.ler_ato(ato_id, data)
         for name, document in dados.documentos(ato).items():
@@ -253,7 +250,8 @@ def _escrever_sitio(
             )
             counts["documentos"] += 1
         report = (docs / "quality" / f"{ato_id}.md").is_file()
-        _escrever(out / "atos" / f"{ato_id}.html", paginas.pagina_do_ato(ato, com_relatorio=report))
+        page = paginas.pagina_do_ato(ato, com_relatorio=report, com_pessoas=gente is not None)
+        _escrever(out / "atos" / f"{ato_id}.html", page)
         acumulado.juntar(ato)
         indice.append((ato_id, ato.tipo, paginas.dia(ato), ato.designacao))
         fontes.append((ato_id, ato.designacao, ato.fontes))
@@ -263,6 +261,8 @@ def _escrever_sitio(
             ato.tipo,
             list(ato.orgaos),
             {f.fonte_id: [f"{f.entidade} — {f.titulo}", f.oficial] for f in ato.fontes},
+            # the levels at which each organ has lists of names; empty in a site without them
+            pessoas.escrever_listas(ato, gente, listas) if gente else {},
         ]
         counts["atos"] += 1
         counts["resultados"] += len(ato.resultados)
@@ -274,14 +274,13 @@ def _escrever_sitio(
     for tid, history in acumulado.historico.items():
         dados.escrever(out / "dados" / "historico" / f"{_nome(tid)}.json", history)
     counts["historicos"] = len(acumulado.historico)
-    counts["pessoas"] = (
-        pessoas.escrever_pessoas(data, out / "dados" / "pessoas") if com_pessoas else 0
-    )
+    counts["pessoas"] = pessoas.escrever_pessoas(gente, out / "dados" / "pessoas") if gente else 0
     _escrever(out / "index.html", paginas.pagina_inicial(indice, counts["resultados"]))
     _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes))
     _escrever(out / "consulta.html", paginas.pagina_de_consulta())
-    _dinamicas(out, counts["pessoas"] > 0)
-    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 6
-    # The page of candidates stays open to crawlers so that they read its noindex.
+    _escrever(out / "listas.html", paginas.pagina_de_listas(gente is not None))
+    _dinamicas(out, gente is not None)
+    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 7
+    # The pages of names stay open to crawlers so that they read their noindex.
     _escrever(out / "robots.txt", "User-agent: *\nDisallow: /dados/pessoas/\n")
     return counts
