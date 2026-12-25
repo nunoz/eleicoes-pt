@@ -68,7 +68,9 @@ file under `$TMPDIR` and read it.
 - A decision that changes an ADR gets a new ADR; update `docs/coverage.md` whenever a cell changes
   state.
 - Publishing the site needs the owner's explicit go-ahead: never run `just publish`, and never
-  attach the candidacies archive to a Release, without it.
+  attach the candidacies archive to a Release, without it. On 2026-12-25 the owner ordered the site
+  published with the candidate lists and the candidacies archive attached (ADR 0020); a removal
+  request in `data/overrides/supressao.yaml` is applied before any later publication.
 
 ## Layout
 

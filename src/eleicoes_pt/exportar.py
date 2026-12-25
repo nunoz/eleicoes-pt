@@ -58,7 +58,18 @@ Código, documentação e relatórios de qualidade: <https://github.com/nunoz/el
 
 {conteudo}
 
-- `<ato>/<tabela>.parquet`: as tabelas de cada ato, tal como foram construídas.
+{ficheiros}
+## Fontes
+
+{fontes}
+
+## Licença
+
+Compilação e acrescentos do projeto: CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/deed.pt>),
+com atribuição a cada fonte acima. A licença não concede direitos sobre dados pessoais.
+{pessoal}"""
+
+FICHEIROS_DOS_RESULTADOS = """- `<ato>/<tabela>.parquet`: as tabelas de cada ato, tal como foram construídas.
 - `csv/<tabela>.csv.gz`: as mesmas linhas de todos os atos num só ficheiro, com `ato_id` na primeira
   coluna.
 - `_territorio/territorio_correspondencia.parquet`: que território de uma lista do INE é que
@@ -71,16 +82,18 @@ Cada linha de resultado traz `fonte_id` e `fonte_local`: a fonte e o sítio exat
 lido. Nenhum valor é estimado nem recalculado. `resultado` tem um valor por território e órgão (o
 definitivo, quando existe); `resultado_fonte` tem todos, lado a lado. O que as fontes não publicam
 está descrito em `docs/coverage.md` no repositório.
+"""
 
-## Fontes
+FICHEIROS_DAS_CANDIDATURAS = """- `<ato>/candidatura.parquet`: as candidaturas de cada ato, uma linha por nome e por fonte. O
+  território e a lista de cada uma leem-se nas tabelas do mesmo ato, no arquivo de resultados da
+  mesma versão.
+- `_pessoas/pessoa_ligacao.parquet` e `_pessoas/pessoa.parquet`: que candidaturas o projeto atribui
+  à mesma pessoa, com o método e a confiança de cada ligação.
 
-{fontes}
-
-## Licença
-
-Compilação e acrescentos do projeto: CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/deed.pt>),
-com atribuição a cada fonte acima. A licença não concede direitos sobre dados pessoais.
-{pessoal}"""
+Cada candidatura traz `fonte_id` e `fonte_local`: a fonte e o sítio exato de onde foi lida. Nenhum
+nome é corrigido nem completado. O que as fontes não publicam está descrito em `docs/coverage.md`
+no repositório.
+"""
 
 SEM_NOMES = """
 Este arquivo não tem a tabela de candidaturas: os nomes de candidatos e de eleitos ficam num arquivo
@@ -193,6 +206,7 @@ def _resultados(data: Path, atos: list[str], versao: str, completo: bool) -> dic
         versao=versao,
         titulo="resultados",
         conteudo=f"{len(atos)} atos eleitorais e {rows} resultados por território e órgão.",
+        ficheiros=FICHEIROS_DOS_RESULTADOS,
         fontes=_fontes(data, atos),
         pessoal=SEM_NOMES,
     ).encode("utf-8")
@@ -221,6 +235,7 @@ def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
         versao=versao,
         titulo="candidaturas",
         conteudo=f"{rows} candidaturas com nome, de {len(com)} atos, e a sua ligação entre atos.",
+        ficheiros=FICHEIROS_DAS_CANDIDATURAS,
         fontes=_fontes(data, com),
         pessoal=COM_NOMES,
     ).encode("utf-8")

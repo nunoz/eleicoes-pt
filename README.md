@@ -18,8 +18,10 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > resultados do SGMAI
 > ([relatórios de qualidade](docs/quality/README.md)). Os resultados dos 86 atos estão publicados na
 > [versão 0.3.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.3.0); o sítio de consulta
-> está em <https://nunoz.github.io/eleicoes-pt/>, sem as listas de candidatos, que ainda não estão
-> publicadas. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
+> está em <https://nunoz.github.io/eleicoes-pt/>. As listas de candidatos e de eleitos estão no
+> sítio e num arquivo próprio da mesma versão, por decisão do responsável
+> ([ADR 0020](docs/adr/0020-publicacao-das-listas-de-candidatos.md), [dados pessoais](docs/privacy.md)).
+> A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
 > estado de cada objetivo em [docs/quality/objectives.md](docs/quality/objectives.md).
 
 ## Princípios
@@ -54,8 +56,8 @@ evolução entre atos em gráfico e descarga em CSV; as listas e os eleitos de c
 ([ADR 0016](docs/adr/0016-listas-e-eleitos-por-territorio.md)); mapas por distrito, concelho e
 freguesia com os limites da CAOP, da Direção-Geral do Território
 ([ADR 0017](docs/adr/0017-mapas-com-a-caop.md)); pesquisa de territórios, partidos e
-candidatos com filtros; e a fonte junto de cada tabela. Está publicado em <https://nunoz.github.io/eleicoes-pt/>, sem as
-listas de candidatos. Com os dados construídos em local:
+candidatos com filtros; e a fonte junto de cada tabela. Está publicado em
+<https://nunoz.github.io/eleicoes-pt/>. Com os dados construídos em local:
 
 ```bash
 uv run just geo

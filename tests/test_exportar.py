@@ -161,6 +161,9 @@ def test_names_are_written_only_on_request_and_with_the_suppression_list(
     ]
     text = members["LEIA-ME.md"].decode()
     assert "1 candidaturas com nome, de 1 atos" in text and "## Dados pessoais" in text
+    # the note lists the files of this archive, not those of the results
+    assert "_pessoas/pessoa_ligacao.parquet" in text
+    assert "csv/" not in text and "manifest.yaml" not in text and "_territorio" not in text
     assert len((out / "SHA256SUMS").read_text().splitlines()) == 2
     for body in _membros(out / "eleicoes-pt-0.1.0-resultados.zip").values():
         assert NOME.encode() not in body
