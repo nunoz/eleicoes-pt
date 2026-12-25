@@ -50,6 +50,7 @@ ALLOWED_HOSTS: dict[str, float] = {
 DEFAULT_MAX_BYTES = 150_000_000
 MAX_REDIRECTS = 5
 MAX_PAGE_BYTES = 500_000
+MAX_TREE_BYTES = 200_000_000  # of all the pages of one tree, before they are packed
 PAGES_FOLDER = ".paginas"  # beside the archive, while its pages are being fetched
 _PAGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\.html")
 # What a page leads to: its name and bytes in, the names of other pages out.
@@ -170,7 +171,14 @@ class Fetcher:
             raise FetchError(f"{url}: {type(error).__name__}: {error}") from error
 
     def _fetch(
-        self, url: str, relative: str, source: str, known: Entry | None, max_bytes: int
+        self,
+        url: str,
+        relative: str,
+        source: str,
+        known: Entry | None,
+        max_bytes: int,
+        *,
+        redirects: bool = True,
     ) -> Entry:
         target = self._destination(relative)
         if (
@@ -189,6 +197,8 @@ class Fetcher:
             with self.client.stream("GET", current) as response:
                 if response.is_redirect:
                     location = response.headers.get("location")
+                    if not redirects:
+                        raise FetchError(f"{current}: unexpected redirect")
                     if not location:
                         raise FetchError(f"{current}: redirect without a location")
                     current = urljoin(current, location)
@@ -226,7 +236,9 @@ class Fetcher:
         names the pages it leads to. Until the whole tree is there the pages
         are kept in a folder beside the archive, so that a fetch that failed
         goes on from where it stopped; the archive is written last and the
-        folder is then removed. One page that cannot be fetched fails the fetch.
+        folder is then removed. One page that cannot be fetched fails the fetch,
+        a page is never taken from a redirect, and a page ``seguir`` refuses is
+        not kept for the next attempt.
         """
         target = self._destination(relative)
         if (
@@ -239,15 +251,16 @@ class Fetcher:
             return known
         base, _, first = url.rpartition("/")
         folder = relative + PAGES_FOLDER
-        queue, seen = [first], {first}
+        if (self.raw_root / folder).is_symlink():
+            raise FetchError(f"{folder}: the folder of the pages is a symbolic link")
+        queue, seen, total = [first], {first}, 0
         try:
             for name in queue:  # grows while it is walked
-                if not _PAGE.fullmatch(name):
-                    raise FetchError(f"{url}: unexpected page name {name!r}")
-                page = self._destination(f"{folder}/{name}")
-                if not page.is_file():
-                    self._fetch(f"{base}/{name}", f"{folder}/{name}", source, None, MAX_PAGE_BYTES)
-                for found in seguir(name, page.read_bytes()):
+                size, leads_to = self._page(base, folder, name, source, seguir)
+                total += size
+                if total > MAX_TREE_BYTES:
+                    raise FetchError(f"{url}: the pages exceed the {MAX_TREE_BYTES} byte limit")
+                for found in leads_to:
                     if found not in seen:
                         seen.add(found)
                         queue.append(found)
@@ -265,6 +278,25 @@ class Fetcher:
             sha256=sha256_of(target),
             source=source,
         )
+
+    def _page(
+        self, base: str, folder: str, name: str, source: str, seguir: Seguir
+    ) -> tuple[int, Sequence[str]]:
+        """Fetch one page of a tree unless it is there; return its size and where it leads."""
+        if not _PAGE.fullmatch(name):
+            raise FetchError(f"{base}/: unexpected page name {name[:60]!r}")
+        relative = f"{folder}/{name}"
+        page = self._destination(relative)
+        if page.is_file() and page.stat().st_size > MAX_PAGE_BYTES:
+            page.unlink()  # not a page this class saved: it is asked for again
+        if not page.is_file():
+            self._fetch(f"{base}/{name}", relative, source, None, MAX_PAGE_BYTES, redirects=False)
+        content = page.read_bytes()
+        try:
+            return len(content), seguir(name, content)
+        except Exception:
+            page.unlink(missing_ok=True)
+            raise
 
     @staticmethod
     def _pack(target: Path, folder: Path, names: Sequence[str], max_bytes: int, url: str) -> int:

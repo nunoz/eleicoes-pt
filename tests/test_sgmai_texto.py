@@ -309,6 +309,24 @@ def test_archives_are_read_within_limits(monkeypatch: pytest.MonkeyPatch) -> Non
         ler(forged)
 
 
+def test_a_damaged_member_is_a_layout_error() -> None:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("Pe87d.txt", b" " * 5000)
+        info = archive.infolist()[0]
+    damaged = bytearray(buffer.getvalue())
+    start = info.header_offset + 30 + len(info.filename)
+    damaged[start : start + info.compress_size] = b"\xff" * info.compress_size
+    with pytest.raises(ParseError, match="cannot read the member 'Pe87d.txt'"):
+        ler(bytes(damaged))
+
+
+def test_the_members_together_are_capped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sgmai_texto, "MAX_TOTAL", 100)
+    with pytest.raises(ParseError, match="the archive unpacks to more than 100 bytes"):
+        ler(de_1987())
+
+
 def test_an_act_is_built_and_validated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     item = "sgmai/pe/1987/pe-1987-07-19_sgmai.zip"
     (tmp_path / "raw" / item).parent.mkdir(parents=True)

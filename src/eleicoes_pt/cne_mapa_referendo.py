@@ -28,13 +28,14 @@ import re
 from datetime import date
 
 from pypdf import PdfReader
-from pypdf.errors import PyPdfError
+from pypdf.errors import DependencyError, PyPdfError
 
-from eleicoes_pt.model import Parsed, ParseError, Resultado, ResultadoOpcao
+from eleicoes_pt.model import Parsed, ParseError, Resultado, ResultadoOpcao, curto
 from eleicoes_pt.sgmai_al import MESES
 
 ORGAOS = ("REF",)
 MAX_PAGINAS = 4
+MAX_TEXTO = 200_000  # characters; the largest map has some 9 000
 OPCOES = ("Sim", "Não")
 NOME = "Total nacional"
 NACIONAL, REGIONAL = "Pergunta de alcance nacional", "Pergunta de alcance regional"
@@ -54,23 +55,41 @@ _CONTAGENS = 7  # counts that are followed by a percentage
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 
+# What the library raises on a file it cannot read, besides its own errors.
+_ILEGIVEL = (
+    PyPdfError,
+    DependencyError,
+    ValueError,
+    KeyError,
+    IndexError,
+    TypeError,
+    AttributeError,
+    NotImplementedError,
+    RecursionError,
+    OSError,
+)
+
+
 def _texto(conteudo: bytes, origem: str) -> str:
     try:
         reader = PdfReader(io.BytesIO(conteudo))
         if not 0 < len(reader.pages) <= MAX_PAGINAS:
             raise ParseError(f"{origem}: {len(reader.pages)} pages")
-        return "\n".join(page.extract_text() for page in reader.pages)
-    except (PyPdfError, ValueError, KeyError, TypeError, RecursionError, OSError) as error:
+        text = "\n".join(page.extract_text() for page in reader.pages)
+    except _ILEGIVEL as error:
         if isinstance(error, ParseError):
             raise
         raise ParseError(f"{origem}: not a PDF this reader takes") from error
+    if len(text) > MAX_TEXTO:
+        raise ParseError(f"{origem}: {len(text)} characters of text, more than a map has")
+    return text
 
 
 def _numero(groups: list[str], where: str) -> int:
     """Return a count from its groups of digits: the first of one to three, the rest of three."""
     whole = bool(groups) and all(len(group) == 3 for group in groups[1:])
     if not whole or (groups[0].startswith("0") and groups != ["0"]):
-        raise ParseError(f"{where}: {' '.join(groups)!r} is not a count")
+        raise ParseError(f"{where}: {curto(' '.join(groups))} is not a count")
     return int("".join(groups))
 
 
@@ -83,7 +102,7 @@ def _linha(line: str, where: str) -> tuple[int, int, int, int, int, int]:
         elif _GRUPO.fullmatch(token):
             counts[-1].append(token)
         else:
-            raise ParseError(f"{where}: unexpected text {token!r} in the row of figures")
+            raise ParseError(f"{where}: unexpected text {curto(token)} in the row of figures")
     if len(counts) != _CONTAGENS + 1 or counts[-1]:
         raise ParseError(f"{where}: {len(counts) - 1} percentages in the row of figures")
     head, rest = counts[0], [_numero(groups, where) for groups in counts[1:_CONTAGENS]]
@@ -130,7 +149,10 @@ def parse_mapa(conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, orig
     dated = _DATA.search(body)
     if dated is None or dated.group(2).lower() not in MESES:
         raise ParseError(f"{origem}: the map does not say which referendum it is of")
-    found = date(int(dated.group(3)), MESES[dated.group(2).lower()], int(dated.group(1)))
+    try:
+        found = date(int(dated.group(3)), MESES[dated.group(2).lower()], int(dated.group(1)))
+    except ValueError as error:
+        raise ParseError(f"{origem}: the map names a day that does not exist") from error
     if found != data_ato:
         raise ParseError(f"{origem}: the map is of {found.isoformat()}, not {data_ato.isoformat()}")
     notas = {"apuramento": "definitivo", "nota mapa": f"Mapa Oficial n.º {maps[0].group(1)}"}

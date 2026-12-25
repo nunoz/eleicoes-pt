@@ -30,7 +30,7 @@ from datetime import date
 from html.parser import HTMLParser
 
 from eleicoes_pt import arquivo
-from eleicoes_pt.model import CODIGO, Parsed, ParseError, Resultado, ResultadoOpcao
+from eleicoes_pt.model import CODIGO, Parsed, ParseError, Resultado, ResultadoOpcao, curto
 
 ORGAOS = ("REF",)
 ANO = 2007
@@ -39,6 +39,7 @@ PAIS = "0"
 CODIFICACAO = "iso-8859-1"  # as the pages declare
 MAX_PAGINAS = 6000
 MAX_BYTES = 500_000  # of one page
+MAX_TOTAL = 200_000_000  # of all the pages; they are some 80 MB
 MENUS = ("distritoId", "concelhoId", "freguesiaId")
 NIVEIS = ("distrito", "concelho", "freguesia")
 REGIOES = ("AÇORES", "MADEIRA")
@@ -57,7 +58,7 @@ NOTA_COMPARATIVO = (
 NOTA_POR_APURAR = "{n} freguesias por apurar"
 
 _PAGINA = re.compile(r"C([0-9A-Z]+)\.html")
-_DIGITOS = re.compile(r"[0-9]+")
+_DIGITOS = re.compile(r"[0-9]{1,12}")
 _FIGURAS = ("Inscritos", "Votantes", "Em Branco", "Nulos")
 _APURADAS, _POR_APURAR = "Freguesias apuradas", "Freguesias por apurar"
 
@@ -93,7 +94,7 @@ class _Leitor(HTMLParser):
     def _abrir_menu(self, attributes: Mapping[str, str | None]) -> None:
         name = attributes.get("name") or ""
         if name in self.menus:
-            raise ParseError(f"the menu {name!r} appears twice")
+            raise ParseError(f"the menu {curto(name)} appears twice")
         self._menu = self.menus.setdefault(name, [])
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -165,14 +166,14 @@ class _Pagina:
 
 def _codigo(value: str, where: str) -> str:
     if not CODIGO.fullmatch(value):
-        raise ParseError(f"{where}: {value!r} is not a territory code")
+        raise ParseError(f"{where}: {curto(value)} is not a territory code")
     return value
 
 
 def _lugar(leitor: _Leitor, where: str) -> tuple[str, str, str, tuple[str, ...]]:
     """Return the code, level and name of a page, and the codes of the pages below it."""
     if tuple(leitor.menus) != MENUS[: len(leitor.menus)] or not leitor.menus:
-        raise ParseError(f"{where}: unexpected menus {sorted(leitor.menus)}")
+        raise ParseError(f"{where}: unexpected menus {curto(sorted(leitor.menus))}")
     codigo, nivel, nome = PAIS, "pais", ""
     filhas: tuple[str, ...] = ()
     for position, (menu, level) in enumerate(zip(leitor.menus, NIVEIS, strict=False)):
@@ -200,6 +201,14 @@ def _unica(linhas: list[list[str]], label: str, where: str) -> list[str]:
     return found[0]
 
 
+def _valor(linhas: list[list[str]], label: str, where: str) -> str:
+    """Return the figure of 2007 of a row: the cell after its label."""
+    row = _unica(linhas, label, where)
+    if len(row) < 2:
+        raise ParseError(f"{where}: the row {label!r} has no figure")
+    return row[1]
+
+
 def _tabelas(leitor: _Leitor, nome: str, where: str) -> _Pagina:
     """Check the rows of the result tables of a page and return its figures of 2007."""
     linhas = [row for row in leitor.linhas if not any(c.startswith("COMPARATIVO:") for c in row)]
@@ -211,14 +220,14 @@ def _tabelas(leitor: _Leitor, nome: str, where: str) -> _Pagina:
         raise ParseError(f"{where}: the heading and the menu name different territories")
     anos = _unica(linhas, "Ano", where)
     if anos not in (["Ano", str(ANO), "1998"], ["Ano", str(ANO)]):
-        raise ParseError(f"{where}: unexpected years {anos[1:]}")
+        raise ParseError(f"{where}: unexpected years {curto(anos[1:])}")
     com_1998 = len(anos) == 3
     colunas = _unica(linhas, str(ANO), where)
     if colunas != [str(ANO), "1998" if com_1998 else SEM_1998]:
-        raise ParseError(f"{where}: unexpected columns {colunas}")
+        raise ParseError(f"{where}: unexpected columns {curto(colunas)}")
     if _unica(linhas, "Opções", where) != ["Opções", "Votos", "%"] * 2:
         raise ParseError(f"{where}: unexpected header of the answers")
-    figuras = tuple(_unica(linhas, label, where)[1] for label in _FIGURAS)
+    figuras = tuple(_valor(linhas, label, where) for label in _FIGURAS)
     votos: list[tuple[str, str]] = []
     for opcao in OPCOES:
         row = _unica(linhas, opcao, where)
@@ -230,7 +239,7 @@ def _tabelas(leitor: _Leitor, nome: str, where: str) -> _Pagina:
     if unknown:
         raise ParseError(f"{where}: {unknown} rows the parser does not know")
     counted = [row for row in linhas if row[0] in (_APURADAS, _POR_APURAR)]
-    por_apurar = _unica(linhas, _POR_APURAR, where)[1] if counted else None
+    por_apurar = _valor(linhas, _POR_APURAR, where) if counted else None
     if counted:
         _unica(linhas, _APURADAS, where)
     return _Pagina(
@@ -242,7 +251,7 @@ def _ler(nome_do_membro: str, conteudo: bytes, origem: str) -> _Pagina:
     where = f"{origem}:{nome_do_membro}"
     match = _PAGINA.fullmatch(nome_do_membro)
     if match is None:
-        raise ParseError(f"{origem}: unexpected member {nome_do_membro!r}")
+        raise ParseError(f"{origem}: unexpected member {curto(nome_do_membro)}")
     leitor = _Leitor()
     try:
         leitor.feed(conteudo.decode(CODIFICACAO))
@@ -250,7 +259,7 @@ def _ler(nome_do_membro: str, conteudo: bytes, origem: str) -> _Pagina:
     except ParseError as error:
         raise ParseError(f"{where}: {error}") from error
     if leitor.codificacao.lower() != CODIFICACAO:
-        raise ParseError(f"{where}: the page declares the encoding {leitor.codificacao!r}")
+        raise ParseError(f"{where}: the page declares the encoding {curto(leitor.codificacao)}")
     titulo = _limpo("".join(leitor.titulo))
     if titulo != f":: Referendo Nacional de {ANO} ::":
         raise ParseError(f"{where}: the page is not of the referendum of {ANO}")
@@ -274,7 +283,7 @@ def ligacoes(nome: str, conteudo: bytes) -> list[str]:
 
 def _numero(text: str, where: str) -> int:
     if not _DIGITOS.fullmatch(text):
-        raise ParseError(f"{where}: {text!r} is not a count")
+        raise ParseError(f"{where}: {curto(text)} is not a count")
     return int(text)
 
 
@@ -305,7 +314,9 @@ def parse_arquivo(
         raise ParseError(f"{origem}: unknown organ {orgao!r}")
     if data_ato.year != ANO:
         raise ParseError(f"{origem}: the pages are of {ANO}, not of {data_ato.year}")
-    membros = arquivo.membros(conteudo, origem, max_membros=MAX_PAGINAS, max_bytes=MAX_BYTES)
+    membros = arquivo.membros(
+        conteudo, origem, max_membros=MAX_PAGINAS, max_bytes=MAX_BYTES, max_total=MAX_TOTAL
+    )
     paginas = {name: _ler(name, content, origem) for name, content in sorted(membros.items())}
     _arvore(paginas, origem)
     parsed = Parsed(notas={"nota data": NOTA_SEM_DATA, "nota comparativo": NOTA_COMPARATIVO})

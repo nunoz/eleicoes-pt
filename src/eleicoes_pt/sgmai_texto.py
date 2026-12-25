@@ -45,6 +45,7 @@ ORGAOS = ("PE",)
 CODIFICACAO = "cp850"
 MAX_MEMBROS = 8
 MAX_BYTES = 8_000_000  # of one member, unpacked
+MAX_TOTAL = 24_000_000  # of the whole archive, unpacked
 NORMAL, INEXISTENTE = "000", "500"
 NIVEIS = {"P": "pais", "R": "regiao", "D": "distrito", "C": "concelho", "F": "freguesia"}
 
@@ -310,7 +311,9 @@ def parse_arquivo(
     """Parse one archive; ``origem`` is its path under ``data/raw``."""
     if orgao not in ORGAOS:
         raise ParseError(f"{origem}: unknown organ {orgao!r}")
-    membros = arquivo.membros(conteudo, origem, max_membros=MAX_MEMBROS, max_bytes=MAX_BYTES)
+    membros = arquivo.membros(
+        conteudo, origem, max_membros=MAX_MEMBROS, max_bytes=MAX_BYTES, max_total=MAX_TOTAL
+    )
     if "ELPE" in membros:
         outros = sorted(name for name in membros if name != "ELPE")
         if not all(name.lower().endswith(".doc") for name in outros):

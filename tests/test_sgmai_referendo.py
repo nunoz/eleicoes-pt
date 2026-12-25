@@ -16,7 +16,7 @@ from conftest import write_manifest, write_xlsx
 from test_fetch import make
 from test_sgmai_ar import comparison
 
-from eleicoes_pt import catalogue, manifest, sgmai_referendo
+from eleicoes_pt import catalogue, fetch, manifest, sgmai_referendo
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import BuildError, build
 from eleicoes_pt.cli import run_fetch
@@ -306,6 +306,22 @@ AMADORA = ["110000", "111000", "111001"]
             },
             "unexpected footnote",
         ),
+        (
+            {
+                "C0__html": pagina("Total do País", figuras=("#", 60, 2, 3)).replace(
+                    b'<td>#</td><td></td><td class="normalBlue">9</td><td></td>', b""
+                )
+            },
+            "the row 'Inscritos' has no figure",
+        ),
+        (
+            {"C0__html": pagina("Total do País", figuras=("1" * 13, 60, 2, 3))},
+            "'1111111111111' is not a count",
+        ),
+        (
+            {"C0__html": pagina("Total do País", figuras=("9" * 60, 60, 2, 3))},
+            f"'{'9' * 40}…' is not a count",
+        ),
     ],
 )
 def test_unexpected_pages_fail(changed: dict[str, bytes | None], message: str) -> None:
@@ -378,7 +394,7 @@ def test_the_site_is_fetched_as_one_archive(tmp_path: Path) -> None:
     assert len(seen) == before
 
 
-def test_a_site_is_fetched_within_limits(tmp_path: Path) -> None:
+def test_a_site_is_fetched_within_limits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     pages = sitio()
     fetcher, _, _ = make(tmp_path, serving(pages))  # type: ignore[arg-type]
     url = f"{BASE}/C0.html"
@@ -396,6 +412,61 @@ def test_a_site_is_fetched_within_limits(tmp_path: Path) -> None:
     fetcher, _, _ = make(tmp_path / "other", failing)
     with pytest.raises(FetchError, match="ConnectError"):
         fetcher.crawl(url, ITEM, "SGMAI", ligacoes, max_pages=20)
+
+    monkeypatch.setattr(fetch, "MAX_TREE_BYTES", 5000)
+    fetcher, _, _ = make(tmp_path / "small", serving(pages))  # type: ignore[arg-type]
+    with pytest.raises(FetchError, match="the pages exceed the 5000 byte limit"):
+        fetcher.crawl(url, ITEM, "SGMAI", ligacoes, max_pages=20)
+
+
+def test_a_page_is_not_taken_from_a_redirect(tmp_path: Path) -> None:
+    pages = sitio()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        name = request.url.path.rsplit("/", 1)[1]
+        if name == "C110000.html":
+            return httpx.Response(302, headers={"location": f"{BASE}/C210000.html"})
+        return httpx.Response(200, content=pages[name]) if name in pages else httpx.Response(404)
+
+    fetcher, _, _ = make(tmp_path, handler)
+    with pytest.raises(FetchError, match=r"C110000\.html: unexpected redirect"):
+        fetcher.crawl(f"{BASE}/C0.html", ITEM, "SGMAI", ligacoes, max_pages=20)
+    assert not (tmp_path / "raw" / (ITEM + ".paginas") / "C110000.html").exists()
+
+
+def test_a_page_the_reader_refuses_is_not_kept(tmp_path: Path) -> None:
+    pages = sitio()
+    url = f"{BASE}/C0.html"
+    folder = tmp_path / "raw" / (ITEM + ".paginas")
+    odd = pages | {"C111002.html": b"<html><title>Outra coisa</title></html>"}
+    fetcher, _, _ = make(tmp_path, serving(odd))  # type: ignore[arg-type]
+    with pytest.raises(ParseError, match=r"page:C111002\.html"):
+        fetcher.crawl(url, ITEM, "SGMAI", ligacoes, max_pages=20)
+    assert folder.is_dir()
+    assert not (folder / "C111002.html").exists()
+
+    # A file in the folder that is larger than a page is asked for again.
+    (folder / "C210101.html").write_bytes(b" " * (fetch.MAX_PAGE_BYTES + 1))
+    fetcher, _, seen = make(tmp_path, serving(pages))  # type: ignore[arg-type]
+    fetcher.crawl(url, ITEM, "SGMAI", ligacoes, max_pages=20)
+    asked = [request.url.path.rsplit("/", 1)[1] for request in seen]
+    assert asked == ["robots.txt", "C111002.html", "C210101.html"]
+    with zipfile.ZipFile(tmp_path / "raw" / ITEM) as archive:
+        assert {name: archive.read(name) for name in archive.namelist()} == pages
+
+
+def test_the_folder_of_the_pages_is_not_a_link(tmp_path: Path) -> None:
+    fetcher, _, seen = make(tmp_path, serving(sitio()))  # type: ignore[arg-type]
+    kept = tmp_path / "raw" / "sgmai" / "kept"
+    kept.mkdir(parents=True)
+    (kept / "file").write_bytes(b"x")
+    folder = tmp_path / "raw" / (ITEM + ".paginas")
+    folder.parent.mkdir(parents=True)
+    folder.symlink_to(kept, target_is_directory=True)
+    with pytest.raises(FetchError, match="the folder of the pages is a symbolic link"):
+        fetcher.crawl(f"{BASE}/C0.html", ITEM, "SGMAI", ligacoes, max_pages=20)
+    assert not seen
+    assert (kept / "file").read_bytes() == b"x"
 
 
 def without_the_official_map(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from eleicoes_pt.model import Parsed, ParseError, codigo_de, inteiro, texto
+from eleicoes_pt.model import Parsed, ParseError, codigo_de, curto, inteiro, texto
 
 
 @pytest.mark.parametrize(
@@ -53,3 +53,11 @@ def test_parsed_extend_refuses_conflicting_notes() -> None:
     assert first.notas == {"apuramento": "provisorio", "atualizado": "hoje"}
     with pytest.raises(ParseError, match="conflicting apuramento"):
         first.extend(Parsed(notas={"apuramento": "definitivo"}))
+
+
+def test_source_text_is_quoted_and_cut_short_in_messages() -> None:
+    assert curto("abc") == "'abc'"
+    assert curto(["a", "b"]) == "\"['a', 'b']\""
+    assert curto("x" * 40) == repr("x" * 40)
+    assert curto("x" * 41) == repr("x" * 40 + "…")
+    assert curto("x" * 500, limite=3) == "'xxx…'"

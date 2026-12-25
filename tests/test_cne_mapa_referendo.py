@@ -160,6 +160,7 @@ def test_the_map_with_two_questions_gives_the_national_one() -> None:
         (pdf(["Mapa Oficial n.o 1/98", "Mapa Oficial n.o 2/98"]), None, "2 official maps"),
         (mapa(quando="nacional de 1998:"), None, "does not say which referendum"),
         (mapa(quando="nacional de 28 de Junio de 1998:"), None, "does not say which referendum"),
+        (mapa(quando="nacional de 31 de Junho de 1998:"), None, "a day that does not exist"),
         (mapa(), date(1998, 11, 8), "the map is of 1998-06-28, not 1998-11-08"),
         (mapa(figuras=[]), None, "0 rows of figures in the map"),
         (mapa(figuras=[FIGURAS, REGIAO]), None, "2 rows of figures in the map"),
@@ -188,6 +189,32 @@ def test_the_map_with_two_questions_gives_the_national_one() -> None:
 def test_unexpected_maps_fail(content: bytes, dia: date | None, message: str) -> None:
     with pytest.raises(ParseError, match=message):
         ler(content, dia or date(1998, 6, 28))
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        NotImplementedError("filter"),
+        IndexError("object"),
+        AttributeError("None"),
+        KeyError("/Root"),
+    ],
+)
+def test_what_the_library_cannot_read_is_a_layout_error(
+    error: Exception, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def reader(_: object) -> object:
+        raise error
+
+    monkeypatch.setattr(cne_mapa_referendo, "PdfReader", reader)
+    with pytest.raises(ParseError, match="mapa.pdf: not a PDF this reader takes"):
+        ler(mapa())
+
+
+def test_the_text_of_a_map_is_capped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cne_mapa_referendo, "MAX_TEXTO", 100)
+    with pytest.raises(ParseError, match="characters of text, more than a map has"):
+        ler(mapa())
 
 
 def test_other_organs_are_refused() -> None:
