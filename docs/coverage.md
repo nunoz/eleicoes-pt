@@ -3,11 +3,14 @@
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
 Estado em **2026-12-25**: estão carregadas as **catorze eleições autárquicas (1976–2025)**,
 a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **treze voltas das
-presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024**, as **regionais da Madeira de 2007 a
-2025 e dos Açores de 2024** e os **três referendos nacionais de 1998 e 2007** — 66 atos. Todos, exceto
-os referendos de 1998, têm o apuramento provisório do SGMAI; as autárquicas de 2013, 2017, 2021 e 2025
+presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024**, as **quinze regionais da Madeira (1976 a
+2025) e as treze dos Açores (1976 a 2024)** e os **três referendos nacionais de 1998 e 2007** — os 86 atos
+gerais. Todos, exceto os referendos de 1998 e as regionais anteriores às folhas do SGMAI, têm o
+apuramento provisório do SGMAI; as autárquicas de 2013, 2017, 2021 e 2025
 têm também o mapa oficial da CNE, as dezoito legislativas o quadro definitivo da CNE por círculo
-eleitoral e os três referendos o mapa oficial nacional. Ficam por carregar vinte eleições regionais (Açores de 1976 a 2020, Madeira de 1976 a 2004): ver «Lacunas conhecidas». As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
+eleitoral e os três referendos o mapa oficial nacional. As regionais dos Açores de 1976 a 2020 e da Madeira de 1976 a 2004 vêm dos
+mapas oficiais e de um livro da CNE, só até ao círculo, e as de 1976 a 1992 só com as listas que
+elegeram: ver «Assembleias Legislativas das Regiões Autónomas». As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
 
 ## Estado de carga
@@ -270,13 +273,54 @@ Notas:
 
 | Região | Atos | Resultados (grão mais fino) | Eleitos | Viabilidade |
 |---|---|---|---|---|
-| Açores | 1976, 1980, 1984, 1988, 1992, 1996 | CNE `res_alr.pdf`, por círculo (ilha), só listas com mandatos (V) | nomes em `res_alr.pdf` (V) | analisador; OCR dos mapas para listas sem mandatos; **freguesia: sem fonte** |
-| Açores | 2000, 2004, 2008, 2012, 2016, 2020 | CNE, mapa por círculo (L) | no mapa (L) | analisador ou OCR (N); **freguesia: sem fonte encontrada** |
+| Açores | 1976, 1980, 1984, 1988, 1992 | CNE `res_alr.pdf`, por círculo (ilha), só listas com mandatos — **carregado** | nomes em `res_alr.pdf` (V), por ler | mapas digitalizados só em imagem, por ler; **freguesia: sem fonte** |
+| Açores | 1996, 2000, 2004, 2008, 2012, 2016, 2020 | CNE, mapa oficial por círculo (ilha e, desde 2008, compensação) — **carregado** | no mapa (V), por ler | **freguesia: sem fonte encontrada** |
 | Açores | 2024-02-04 | SG, freguesia, ilhas e círculo de compensação — **carregado**; MAI JSON | MAI JSON, listas completas e eleitos — **carregado**; mapa com texto (V) | fácil |
-| Madeira | 1976, 1980, 1984, 1988, 1992, 1996 | CNE `res_alr.pdf`, por concelho, que era o círculo (V) | nomes em `res_alr.pdf` (V) | analisador; **freguesia: sem fonte** |
-| Madeira | 2000, 2004 | CNE, mapa por concelho (L) | no mapa (L) | analisador ou OCR (N); **freguesia: sem fonte encontrada** |
+| Madeira | 1976, 1980, 1984, 1988, 1992 | CNE `res_alr.pdf`, por concelho, que era o círculo, só listas com mandatos — **carregado** | nomes em `res_alr.pdf` (V), por ler | mapas digitalizados só em imagem, por ler; **freguesia: sem fonte** |
+| Madeira | 1996, 2000, 2004 | CNE, mapa oficial por concelho — **carregado** | no mapa (V), por ler | **freguesia: sem fonte encontrada** |
 | Madeira | 2007-05-06 | SG, freguesia — **carregado** | mapas (L) | analisador |
 | Madeira | 2011, 2015, 2019, 2023, 2024, 2025 | SG, freguesia — **carregado**; MAI | MAI JSON: listas completas de 2019 a 2025 e eleitos de 2023 a 2025 — **carregado**; 2011 e 2015 sem ficheiros (404); mapas (L) | fácil |
+
+Carregados em 2026-12-25 os vinte atos sem folhas do SGMAI ([ADR 0014](adr/0014-regionais-dos-mapas-e-do-livro-da-cne.md)), todos com apuramento
+definitivo, sem provisório, e só até ao círculo:
+
+| Ato | Fonte | Círculos | Avisos | Relatório |
+|---|---|---|---|---|
+| Regionais dos Açores 1976-06-27 | livro da CNE | 9 ilhas | 1 | [alraa-1976-06-27](quality/alraa-1976-06-27.md) |
+| Regionais dos Açores 1980-10-05 | livro da CNE | 9 ilhas | 11 | [alraa-1980-10-05](quality/alraa-1980-10-05.md) |
+| Regionais dos Açores 1984-10-14 | livro da CNE | 9 ilhas | 11 | [alraa-1984-10-14](quality/alraa-1984-10-14.md) |
+| Regionais dos Açores 1988-10-09 | livro da CNE | 9 ilhas | 6 | [alraa-1988-10-09](quality/alraa-1988-10-09.md) |
+| Regionais dos Açores 1992-10-11 | livro da CNE | 9 ilhas | 11 | [alraa-1992-10-11](quality/alraa-1992-10-11.md) |
+| Regionais dos Açores 1996-10-13 | mapa oficial | 9 ilhas | 0 | [alraa-1996-10-13](quality/alraa-1996-10-13.md) |
+| Regionais dos Açores 2000-10-15 | mapa oficial | 9 ilhas | 0 | [alraa-2000-10-15](quality/alraa-2000-10-15.md) |
+| Regionais dos Açores 2004-10-17 | mapa oficial | 9 ilhas | 0 | [alraa-2004-10-17](quality/alraa-2004-10-17.md) |
+| Regionais dos Açores 2008-10-19 | mapa oficial | 9 ilhas e círculo de compensação | 2 | [alraa-2008-10-19](quality/alraa-2008-10-19.md) |
+| Regionais dos Açores 2012-10-14 | mapa oficial | 9 ilhas e círculo de compensação | 0 | [alraa-2012-10-14](quality/alraa-2012-10-14.md) |
+| Regionais dos Açores 2016-10-16 | mapa oficial | 9 ilhas e círculo de compensação | 0 | [alraa-2016-10-16](quality/alraa-2016-10-16.md) |
+| Regionais dos Açores 2020-10-25 | mapa oficial | 9 ilhas e círculo de compensação | 0 | [alraa-2020-10-25](quality/alraa-2020-10-25.md) |
+| Regionais da Madeira 1976-06-27 | livro da CNE | 11 concelhos | 3 | [alram-1976-06-27](quality/alram-1976-06-27.md) |
+| Regionais da Madeira 1980-10-05 | livro da CNE | 11 concelhos | 13 | [alram-1980-10-05](quality/alram-1980-10-05.md) |
+| Regionais da Madeira 1984-10-14 | livro da CNE | 11 concelhos | 13 | [alram-1984-10-14](quality/alram-1984-10-14.md) |
+| Regionais da Madeira 1988-10-09 | livro da CNE | 11 concelhos | 4 | [alram-1988-10-09](quality/alram-1988-10-09.md) |
+| Regionais da Madeira 1992-10-11 | livro da CNE | 11 concelhos | 3 | [alram-1992-10-11](quality/alram-1992-10-11.md) |
+| Regionais da Madeira 1996-10-13 | mapa oficial | 11 concelhos | 0 | [alram-1996-10-13](quality/alram-1996-10-13.md) |
+| Regionais da Madeira 2000-10-15 | mapa oficial | 11 concelhos | 1 | [alram-2000-10-15](quality/alram-2000-10-15.md) |
+| Regionais da Madeira 2004-10-17 | mapa oficial | 11 concelhos | 0 | [alram-2004-10-17](quality/alram-2004-10-17.md) |
+
+Nestes vinte atos:
+
+- de 1996 em diante a fonte é o mapa oficial (PDF com texto): total da região, uma linha por
+  círculo e, nos Açores desde 2008, o círculo de compensação, com mandatos e sem votos. Os mandatos
+  são iguais ao método de Hondt em todos os círculos (por concelho na Madeira, por ilha nos Açores);
+- de 1976 a 1992 a fonte é o livro da CNE (`res_alr.pdf`), que **só dá as listas que elegeram em
+  algum ato e círculo**: os votos das restantes não constam e a soma fica abaixo dos votantes
+  (avisos `soma-votos`). Usa uma sigla por força política para os seis atos; dá brancos e nulos
+  juntos em 1976; não imprime o total de mandatos de cada círculo. Os mapas oficiais destes anos
+  são digitalizações só em imagem: ficam listados como fonte de cada ato, sem linhas (aviso
+  `fonte-por-ler`);
+- a coluna de 1996 do livro é igual aos mapas oficiais de 1996 nas duas regiões (41 de 41 células
+  de listas nos Açores, 64 de 64 na Madeira); não é carregada;
+- os nomes dos deputados eleitos, que o livro e os mapas listam, não foram lidos.
 
 Datas completas: Açores 1976-06-27, 1980-10-05, 1984-10-14, 1988-10-09, 1992-10-11, 1996-10-13,
 2000-10-15, 2004-10-17, 2008-10-19, 2012-10-14, 2016-10-16, 2020-10-25, 2024-02-04. Madeira nas
@@ -318,7 +362,17 @@ sem mandatos.
 | Referendos de 1998 abaixo do país | Os mapas oficiais só têm o total nacional; o SGMAI não publica folhas dos referendos. A coluna «1998» do sítio de 2007 é um recálculo sobre as freguesias de 2007, não o resultado de 1998 |
 | Pergunta de alcance regional do referendo de 8 de novembro de 1998 | O Mapa Oficial n.º 4/98 dá-a por cada uma das oito regiões propostas, que não são territórios do conjunto de dados; não é carregada (ADR 0012). A retificação citada no inventário (Declaração n.º 1/99) não está no ficheiro da CNE |
 | Definitivo do referendo de 2007 abaixo do país | O PDF por distrito da CNE é só imagem; fica o provisório do MAI |
-| Regionais dos Açores 1976–2020 e da Madeira 1976–2004 | A CNE tem um livro em PDF (`res_alr.pdf`, 1976–1996, texto e gráficos por círculo) e mapas digitalizados só em imagem (por exemplo `resultados_alras_1976.pdf`). O leitor não foi escrito: ficam por carregar |
+| Listas sem mandatos nas regionais de 1976 a 1992 | O livro da CNE só dá as listas que elegeram em algum ato e círculo; os votos das outras só constam dos mapas oficiais, que são digitalizações só em imagem e não foram lidas. A soma dos votos fica abaixo dos votantes em 2 a 12 linhas por ato |
+| Brancos e nulos das regionais de 1976 | O livro dá-os juntos; as linhas ficam sem brancos e sem nulos, e o valor conjunto fica em nota da fonte |
+| Siglas das regionais de 1976 a 1992 | O livro usa uma sigla por força política para os seis atos, que pode não ser a do ato; fica como está impressa, com nota |
+| Total de mandatos por círculo nas regionais de 1976 a 1992 e de 2020 | O livro e o mapa de 2020 não o imprimem; ficam os mandatos por lista |
+| Mandatos do CDS-PP em São Vicente (Madeira, 1976 a 1992) | A linha de mandatos do livro tem menos células do que atos e não diz a que ato pertence cada uma; ficam por preencher |
+| Totais do livro que não fecham | Açores 1980 (votos de uma lista: 68 960 no total, 68 980 nas ilhas), Açores 1984 (votantes e brancos), Madeira 1980 (nulos), Madeira 1992 (inscritos); listados nos relatórios onde a regra os compara, sem correção |
+| Mandatos da Madeira em 1976 | Duas linhas do livro diferem do método de Hondt (Câmara de Lobos e Funchal); listadas, sem correção |
+| Mapa dos Açores de 2008 | A linha de São Miguel e o total somam um voto a mais do que os votantes; publicado como está |
+| Mapa da Madeira de 2000 | Na Ribeira Brava o mapa imprime 3 votos numa lista com 2,74 %; a soma dos concelhos dessa lista (6 023) difere do total (6 210); publicado como está |
+| Cabeçalho das páginas da Madeira no livro | As páginas dos concelhos dizem «AÇORES»; pertencem à Madeira pela ordem do livro, com nota da fonte |
+| Deputados eleitos nas regionais de 1976 a 2020 (Açores) e de 1976 a 2004 (Madeira) | O livro e os mapas oficiais listam-nos; não foram lidos |
 | Votos da emigração por país antes de 1995 | Só totais por círculo nos quadros da CNE |
 | Intercalares locais antes de 2002 | Sem fonte encontrada |
 | Câmara e assembleia municipal por freguesia | Só no apuramento provisório do SGMAI; o mapa da CNE dá estes órgãos ao concelho |
@@ -345,7 +399,7 @@ sem mandatos.
 | Voto eletrónico em Évora (europeias de 2019) | O distrito tem 47 262 votantes e os concelhos somam 31 527: a fonte diz que as linhas abaixo do distrito não incluem as mesas de voto eletrónico |
 | Mais votantes do que inscritos (europeias de 2024) | 21 territórios, por causa do voto em mobilidade; publicados como estão e listados (`votantes-inscritos`) |
 | Freguesias sem votação | Nas legislativas de 2005 (Souto) e de 2011 (Cabril, Lajeosa) a fonte imprime um texto ou um traço em vez dos valores; a linha fica sem valores e com a nota da fonte |
-| Círculo de compensação dos Açores (2024) | Tem mandatos e não tem votos próprios; não é comparado com o método de Hondt |
+| Círculo de compensação dos Açores (desde 2008) | Tem mandatos e não tem votos próprios; não é comparado com o método de Hondt |
 | Regionais da Madeira de 2007 | Os concelhos vêm com o código do antigo distrito do Funchal (22); traduzidos pela lista do INE |
 | Círculos dos Açores em 1975 e 1976 | Eram três (Angra do Heroísmo, Horta, Ponta Delgada); as folhas do SGMAI só dão o total da região, com os mandatos somados. Os mandatos por círculo de 1976 estão no quadro da CNE; os de 1975 só constam do mapa, que não foi lido |
 | Total de mandatos nas folhas das legislativas | A linha nacional imprime 250 (1975, 1979–1983), 263 (1976), 246 (1985, 1987) ou 226 (1991–1999): umas vezes com os quatro mandatos da emigração, outras sem. Publicado como está; a diferença para a soma das listas fica listada (`soma-mandatos`) |
