@@ -429,11 +429,17 @@ def test_the_site_is_written_with_sources_next_to_every_result(
             {"http-equiv": "Content-Security-Policy", "content": paginas.CSP},
         ) in page.atributos
         assert tags["body"] == {"data-raiz": root}
+        icon = {"rel": "icon", "type": "image/svg+xml", "href": f"{root}assets/icone.svg"}
+        assert ("link", icon) in page.atributos
         for tag, attrs in page.atributos:
             assert not [name for name in attrs if name.startswith("on") or name == "style"], path
             if tag == "script":
                 assert attrs == {"type": "module", "src": f"{root}assets/app.js"}
             assert tag not in {"style", "iframe", "object", "embed", "base"}
+            if attrs.get("class") == "rolar":
+                # a table wider than the screen scrolls with the keyboard too, and has a name
+                assert attrs.get("tabindex") == "0" and attrs.get("role") == "group", path
+                assert attrs.get("aria-label"), path
             for name in ("href", "src", "action"):
                 target = attrs.get(name)
                 if target is None or target.startswith(("https://", "#")):
@@ -455,7 +461,11 @@ def test_the_site_is_written_with_sources_next_to_every_result(
     assert "<strong>nota &lt;x&gt;</strong>: Texto &amp; nota" in act and "(2 ficheiros)" in act
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in act and "<script>alert" not in act
     assert 'id="f-cne" data-fonte="CNE — Resultados &lt;CNE&gt;, apuramento definitivo"' in act
-    assert '<div id="consulta" class="consulta" data-ato="ar-2024-03-10"><noscript>' in act
+    # under a heading of the page, the consultation titles itself one level below it
+    assert (
+        '<div id="consulta" class="consulta" data-ato="ar-2024-03-10" data-nivel="3"><noscript>'
+        in act
+    )
     assert "Relatório de qualidade" not in act
     local = (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
     assert 'href="../qualidade/al-2021-09-26.html"' in local and "3 candidaturas com nome" in local
@@ -828,7 +838,7 @@ def test_candidates_for_president_are_results_and_stay_without_the_lists(
     sitio.construir(data, docs, out, com_pessoas=False)
     page = (out / "atos" / f"{presidenciais}.html").read_text(encoding="utf-8")
     assert '<th scope="col">Candidato</th>' in page and "Candidato Presidencial Um" in page
-    assert f'<div id="consulta" class="consulta" data-ato="{presidenciais}">' in page
+    assert f'<div id="consulta" class="consulta" data-ato="{presidenciais}" data-nivel="3">' in page
     # Not a party: the page of parties and lists leaves these acts out.
     assert "Presidencial" not in (out / "dados" / "partidos.json").read_text(encoding="utf-8")
     form = [

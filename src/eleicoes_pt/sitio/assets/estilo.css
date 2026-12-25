@@ -45,6 +45,7 @@ a {
 
 a:focus-visible,
 button:focus-visible,
+.rolar:focus-visible,
 input:focus-visible,
 select:focus-visible {
   outline: 3px solid var(--ligacao);
@@ -155,6 +156,7 @@ h3 {
 }
 
 .rolar {
+  position: relative; /* text hidden inside a wide table stays inside the box */
   overflow-x: auto;
 }
 
@@ -418,7 +420,14 @@ code {
 
 .titulo-da-consulta {
   margin-top: 1rem;
+  border-bottom: 0;
+  padding-bottom: 0;
   font-size: 1.25rem;
+}
+
+/* the consultation is written by script: its room is kept, so that what follows does not jump */
+main > .consulta {
+  min-height: 100vh;
 }
 
 .indicadores {

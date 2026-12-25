@@ -269,7 +269,7 @@ export async function consulta(caixa) {
           valor: (voto) => parte(voto[1], linha[T.VOTANTES]),
           celula: (voto) => porCento(parte(voto[1], linha[T.VOTANTES])),
         },
-        { titulo: "", celula: (voto) => (Number.isInteger(voto[1]) ? barra(voto[1] / maior) : null) },
+        { titulo: "Barra dos votos", oculto: true, celula: (voto) => (Number.isInteger(voto[1]) ? barra(voto[1] / maior) : null) },
         ...(comMandatos ? [{ titulo: "Mandatos", n: true, valor: (voto) => voto[2] }] : []),
       ],
       linhas: votos,
@@ -761,7 +761,8 @@ export async function consulta(caixa) {
         ? el("p", { class: "nota", text: "O território pedido não existe neste ato ou neste órgão; mostra-se o resultado mais abrangente." })
         : null,
       el(
-        "h3",
+        // under the title of the page, unless the page puts the consultation in a section of its own
+        caixa.dataset.nivel === "3" ? "h3" : "h2",
         { class: "titulo-da-consulta" },
         ondeEsta,
         " ",

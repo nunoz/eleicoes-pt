@@ -32,7 +32,9 @@ export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem re
   const cabecas = colunas.map((coluna, i) => {
     const th = el("th", { scope: "col", class: coluna.n ? "n" : null });
     if (!coluna.valor) {
-      th.textContent = coluna.titulo;
+      // a column of marks has its name for whoever does not see it
+      if (coluna.oculto) th.append(el("span", { class: "oculto", text: coluna.titulo }));
+      else th.textContent = coluna.titulo;
       return th;
     }
     const botao = el("button", { type: "button", class: "ordenar", text: coluna.titulo });
