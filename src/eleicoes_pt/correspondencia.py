@@ -413,6 +413,15 @@ def _de_2025(docs: Documentos) -> list[Ligacao]:
             f"{docs.fonte_repostas}: codes that are not in the list of {ANTES_DE_2013.year}: "
             f"{unknown[:5]}"
         )
+    renamed = sorted(
+        tid for tid in kept if chave_nome(before[tid].nome) != chave_nome(after[tid].nome)
+    )
+    if renamed:
+        # A code the documents of 2025 do not name is the same place only under the same name.
+        raise CorrespondenciaError(
+            f"{docs.fonte_revisao}: codes with another name than in the list of "
+            f"{DEPOIS_DE_2013.year}, which no correspondence names: {renamed[:5]}"
+        )
     found = [
         Ligacao(
             DEPOIS_DE_2013,
@@ -422,7 +431,7 @@ def _de_2025(docs: Documentos) -> list[Ligacao]:
             tid,
             after[tid].nome,
             after[tid].nivel,
-            _mesmo(tid, before[tid].nome, tid, after[tid].nome),
+            IGUAL,
             False,
             None,
             docs.fonte_revisao,

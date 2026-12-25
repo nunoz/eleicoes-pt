@@ -251,8 +251,13 @@ def _escrever_sitio(
     (out / MARCA).write_text("Written by `eleicoes-pt site`; the folder is cleared on every run.\n")
     (out / ".nojekyll").write_text("")
     _recursos(out)
-    ligacoes = correspondencia.ler(data)
-    acumulado = dados.Acumulado(correspondencia.linhagens(ligacoes) if ligacoes else None)
+    try:
+        ligacoes = correspondencia.ler(data)
+        linhagens = correspondencia.linhagens(ligacoes) if ligacoes else None
+        documentos = correspondencia.origens(data) if ligacoes else []
+    except correspondencia.CorrespondenciaError as error:
+        raise SitioError(f"territories across lists: {error}") from error
+    acumulado = dados.Acumulado(linhagens)
     indice: list[tuple[str, str, str, str]] = []
     fontes: list[tuple[str, str, tuple[dados.Fonte, ...]]] = []
     resumo: dict[str, list[object]] = {}
@@ -304,7 +309,6 @@ def _escrever_sitio(
     _escrever(out / "index.html", paginas.pagina_inicial(indice, counts["resultados"]))
     counts["limites"] = mapas.copiar(limites, data, out) if limites else 0
     origens = mapas.origens(limites, data) if limites else []
-    documentos = correspondencia.origens(data) if ligacoes else []
     _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes, origens, documentos))
     _escrever(out / "consulta.html", paginas.pagina_de_consulta())
     _escrever(out / "listas.html", paginas.pagina_de_listas(gente is not None))

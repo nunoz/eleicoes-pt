@@ -517,6 +517,12 @@ def test_the_site_shows_the_histories_by_lineage_and_names_the_documents(
     assert "Correspondência das freguesias na reorganização de 2013" in sources
     assert "seguindo-o pelos códigos" in (out / "territorios.html").read_text(encoding="utf-8")
 
+    # the table without its documents in the manifest: a clean error, the site left as it was
+    manifest.save(data / "manifest.yaml", {})
+    with pytest.raises(sitio.SitioError, match="territories across lists: .* not in the manifest"):
+        sitio.construir(data, docs, out)
+    assert (out / "dados" / "linhagens.json").is_file()
+
 
 # --- The whole site -----------------------------------------------------------
 

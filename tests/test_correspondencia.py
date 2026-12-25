@@ -300,6 +300,10 @@ def test_documents_that_do_not_fit_the_lists_are_refused() -> None:
     with pytest.raises(c.CorrespondenciaError, match="not in the list of 2011"):
         changed = [par("010199", "x", "010128", "Agadão"), base.repostas[1]]
         c.ligacoes(documentos(repostas=changed))
+    renamed = revision_rows()
+    renamed[4][3] = "Outra Freguesia"  # 010103 under another name, named by no correspondence
+    with pytest.raises(c.CorrespondenciaError, match=r"another name .*\['010103'\]"):
+        c.ligacoes(documentos(revisao=parse_revisao(renamed, "ine/2025.xlsx#CSE")))
     with pytest.raises(c.CorrespondenciaError, match="links stated twice"):
         c.ligacoes(documentos(repostas=[*base.repostas, par("010101", "Agadão", "010128", "x")]))
 
