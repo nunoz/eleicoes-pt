@@ -3,7 +3,7 @@
 Este documento descreve que dados pessoais o projeto trata, com que fundamento, e como exercer
 direitos. A decisão de fundo está no [ADR 0006](adr/0006-dados-pessoais.md).
 
-> **Estado:** a versão 0.1.0 publica só resultados. Os únicos nomes de pessoas que contém são os dos
+> **Estado:** a versão 0.2.0 publica só resultados. Os únicos nomes de pessoas que contém são os dos
 > candidatos à Presidência da República, que são as opções de voto desses atos. As listas de
 > candidatos e o site não estão publicados: os pontos assinalados com «por definir» têm de estar
 > preenchidos pelo responsável antes disso.

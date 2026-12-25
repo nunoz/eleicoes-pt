@@ -4,7 +4,7 @@
 # deliberate change in its own pull request (`just deps-check` lists candidates).
 [project]
 name = "eleicoes-pt"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open dataset of every Portuguese election since 25 April 1974"
 readme = "README.md"
 license = "MIT"
