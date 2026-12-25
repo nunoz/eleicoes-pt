@@ -296,6 +296,64 @@ CATALOGUE = (
     ),
 )
 
+# The official maps of the regional elections the SGMAI has no workbook of, as
+# the CNE keeps them: pages of the Diário da República. The maps of 1976 and of
+# 1992 hold both regions in one file. Those until 1992 are images without text:
+# they are listed and not read, and the results of those acts come from the
+# book the CNE published on the six regional elections of 1976 to 1996.
+MAPA_REGIONAL = "cne-mapa-regional"
+MAPA_REGIONAL_IMAGEM = "cne-mapa-regional-imagem"
+LIVRO_REGIONAL = "cne-livro-regional"
+_PRIMEIRO_MAPA_COM_TEXTO = "1996"
+_MAPAS_REGIONAIS = (
+    ("alraa-1976-06-27", "resultados_alras_1976.pdf"),
+    ("alraa-1980-10-05", "resultados_alraa_1980.pdf"),
+    ("alraa-1984-10-14", "resultados_alraa_1984.pdf"),
+    ("alraa-1988-10-09", "resultados_alraa_1988.pdf"),
+    ("alraa-1992-10-11", "resultados_alras_1992.pdf"),
+    ("alraa-1996-10-13", "resultados_alraa_1996.pdf"),
+    ("alraa-2000-10-15", "resultados_alraa_2000.pdf"),
+    ("alraa-2004-10-17", "resultados_alraa_2004.pdf"),
+    ("alraa-2008-10-19", "resultados_alraacores_2008.pdf"),
+    ("alraa-2012-10-14", "resultados_alraa_2012_mapa.pdf"),
+    ("alraa-2016-10-16", "alraa_2016_mapa_oficial_resultados_6_2016.pdf"),
+    ("alraa-2020-10-25", "2020_alraa_mapa_oficial_resultados.pdf"),
+    ("alram-1976-06-27", "resultados_alras_1976.pdf"),
+    ("alram-1980-10-05", "resultados_alram_1980.pdf"),
+    ("alram-1984-10-14", "resultados_alram_1984.pdf"),
+    ("alram-1988-10-09", "resultados_alram_1988.pdf"),
+    ("alram-1992-10-11", "resultados_alras_1992.pdf"),
+    ("alram-1996-10-13", "resultados_alram_1996.pdf"),
+    ("alram-2000-10-15", "resultados_alram_2000.pdf"),
+    ("alram-2004-10-17", "resultados_alram_2004.pdf"),
+)
+CATALOGUE = (
+    *CATALOGUE,
+    *(
+        SourceFile(
+            ato,
+            MAPA_REGIONAL if ato[6:10] >= _PRIMEIRO_MAPA_COM_TEXTO else MAPA_REGIONAL_IMAGEM,
+            f"{CNE}/{name}",
+            f"cne/alr/{name}",
+            "CNE",
+            max_bytes=2_000_000,
+        )
+        for ato, name in _MAPAS_REGIONAIS
+    ),
+    *(
+        SourceFile(
+            ato,
+            LIVRO_REGIONAL,
+            f"{CNE}/res_alr.pdf",
+            "cne/alr/res_alr.pdf",
+            "CNE",
+            max_bytes=2_000_000,
+        )
+        for ato, _ in _MAPAS_REGIONAIS
+        if ato[6:10] < _PRIMEIRO_MAPA_COM_TEXTO
+    ),
+)
+
 CANDIDATOS = "sgmai-candidatos"
 _CIRCULOS = (*(f"LOCAL-{d:02d}0000" for d in range(1, 19)), "LOCAL-300000", "LOCAL-400000")
 _AR_CIRCULOS = (*_CIRCULOS, "FOREIGN-800000", "FOREIGN-900000")

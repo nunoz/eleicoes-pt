@@ -103,6 +103,31 @@ ESPERADO = {
     "ref-1998-06-28": (0, 0, 0, 0),
     "ref-1998-11-08": (0, 0, 0, 0),
     "ref-2007-02-11": (0, 0, 0, 0),
+    # The CNE book of the regional elections leaves out the lists that never won a
+    # seat, so the votes of 1980 to 1992 do not add up where such a list stood; one
+    # of its totals differs from the islands (1984) and two rows of seats from
+    # d'Hondt (Madeira, 1976). The official maps print one vote too many in a row
+    # and in the total (Açores, 2008) and one list wrongly in a row (Madeira, 2000).
+    "alraa-1976-06-27": (0, 0, 0, 0),
+    "alraa-1980-10-05": (10, 0, 0, 0),
+    "alraa-1984-10-14": (9, 1, 0, 0),
+    "alraa-1988-10-09": (5, 0, 0, 0),
+    "alraa-1992-10-11": (10, 0, 0, 0),
+    "alraa-1996-10-13": (0, 0, 0, 0),
+    "alraa-2000-10-15": (0, 0, 0, 0),
+    "alraa-2004-10-17": (0, 0, 0, 0),
+    "alraa-2008-10-19": (2, 0, 0, 0),
+    "alraa-2012-10-14": (0, 0, 0, 0),
+    "alraa-2016-10-16": (0, 0, 0, 0),
+    "alraa-2020-10-25": (0, 0, 0, 0),
+    "alram-1976-06-27": (0, 0, 2, 0),
+    "alram-1980-10-05": (12, 0, 0, 0),
+    "alram-1984-10-14": (12, 0, 0, 0),
+    "alram-1988-10-09": (3, 0, 0, 0),
+    "alram-1992-10-11": (2, 0, 0, 0),
+    "alram-1996-10-13": (0, 0, 0, 0),
+    "alram-2000-10-15": (1, 0, 0, 0),
+    "alram-2004-10-17": (0, 0, 0, 0),
 }
 CHECKS = ("soma-votos", "soma-filhos", "dhondt", "territorio-fora-da-referencia")
 
