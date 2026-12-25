@@ -4,7 +4,6 @@
 
 import {
   APURAMENTO,
-  COM_HISTORICO,
   NIVEIS,
   NOME_SEGURO,
   carregar,
@@ -14,6 +13,7 @@ import {
   escreverProcura,
   falha,
   fonte,
+  notasDoHistorico,
   numero,
   por,
   porCento,
@@ -22,7 +22,7 @@ import {
   visto,
 } from "./base.js";
 import { linhas as graficoDeLinhas } from "./grafico.js";
-import { abstencao, contem, nomeCorresponde, ordemDoNivel, parte, rotulosDeAtos, semAcentos } from "./logica.js";
+import { abstencao, contem, lugarNoAto, nomeCorresponde, ordemDoNivel, parte, rotulosDeAtos, semAcentos } from "./logica.js";
 import { tabela } from "./tabela.js";
 
 const TODOS = "";
@@ -101,9 +101,9 @@ export async function territorios(caixa) {
           titulo: "Território",
           cabecalho: true,
           valor: (entrada) => entrada[1],
-          celula: ([tid, nome, nivel, , ato, unidade]) =>
+          celula: ([tid, nome, , , ato, unidade, historia]) =>
             el("a", {
-              href: COM_HISTORICO.has(nivel) ? `#t=${encodeURIComponent(tid)}` : naConsulta({ ato, u: unidade, t: tid }),
+              href: historia ? `#t=${encodeURIComponent(historia)}` : naConsulta({ ato, u: unidade, t: tid }),
               text: nome,
             }),
         },
@@ -111,7 +111,7 @@ export async function territorios(caixa) {
         { titulo: "Em", valor: (entrada) => entrada[3] },
         {
           titulo: "Abre",
-          valor: (entrada) => (COM_HISTORICO.has(entrada[2]) ? "todos os atos" : (resumo.atos[entrada[4]]?.[0] ?? entrada[4])),
+          valor: (entrada) => (entrada[6] ? "todos os atos" : (resumo.atos[entrada[4]]?.[0] ?? entrada[4])),
         },
       ],
     });
@@ -122,7 +122,7 @@ export async function territorios(caixa) {
   async function historico(tid) {
     const dados = await carregar(`historico/${tid}.json`);
     if (location.hash !== `#t=${encodeURIComponent(tid)}` && descodificar(location.hash.slice(3)) !== tid) return;
-    const entrada = indice.find((outra) => outra[0] === tid);
+    const entrada = indice.find((outra) => outra[6] === tid);
     const partes = [
       el("p", {}, el("a", { href: `${raiz}territorios.html${location.search}`, text: "‹ Voltar à pesquisa" })),
       el("h2", {}, dados.nome, " ", el("span", { class: "menor", text: NIVEIS[dados.nivel] ?? dados.nivel })),
@@ -132,11 +132,12 @@ export async function territorios(caixa) {
             {},
             el("a", {
               class: "botao",
-              href: naConsulta({ ato: entrada[4], u: entrada[5], t: tid, sep: "evolucao" }),
+              href: naConsulta({ ato: entrada[4], u: entrada[5], t: entrada[0], sep: "evolucao" }),
               text: "Ver a evolução e os territórios abaixo",
             }),
           )
         : null,
+      ...notasDoHistorico(dados, (outra) => `#t=${encodeURIComponent(outra)}`),
     ];
     const porOrgao = new Map();
     for (const linha of dados.atos) {
@@ -156,7 +157,7 @@ export async function territorios(caixa) {
               cabecalho: true,
               valor: (linha) => resumo.atos[linha[0]]?.[1] ?? linha[0],
               celula: (linha) =>
-                el("a", { href: naConsulta({ ato: linha[0], org: orgao, u: entrada?.[5], t: tid }), text: resumo.atos[linha[0]]?.[0] ?? linha[0] }),
+                el("a", { href: naConsulta({ ato: linha[0], org: orgao, ...lugarNoAto(dados, linha) }), text: resumo.atos[linha[0]]?.[0] ?? linha[0] }),
             },
             { titulo: "Inscritos", n: true, valor: (linha) => linha[2] },
             { titulo: "Votantes", n: true, valor: (linha) => linha[3] },

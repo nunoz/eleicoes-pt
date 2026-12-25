@@ -14,7 +14,16 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from eleicoes_pt import build, catalogue, cli, geografia, manifest, pessoas, sitio
+from eleicoes_pt import (
+    build,
+    catalogue,
+    cli,
+    correspondencia,
+    geografia,
+    manifest,
+    pessoas,
+    sitio,
+)
 from eleicoes_pt.sitio import dados, markdown, paginas
 from eleicoes_pt.sitio import pessoas as sitio_pessoas
 
@@ -36,7 +45,7 @@ def _escrever(
 def _lugar(tid: str, nivel: str, nome: str, pai: str | None) -> dict[str, object]:
     return {
         "territorio_id": tid,
-        "sistema": "INE",
+        "sistema": "INE" if tid[:1].isdigit() else "APP",
         "codigo": tid,
         "nivel": nivel,
         "nome": nome,
@@ -393,10 +402,120 @@ def test_the_acts_are_gathered_into_histories_an_index_and_parties(
         "Lisboa",
         AR,
         "110000",
+        None,  # below the concelho there is no history without the lineages of the INE
     ]
-    assert acumulado.territorios["PT"][3:] == [None, AR, None]
+    assert acumulado.territorios["PT"][3:] == [None, AR, None, "PT"]
     assert [AR, "AR", "A", 60, 2, 300] in acumulado.partidos  # with the voters of the row
     assert [AL, "CM", "B&B", 30, 1, 100] in acumulado.partidos
+
+
+ANTIGO = "ar-2011-06-05"
+D11, D21 = date(2011, 12, 31), date(2021, 12, 31)
+
+
+def _ligacao(de: str, para: str, relacao: str, nome: str = "x") -> correspondencia.Ligacao:
+    year = 2013 if relacao == correspondencia.AGREGADO else None
+    return correspondencia.Ligacao(
+        D11, de, nome, D21, para, "Ajuda & Belém", "freguesia", relacao, False, year, "f", "f!1"
+    )
+
+
+def _com_ato_antigo(data: Path) -> list[correspondencia.Ligacao]:
+    """Add an act of the list of 2011, where Ajuda & Belém has another code and a neighbour."""
+    antiga = _lugar("110697", "freguesia", "Só de 1991", "110600")
+    antiga["fonte_local"] = "ine/listas.xlsx#Compara!9 (1991-12-31)"
+    _ato(
+        data,
+        ANTIGO,
+        "AR",
+        date(2011, 6, 5),
+        [
+            _lugar("PT", "pais", "Portugal", None),
+            _lugar("110000", "distrito", "Lisboa", "PT"),
+            _lugar("110600", "concelho", "Lisboa", "110000"),
+            _lugar("110699", "freguesia", "Ajuda", "110600"),
+            _lugar("110698", "freguesia", "Belém", "110600"),
+            antiga,
+            _lugar("SG110650", "freguesia", "Só da fonte", "110600") | {"sistema": "SGMAI"},
+        ],
+        [
+            ("AR", tid, f"{ANTIGO}/sgmai", 100, [("A", 60, 2)])
+            for tid in ("PT", "110000", "110600", "110699", "110698", "110697", "SG110650")
+        ],
+        [_fonte(f"{ANTIGO}/sgmai", "SGMAI", "provisorio")],
+    )
+    return [
+        _ligacao("110699", "110601", correspondencia.RECODIFICADO),
+        _ligacao("110698", "110601", correspondencia.AGREGADO, "Belém"),
+        _ligacao("110600", "110600", correspondencia.IGUAL),
+    ]
+
+
+def test_a_history_follows_the_lineage_of_a_territory_through_its_codes(
+    projeto: tuple[Path, Path],
+) -> None:
+    data, _ = projeto
+    acumulado = dados.Acumulado(correspondencia.linhagens(_com_ato_antigo(data)))
+    for ato_id in dados.atos_construidos(data):
+        acumulado.juntar(dados.ler_ato(ato_id, data))
+    acumulado.fechar()
+    ajuda = acumulado.historico["110601"]
+    assert [row[0] for row in ajuda["atos"]] == [ANTIGO, AL, AL, AR]  # type: ignore[union-attr]
+    # the row of the act that has it under another code says where to read it there
+    assert ajuda["atos"][0][10:] == ["110699", "110000"]  # type: ignore[index]
+    assert len(ajuda["atos"][3]) == 10  # type: ignore[index, arg-type]
+    assert (ajuda["id"], ajuda["unidade"], ajuda["nome"]) == ("110601", "110000", "Ajuda & Belém")
+    assert ajuda["codigos"] == [["110699", 2011, 2011], ["110601", 2021, 2021]]
+    assert ajuda["ligacoes"] == [[2013, "agregado_em", "para", "110698", "Belém", False]]
+    belem = acumulado.historico["110698"]
+    assert belem["ligacoes"] == [[2013, "agregado_em", "de", "110601", "Ajuda & Belém", False]]
+    assert "codigos" not in belem and [row[0] for row in belem["atos"]] == [ANTIGO]  # type: ignore[union-attr]
+    # a territory of a list no document ties to another: its own key, with the year of its list
+    assert acumulado.historico["110697-1991"]["id"] == "110697"
+    # a territory only a source has: no history below the concelho
+    assert "SG110650" not in acumulado.historico
+    assert acumulado.territorios["SG110650"][6] is None
+    assert acumulado.territorios["110601"][0::6] == ["110601", "110601"]
+    assert "110699" not in acumulado.territorios  # one entry per lineage
+    assert acumulado.guia() == {
+        "freguesias": True,
+        "chaves": {"2011-12-31": {"110697": "110697-1991", "110699": "110601"}},
+        "sem": {"2011-12-31": ["SG110650"], "2021-12-31": ["SG-E800000"]},
+    }
+    assert dados.Acumulado().guia() == {"freguesias": False, "chaves": {}, "sem": {}}
+
+
+def test_the_site_shows_the_histories_by_lineage_and_names_the_documents(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out)
+    assert json.loads((out / "dados" / "linhagens.json").read_text())["freguesias"] is False
+    assert "Territórios entre atos" not in (out / "fontes.html").read_text(encoding="utf-8")
+    assert "o ato mais recente em que existem.</p>" in (out / "territorios.html").read_text()
+
+    path = data / "processed" / correspondencia.PASTA / f"{correspondencia.TABELA}.parquet"
+    path.parent.mkdir(parents=True)
+    pq.write_table(correspondencia.tabela(_com_ato_antigo(data)), path)
+    entries = {
+        item.path: manifest.Entry(item.path, item.url, "2026-12-25", 1, "0" * 64, "INE")
+        for item in catalogue.files_for("territorio")
+    }
+    manifest.save(data / "manifest.yaml", entries)
+    counts = sitio.construir(data, docs, out)
+    assert counts["historicos"] == 7 + 3  # three freguesias more, each with its lineage
+    guide = json.loads((out / "dados" / "linhagens.json").read_text(encoding="utf-8"))
+    assert guide["chaves"]["2011-12-31"]["110699"] == "110601"
+    history = json.loads((out / "dados" / "historico" / "110601.json").read_text())
+    assert history["codigos"][0] == ["110699", 2011, 2011] and "_lugares" not in history
+    summary = json.loads((out / "dados" / "atos.json").read_text(encoding="utf-8"))
+    assert summary["atos"][ANTIGO][7] == "2011-12-31" and summary["atos"][AR][7] == "2021-12-31"
+    sources = (out / "fontes.html").read_text(encoding="utf-8")
+    assert '<h2 id="territorios">Territórios entre atos</h2>' in sources
+    assert sources.count("https://smi.ine.pt/Versao/Download/") == 5
+    assert "Correspondência das freguesias na reorganização de 2013" in sources
+    assert "seguindo-o pelos códigos" in (out / "territorios.html").read_text(encoding="utf-8")
 
 
 # --- The whole site -----------------------------------------------------------

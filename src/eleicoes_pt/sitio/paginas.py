@@ -378,10 +378,45 @@ def _limites(origens: Sequence[Origem]) -> str:
     )
 
 
+_DOCUMENTOS_DO_INE = {
+    "ine-1960-2021": "Código da Divisão Administrativa: comparação das listas de 1960 a 2021",
+    "ine-2025": "Código da Divisão Administrativa: lista de 2025",
+    "ine-2013": "Correspondência das freguesias na reorganização de 2013",
+    "ine-2025-a": "Correspondência de 2025 entre as freguesias extintas e as novas",
+    "ine-2025-b": "Correspondência de 2025 entre as freguesias anteriores a 2013 e as repostas",
+}
+
+
+def _correspondencia(documentos: Sequence[tuple[str, str, str]]) -> str:
+    """Return the section of the page of sources about the territories across acts."""
+    if not documentos:
+        return ""
+    rows = "".join(
+        f"<tr><td>{escape(_DOCUMENTOS_DO_INE.get(papel, papel))}</td>"
+        "<td>Instituto Nacional de Estatística</td>"
+        f'<td><a href="{escape(url)}" rel="noopener noreferrer">endereço</a></td>'
+        f"<td>{escape(consultado)}</td></tr>"
+        for papel, url, consultado in documentos
+    )
+    return (
+        '<h2 id="territorios">Territórios entre atos</h2><p>A evolução de um território de ato '
+        "para ato segue os documentos do Instituto Nacional de Estatística que dizem que "
+        "território de uma lista é que território da seguinte: os códigos mudam, e um código "
+        "sozinho não liga dois atos. As uniões de 2013 e as freguesias repostas em 2025 são "
+        "territórios diferentes dos que as antecederam: os seus resultados nunca são somados nem "
+        "repartidos.</p>"
+        f"{rolar('Documentos da correspondência entre territórios')}<table><thead><tr>"
+        '<th scope="col">Documento</th><th scope="col">Entidade</th><th scope="col">Origem</th>'
+        f'<th scope="col">Consultado em</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    )
+
+
 def pagina_de_fontes(
-    atos: Iterable[tuple[str, str, Sequence[Fonte]]], origens: Sequence[Origem] = ()
+    atos: Iterable[tuple[str, str, Sequence[Fonte]]],
+    origens: Sequence[Origem] = (),
+    documentos: Sequence[tuple[str, str, str]] = (),
 ) -> str:
-    """Return the page that lists every source of every act, and of the maps."""
+    """Return the page that lists every source of every act, of the maps and of the histories."""
     rows = []
     for ato_id, name, fontes in atos:
         rows.extend(
@@ -402,6 +437,7 @@ def pagina_de_fontes(
         '<th scope="col">Fonte</th><th scope="col">Apuramento</th><th scope="col">Origem</th>'
         f'<th scope="col">Consultada em</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
         + _limites(origens)
+        + _correspondencia(documentos)
     )
     return pagina("Fontes", body, descricao="Fontes oficiais de cada ato.", atual="fontes.html")
 
