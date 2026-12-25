@@ -381,7 +381,7 @@ requires-dist = [
     { name = "duckdb", specifier = "~=2.0.1" },
     { name = "httpx", specifier = "~=0.29.0" },
     { name = "pyarrow", specifier = "~=27.0.0" },
-    { name = "pypdf", extras = ["crypto"], specifier = "~=6.0" },
+    { name = "pypdf", extras = ["crypto"], specifier = "~=6.21.4" },
     { name = "python-calamine", specifier = "~=0.11.0" },
     { name = "pyyaml", specifier = "~=6.0.5" },
 ]
