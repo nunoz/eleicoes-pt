@@ -142,6 +142,24 @@ files:
   bytes: 57288
   sha256: ae6d865df87289413783be298b23fbef719d6f198bc09dfde8c25c383526754b
   source: CNE
+- path: cne/ref/1998/resultados_rn_2_98.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_rn_2_98.pdf
+  fetched: '2026-12-25'
+  bytes: 18394
+  sha256: 777ff41be2be18afae35db31c6a63bfc19696dbea03e37d9af3c0435a7a68e1b
+  source: CNE
+- path: cne/ref/1998/resultados_rn_4_98.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_rn_4_98.pdf
+  fetched: '2026-12-25'
+  bytes: 98208
+  sha256: b13bb9992ba07ecb3063d3fde4d47c358cffd5bfdc6cef5aeeedf982b552b62b
+  source: CNE
+- path: cne/ref/2007/resultados_rn_1_2007.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_rn_1_2007.pdf
+  fetched: '2026-12-25'
+  bytes: 89473
+  sha256: 63920c53878bb84a3abe42ba785faffe3712ce0134cdf66b8c4f4250ce59a24b
+  source: CNE
 - path: ine/codigos_1960_2021.xlsx
   url: https://smi.ine.pt/Versao/Download/10586
   fetched: '2026-12-24'
@@ -2301,4 +2319,10 @@ files:
   fetched: '2026-12-24'
   bytes: 550178
   sha256: 966bf23e10a92eacd44cb47695cfd9116401e14a3d6e0ec431bdc083e1fd4039
+  source: SGMAI
+- path: sgmai/ref/2007/comparativos.zip
+  url: https://www.eleicoes.mai.gov.pt/referendoIVG2007/C0.html
+  fetched: '2026-12-25'
+  bytes: 24309981
+  sha256: ef6a91a0a9a35990e7ea9dcbf5c70da136289034e4b288bbd7565280704eabf0
   source: SGMAI
