@@ -69,6 +69,9 @@ atualizar corre-se `just validate <ato>`.
 | Eleição do Presidente da República de 24 de janeiro de 2021 | aprovado | 0 | 0 | [pr-2021-01-24](pr-2021-01-24.md) |
 | Eleição do Presidente da República de 18 de janeiro de 2026 (primeira volta) | aprovado | 0 | 0 | [pr-2026-01-18](pr-2026-01-18.md) |
 | Eleição do Presidente da República de 8 de fevereiro de 2026 (segunda volta) | aprovado | 0 | 0 | [pr-2026-02-08](pr-2026-02-08.md) |
+| Referendo nacional de 28 de junho de 1998 | aprovado | 0 | 0 | [ref-1998-06-28](ref-1998-06-28.md) |
+| Referendo nacional de 8 de novembro de 1998 | aprovado | 0 | 0 | [ref-1998-11-08](ref-1998-11-08.md) |
+| Referendo nacional de 11 de fevereiro de 2007 | aprovado | 0 | 0 | [ref-2007-02-11](ref-2007-02-11.md) |
 
 Como ler:
 

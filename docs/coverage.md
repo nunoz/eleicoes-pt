@@ -1,12 +1,13 @@
 # Cobertura
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
-Estado em **2026-12-24** (Fase 3d): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
+Estado em **2026-12-25** (Fase 3d): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
 a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **treze voltas das
-presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024** e as **regionais da Madeira de 2007 a
-2025 e dos Açores de 2024** — 63 atos. Todos têm o apuramento provisório do SGMAI; as autárquicas de 2013, 2017,
-2021 e 2025 têm também o mapa oficial da CNE e as dezoito legislativas o quadro definitivo da CNE
-por círculo eleitoral. Os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
+presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024**, as **regionais da Madeira de 2007 a
+2025 e dos Açores de 2024** e os **três referendos nacionais de 1998 e 2007** — 66 atos. Todos, exceto
+os referendos de 1998, têm o apuramento provisório do SGMAI; as autárquicas de 2013, 2017, 2021 e 2025
+têm também o mapa oficial da CNE, as dezoito legislativas o quadro definitivo da CNE por círculo
+eleitoral e os três referendos o mapa oficial nacional. Os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
 
 ## Estado de carga
@@ -284,11 +285,23 @@ mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 
 
 ## Referendos nacionais
 
-| Data | Resultados | Viabilidade |
-|---|---|---|
-| 1998-06-28 | CNE, mapa com texto (V); grão da tabela por confirmar | analisador; **freguesia: sem fonte encontrada** |
-| 1998-11-08 | CNE, mapa e retificação (L) | analisador; **freguesia: sem fonte encontrada** |
-| 2007-02-11 | CNE, mapa e PDF por distrito (L); MAI, HTML até à freguesia (V) | analisador de HTML |
+Carregados os três ([ADR 0012](adr/0012-paginas-pdf-e-referendos.md)). As opções são «Sim» e «Não»,
+sem mandatos.
+
+| Ato | Definitivo (CNE) | Provisório (MAI) | Concelhos | Freguesias | Avisos | Relatório |
+|---|---|---|---|---|---|---|
+| Referendo 1998-06-28 (interrupção voluntária da gravidez) | Mapa Oficial n.º 2/98: total nacional | não existe em formato legível | — | — | 0 | [ref-1998-06-28](quality/ref-1998-06-28.md) |
+| Referendo 1998-11-08 (regionalização) | Mapa Oficial n.º 4/98: total nacional da pergunta de alcance nacional | não existe em formato legível | — | — | 0 | [ref-1998-11-08](quality/ref-1998-11-08.md) |
+| Referendo 2007-02-11 (interrupção voluntária da gravidez) | Mapa Oficial n.º 1/2007: total nacional | sítio de resultados: país, regiões, distritos, concelhos e freguesias | 308 | 4 260 | 0 | [ref-2007-02-11](quality/ref-2007-02-11.md) |
+
+- Os mapas oficiais são PDF com texto, de uma só linha de resultados (inscritos, votantes, brancos,
+  nulos, «Sim», «Não»). Nos três, brancos + nulos + respostas = votantes.
+- O referendo de 2007 vem das 4 589 páginas de comparação do sítio de resultados do MAI, guardadas
+  num único arquivo. Em 2007 o provisório nacional (8 832 990 inscritos, 3 851 613 votantes) difere
+  do definitivo (8 814 016 e 3 840 176); os dois ficam lado a lado em `resultado_fonte`, e o
+  relatório lista a diferença.
+- As páginas de 2007 trazem uma coluna com o referendo de junho de 1998, recalculada pelo sítio
+  sobre as freguesias de 2007. Não é o resultado de 1998 e não é carregada.
 
 ## Lacunas conhecidas
 
@@ -302,7 +315,10 @@ mesmas datas até 2004 e depois 2007-05-06, 2011-10-09, 2015-03-29, 2019-09-22, 
 | Candidatos às legislativas antes de 1999 e às europeias antes de 2004 | Nenhuma fonte encontrada |
 | Regionais dos Açores 1976–2020 abaixo do círculo | Sem ficheiro oficial; o portal regional devolveu um desafio anti-robô e não foi contornado |
 | Regionais da Madeira 1976–2004 abaixo do concelho | Sem ficheiro oficial encontrado |
-| Referendos de 1998 abaixo do distrito | Sem fonte encontrada |
+| Referendos de 1998 abaixo do país | Os mapas oficiais só têm o total nacional; o SGMAI não publica folhas dos referendos. A coluna «1998» do sítio de 2007 é um recálculo sobre as freguesias de 2007, não o resultado de 1998 |
+| Pergunta de alcance regional do referendo de 8 de novembro de 1998 | O Mapa Oficial n.º 4/98 dá-a por cada uma das oito regiões propostas, que não são territórios do conjunto de dados; não é carregada (ADR 0012). A retificação citada no inventário (Declaração n.º 1/99) não está no ficheiro da CNE |
+| Definitivo do referendo de 2007 abaixo do país | O PDF por distrito da CNE é só imagem; fica o provisório do MAI |
+| Regionais dos Açores 1976–2020 e da Madeira 1976–2004 | A CNE tem um livro em PDF (`res_alr.pdf`, 1976–1996, texto e gráficos por círculo) e mapas digitalizados só em imagem (por exemplo `resultados_alras_1976.pdf`). O leitor não foi escrito: ficam por carregar |
 | Votos da emigração por país antes de 1995 | Só totais por círculo nos quadros da CNE |
 | Intercalares locais antes de 2002 | Sem fonte encontrada |
 | Câmara e assembleia municipal por freguesia | Só no apuramento provisório do SGMAI; o mapa da CNE dá estes órgãos ao concelho |
