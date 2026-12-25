@@ -72,6 +72,11 @@ validate ato:
 link:
     uv run eleicoes-pt link
 
+# Build the table that ties the territories of one INE list to the next (data/processed/_territorio).
+territorios:
+    uv run eleicoes-pt fetch territorio
+    uv run eleicoes-pt territorios --report docs/quality/correspondencia.md
+
 # Fetch the official boundaries (CAOP) and build the shapes of the maps (data/processed/_geografia).
 geo:
     uv run eleicoes-pt fetch geografia

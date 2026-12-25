@@ -24,3 +24,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0016](0016-listas-e-eleitos-por-territorio.md) | Listas e eleitos por ato, órgão e território | aceite |
 | [0017](0017-mapas-com-a-caop.md) | Mapas com os limites da CAOP | aceite |
 | [0018](0018-emigracao-1995-2005-e-votacao-repetida.md) | Emigração de 1995 a 2005 e votação repetida de 2022 | aceite |
+| [0019](0019-correspondencia-entre-territorios.md) | Correspondência entre territórios e histórico por freguesia | aceite |

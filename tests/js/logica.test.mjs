@@ -9,7 +9,11 @@ import {
   abstencao,
   atribuirCores,
   caixaDeTodas,
+  chaveDoHistorico,
   classesDoMapa,
+  fraseDeCodigos,
+  frasesDeLigacoes,
+  lugarNoAto,
   coresDoMapa,
   lugarNoMapa,
   semAntepassados,
@@ -209,4 +213,53 @@ test("a territory under another that is drawn is left out, and the box holds eve
   assert.deepEqual(caixaDeTodas([[0, 0, 10, 10], [20, -10, 100, 5]], 0), [0, -10, 100, 20]);
   assert.deepEqual(caixaDeTodas([[0, 0, 100, 50]], 0.1), [-10, -10, 120, 70]);
   assert.equal(caixaDeTodas([]), null);
+});
+
+test("the history of a territory is found by its lineage, and some have none", () => {
+  const guia = {
+    freguesias: true,
+    chaves: { "1991-12-31": { 280101: "410101" } },
+    sem: { "1991-12-31": ["SG110650"] },
+  };
+  assert.equal(chaveDoHistorico(guia, "1991-12-31", "freguesia", "280101"), "410101");
+  assert.equal(chaveDoHistorico(guia, "1991-12-31", "freguesia", "110601"), "110601");
+  assert.equal(chaveDoHistorico(guia, "1991-12-31", "freguesia", "SG110650"), null);
+  assert.equal(chaveDoHistorico(guia, "2021-12-31", "consulado", "SG-E1"), "SG-E1"); // not listed: has one
+  assert.equal(chaveDoHistorico(guia, "1991-12-31", "concelho", "280100"), "280100");
+  // without the lineages only the concelho and above have a history
+  assert.equal(chaveDoHistorico({ freguesias: false }, "1991-12-31", "freguesia", "110601"), null);
+  assert.equal(chaveDoHistorico(null, undefined, "freguesia", "110601"), null);
+  assert.equal(chaveDoHistorico(null, undefined, "distrito", "110000"), "110000");
+});
+
+test("a row of a history says where it is read in its act", () => {
+  const dados = { territorio: "410101", id: "410101", unidade: "PT-20" };
+  assert.deepEqual(lugarNoAto(dados, new Array(10).fill(0)), { t: "410101", u: "PT-20" });
+  assert.deepEqual(lugarNoAto(dados, [...new Array(10).fill(0), "280101", null]), { t: "280101", u: null });
+  assert.deepEqual(lugarNoAto({ territorio: "PT" }, []), { t: "PT", u: null });
+});
+
+test("the codes and the ties of a territory are told in sentences", () => {
+  assert.equal(fraseDeCodigos([["410101", 2001, 2025]]), "");
+  assert.equal(fraseDeCodigos(undefined), "");
+  assert.equal(
+    fraseDeCodigos([["280101", 1981, 1991], ["410101", 2001, 2025], ["410102", 2030, 2030]]),
+    "Códigos nas listas do INE: 280101 (1981 a 1991), 410101 (2001 a 2025), 410102 (2030).",
+  );
+  const frases = frasesDeLigacoes([
+    [2025, "desagregado_em", "para", "010123", "União", false],
+    [2013, "agregado_em", "de", "010123", "União", false],
+    [2013, "agregado_em", "para", "A1", "A", false],
+    [2013, "agregado_em", "para", null, "B", true],
+    [2013, "agregado_em", "para", "C1", "C", false],
+    [2025, "desagregado_em", "de", "X1", "X", false],
+    [2013, "outra", "de", "Y1", "Y", false],
+  ]);
+  assert.deepEqual(frases, [
+    ["Em 2013 foi agregada em ", ["União", "010123"], "."],
+    ["Formada em 2013 pela agregação de ", ["A", "A1"], ", ", ["B", null], " (em parte)", " e ", ["C", "C1"], "."],
+    ["Em 2025 foi separada de ", ["União", "010123"], "."],
+    ["Em 2025 deu lugar a ", ["X", "X1"], "."],
+  ]);
+  assert.deepEqual(frasesDeLigacoes(), []);
 });

@@ -16,7 +16,8 @@ import shutil
 from importlib import resources
 from pathlib import Path
 
-from eleicoes_pt.atos import ORGAOS
+from eleicoes_pt import correspondencia
+from eleicoes_pt.atos import ATOS, ORGAOS
 from eleicoes_pt.sitio import dados, mapas, markdown, paginas, pessoas
 from eleicoes_pt.sitio.dados import SitioError
 from eleicoes_pt.sitio.dados import nome_seguro as _nome
@@ -156,14 +157,20 @@ def _documentos(docs: Path, out: Path) -> int:
     return written + 1
 
 
-def _dinamicas(out: Path, com_pessoas: bool) -> None:
+def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
+    alcance = (
+        "Mostra-se o histórico de cada território em todos os atos, seguindo-o pelos códigos que "
+        "teve; os territórios que só uma fonte define (consulados, países) abrem no ato mais "
+        "recente em que existem."
+        if com_freguesias
+        else "Para os concelhos e acima mostra-se o histórico em todos os atos; para as "
+        "freguesias, o ato mais recente em que existem."
+    )
     _escrever(
         out / "territorios.html",
         paginas.pagina_dinamica(
             "Territórios",
-            "<p>Procure um distrito, uma região, um concelho ou uma freguesia. Para os concelhos e "
-            "acima mostra-se o histórico em todos os atos; para as freguesias, o ato mais recente "
-            "em que existem.</p>",
+            f"<p>Procure um distrito, uma região, um concelho ou uma freguesia. {alcance}</p>",
             "territorios",
             atual="territorios.html",
         ),
@@ -244,7 +251,13 @@ def _escrever_sitio(
     (out / MARCA).write_text("Written by `eleicoes-pt site`; the folder is cleared on every run.\n")
     (out / ".nojekyll").write_text("")
     _recursos(out)
-    acumulado = dados.Acumulado()
+    try:
+        ligacoes = correspondencia.ler(data)
+        linhagens = correspondencia.linhagens(ligacoes) if ligacoes else None
+        documentos = correspondencia.origens(data) if ligacoes else []
+    except correspondencia.CorrespondenciaError as error:
+        raise SitioError(f"territories across lists: {error}") from error
+    acumulado = dados.Acumulado(linhagens)
     indice: list[tuple[str, str, str, str]] = []
     fontes: list[tuple[str, str, tuple[dados.Fonte, ...]]] = []
     resumo: dict[str, list[object]] = {}
@@ -277,6 +290,8 @@ def _escrever_sitio(
             pessoas.escrever_listas(ato, gente, listas) if gente else {},
             # the layers of the map the act has boundaries for; empty where none were built
             mapas.escrever_guia(ato, limites, out) if limites else [],
+            # the date of the list of territories the act uses: the histories go by it
+            ATOS[ato_id].territorio_data.isoformat(),
         ]
         counts["atos"] += 1
         counts["resultados"] += len(ato.resultados)
@@ -285,6 +300,8 @@ def _escrever_sitio(
     dados.escrever(out / "dados" / "atos.json", {"atos": resumo, "orgaos": nomes, "tipos": tipos})
     dados.escrever(out / "dados" / "territorios.json", [*acumulado.territorios.values()])
     dados.escrever(out / "dados" / "partidos.json", acumulado.partidos)
+    acumulado.fechar()
+    dados.escrever(out / "dados" / "linhagens.json", acumulado.guia())
     for tid, history in acumulado.historico.items():
         dados.escrever(out / "dados" / "historico" / f"{_nome(tid)}.json", history)
     counts["historicos"] = len(acumulado.historico)
@@ -292,10 +309,10 @@ def _escrever_sitio(
     _escrever(out / "index.html", paginas.pagina_inicial(indice, counts["resultados"]))
     counts["limites"] = mapas.copiar(limites, data, out) if limites else 0
     origens = mapas.origens(limites, data) if limites else []
-    _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes, origens))
+    _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes, origens, documentos))
     _escrever(out / "consulta.html", paginas.pagina_de_consulta())
     _escrever(out / "listas.html", paginas.pagina_de_listas(gente is not None))
-    _dinamicas(out, gente is not None)
+    _dinamicas(out, gente is not None, ligacoes is not None)
     counts["paginas"] = counts["atos"] + _documentos(docs, out) + 7
     # The pages of names stay open to crawlers so that they read their noindex.
     _escrever(out / "robots.txt", "User-agent: *\nDisallow: /dados/pessoas/\n")

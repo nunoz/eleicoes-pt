@@ -4,7 +4,6 @@
 
 import {
   APURAMENTO,
-  COM_HISTORICO,
   NIVEIS,
   NIVEIS_PLURAL,
   NOME_SEGURO,
@@ -17,6 +16,7 @@ import {
   escreverProcura,
   falha,
   fonte,
+  notasDoHistorico,
   numero,
   por,
   porCento,
@@ -32,9 +32,11 @@ import {
   abaixo,
   abstencao,
   atribuirCores,
+  chaveDoHistorico,
   contem,
   csv,
   evolucao,
+  lugarNoAto,
   maisVotada,
   ordemDoNivel,
   parte,
@@ -522,25 +524,30 @@ export async function consulta(caixa) {
   async function historia(estado, arvore, painel) {
     const { linha } = arvore;
     const aviso = (texto) => por(painel, el("p", { class: "menor", text: texto }));
-    if (!COM_HISTORICO.has(linha[T.NIVEL]) || !NOME_SEGURO.test(linha[T.ID])) {
+    por(painel, el("p", { class: "menor", text: "A carregar…" }));
+    const guia = await carregar("linhagens.json").catch(() => null);
+    const historico = chaveDoHistorico(guia, resumo.atos[estado.ato]?.[7], linha[T.NIVEL], linha[T.ID]);
+    if (!historico || !NOME_SEGURO.test(historico)) {
       aviso(
-        "A evolução entre atos mostra-se do concelho para cima. Abaixo disso os territórios e os seus códigos mudam de ato para ato, e o conjunto de dados não os liga.",
+        guia?.freguesias
+          ? "Este território não tem evolução entre atos: nenhum documento oficial o liga aos territórios de outros atos."
+          : "A evolução entre atos mostra-se do concelho para cima. Abaixo disso os territórios e os seus códigos mudam de ato para ato, e o conjunto de dados não os liga.",
       );
       return;
     }
-    por(painel, el("p", { class: "menor", text: "A carregar…" }));
     let dados;
     try {
-      dados = await carregar(`historico/${linha[T.ID]}.json`);
+      dados = await carregar(`historico/${historico}.json`);
     } catch {
       aviso("Sem histórico para este território.");
       return;
     }
+    const notas = notasDoHistorico(dados, (outra) => `${raiz}territorios.html#t=${encodeURIComponent(outra)}`);
     const seus = dados.atos
       .filter((l) => l[1] === estado.org && resumo.atos[l[0]])
       .sort((a, b) => resumo.atos[a[0]][1].localeCompare(resumo.atos[b[0]][1]));
     if (seus.length < 2) {
-      aviso("Só há um ato com este órgão neste território.");
+      por(painel, el("p", { class: "menor", text: "Só há um ato com este órgão neste território." }), ...notas);
       return;
     }
     const datas = seus.map((l) => resumo.atos[l[0]][1]);
@@ -612,8 +619,7 @@ export async function consulta(caixa) {
               href: ligacaoPara(`${raiz}consulta.html`, {
                 ato: l[0],
                 org: resumo.atos[l[0]][3].length > 1 ? estado.org : "",
-                u: arvore.u,
-                t: linha[T.ID],
+                ...lugarNoAto(dados, l),
               }),
               text: resumo.atos[l[0]][0],
             }),
@@ -664,7 +670,7 @@ export async function consulta(caixa) {
       );
     }
     desenhar();
-    por(painel, zona);
+    por(painel, zona, ...notas);
   }
 
   // --- The whole view -------------------------------------------------------------

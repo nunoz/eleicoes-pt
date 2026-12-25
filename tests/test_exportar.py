@@ -14,7 +14,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from eleicoes_pt import build, cli, pessoas
+from eleicoes_pt import build, cli, correspondencia, pessoas
+from eleicoes_pt import exportar as modulo
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.exportar import EM_CSV, RESULTADOS, ExportError, exportar
 
@@ -122,6 +123,21 @@ def test_the_results_archive_has_every_table_and_no_name(data: Path, tmp_path: P
     again = tmp_path / "again"
     exportar(data, again, "0.1.0", completo=False)
     assert (again / name).read_bytes() == content  # the same bytes for the same tables
+
+
+def test_the_table_of_the_territories_across_lists_goes_with_the_results(
+    data: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(modulo, "_atos", lambda data, completo: [AL, AR])
+    with pytest.raises(ExportError, match="territories across lists is missing"):
+        exportar(data, tmp_path / "sem", "0.1.0")
+    path = data / "processed" / correspondencia.PASTA / f"{correspondencia.TABELA}.parquet"
+    path.parent.mkdir(parents=True)
+    pq.write_table(correspondencia.tabela([]), path)
+    exportar(data, tmp_path / "com", "0.1.0")
+    members = _membros(tmp_path / "com" / "eleicoes-pt-0.1.0-resultados.zip")
+    assert members["_territorio/territorio_correspondencia.parquet"] == path.read_bytes()
+    assert "territorio_correspondencia.parquet" in members["LEIA-ME.md"].decode()
 
 
 def test_names_are_written_only_on_request_and_with_the_suppression_list(

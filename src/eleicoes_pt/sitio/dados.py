@@ -23,6 +23,8 @@ from pathlib import Path
 import pyarrow.parquet as pq
 
 from eleicoes_pt.atos import ATOS, ORGAOS
+from eleicoes_pt.correspondencia import Ligacao, Linhagens
+from eleicoes_pt.territorio import data_da_lista
 
 Linha = dict[str, object]
 # Levels whose territories have a page of their own history across acts.
@@ -84,6 +86,8 @@ class Territorio:
     nome: str
     nivel: str
     pai_id: str | None
+    lista: date | None = None  # the date of the INE list it was taken from, if not the act's
+    ine: bool = False  # whether it is a territory of a list of the INE
 
 
 @dataclass(slots=True)
@@ -182,6 +186,8 @@ def ler_ato(ato_id: str, data: Path) -> Ato:
             str(t["nome"]),
             str(t["nivel"]),
             None if t["pai_id"] is None else str(t["pai_id"]),
+            data_da_lista(None if t["fonte_local"] is None else str(t["fonte_local"])),
+            t["sistema"] == "INE",
         )
         for t in _tabela(folder, "territorio")
     }
@@ -298,35 +304,67 @@ class Acumulado:
 
     ``historico`` has, for each territory with a history, its rows in every
     act and organ: [act, organ, electors, voters, blank, null, seats, count,
-    source, [[sigla, votes, seats], ...]]. ``territorios`` is the search
-    index: [territory, name, level, name of the parent, latest act, its unit
-    there].
+    source, [[sigla, votes, seats], ...]]. A history is kept under a key: the
+    lineage the documents of the INE give the territory (ADR 0019), which
+    follows it through its codes, or its identifier from the concelho up where
+    no lineage is known. Below the concelho a territory without a lineage has
+    no history, and ``sem_historico`` lists it under the date of its list.
+    ``territorios`` is the search index: [territory, name, level, name of the
+    parent, latest act, its unit there, key of its history].
     ``partidos`` has [act, organ, sigla, votes, seats, voters of the row] for
     every list of the top row of each organ, in acts where the options are
     lists.
     """
 
+    linhagens: Linhagens | None = None
     historico: dict[str, dict[str, object]] = field(default_factory=dict)
     territorios: dict[str, list[object]] = field(default_factory=dict)
     partidos: list[list[object]] = field(default_factory=list)
+    sem_historico: dict[str, set[str]] = field(default_factory=dict)
+    outras_chaves: dict[str, dict[str, str]] = field(default_factory=dict)
+
+    def chave(self, ato: Ato, place: Territorio) -> str | None:
+        """Return the key of the history of a territory of an act, if it has one.
+
+        A territory of a list of the INE that no document ties to another list
+        is still the same in every act that uses that list: below the concelho
+        its key is its identifier with the year of the list. From the concelho
+        up a territory without a lineage goes by its identifier.
+        """
+        tid = place.territorio_id
+        if self.linhagens is not None and place.ine:
+            day = place.lista or ATOS[ato.ato_id].territorio_data
+            key = self.linhagens.chave.get((day, tid))
+            if key is not None:
+                return key
+            if place.nivel not in COM_HISTORICO:
+                return f"{tid}-{day.year}"
+        return tid if place.nivel in COM_HISTORICO else None
 
     def juntar(self, ato: Ato) -> None:
         """Add one act."""
+        day = ATOS[ato.ato_id].territorio_data.isoformat()
         for row in ato.resultados:
             tid = str(row["territorio_id"])
             place = ato.territorios[tid]
             parent = ato.territorios.get(place.pai_id or "")
+            key = self.chave(ato, place)
             # The latest act wins: its name and its parent are the ones shown.
-            self.territorios[tid] = [
+            self.territorios[key or tid] = [
                 tid,
                 place.nome,
                 place.nivel,
                 parent.nome if parent else None,
                 ato.ato_id,
                 ato.unidade(tid),
+                key,
             ]
-            if place.nivel in COM_HISTORICO:
-                self._historia(ato, row, place)
+            if key is not None:
+                self._historia(ato, row, place, key)
+                if key != tid:
+                    self.outras_chaves.setdefault(day, {})[tid] = key
+            elif self.linhagens is not None:
+                self.sem_historico.setdefault(day, set()).add(tid)
         for orgao in ato.orgaos if ato.tipo not in SEM_PARTIDOS else ():
             for root in ato.raizes(orgao)[:1]:
                 options = ato.opcoes.get((orgao, str(root["territorio_id"])), [])
@@ -342,14 +380,17 @@ class Acumulado:
                     for option in sorted(options, key=lambda o: -_votos(o))
                 )
 
-    def _historia(self, ato: Ato, row: Linha, place: Territorio) -> None:
+    def _historia(self, ato: Ato, row: Linha, place: Territorio, key: str) -> None:
         tid = place.territorio_id
-        entry = self.historico.setdefault(tid, {"territorio": tid, "atos": []})
+        entry = self.historico.setdefault(key, {"territorio": key, "atos": []})
         entry["nome"], entry["nivel"] = place.nome, place.nivel
         options = ato.opcoes.get((str(row["orgao"]), tid), [])
         rows = entry["atos"]
         if not isinstance(rows, list):  # pragma: no cover - set just above
-            raise SitioError(f"{tid}: unexpected history")
+            raise SitioError(f"{key}: unexpected history")
+        places = entry.setdefault("_lugares", [])
+        if isinstance(places, list):
+            places.append((tid, ato.unidade(tid)))
         rows.append(
             [
                 ato.ato_id,
@@ -367,6 +408,83 @@ class Acumulado:
                 ],
             ]
         )
+
+    def guia(self) -> dict[str, object]:
+        """Return what the pages need to find the history of a territory of an act.
+
+        ``chaves`` has, per date of the list of the acts, the territories whose
+        key is not their identifier; ``sem`` those that have no history;
+        ``freguesias`` says whether the histories go below the concelho.
+        """
+        return {
+            "freguesias": self.linhagens is not None,
+            "chaves": {
+                day: dict(sorted(found.items()))
+                for day, found in sorted(self.outras_chaves.items())
+            },
+            "sem": {day: sorted(found) for day, found in sorted(self.sem_historico.items())},
+        }
+
+    def fechar(self) -> None:
+        """Finish the histories: where each row is read, the codes and the ties of the lineage.
+
+        ``id`` and ``unidade`` say where the territory is in its latest act; a
+        row of an act that has it under another identifier or in another unit
+        ends with the two of that act.
+        """
+        for entry in self.historico.values():
+            places, rows = entry.pop("_lugares", []), entry["atos"]
+            if not isinstance(places, list) or not isinstance(rows, list) or not places:
+                continue
+            entry["id"], entry["unidade"] = places[-1]
+            for row, place in zip(rows, places, strict=True):
+                if place != places[-1]:
+                    row.extend(place)
+        if self.linhagens is None:
+            return
+        for key, entry in self.historico.items():
+            nodes = self.linhagens.nos.get(key)
+            if nodes is None:
+                continue
+            codes = _codigos(nodes)
+            if len(codes) > 1:
+                entry["codigos"] = codes
+            links = self.linhagens.vizinhas.get(key, ())
+            if links:
+                entry["ligacoes"] = self._ligacoes(key, links)
+
+    def _ligacoes(self, key: str, links: Sequence[Ligacao]) -> list[list[object]]:
+        """Return [year, relation, side, key of the other, its name, part only] per link.
+
+        The side is "de" where this lineage is the earlier territory of the
+        link. The key of the other one is given only if it has a history.
+        """
+        if self.linhagens is None:  # pragma: no cover - the caller checks
+            return []
+        found: set[tuple[int, str, str, str, str, bool]] = set()
+        for link in links:
+            de = self.linhagens.chave[(link.de_data, link.de_id)]
+            para = self.linhagens.chave[(link.para_data, link.para_id)]
+            side, other, name = ("de", para, link.para_nome)
+            if de != key:
+                side, other, name = ("para", de, link.de_nome)
+            year = link.ano or link.para_data.year
+            found.add((year, link.relacao, side, other, name, link.parcial))
+        return [
+            [year, relacao, side, other if other in self.historico else None, name, parcial]
+            for year, relacao, side, other, name, parcial in sorted(found)
+        ]
+
+
+def _codigos(nodes: Sequence[tuple[date, str]]) -> list[list[object]]:
+    """Return [identifier, first list year, last list year] per run of the same identifier."""
+    runs: list[list[object]] = []
+    for day, tid in nodes:
+        if runs and runs[-1][0] == tid:
+            runs[-1][2] = day.year
+        else:
+            runs.append([tid, day.year, day.year])
+    return runs
 
 
 def cobertura(ato: Ato) -> list[tuple[str, str, str, int]]:

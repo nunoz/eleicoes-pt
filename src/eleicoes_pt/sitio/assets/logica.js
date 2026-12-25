@@ -110,6 +110,63 @@ export function abaixo(linhas, tid) {
 }
 
 /** Order levels from the widest to the narrowest; unknown ones last. */
+// Levels whose territories keep their identifier from act to act.
+const SEMPRE_COM_HISTORICO = new Set(["pais", "total", "estrangeiro", "regiao", "distrito", "ilha", "concelho"]);
+
+// The key of the history of a territory of an act, or null where it has none. `guia` is the
+// document of the lineages and `data` the date of the list of territories the act uses.
+export function chaveDoHistorico(guia, data, nivel, id) {
+  const chave = guia?.chaves?.[data]?.[id];
+  if (chave) return chave;
+  if (SEMPRE_COM_HISTORICO.has(nivel)) return id;
+  if (!guia?.freguesias || (guia.sem?.[data] ?? []).includes(id)) return null;
+  return id;
+}
+
+// Where a row of a history is read in its act: the territory and the unit it had there.
+export function lugarNoAto(dados, linha) {
+  return { t: linha[10] ?? dados.id ?? dados.territorio, u: linha[11] !== undefined ? linha[11] : (dados.unidade ?? null) };
+}
+
+// The codes a territory had in the lists of the INE, where it had more than one.
+export function fraseDeCodigos(codigos = []) {
+  if (codigos.length < 2) return "";
+  const partes = codigos.map(([id, de, ate]) => `${id} (${de === ate ? de : `${de} a ${ate}`})`);
+  return `Códigos nas listas do INE: ${partes.join(", ")}.`;
+}
+
+const INICIO_DA_LIGACAO = {
+  "agregado_em|de": (ano) => `Em ${ano} foi agregada em `,
+  "agregado_em|para": (ano) => `Formada em ${ano} pela agregação de `,
+  "desagregado_em|de": (ano) => `Em ${ano} deu lugar a `,
+  "desagregado_em|para": (ano) => `Em ${ano} foi separada de `,
+};
+
+// The sentences that say how a territory is tied to others. Each is a list of parts: a text,
+// or [name, key of the history of the other territory or null]. A link is
+// [year, relation, side, key, name, part only].
+export function frasesDeLigacoes(ligacoes = []) {
+  const grupos = new Map();
+  for (const [ano, relacao, lado, chave, nome, parcial] of ligacoes) {
+    const id = `${ano}|${relacao}|${lado}`;
+    if (!grupos.has(id)) grupos.set(id, { ano, inicio: INICIO_DA_LIGACAO[`${relacao}|${lado}`], outros: [] });
+    grupos.get(id).outros.push([nome, chave, parcial]);
+  }
+  return [...grupos.values()]
+    .filter((grupo) => grupo.inicio)
+    .sort((a, b) => a.ano - b.ano)
+    .map(({ ano, inicio, outros }) => {
+      const partes = [inicio(ano)];
+      outros.forEach(([nome, chave, parcial], i) => {
+        if (i) partes.push(i === outros.length - 1 ? " e " : ", ");
+        partes.push([nome, chave ?? null]);
+        if (parcial) partes.push(" (em parte)");
+      });
+      partes.push(".");
+      return partes;
+    });
+}
+
 export function ordemDoNivel(nivel) {
   const ordem = ORDEM_NIVEL.indexOf(nivel);
   return ordem < 0 ? ORDEM_NIVEL.length : ordem;

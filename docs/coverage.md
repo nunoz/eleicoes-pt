@@ -434,7 +434,8 @@ sem mandatos.
 | Total de mandatos no quadro das legislativas | Só os quadros de 1979 a 1995 o imprimem por círculo; nos outros fica vazio e há só os mandatos por lista |
 | Constituinte de 1975: definitivo | A CNE não publica quadro em folha de cálculo e o mapa oficial é uma digitalização com reconhecimento de texto fraco, que não foi lida; fica só o apuramento provisório |
 | Reprodução por terceiros | Os ficheiros em bruto não são publicados (ADR 0005); o manifesto regista a origem |
-| Sítio: histórico por freguesia | O histórico entre atos existe para o país, regiões, distritos, ilhas e concelhos. Os códigos de freguesia mudam entre revisões (2013, 2025) e a tabela de correspondência não foi construída, pelo que uma freguesia só se consulta ato a ato |
+| Sítio: histórico por freguesia | **Resolvida** ([ADR 0019](adr/0019-correspondencia-entre-territorios.md)): o histórico segue cada território pelas listas do INE, com as agregações de 2013 e as freguesias repostas em 2025 ligadas, sem somar territórios diferentes. Ficam sem histórico entre listas sete freguesias que a comparação do INE não alinha com a lista seguinte (170308 e 310801 em 1981; 100117, 110718, 110720, 110721 e 110725 em 1991) e os territórios que só uma fonte define |
+| Comparação de uma união com as freguesias que a formaram | O sítio liga a união às freguesias anteriores, mas não soma os resultados destas: seria um valor que nenhuma fonte publica |
 | Listas de candidatos na versão publicada | A Release de dados leva só os resultados; as candidaturas com nome e a ligação entre atos ficam por publicar até estarem cumpridas as condições de [privacy.md](privacy.md) (ADR 0005, adenda) |
 
 ## Contagens de controlo

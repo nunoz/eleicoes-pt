@@ -25,6 +25,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+from eleicoes_pt import correspondencia
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.pessoas import PASTA
 from eleicoes_pt.pessoas import SCHEMAS as PESSOAS
@@ -60,6 +61,9 @@ Código, documentação e relatórios de qualidade: <https://github.com/nunoz/el
 - `<ato>/<tabela>.parquet`: as tabelas de cada ato, tal como foram construídas.
 - `csv/<tabela>.csv.gz`: as mesmas linhas de todos os atos num só ficheiro, com `ato_id` na primeira
   coluna.
+- `_territorio/territorio_correspondencia.parquet`: que território de uma lista do INE é que
+  território da lista seguinte (igual, renomeado, recodificado, agregado, desagregado, reposto), tal
+  como os documentos do INE o dizem. Um código sozinho não liga dois atos: liga-os esta tabela.
 - `manifest.yaml`: de onde veio cada ficheiro de origem (endereço, data de consulta, `sha256`). Os
   ficheiros de origem não são redistribuídos.
 
@@ -166,8 +170,15 @@ def _tabelas(data: Path, atos: list[str], tables: tuple[str, ...]) -> dict[str, 
     return members
 
 
-def _resultados(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
+def _resultados(data: Path, atos: list[str], versao: str, completo: bool) -> dict[str, bytes]:
     members = _tabelas(data, atos, RESULTADOS)
+    ties = data / "processed" / correspondencia.PASTA / f"{correspondencia.TABELA}.parquet"
+    if ties.is_file():
+        members[f"{correspondencia.PASTA}/{ties.name}"] = ties.read_bytes()
+    elif completo:
+        raise ExportError(
+            "the table of the territories across lists is missing; run `eleicoes-pt territorios`"
+        )
     rows = sum(
         pq.read_metadata(data / "processed" / ato_id / "resultado.parquet").num_rows
         for ato_id in atos
@@ -227,7 +238,7 @@ def exportar(
     if not _VERSAO.fullmatch(versao):
         raise ExportError(f"{versao!r} is not a version such as 0.1.0")
     atos = _atos(data, completo)
-    packages = {f"eleicoes-pt-{versao}-resultados.zip": _resultados(data, atos, versao)}
+    packages = {f"eleicoes-pt-{versao}-resultados.zip": _resultados(data, atos, versao, completo)}
     if com_pessoas:
         packages[f"eleicoes-pt-{versao}-candidaturas.zip"] = _candidaturas(data, atos, versao)
     out.mkdir(parents=True, exist_ok=True)

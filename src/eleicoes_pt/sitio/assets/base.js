@@ -4,6 +4,8 @@
 // the JSON documents under dados/, and is written to the page as text, never
 // as markup.
 
+import { fraseDeCodigos, frasesDeLigacoes } from "./logica.js";
+
 export const raiz = document.body.dataset.raiz ?? "";
 export const NOME_SEGURO = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 export const NIVEIS = {
@@ -31,7 +33,6 @@ export const NIVEIS_PLURAL = {
   concelho: "Concelhos",
   freguesia: "Freguesias",
 };
-export const COM_HISTORICO = new Set(["pais", "total", "estrangeiro", "regiao", "distrito", "ilha", "concelho"]);
 export const APURAMENTO = { provisorio: "provisório", definitivo: "definitivo" };
 // Acts whose options are people or answers, not lists.
 export const OPCAO = { PR: "Candidato", REF: "Resposta" };
@@ -177,6 +178,26 @@ export function descarregar(nome, texto) {
 }
 
 /** How a source of an act is named next to a result, with its seal where it is not official. */
+// What a history says of its territory beyond the acts: the codes it had and the territories
+// it is tied to. `endereco` gives the address of the history of another territory.
+export function notasDoHistorico(dados, endereco) {
+  const codigos = fraseDeCodigos(dados.codigos);
+  return [
+    codigos ? el("p", { class: "menor", text: codigos }) : null,
+    ...frasesDeLigacoes(dados.ligacoes).map((partes) =>
+      el(
+        "p",
+        { class: "menor" },
+        partes.map((parte) => {
+          if (typeof parte === "string") return parte;
+          const [nome, chave] = parte;
+          return chave && NOME_SEGURO.test(chave) ? el("a", { href: endereco(chave), text: nome }) : nome;
+        }),
+      ),
+    ),
+  ].filter(Boolean);
+}
+
 export function fonte(resumo, ato, fonteId, pagina = `${raiz}atos/${ato}.html`) {
   const [titulo, oficial] = resumo.atos[ato]?.[4]?.[fonteId] ?? [fonteId, true];
   return [
