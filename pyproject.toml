@@ -26,6 +26,7 @@ dependencies = [
     "pypdf[crypto]~=6.21.4",
     "python-calamine~=0.11.0",
     "pyyaml~=6.0.5",
+    "shapely~=2.2.0",
 ]
 
 [project.urls]

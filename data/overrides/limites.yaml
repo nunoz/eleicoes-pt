@@ -1,0 +1,34 @@
+# Nomes que o ato e a CAOP escrevem de forma diferente para o mesmo território.
+#
+# Um mapa só é desenhado onde o ato e a edição da CAOP têm os mesmos códigos com
+# os mesmos nomes (ADR 0017). Esta lista não fornece nomes nem códigos: diz que
+# duas grafias, cada uma na sua fonte, são do mesmo território, com o motivo e a
+# evidência. Uma entrada que nenhuma edição carregada confirme falha a construção.
+nomes_equivalentes:
+  - codigo: "440000"
+    nome_no_ato: Ilha Graciosa
+    nome_na_caop: Ilha da Graciosa
+    motivo: >-
+      A CAOP acrescenta o artigo ao nome da ilha; a tabela de códigos do INE, de
+      onde vêm os nomes dos atos, não o tem.
+    evidencia: >-
+      Nas duas fontes o código 44 é o de uma ilha com um só concelho, 4401, com o
+      mesmo nome (Santa Cruz da Graciosa).
+  - codigo: "450100"
+    nome_no_ato: Calheta
+    nome_na_caop: Calheta de São Jorge
+    motivo: >-
+      A CAOP distingue este concelho do concelho da Calheta da Madeira (3101)
+      acrescentando o nome da ilha; a tabela de códigos do INE não o faz.
+    evidencia: >-
+      Nas duas fontes a ilha 45 tem os mesmos dois concelhos, 4501 e 4502, e o
+      segundo tem o mesmo nome (Velas).
+  - codigo: "430200"
+    nome_no_ato: Vila da Praia da Vitória
+    nome_na_caop: Praia da Vitória
+    motivo: >-
+      A tabela de códigos do INE mantém «Vila da» no nome do concelho; a CAOP
+      escreve o nome sem essa parte.
+    evidencia: >-
+      Nas duas fontes a ilha 43 tem os mesmos dois concelhos, 4301 e 4302, e o
+      primeiro tem o mesmo nome (Angra do Heroísmo).

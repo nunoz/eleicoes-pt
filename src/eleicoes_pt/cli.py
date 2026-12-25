@@ -5,6 +5,7 @@
     eleicoes-pt build <act>               build the processed tables of an act
     eleicoes-pt validate <act> [--report] check the tables and write the quality report
     eleicoes-pt link                      link the candidacies of every built act into people
+    eleicoes-pt geo                       build the boundaries of the maps from the CAOP files
     eleicoes-pt site [--out]              write the static site from the processed tables
     eleicoes-pt export [--versao]         write the archives of a version of the data set
 
@@ -19,11 +20,12 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
-from eleicoes_pt import __version__, catalogue, manifest, sgmai_referendo, sitio
+from eleicoes_pt import __version__, catalogue, geografia, manifest, sgmai_referendo, sitio
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import BuildError, build
 from eleicoes_pt.exportar import ExportError, exportar
 from eleicoes_pt.fetch import Fetcher, FetchError, Seguir
+from eleicoes_pt.geografia import GeografiaError
 from eleicoes_pt.manifest import ManifestError
 from eleicoes_pt.model import ParseError
 from eleicoes_pt.pessoas import PessoasError, construir, resumo
@@ -51,6 +53,10 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("act", choices=sorted(ATOS))
     check.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
     commands.add_parser("link", help="link the candidacies of every built act into people")
+    geo = commands.add_parser(
+        "geo", help="build the boundaries of the maps from the fetched CAOP files"
+    )
+    geo.add_argument("--report", type=Path, help="write which acts the maps can draw (Markdown)")
     export = commands.add_parser("export", help="write the archives of a version of the data set")
     export.add_argument("--versao", default=__version__, help="version, such as 0.1.0")
     export.add_argument("--out", type=Path, default=Path("dist/dados"), help="output directory")
@@ -161,6 +167,27 @@ def run_link(data: Path) -> int:
     return 0
 
 
+def run_geo(data: Path, report: Path | None = None) -> int:
+    """Build the boundaries the maps of the site are drawn from."""
+    try:
+        counts = geografia.construir_tudo(data)
+        limites = geografia.ler_limites(data)
+        stale = geografia.equivalencias_sem_uso(data, limites) if limites is not None else []
+        if stale:
+            raise GeografiaError(
+                f"limites.yaml: no built act gives {', '.join(stale)} the name the entry says"
+            )
+        if report is not None and limites is not None:
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_text(geografia.relatorio(data, limites), encoding="utf-8")
+    except (GeografiaError, ManifestError, ParseError) as error:
+        log.error("boundaries failed: %s", error)
+        return 1
+    for edicao, territories in counts.items():
+        log.info("CAOP %s %8d territories", edicao, territories)
+    return 0
+
+
 def run_export(
     data: Path, out: Path, versao: str, *, com_pessoas: bool = False, completo: bool = True
 ) -> int:
@@ -203,6 +230,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_validate(args.act, args.data, args.report)
     if args.command == "link":
         return run_link(args.data)
+    if args.command == "geo":
+        return run_geo(args.data, args.report)
     if args.command == "export":
         return run_export(
             args.data,

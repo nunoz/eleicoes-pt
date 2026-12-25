@@ -12,3 +12,4 @@ be rectified or erased.
 |---|---|
 | `sgmai_al_<year>_<organ>.json` | SGMAI workbook of provisional results, one per organ |
 | `cne_mapa_al_<year>.json` | CNE official map: maps I, II, III and the annex |
+| `caop/ArqAcores_GOcidental_CAOP2024.gpkg` | DGT, CAOP 2024, western group of the Azores: the three layers the pipeline reads (2 islands, 3 municipalities, 12 parishes) and the tables that describe them, rows and shapes as published; cut by `scripts/cut_caop_fixture.py`. No personal data |
