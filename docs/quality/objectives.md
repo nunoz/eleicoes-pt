@@ -1,0 +1,64 @@
+# Objetivos do projeto: estado e evidência
+
+Estado em **2026-12-25**, no fim das Fases 0 a 5 do [roteiro](../roadmap.md). Uma linha por objetivo
+do pedido inicial e do plano aprovado: **cumprido**, **parcial** ou **lacuna**, com a evidência que
+qualquer pessoa pode repetir. Este ficheiro é escrito à mão; os relatórios por ato desta pasta são
+gerados.
+
+## Dados
+
+| Objetivo | Estado | Evidência |
+|---|---|---|
+| Todos os atos eleitorais desde 25 de abril de 1974 | **parcial**: 66 de 86 atos gerais | Carregados: Constituinte (1), legislativas (18), presidenciais (13 voltas), autárquicas (14), europeias (9), Madeira (7, de 2007 a 2025), Açores (1, 2024), referendos (3). Em falta: 12 regionais dos Açores (1976 a 2020) e 8 da Madeira (1976 a 2004), só em PDF e imagem na CNE. As eleições autárquicas intercalares não fazem parte do conjunto. Ver [coverage.md](../coverage.md) |
+| Resultados por território ao maior detalhe | **cumprido onde a fonte dá** | 64 atos descem à freguesia; os dois referendos de 1998 só têm o total nacional (o mapa oficial não desce mais e não há ficheiros do SGMAI). 355 217 resultados por território e órgão |
+| Três órgãos autárquicos (CM, AM, AF) | **cumprido** | As catorze autárquicas têm os três órgãos nas folhas do SGMAI |
+| Emigração e círculos fora do território | **parcial** | Legislativas: círculos de fora no quadro da CNE (1976 a 2025) e por país e consulado nas folhas recentes; os ficheiros próprios de 1995 a 2005 e a repetição da Europa em 2022 estão descarregados e por ler |
+| Listas e votos por lista | **cumprido** | 2 452 101 linhas em `resultado_opcao`; a soma de votos, brancos e nulos é verificada contra os votantes em cada relatório |
+| Candidatos | **parcial** | Listas completas dos sítios do SGMAI em 12 atos (legislativas de 2015 a 2025, europeias de 2019 e 2024, Madeira de 2019 a 2025, Açores de 2024): 32 542 candidaturas. Nas autárquicas de 2017, 2021 e 2025 os sítios só dão o primeiro nome de cada lista à câmara (4 559). Para os atos anteriores não foi encontrada nenhuma lista oficial em formato legível |
+| Eleitos | **parcial** | 144 687 nomes de eleitos: 142 833 dos mapas oficiais da CNE das autárquicas de 2013 a 2025 (três órgãos), 924 presidentes de câmara e 930 deputados dos sítios do SGMAI (legislativas de 2022 a 2025, europeias de 2019 e 2024, Madeira de 2023 a 2025, Açores de 2024). Os sítios de 2015 e 2019 não dizem quem foi eleito, e os mapas antigos em PDF ou digitalizados não foram lidos |
+| Presidente de junta e de câmara como campo derivado | **lacuna** | Não é calculado. Nas autárquicas de 2013 a 2025 os eleitos vêm do mapa oficial, com a posição na lista |
+| Apuramento provisório e definitivo lado a lado | **cumprido** | 25 atos têm fonte definitiva (4 autárquicas, 18 legislativas, 3 referendos); `resultado_fonte` guarda todas as leituras e cada relatório compara as duas |
+| Proveniência em cada linha | **cumprido** | 0 linhas sem `fonte_id` ou `fonte_local` em 370 593 de `resultado_fonte` e 2 506 015 de `resultado_opcao_fonte` |
+| Fontes oficiais primeiro; não oficiais assinaladas | **cumprido** | 139 fontes de atos, todas oficiais (SGMAI 112, CNE 25, INE 2). Nenhuma fonte comunitária está em uso |
+| Nunca inventar dados | **cumprido** | Nenhum valor é estimado nem recalculado; o que falta está em «Lacunas conhecidas» de [coverage.md](../coverage.md) |
+| Correções manuais versionadas | **cumprido** | `data/overrides/al-2013-09-29.yaml` e `al-2025-10-12.yaml`, cada correção com fonte e motivo; uma correção que deixe de ser precisa falha a construção |
+| Pessoa ligada entre atos | **cumprido em local, por publicar** | `just link`: 127 100 pessoas, 82 181 ligações pelo mesmo território e lista, 93 005 candidaturas sem ligação; nunca só pelo nome (ADR 0011) |
+| Validação de cada ato | **cumprido** | 66 atos aprovados, 0 erros, 1 251 avisos explicados ([índice](README.md)); `just test-data`: 114 testes sobre os ficheiros completos |
+
+## Sítio
+
+| Objetivo | Estado | Evidência |
+|---|---|---|
+| Sítio de consulta | **cumprido em local, por publicar** | `just site`: 66 atos, 1 965 documentos de resultados, 141 páginas, cerca de 106 MB ([ADR 0013](../adr/0013-sitio-estatico-em-python.md)) |
+| Pesquisa por território, partido e candidato | **cumprido** | Verificado no navegador em local e nos testes de `tests/test_sitio.py` |
+| Histórico e comparação entre atos | **parcial** | Histórico para país, regiões, distritos, ilhas e concelhos (368 documentos). Sem histórico por freguesia: os códigos mudam em 2013 e 2025 e a tabela de correspondência não foi construída |
+| Mapas | **lacuna** | O sítio não tem mapas |
+| Fontes discriminadas junto de cada resultado | **cumprido** | Cada tabela de resultados tem a sua fonte e cada página de ato o quadro «que fonte dá o quê»; verificado por teste |
+| Descargas | **cumprido** | [Versão 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0): resultados em Parquet e CSV, manifesto e somas de verificação |
+| Acessibilidade e desempenho | **parcial** | Testes: HTML bem formado, `lang="pt-PT"`, ligações internas válidas, sem marcação perigosa. Revisão manual no navegador: um só `h1`, títulos sem saltos, campos com rótulo, sem transbordo a 375 px. Lighthouse e axe não foram corridos |
+| Publicação do sítio | **à espera do responsável** | `just publish` está pronto e recusa correr sem `PUBLICAR=sim`, sem a lista de supressão ou sem o sítio construído |
+
+## Repositório público
+
+| Objetivo | Estado | Evidência |
+|---|---|---|
+| Sem segredos, caminhos pessoais ou dados em bruto | **cumprido** | `just check`: `gitleaks` sobre todo o histórico e a pasta de trabalho, `scripts/repo_guard.py` sobre todos os ficheiros versionados |
+| Ficheiros em bruto fora do Git, com manifesto | **cumprido** | `data/manifest.yaml` com endereço, data, tamanho e `sha256` de cada ficheiro; 298 MB em local, dentro do teto de 5 GB |
+| Licenças | **cumprido** | [ADR 0003](../adr/0003-licencas.md); `scripts/check_licences.py` verifica as dependências em cada `just check` |
+| Dados pessoais e `privacy.md` | **parcial** | [privacy.md](../privacy.md) existe, com base legal e processo de retificação; a identidade e o contacto do responsável estão «por definir» e são condição para publicar nomes. A versão 0.1.0 não tem listas de candidatos |
+| Código em inglês britânico, documentação em português | **cumprido** | A pesquisa por grafias americanas em `src/`, `scripts/` e `tests/` só encontra os nomes das licenças; os documentos e o sítio estão em português europeu |
+| Boas práticas de desenvolvimento | **cumprido** | `ruff`, `basedpyright` sem erros, 591 testes rápidos com 98 % de cobertura, analisadores como funções puras com amostras |
+| Segurança no tratamento das fontes | **cumprido** | Lista fechada de servidores, `robots.txt` e ritmo por servidor, somas de verificação, limites de tamanho, arquivos lidos em memória. A recolha de páginas, os leitores de PDF e o sítio passaram por uma revisão de segurança antes de integrados |
+| Decisões registadas | **cumprido** | Treze registos em [docs/adr](../adr/README.md) |
+| Uso mínimo de GitHub Actions | **cumprido** | Um só trabalho, só em pedidos de integração e nunca para documentação: 9 execuções em todo o projeto, de menos de um minuto cada. O GitHub corre ainda por si a atualização do grafo de dependências quando uma integração muda as dependências (4 execuções); pode ser desligada nas definições do repositório |
+| Projeto de origem intocado | **cumprido** | O `git status` desse projeto, lido sem o alterar, não mostra alterações, e este repositório não refere o seu caminho |
+| Versão de dados publicada | **cumprido** | `eleicoes-pt-0.1.0-resultados.zip` (59 MB) e `SHA256SUMS`, só com resultados (ADR 0005, adenda) |
+
+## O que fica para o responsável
+
+1. Decidir se e onde publicar o sítio, e com ou sem as listas de candidatos. Numa página de projeto
+   (`…github.io/eleicoes-pt/`) o `robots.txt` não vale, pelo que os ficheiros de nomes ficariam
+   indexáveis (ADR 0013).
+2. Preencher em `docs/privacy.md` o responsável pelo tratamento e o contacto privado, e concluir os
+   passos do ADR 0006 antes de publicar nomes: o sítio com candidatos e o arquivo de candidaturas.
+3. Criar `data/overrides/supressao.yaml`, mesmo vazio: é exigido para publicar.
