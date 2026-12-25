@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
@@ -335,6 +337,9 @@ def test_documents_cut_an_act_by_the_territory_below_each_root(projeto: tuple[Pa
     assert sorted(docs) == ["AR/110000", "AR/SG-E800000", "AR/topo"]
     top = docs["AR/topo"]
     assert top["unidades"] == ["110000", "SG-E800000"]
+    levels = top["niveis"]
+    assert isinstance(levels, list) and levels[:3] == ["total", "pais", "estrangeiro"]
+    assert {"distrito", "concelho", "freguesia"} <= set(levels) and levels[-1] == "freguesia"
     assert [row[0] for row in top["linhas"]] == ["EST", "PT", "TOTAL", "110000", "SG-E800000"]  # type: ignore[index, union-attr]
     unit = docs["AR/110000"]
     assert unit["opcoes"] == [
@@ -390,8 +395,8 @@ def test_the_acts_are_gathered_into_histories_an_index_and_parties(
         "110000",
     ]
     assert acumulado.territorios["PT"][3:] == [None, AR, None]
-    assert [AR, "AR", "A", 60, 2] in acumulado.partidos
-    assert [AL, "CM", "B&B", 30, 1] in acumulado.partidos
+    assert [AR, "AR", "A", 60, 2, 300] in acumulado.partidos  # with the voters of the row
+    assert [AL, "CM", "B&B", 30, 1, 100] in acumulado.partidos
 
 
 # --- The whole site -----------------------------------------------------------
@@ -409,7 +414,7 @@ def test_the_site_is_written_with_sources_next_to_every_result(
         "resultados": 7 + 8 + 2,
         "historicos": 7,
         "pessoas": 2,
-        "paginas": 3 + 5 + 5,
+        "paginas": 3 + 5 + 6,
     }
     pages = sorted(out.rglob("*.html"))
     assert len(pages) == counts["paginas"]
@@ -447,17 +452,23 @@ def test_the_site_is_written_with_sources_next_to_every_result(
     assert "<strong>nota &lt;x&gt;</strong>: Texto &amp; nota" in act and "(2 ficheiros)" in act
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in act and "<script>alert" not in act
     assert 'id="f-cne" data-fonte="CNE — Resultados &lt;CNE&gt;, apuramento definitivo"' in act
-    assert 'data-ato="ar-2024-03-10" data-orgaos="AR" data-opcao="Lista"' in act
+    assert '<div id="consulta" class="consulta" data-ato="ar-2024-03-10"><noscript>' in act
     assert "Relatório de qualidade" not in act
     local = (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
     assert 'href="../qualidade/al-2021-09-26.html"' in local and "3 candidaturas com nome" in local
-    assert 'data-orgaos="CM,AF"' in local
+    assert '<a href="consulta.html">Consultar</a> escolhe-se' in (out / "sobre.html").read_text(
+        encoding="utf-8"
+    )
+    consult = (out / "consulta.html").read_text(encoding="utf-8")
+    assert '<div id="consulta" class="consulta"><noscript>' in consult
+    assert '<a href="consulta.html" aria-current="page">Consultar</a>' in consult
 
     sources = (out / "fontes.html").read_text(encoding="utf-8")
     assert sources.count("<tr><td>") == 5 and 'class="selo">não oficial' in sources
     first = (out / "index.html").read_text(encoding="utf-8")
     assert '<a href="atos/ar-2024-03-10.html">10 de março de 2024</a>' in first
     assert "3 atos eleitorais e 17 resultados" in first
+    assert '<a class="botao" href="consulta.html">' in first
     cover = (out / "cobertura.html").read_text(encoding="utf-8")
     assert 'href="privacidade.html"' in cover
     assert 'href="qualidade/al-2021-09-26.html#avisos"' in cover
@@ -470,6 +481,7 @@ def test_the_site_is_written_with_sources_next_to_every_result(
 
     summary = json.loads((out / "dados" / "atos.json").read_text(encoding="utf-8"))
     assert summary["orgaos"]["AR"] == "Assembleia da República"
+    assert summary["tipos"][0] == ["AR", "Assembleia da República"]
     assert summary["atos"][AR][1:4] == ["2024-03-10", "AR", ["AR"]]
     assert summary["atos"][AR][4][f"{AR}/comunidade"] == [
         "Comunidade — Resultados <Comunidade>",
@@ -524,10 +536,10 @@ def test_people_files_hold_only_the_published_fields(
     assert json.loads((folder / "indice.json").read_text()) == ["0", "ar"]
     person = "p-" + "ab" * 8
     assert json.loads((folder / "indice-ar.json").read_text()) == [
-        [person, "Pessoa Fictícia Árvore", 2, 2021]
+        [person, "Pessoa Fictícia Árvore", 2, 2021, "AL", True]
     ]
     assert json.loads((folder / "indice-0.json").read_text()) == [
-        ["p-" + "cd" * 8, "Outra Pessoa 9", 1, 2021]
+        ["p-" + "cd" * 8, "Outra Pessoa 9", 1, 2021, "AL", None]  # the source does not say
     ]
     rows = json.loads((folder / "ab.json").read_text())[person]
     assert rows == [
@@ -564,6 +576,12 @@ def test_people_files_hold_only_the_published_fields(
     # No name of a candidate is on a page: names are only in the files the search reads.
     for path in out.rglob("*.html"):
         assert "Fictícia" not in path.read_text(encoding="utf-8")
+
+    # A source that names no elected person does not make anyone "not elected".
+    assert sitio_pessoas.eleito_em_algum([None, True, False]) is True
+    assert sitio_pessoas.eleito_em_algum([False, False]) is False
+    assert sitio_pessoas.eleito_em_algum([False, None]) is None
+    assert sitio_pessoas.eleito_em_algum([None]) is None
 
     assert [sitio_pessoas.chave(name) for name in ("Ana Ávila", "José", "X Y Z", "", "A 1o")] == [
         "av", "jo", "0", "0", "0",
@@ -616,17 +634,36 @@ def test_the_script_and_the_style_sheet_stay_self_contained(
     data, docs = projeto
     out = tmp_path / "site"
     sitio.construir(data, docs, out)
-    script = (out / "assets" / "app.js").read_text(encoding="utf-8")
-    for banned in (
-        "innerHTML",
-        "outerHTML",
-        "insertAdjacentHTML",
-        "document.write",
-        "eval(",
-        "http://",
-        "https://",
-    ):
-        assert banned not in script, banned
+    scripts = sorted((out / "assets").glob("*.js"))
+    assert {path.name for path in scripts} >= {"app.js", "base.js", "consulta.js", "logica.js"}
+    for path in scripts:
+        # The name of the SVG vocabulary is an identifier, not an address that is fetched.
+        script = path.read_text(encoding="utf-8").replace('"http://www.w3.org/2000/svg"', "")
+        for banned in (
+            "innerHTML",
+            "outerHTML",
+            "insertAdjacentHTML",
+            "document.write",
+            "eval(",
+            "Function(",
+            'setAttribute("style"',
+            "cssText",
+            "http://",
+            "https://",
+            "localStorage",
+            "sessionStorage",
+            "document.cookie",
+            "import(",
+            "srcdoc",
+            "createContextualFragment",
+            "DOMParser",
+            "style:",
+            "console.",
+            "from '",
+        ):
+            assert banned not in script, f"{path.name}: {banned}"
+        for imported in re.findall(r'from "([^"]+)"', script):
+            assert (path.parent / imported).is_file(), f"{path.name}: {imported}"
     sheet = (out / "assets" / "estilo.css").read_text(encoding="utf-8")
     assert "url(" not in sheet and "@import" not in sheet
     assert "'unsafe-inline'" not in paginas.CSP and "default-src 'none'" in paginas.CSP
@@ -708,7 +745,7 @@ def test_candidates_for_president_are_results_and_stay_without_the_lists(
     sitio.construir(data, docs, out, com_pessoas=False)
     page = (out / "atos" / f"{presidenciais}.html").read_text(encoding="utf-8")
     assert '<th scope="col">Candidato</th>' in page and "Candidato Presidencial Um" in page
-    assert 'data-opcao="Candidato"' in page
+    assert f'<div id="consulta" class="consulta" data-ato="{presidenciais}">' in page
     # Not a party: the page of parties and lists leaves these acts out.
     assert "Presidencial" not in (out / "dados" / "partidos.json").read_text(encoding="utf-8")
     form = [
@@ -722,6 +759,25 @@ def test_candidates_for_president_are_results_and_stay_without_the_lists(
 # --- The full local data set (slow, never in CI) ------------------------------
 
 REPO = Path(__file__).parent.parent
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_logic_of_the_script_passes_its_own_tests(tmp_path: Path) -> None:
+    """Run the tests of the script's pure logic with the test runner that comes with node."""
+    node = shutil.which("node")
+    assert node is not None
+    source = REPO / "src" / "eleicoes_pt" / "sitio" / "assets" / "logica.js"
+    # A copy named .mjs is a module for every version of node, with no package file.
+    shutil.copyfile(source, tmp_path / "logica.mjs")
+    shutil.copyfile(REPO / "tests" / "js" / "logica.test.mjs", tmp_path / "logica.test.mjs")
+    done = subprocess.run(
+        [node, "--test", str(tmp_path / "logica.test.mjs")],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout[-4000:] + done.stderr[-2000:]
 
 
 @pytest.mark.slow

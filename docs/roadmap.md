@@ -44,6 +44,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 4 Site | concluída em 2026-12-25: sítio estático escrito pelo pacote (`just site`), com página por ato, consulta por território até à freguesia, histórico até ao concelho, pesquisa de territórios, partidos e candidatos, e a fonte junto de cada tabela ([ADR 0013](adr/0013-sitio-estatico-em-python.md)). Construído e verificado em local; **por publicar** |
 | 5 Publicação | concluída em 2026-12-25, salvo o que cabe ao responsável: `just export` escreve os arquivos de uma versão, a Release de dados leva só os resultados, `just publish` está pronto e recusa correr sem autorização ([ADR 0005](adr/0005-armazenamento-e-distribuicao.md), adenda). O estado de cada objetivo está em [quality/objectives.md](quality/objectives.md) |
 | 6 Regionais em falta | concluída em 2026-12-25: as vinte eleições regionais sem folhas do SGMAI — Açores de 1996 a 2020 e Madeira de 1996 a 2004 dos mapas oficiais da CNE, e as duas regiões de 1976 a 1992 do livro da CNE, só com as listas que elegeram ([ADR 0014](adr/0014-regionais-dos-mapas-e-do-livro-da-cne.md)) — 86 atos carregados. Ficam como lacunas: os mapas digitalizados de 1976 a 1992, os eleitos destes atos e tudo o que está abaixo do círculo |
+| 7 Consulta interativa | concluída em 2026-12-25: uma consulta única com filtros em cascata (eleição, ato, órgão, território), indicadores, vistas de resultados, territórios e evolução, tabelas ordenáveis, gráficos em SVG, descarga em CSV e filtros nas três pesquisas ([ADR 0015](adr/0015-consulta-com-filtros-no-navegador.md)). Sem dependências novas. Verificada no navegador em local; **sítio por publicar**. Os mapas ficam para um lote próprio, com a CAOP como fonte nova |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013
@@ -54,7 +55,9 @@ revisão de 2025 para as autárquicas de 2025 (ADR 0008). A correspondência de 
 para carregar os atos; a tabela `territorio_correspondencia`, que liga o mesmo território entre
 atos, passa para a Fase 4, onde é usada.
 
-Desvio na Fase 4: o sítio não usa Astro, DuckDB-WASM, MapLibre nem Pagefind (ADR 0013). Ficam como
+Desvio na Fase 4: o sítio não usa Astro, DuckDB-WASM, MapLibre nem Pagefind (ADR 0013). A consulta
+com filtros, indicadores, tabelas ordenáveis, gráficos e descarga em CSV entrou depois, na Fase 7
+([ADR 0015](adr/0015-consulta-com-filtros-no-navegador.md)), sem mudar essa escolha. Ficam como
 lacunas do sítio: mapas; histórico e comparação ao nível da freguesia, porque a tabela
 `territorio_correspondencia` não foi construída e os códigos de freguesia mudam entre revisões; e a
 medição com Lighthouse e axe, substituída por testes de estrutura e por revisão manual.

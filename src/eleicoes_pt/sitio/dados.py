@@ -29,6 +29,21 @@ COM_HISTORICO = ("pais", "total", "estrangeiro", "regiao", "distrito", "ilha", "
 RAIZ_PREFERIDA = ("TOTAL", "PT")
 # Acts whose options are people or answers, not parties or lists.
 SEM_PARTIDOS = ("PR", "REF")
+# Levels from the widest to the narrowest, as the site orders them.
+ORDEM_NIVEL = (
+    "total",
+    "pais",
+    "estrangeiro",
+    "continente",
+    "pais-estrangeiro",
+    "consulado",
+    "regiao",
+    "distrito",
+    "ilha",
+    "circulo",
+    "concelho",
+    "freguesia",
+)
 
 
 class SitioError(RuntimeError):
@@ -235,11 +250,18 @@ def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
     }
 
 
+def _ordem_do_nivel(nivel: str) -> tuple[int, str]:
+    known = ORDEM_NIVEL.index(nivel) if nivel in ORDEM_NIVEL else len(ORDEM_NIVEL)
+    return known, nivel
+
+
 def documentos(ato: Ato) -> dict[str, dict[str, object]]:
     """Return every results document of an act by its path under the data folder.
 
     ``<orgao>/topo`` holds the roots and the territories just below them;
     ``<orgao>/<territory>`` holds one of those territories and all under it.
+    The top document also lists the units and every level the organ has rows
+    at, so that a page can offer a level before it loads the units.
     """
     found: dict[str, dict[str, object]] = {}
     for orgao in ato.orgaos:
@@ -251,8 +273,10 @@ def documentos(ato: Ato) -> dict[str, dict[str, object]]:
         for unit, group in groups.items():
             top.extend(row for row in group if row["territorio_id"] == unit)
             found[f"{orgao}/{unit}"] = documento(ato, orgao, group)
+        levels = {ato.territorios[str(row["territorio_id"])].nivel for row in rows}
         found[f"{orgao}/topo"] = documento(ato, orgao, top) | {
-            "unidades": sorted(unit for unit in groups if unit is not None)
+            "unidades": sorted(unit for unit in groups if unit is not None),
+            "niveis": sorted(levels, key=_ordem_do_nivel),
         }
     return found
 
@@ -266,8 +290,9 @@ class Acumulado:
     source, [[sigla, votes, seats], ...]]. ``territorios`` is the search
     index: [territory, name, level, name of the parent, latest act, its unit
     there].
-    ``partidos`` has [act, organ, sigla, votes, seats] for every list or
-    answer of the top row of each organ, in acts where the options are lists.
+    ``partidos`` has [act, organ, sigla, votes, seats, voters of the row] for
+    every list of the top row of each organ, in acts where the options are
+    lists.
     """
 
     historico: dict[str, dict[str, object]] = field(default_factory=dict)
@@ -295,7 +320,14 @@ class Acumulado:
             for root in ato.raizes(orgao)[:1]:
                 options = ato.opcoes.get((orgao, str(root["territorio_id"])), [])
                 self.partidos.extend(
-                    [ato.ato_id, orgao, option["sigla"], option["votos"], option["mandatos"]]
+                    [
+                        ato.ato_id,
+                        orgao,
+                        option["sigla"],
+                        option["votos"],
+                        option["mandatos"],
+                        root["votantes"],
+                    ]
                     for option in sorted(options, key=lambda o: -_votos(o))
                 )
 

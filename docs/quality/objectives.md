@@ -29,13 +29,14 @@ gerados.
 
 | Objetivo | Estado | Evidência |
 |---|---|---|
-| Sítio de consulta | **cumprido em local, por publicar** | `just site`: 86 atos, 2 005 documentos de resultados, 182 páginas, cerca de 107 MB ([ADR 0013](../adr/0013-sitio-estatico-em-python.md)) |
-| Pesquisa por território, partido e candidato | **cumprido** | Verificado no navegador em local e nos testes de `tests/test_sitio.py` |
-| Histórico e comparação entre atos | **parcial** | Histórico para país, regiões, distritos, ilhas e concelhos (377 documentos). Sem histórico por freguesia: os códigos mudam em 2013 e 2025 e a tabela de correspondência não foi construída |
-| Mapas | **lacuna** | O sítio não tem mapas |
+| Sítio de consulta | **cumprido em local, por publicar** | `just site`: 86 atos, 2 005 documentos de resultados, 183 páginas, cerca de 108 MB ([ADR 0013](../adr/0013-sitio-estatico-em-python.md)) |
+| Consulta com filtros | **cumprido** | Filtros em cascata por eleição, ato, órgão e território, guardados no endereço; indicadores; vistas de resultados, territórios (um nível inteiro de uma vez, por exemplo os 308 concelhos) e evolução; tabelas ordenáveis; descarga em CSV com a fonte em cada linha ([ADR 0015](../adr/0015-consulta-com-filtros-no-navegador.md)). Verificado no navegador em local: fundo claro e escuro, 375 px, teclado |
+| Pesquisa por território, partido e candidato | **cumprido** | Com filtros por nível e distrito (territórios), por eleição e mandatos (partidos), por eleição e eleitos (candidatos). Verificado no navegador em local e nos testes de `tests/test_sitio.py`; o nome pesquisado não vai para o endereço |
+| Histórico e comparação entre atos | **parcial** | Gráfico de linhas e tabela da evolução para país, regiões, distritos, ilhas e concelhos (377 documentos), com as siglas tal como cada fonte as escreve. Sem histórico por freguesia: os códigos mudam em 2013 e 2025 e a tabela de correspondência não foi construída |
+| Mapas | **lacuna** | O sítio não tem mapas: pedem a CAOP como fonte nova e ficam para um lote próprio (ADR 0015) |
 | Fontes discriminadas junto de cada resultado | **cumprido** | Cada tabela de resultados tem a sua fonte e cada página de ato o quadro «que fonte dá o quê»; verificado por teste |
 | Descargas | **cumprido** | [Versão 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0): resultados de 66 atos em Parquet e CSV, manifesto e somas de verificação. As vinte regionais carregadas depois ainda não estão numa versão |
-| Acessibilidade e desempenho | **parcial** | Testes: HTML bem formado, `lang="pt-PT"`, ligações internas válidas, sem marcação perigosa. Revisão manual no navegador: um só `h1`, títulos sem saltos, campos com rótulo, sem transbordo a 375 px. Lighthouse e axe não foram corridos |
+| Acessibilidade e desempenho | **parcial** | Testes: HTML bem formado, `lang="pt-PT"`, ligações internas válidas, sem marcação perigosa. Revisão manual no navegador: um só `h1`, títulos sem saltos, campos com rótulo, sem transbordo a 375 px. Na consulta: separadores e gráfico utilizáveis por teclado, foco mantido no filtro usado, paleta dos gráficos verificada para os dois fundos, valores do gráfico repetidos em tabela. A lógica do script tem testes próprios (`tests/js/`). Lighthouse e axe não foram corridos |
 | Publicação do sítio | **à espera do responsável** | `just publish` está pronto e recusa correr sem `PUBLICAR=sim`, sem a lista de supressão ou sem o sítio construído |
 
 ## Repositório público
@@ -47,7 +48,7 @@ gerados.
 | Licenças | **cumprido** | [ADR 0003](../adr/0003-licencas.md); `scripts/check_licences.py` verifica as dependências em cada `just check` |
 | Dados pessoais e `privacy.md` | **parcial** | [privacy.md](../privacy.md) existe, com base legal e processo de retificação; a identidade e o contacto do responsável estão «por definir» e são condição para publicar nomes. A versão 0.1.0 não tem listas de candidatos |
 | Código em inglês britânico, documentação em português | **cumprido** | A pesquisa por grafias americanas em `src/`, `scripts/` e `tests/` só encontra os nomes das licenças; os documentos e o sítio estão em português europeu |
-| Boas práticas de desenvolvimento | **cumprido** | `ruff`, `basedpyright` sem erros, 591 testes rápidos com 98 % de cobertura, analisadores como funções puras com amostras |
+| Boas práticas de desenvolvimento | **cumprido** | `ruff`, `basedpyright` sem erros, 664 testes rápidos com 96 % de cobertura, analisadores como funções puras com amostras |
 | Segurança no tratamento das fontes | **cumprido** | Lista fechada de servidores, `robots.txt` e ritmo por servidor, somas de verificação, limites de tamanho, arquivos lidos em memória. A recolha de páginas, os leitores de PDF e o sítio passaram por uma revisão de segurança antes de integrados |
 | Decisões registadas | **cumprido** | Treze registos em [docs/adr](../adr/README.md) |
 | Uso mínimo de GitHub Actions | **cumprido** | Um só trabalho, só em pedidos de integração e nunca para documentação: 9 execuções em todo o projeto, de menos de um minuto cada. O GitHub corre ainda por si a atualização do grafo de dependências quando uma integração muda as dependências (4 execuções); pode ser desligada nas definições do repositório |

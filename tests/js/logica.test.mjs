@@ -1,0 +1,114 @@
+// Tests of the site's pure logic, run by tests/test_sitio.py with `node --test`
+// on a copy of logica.js beside this file.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  abaixo,
+  abstencao,
+  atribuirCores,
+  contem,
+  csv,
+  evolucao,
+  graduacao,
+  maisVotada,
+  nomeCorresponde,
+  ordenar,
+  parte,
+  rotulosDeAtos,
+} from "./logica.mjs";
+
+test("rows are ordered by figures or by names, and a missing value goes last", () => {
+  const linhas = [{ n: 2, t: "Évora" }, { n: null, t: "beja" }, { n: 10, t: "Aveiro" }];
+  assert.deepEqual(ordenar(linhas, (l) => l.n).map((l) => l.n), [2, 10, null]);
+  assert.deepEqual(ordenar(linhas, (l) => l.n, -1).map((l) => l.n), [10, 2, null]);
+  assert.deepEqual(ordenar(linhas, (l) => l.t).map((l) => l.t), ["Aveiro", "beja", "Évora"]);
+  assert.equal(linhas[0].n, 2); // the rows given are left as they were
+});
+
+test("a search ignores accents and case and wants every word", () => {
+  assert.ok(contem("Vila Nova de Foz Côa", "coa VILA"));
+  assert.ok(contem("Évora", ""));
+  assert.ok(!contem("Évora", "evora beja"));
+});
+
+test("a share and the abstention are taken only from whole figures that agree", () => {
+  assert.equal(parte(1, 4), 25);
+  assert.equal(parte(null, 4), null);
+  assert.equal(parte(1, 0), null);
+  assert.equal(abstencao(100, 60), 40);
+  assert.equal(abstencao(60, 100), null);
+  assert.equal(abstencao(null, 100), null);
+});
+
+test("the most voted option says when another has as many votes", () => {
+  const linha = (votos) => ["t", "T", "concelho", null, 0, 0, 0, 0, null, 0, null, votos];
+  assert.deepEqual(maisVotada(linha([[3, 50, 1], [1, 20, 0]])), { opcao: 3, votos: 50, empate: false });
+  assert.equal(maisVotada(linha([[3, 50, 1], [1, 50, 0]])).empate, true);
+  assert.equal(maisVotada(linha([])), null);
+  assert.equal(maisVotada(linha([[0, null, null]])), null);
+});
+
+test("the rows under a territory are found at any depth, without looping", () => {
+  const linhas = [["a", "", "", null], ["b", "", "", "a"], ["c", "", "", "b"], ["d", "", "", "x"], ["a", "", "", "c"]];
+  assert.deepEqual(abaixo(linhas, "a").map((l) => l[0]), ["b", "c"]);
+  assert.deepEqual(abaixo(linhas, "d"), []);
+});
+
+test("acts of the same year are told apart by their month", () => {
+  assert.deepEqual(rotulosDeAtos(["1979-12-02", "1980-10-05", "1998-06-28", "1998-11-08"]), [
+    "1979",
+    "1980",
+    "06/1998",
+    "11/1998",
+  ]);
+});
+
+test("the series of a territory keep one share per act and order lists by their best", () => {
+  const ato = (inscritos, votantes, votos) => ["a", "AR", inscritos, votantes, 0, 0, null, null, "f", votos];
+  const serie = evolucao([
+    ato(200, 100, [["A", 60, 2], ["B", 30, 1], ["A", 5, 0]]),
+    ato(200, 150, [["B", 120, 3], ["C", null, 0]]),
+    ato(null, 100, [["A", 10, 0]]),
+  ]);
+  assert.deepEqual(serie.siglas, ["B", "A"]);
+  assert.deepEqual(serie.valores.get("A"), [60, null, 10]); // the most voted list of a sigla counts
+  assert.deepEqual(serie.valores.get("B"), [30, 80, null]);
+  assert.deepEqual(serie.abstencao, [50, 25, null]);
+});
+
+test("a series keeps its hue, a known list takes its usual one, and nine do not fit", () => {
+  const cores = atribuirCores(["AD", "PPD/PSD", "PS", "XYZ", "PPD/PSD.CDS-PP"]);
+  assert.equal(cores.get("PPD/PSD"), 2); // by its own name before an alliance
+  assert.equal(cores.get("PS"), 5);
+  assert.deepEqual(new Set(cores.values()).size, 5);
+  const depois = atribuirCores(["XYZ", "PS", "CH"], cores);
+  assert.equal(depois.get("XYZ"), cores.get("XYZ"));
+  assert.equal(depois.get("CH"), 7);
+  const muitas = atribuirCores(["a", "b", "c", "d", "e", "f", "g", "h", "i"]);
+  assert.equal(muitas.get("i"), 0);
+  assert.deepEqual([...muitas.values()].slice(0, 8).sort(), [1, 2, 3, 4, 5, 6, 7, 8]);
+});
+
+test("ticks are round and cover the largest value", () => {
+  assert.deepEqual(graduacao(47.3), [0, 10, 20, 30, 40, 50]);
+  assert.deepEqual(graduacao(0), [0, 1]);
+  assert.ok(graduacao(100).at(-1) >= 100);
+  assert.ok(graduacao(5e12).length <= 7); // a wrong figure never asks for more ticks
+});
+
+test("a table becomes text that a spreadsheet does not run", () => {
+  assert.equal(
+    csv(["a", "b"], [["x;y", 1], ['say "hi"', null], ["=1+1", 2], ["-A", 3]]),
+    'a;b\r\n"x;y";1\r\n"say ""hi""";\r\n\'=1+1;2\r\n\'-A;3\r\n',
+  );
+  assert.equal(csv(["a"], [[" =1"], ["＝1"], [-5], ["B.E."]]), "a\r\n' =1\r\n'＝1\r\n-5\r\nB.E.\r\n");
+});
+
+test("a name answers a search by its last word and by the start of the others", () => {
+  assert.ok(nomeCorresponde("Pessoa Fictícia Árvore", ["arv"]));
+  assert.ok(nomeCorresponde("Pessoa Fictícia Árvore", ["fic", "arvore"]));
+  assert.ok(!nomeCorresponde("Pessoa Fictícia Árvore", ["pessoa"]));
+  assert.ok(!nomeCorresponde("Pessoa Fictícia Árvore", ["x", "arvore"]));
+});

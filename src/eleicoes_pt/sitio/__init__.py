@@ -2,8 +2,8 @@
 
     eleicoes-pt site            write the site to ``site/dist``
 
-The site is plain files: HTML pages, one style sheet, one script and JSON
-documents. It needs no server code and loads nothing from other hosts. It is
+The site is plain files: HTML pages, one style sheet, a few script modules and
+JSON documents. It needs no server code and loads nothing from other hosts. It is
 written from the processed tables and from the documents under ``docs/``, so
 it says what the data set says and nothing more.
 """
@@ -29,6 +29,8 @@ _DOCUMENTOS = {
     "docs/privacy.md": "privacidade.html",
     "docs/quality/README.md": "qualidade/index.html",
 }
+# Pages of the site that a document may link to by their own name.
+_PAGINAS = frozenset({"consulta.html"})
 SOBRE = """# Sobre
 
 Este sítio mostra o conjunto de dados aberto **eleicoes-pt**: os resultados de todos os atos
@@ -37,8 +39,13 @@ legível, até ao território mais pequeno que cada fonte dá.
 
 ## Como ler os resultados
 
-- Cada número é o que a fonte publica. Nada é estimado nem recalculado; as percentagens que o
-  sítio mostra são calculadas sobre os votantes e servem só para leitura.
+- Cada número é o que a fonte publica. Nada é estimado nem recalculado; as percentagens e a
+  abstenção (inscritos menos votantes) que o sítio mostra são calculadas no navegador a partir
+  desses números e servem só para leitura.
+- Em [Consultar](consulta.html) escolhe-se a eleição, o ato, o órgão e o território; as tabelas
+  ordenam-se pelo cabeçalho e descarregam-se em CSV, com a fonte em cada linha.
+- Na evolução entre atos, cada sigla é a que a fonte escreve: uma coligação ou uma mudança de nome
+  é outra série.
 - Junto de cada resultado está a fonte de onde veio. Quando há apuramento provisório e definitivo
   para o mesmo território, mostra-se o definitivo e os dois ficam no conjunto de dados.
 - O que as fontes não publicam está em [Cobertura](docs/coverage.md), como lacuna. As incoerências
@@ -79,6 +86,8 @@ def _ligar(origem: str, raiz: str) -> markdown.Ligacao:
         anchor = f"#{fragment}" if fragment else ""
         if target in _DOCUMENTOS:
             return raiz + _DOCUMENTOS[target] + anchor
+        if target in _PAGINAS:
+            return raiz + target + anchor
         report = re.fullmatch(r"docs/quality/([a-z0-9-]+)\.md", target)
         if report is not None:
             return f"{raiz}qualidade/{report.group(1)}.html{anchor}"
@@ -258,7 +267,8 @@ def _escrever_sitio(
         counts["atos"] += 1
         counts["resultados"] += len(ato.resultados)
     nomes = {codigo: orgao.nome for codigo, orgao in ORGAOS.items()}
-    dados.escrever(out / "dados" / "atos.json", {"atos": resumo, "orgaos": nomes})
+    tipos = [list(tipo) for tipo in paginas.TIPOS]
+    dados.escrever(out / "dados" / "atos.json", {"atos": resumo, "orgaos": nomes, "tipos": tipos})
     dados.escrever(out / "dados" / "territorios.json", [*acumulado.territorios.values()])
     dados.escrever(out / "dados" / "partidos.json", acumulado.partidos)
     for tid, history in acumulado.historico.items():
@@ -269,8 +279,9 @@ def _escrever_sitio(
     )
     _escrever(out / "index.html", paginas.pagina_inicial(indice, counts["resultados"]))
     _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes))
+    _escrever(out / "consulta.html", paginas.pagina_de_consulta())
     _dinamicas(out, counts["pessoas"] > 0)
-    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 5
+    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 6
     # The page of candidates stays open to crawlers so that they read its noindex.
     _escrever(out / "robots.txt", "User-agent: *\nDisallow: /dados/pessoas/\n")
     return counts
