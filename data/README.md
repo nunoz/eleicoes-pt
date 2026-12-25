@@ -14,7 +14,7 @@ O resto fica apenas na máquina de quem corre o pipeline:
 |---|---|
 | `raw/` | ficheiros tal como obtidos das fontes; não são redistribuídos |
 | `interim/` | resultados intermédios |
-| `processed/` | tabelas finais em Parquet, publicadas como Release no GitHub; `_pessoas/` tem a ligação de candidaturas entre atos |
+| `processed/` | tabelas finais em Parquet; as de resultados são publicadas como Release no GitHub (`just export`), as de candidaturas e `_pessoas/` (ligação de candidaturas entre atos) só quando cumpridas as condições de [docs/privacy.md](../docs/privacy.md) |
 | `overrides/supressao.yaml` | nomes retirados a pedido dos titulares; sensível, nunca versionado ([docs/privacy.md](../docs/privacy.md)) |
 
 As razões estão em [docs/adr/0005-armazenamento-e-distribuicao.md](../docs/adr/0005-armazenamento-e-distribuicao.md).

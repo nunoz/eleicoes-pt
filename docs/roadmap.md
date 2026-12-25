@@ -41,7 +41,8 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 3b Definitivo da CNE | em curso. Lote 1 (2026-12-24): mapas oficiais das autárquicas de 2013 e 2025, com eleitos, e correções versionadas em `data/overrides/`. Lote 2 (2026-12-24): quadros de resultados por círculo das dezoito legislativas de 1976 a 2025 ([ADR 0010](adr/0010-definitivo-por-circulo.md)). A folha das autárquicas de 2009 não tem mandatos nem o anexo das coligações e fica para o mapa em PDF (Fase 3d) |
 | 3c Pessoas | concluída em 2026-12-24: listas de candidatos dos sítios do SGMAI em quinze atos (2015–2025), tabela `fonte_ficheiro`, ligação de pessoas entre atos e lista de supressão ([ADR 0011](adr/0011-candidaturas-e-pessoas.md)). Os eleitos dos mapas antigos em PDF (autárquicas de 2005, regionais de 1976 a 1996, presidentes de câmara de 1976 a 2005) passam para a Fase 3d, com as outras fontes que pedem extração de texto |
 | 3d Digitalizações e referendos | concluída em 2026-12-25. Lote 1: europeias de 1987, 1989, 1994 e 1999, dos arquivos de texto de largura fixa do SGMAI. Lote 2: referendos de 1998 (mapa oficial da CNE, total nacional) e de 2007 (mapa oficial e sítio de resultados do MAI até à freguesia) — 66 atos carregados. Ficam como lacunas documentadas em `coverage.md`: regionais dos Açores 1976–2020 e da Madeira 1976–2004, emigração das legislativas de 1995 a 2005, e eleitos dos mapas em PDF ou digitalizados |
-| 4 e 5 | por fazer |
+| 4 Site | concluída em 2026-12-25: sítio estático escrito pelo pacote (`just site`), com página por ato, consulta por território até à freguesia, histórico até ao concelho, pesquisa de territórios, partidos e candidatos, e a fonte junto de cada tabela ([ADR 0013](adr/0013-sitio-estatico-em-python.md)). Construído e verificado em local; **por publicar** |
+| 5 Publicação | concluída em 2026-12-25, salvo o que cabe ao responsável: `just export` escreve os arquivos de uma versão, a Release de dados leva só os resultados, `just publish` está pronto e recusa correr sem autorização ([ADR 0005](adr/0005-armazenamento-e-distribuicao.md), adenda). O estado de cada objetivo está em [quality/objectives.md](quality/objectives.md) |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013
@@ -51,6 +52,11 @@ Desvio na Fase 3a: cada ato usa como referência a primeira lista do INE posteri
 revisão de 2025 para as autárquicas de 2025 (ADR 0008). A correspondência de 2013 não foi precisa
 para carregar os atos; a tabela `territorio_correspondencia`, que liga o mesmo território entre
 atos, passa para a Fase 4, onde é usada.
+
+Desvio na Fase 4: o sítio não usa Astro, DuckDB-WASM, MapLibre nem Pagefind (ADR 0013). Ficam como
+lacunas do sítio: mapas; histórico e comparação ao nível da freguesia, porque a tabela
+`territorio_correspondencia` não foi construída e os códigos de freguesia mudam entre revisões; e a
+medição com Lighthouse e axe, substituída por testes de estrutura e por revisão manual.
 
 ## Fases
 

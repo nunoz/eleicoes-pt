@@ -43,3 +43,22 @@ grandes e voláteis para viver no histórico do Git.
   material sem termos de reutilização claros. Rejeitado pelo responsável.
 - **Git LFS:** a quota gratuita de largura de banda esgota-se depressa num repositório público.
 - **Parquet no Git:** incha o histórico a cada reconstrução e impede o apagamento efetivo.
+
+## Adenda (2026-12-25)
+
+Como ficou a distribuição, depois de escrita (`eleicoes-pt export`, `just export <versão>`):
+
+- **Dois arquivos por versão.** `eleicoes-pt-<versão>-resultados.zip` tem as tabelas sem listas de
+  candidatos (atos, fontes, territórios, resultados e todas as leituras por fonte), em Parquet por ato
+  e em CSV comprimido para as tabelas principais, o manifesto e um `LEIA-ME.md` com as fontes.
+  `eleicoes-pt-<versão>-candidaturas.zip` tem as candidaturas com nome e a ligação entre atos; só é
+  escrito a pedido (`--com-pessoas`) e com a lista de supressão presente, mesmo vazia.
+- **A Release pública leva só o arquivo de resultados** enquanto as condições do ADR 0006 e de
+  `docs/privacy.md` não estiverem cumpridas pelo responsável. Os nomes dos candidatos à Presidência
+  da República fazem parte dos resultados (ADR 0009, ADR 0013).
+- **Reprodutível:** os mesmos dados dão os mesmos bytes; `SHA256SUMS` acompanha os arquivos.
+- **Site:** o ponto «Site» acima fica sem efeito. O sítio é escrito por `just site` a partir dos
+  processados (ADR 0013); `just export` passa a ser o comando da versão de dados.
+- **Publicação do sítio:** `just publish` envia `site/dist` para o ramo `gh-pages` e recusa correr
+  sem a indicação expressa do responsável (`PUBLICAR=sim`), sem a lista de supressão ou sem o sítio
+  construído.

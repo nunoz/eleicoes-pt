@@ -21,6 +21,9 @@ Open dataset and static site of every Portuguese election since 25 April 1974. P
 | `uv run just validate <ato_id>` | re-check the processed tables and rewrite `docs/quality/<ato_id>.md` |
 | `uv run just link` | link the candidacies of every built act into people (`data/processed/_pessoas`) |
 | `uv run just test-data` | slow tests on the full local data set (not run in CI) |
+| `uv run just site` | write the static site into `site/dist` (add `--sem-pessoas` to leave candidate lists out) |
+| `uv run just serve` | serve `site/dist` on `127.0.0.1:4173` |
+| `uv run just export <versao>` | write the release archives into `dist/dados` (results only unless `--com-pessoas`) |
 
 Never pipe a check into another command (`| tail`, `| tee`): the exit status is lost. Redirect to a
 file under `$TMPDIR` and read it.
@@ -59,13 +62,14 @@ file under `$TMPDIR` and read it.
   reports are committed under `docs/quality/`.
 - A decision that changes an ADR gets a new ADR; update `docs/coverage.md` whenever a cell changes
   state.
-- Publishing the site needs the owner's explicit go-ahead.
+- Publishing the site needs the owner's explicit go-ahead: never run `just publish`, and never
+  attach the candidacies archive to a Release, without it.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `src/eleicoes_pt/` | pipeline package |
+| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013), `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each) |
 | `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |

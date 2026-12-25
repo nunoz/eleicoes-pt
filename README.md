@@ -39,6 +39,26 @@ candidatos e eleitos, sempre com a indicação da fonte.
 | [docs/privacy.md](docs/privacy.md) | Tratamento de dados pessoais e exercício de direitos |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir e como reportar um erro nos dados |
 
+## Sítio e descargas
+
+O sítio de consulta é estático e é escrito pelo próprio pacote a partir das tabelas processadas
+([ADR 0013](docs/adr/0013-sitio-estatico-em-python.md)): uma página por ato, consulta por território
+até à freguesia, histórico por território, pesquisa de territórios, partidos e candidatos, e a fonte
+junto de cada tabela. Ainda não está publicado. Com os dados construídos em local:
+
+```bash
+uv run just site
+```
+
+```bash
+uv run just serve
+```
+
+Cada versão dos dados sai como um arquivo com os resultados de todos os atos em Parquet e CSV, o
+manifesto das fontes e as somas de verificação (`uv run just export <versão>`). As listas de
+candidatos ficam num arquivo à parte, que só é publicado quando estiverem cumpridas as condições de
+[docs/privacy.md](docs/privacy.md).
+
 ## Desenvolvimento
 
 Requisitos: [uv](https://docs.astral.sh/uv/) e [gitleaks](https://github.com/gitleaks/gitleaks).
