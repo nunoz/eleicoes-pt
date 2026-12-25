@@ -59,10 +59,11 @@ atos, passa para a Fase 4, onde é usada.
 
 Desvio na Fase 4: o sítio não usa Astro, DuckDB-WASM, MapLibre nem Pagefind (ADR 0013). A consulta
 com filtros, indicadores, tabelas ordenáveis, gráficos e descarga em CSV entrou depois, na Fase 7
-([ADR 0015](adr/0015-consulta-com-filtros-no-navegador.md)), sem mudar essa escolha. Ficam como
-lacunas do sítio: mapas; histórico e comparação ao nível da freguesia, porque a tabela
-`territorio_correspondencia` não foi construída e os códigos de freguesia mudam entre revisões; e a
-medição com Lighthouse e axe, substituída por testes de estrutura e por revisão manual.
+([ADR 0015](adr/0015-consulta-com-filtros-no-navegador.md)), sem mudar essa escolha. Fica como
+lacuna do sítio o histórico e a comparação ao nível da freguesia, porque a tabela
+`territorio_correspondencia` não foi construída e os códigos de freguesia mudam entre revisões. Os
+mapas chegaram na fase 9, e a medição com Lighthouse e axe foi feita localmente em 2026-12-25
+(resultados em [`quality/objectives.md`](quality/objectives.md)); não corre na integração contínua.
 
 ## Fases
 

@@ -80,6 +80,15 @@ def _celulas(line: str) -> list[str]:
     return cells
 
 
+def rolar(rotulo: str) -> str:
+    """Open the box a wide table scrolls in.
+
+    It takes the keyboard focus, so that the table can be scrolled without a
+    pointer, and has a name for whoever hears the page instead of seeing it.
+    """
+    return f'<div class="rolar" tabindex="0" role="group" aria-label="{escape(rotulo)}">'
+
+
 def _tabela(lines: list[str], ligar: Ligacao) -> str:
     head = "".join(f'<th scope="col">{em_linha(c, ligar)}</th>' for c in _celulas(lines[0]))
     rows = [
@@ -87,7 +96,8 @@ def _tabela(lines: list[str], ligar: Ligacao) -> str:
         for line in lines[2:]
     ]
     return (
-        '<div class="rolar"><table><thead><tr>'
+        rolar("Tabela")
+        + "<table><thead><tr>"
         + head
         + "</tr></thead><tbody>"
         + "".join(rows)

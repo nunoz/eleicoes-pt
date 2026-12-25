@@ -14,6 +14,7 @@ from html import escape
 from eleicoes_pt.atos import MESES, ORGAOS
 from eleicoes_pt.sitio.dados import Ato, Fonte, Linha, cobertura
 from eleicoes_pt.sitio.mapas import Origem
+from eleicoes_pt.sitio.markdown import rolar
 
 NOME = "Eleições em Portugal"
 REPOSITORIO = "https://github.com/nunoz/eleicoes-pt"
@@ -106,6 +107,7 @@ def pagina(
 {robots}<title>{escape(titulo)} — {NOME}</title>
 <meta name="description" content="{escape(descricao or titulo)}">
 <link rel="stylesheet" href="{raiz}assets/estilo.css">
+<link rel="icon" type="image/svg+xml" href="{raiz}assets/icone.svg">
 </head>
 <body data-raiz="{raiz}">
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
@@ -190,7 +192,8 @@ def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
         f'<section class="resumo"><h3>{escape(place.nome)} '
         f'<span class="menor">{escape(NIVEIS.get(place.nivel, place.nivel))}</span></h3>'
         f'<dl class="numeros">{figures}</dl>{note}'
-        f'<div class="rolar"><table><caption class="oculto">Votos em {escape(place.nome)}</caption>'
+        f"{rolar(f'Votos em {place.nome}')}<table>"
+        f'<caption class="oculto">Votos em {escape(place.nome)}</caption>'
         f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>{source}</section>"
     )
 
@@ -226,11 +229,11 @@ def _fontes_do_ato(ato: Ato) -> str:
         '<section id="fontes"><h2>Fontes</h2>'
         "<p>Cada resultado vem de uma única fonte. Onde há apuramento provisório e definitivo "
         "para o mesmo território, mostra-se o definitivo; os dois ficam no conjunto de dados.</p>"
-        '<div class="rolar"><table><thead><tr><th scope="col">Fonte</th><th scope="col">Entidade</th>'
+        f'{rolar("Fontes do ato")}<table><thead><tr><th scope="col">Fonte</th><th scope="col">Entidade</th>'
         '<th scope="col">Apuramento</th><th scope="col">Origem</th><th scope="col">Consultada em</th>'
         f'<th scope="col">Notas da fonte</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
         "<h3>Que fonte dá o quê</h3>"
-        '<div class="rolar"><table><thead><tr><th scope="col">Órgão</th><th scope="col">Nível</th>'
+        f'{rolar("Que fonte dá o quê")}<table><thead><tr><th scope="col">Órgão</th><th scope="col">Nível</th>'
         '<th scope="col">Fonte</th><th scope="col" class="n">Territórios</th></tr></thead>'
         f"<tbody>{cover}</tbody></table></div></section>"
     )
@@ -251,7 +254,8 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool, com_pessoas: bool = True) ->
         "<section><h2>Por território</h2>"
         "<p>Escolha o órgão e o território; os indicadores, a lista de territórios e a evolução "
         "acompanham a escolha, e o endereço da página guarda-a.</p>"
-        f'<div id="consulta" class="consulta" data-ato="{escape(ato.ato_id)}">{_SEM_SCRIPT}</div>'
+        f'<div id="consulta" class="consulta" data-ato="{escape(ato.ato_id)}" data-nivel="3">'
+        f"{_SEM_SCRIPT}</div>"
         "</section>"
     )
     parts.append(_fontes_do_ato(ato))
@@ -368,7 +372,7 @@ def _limites(origens: Sequence[Origem]) -> str:
         "CC BY 4.0. A geometria foi simplificada por este projeto, e as partes de um território a "
         "mais de 50 km da sua parte principal (as ilhas Selvagens) não são desenhadas; os limites "
         "são os da edição indicada em cada mapa, que podem diferir dos da data do ato.</p>"
-        '<div class="rolar"><table><thead><tr><th scope="col">Edição</th>'
+        f'{rolar("Ficheiros dos limites dos mapas")}<table><thead><tr><th scope="col">Edição</th>'
         '<th scope="col">Entidade</th><th scope="col">Ficheiro</th>'
         f'<th scope="col">Consultado em</th></tr></thead><tbody>{rows}</tbody></table></div>'
     )
@@ -394,7 +398,7 @@ def pagina_de_fontes(
         "<h1>Fontes</h1><p>Todas as fontes usadas, por ato. Os ficheiros originais não são "
         "redistribuídos: cada linha diz de onde vieram e quando foram consultados. As fontes "
         "comunitárias, quando existirem, levam o selo «não oficial».</p>"
-        '<div class="rolar"><table><thead><tr><th scope="col">Ato</th><th scope="col">Entidade</th>'
+        f'{rolar("Fontes por ato")}<table><thead><tr><th scope="col">Ato</th><th scope="col">Entidade</th>'
         '<th scope="col">Fonte</th><th scope="col">Apuramento</th><th scope="col">Origem</th>'
         f'<th scope="col">Consultada em</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
         + _limites(origens)
