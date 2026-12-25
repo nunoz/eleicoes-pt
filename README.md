@@ -50,12 +50,21 @@ O sítio de consulta é estático e é escrito pelo próprio pacote a partir das
 [ADR 0015](docs/adr/0015-consulta-com-filtros-no-navegador.md)): uma página por ato; uma consulta com
 filtros por eleição, ato, órgão e território até à freguesia, com indicadores, tabelas ordenáveis,
 evolução entre atos em gráfico e descarga em CSV; as listas e os eleitos de cada território
-([ADR 0016](docs/adr/0016-listas-e-eleitos-por-territorio.md)); pesquisa de territórios, partidos e
+([ADR 0016](docs/adr/0016-listas-e-eleitos-por-territorio.md)); mapas por distrito, concelho e
+freguesia com os limites da CAOP, da Direção-Geral do Território
+([ADR 0017](docs/adr/0017-mapas-com-a-caop.md)); pesquisa de territórios, partidos e
 candidatos com filtros; e a fonte junto de cada tabela. Ainda não está publicado. Com os dados construídos em local:
+
+```bash
+uv run just geo
+```
 
 ```bash
 uv run just site
 ```
+
+O primeiro comando descarrega os limites (284 MB) e só é preciso para os mapas; sem ele o sítio
+constrói-se sem o separador «Mapa».
 
 ```bash
 uv run just serve

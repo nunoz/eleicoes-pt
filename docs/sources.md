@@ -264,8 +264,31 @@ referência das autárquicas de 2025.
 ### DGT — Carta Administrativa Oficial de Portugal (CAOP)
 
 <https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop>. Versões de 1.0
-(2001) a 2025, CC BY 4.0. O continente de 2025 em GeoPackage tem 111,6 MB. Não foi encontrado produto
-vetorial oficial anterior a 2001.
+(2001) a 2025, CC BY 4.0. Não foi encontrado produto vetorial oficial anterior a 2001.
+
+**Carregadas** (2026-12-25) as edições de 2024 e de 2025, para os mapas do sítio
+([ADR 0017](adr/0017-mapas-com-a-caop.md)); grupo `geografia` do catálogo, 284 MB:
+
+| Edição | Servidor | Arquivos | Tamanho |
+|---|---|---|---|
+| 2024 | `www.dgterritorio.gov.pt/sites/default/files/ficheiros-cartografia/` | `CAOP_Continente_2024-gpkg.zip`, `CAOP_RAA_2024-gpkg.zip`, `CAOP_RAM_2024-gpkg.zip` | 108,9 + 15,3 + 14,9 MB |
+| 2025 | `geo2.dgterritorio.gov.pt/caop/` | `CAOP_Continente_2025-gpkg.zip`, `CAOP_RAA_2025-gpkg.zip`, `CAOP_RAM_2025-gpkg.zip` | 111,6 + 15,9 + 15,2 MB |
+
+- **Termos e `robots.txt`** (consultados em 2026-12-25): CC BY 4.0, com atribuição à DGT e
+  indicação de alterações. `www.dgterritorio.gov.pt` não exclui a pasta dos ficheiros;
+  `geo2.dgterritorio.gov.pt` não tem `robots.txt`; `ogcapi.dgterritorio.gov.pt` exclui tudo e não
+  é usado.
+- **Formato**: cada arquivo tem um GeoPackage por parte do país (os Açores têm dois: grupo
+  ocidental, e grupos central e oriental). Camadas lidas: `<parte>_distritos` (`dt`, `distrito`),
+  `<parte>_municipios` (`dtmn`, `municipio`) e `<parte>_freguesias` (`dtmnfr`, `freguesia`), com os
+  códigos do INE. Sistemas de coordenadas: EPSG:3763 (continente), 5014 (grupo ocidental), 5015
+  (central e oriental) e 5016 (Madeira).
+- **Contagens**: 18 distritos e 11 ilhas, 308 municípios nas duas edições; 3 092 freguesias em
+  2024 e 3 259 em 2025.
+- **Três nomes** diferem dos da tabela do INE (ilha da Graciosa, Calheta de São Jorge, Praia da
+  Vitória): estão em `data/overrides/limites.yaml`.
+- **Atribuição** no sítio: «Limites administrativos: CAOP (edição), Direção-Geral do Território,
+  CC BY 4.0; geometria simplificada por este projeto».
 
 ## Fontes só para validação cruzada
 

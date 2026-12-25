@@ -20,6 +20,7 @@ Open dataset and static site of every Portuguese election since 25 April 1974. P
 | `uv run just ingest <ato_id>` | fetch, build and validate one act (`al-2021-09-26`) |
 | `uv run just validate <ato_id>` | re-check the processed tables and rewrite `docs/quality/<ato_id>.md` |
 | `uv run just link` | link the candidacies of every built act into people (`data/processed/_pessoas`) |
+| `uv run just geo` | fetch the CAOP boundaries (284 MB) and build the map shapes (`data/processed/_geografia`) and `docs/quality/mapas.md` |
 | `uv run just test-data` | slow tests on the full local data set (not run in CI) |
 | `uv run just site` | write the static site into `site/dist` (add `--sem-pessoas` to leave candidate lists out) |
 | `uv run just serve` | serve `site/dist` on `127.0.0.1:4173` |
@@ -43,6 +44,7 @@ file under `$TMPDIR` and read it.
    supplies a value, and one the source no longer needs fails the build.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
+   A map draws an act only where codes **and** names are those of the CAOP edition (ADR 0017).
 7. **Personal data** (ADR 0006, ADR 0011): only name, act, organ, territory, list, position,
    effective or alternate, elected. Never link two candidacies by name alone, and never write a
    name to a log, an error message or a quality report: counts and candidacy identifiers only.
@@ -69,12 +71,12 @@ file under `$TMPDIR` and read it.
 
 | Path | Content |
 |---|---|
-| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `exportar.py` the release archives |
+| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each); `tests/js/` tests the site's script logic, run by pytest through `node --test` when node is installed |
 | `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |
 | `docs/adr/` | decisions; `docs/sources.md`, `docs/coverage.md`, `docs/roadmap.md` |
-| `docs/quality/` | one generated report per loaded act; never edited by hand |
+| `docs/quality/` | one generated report per loaded act, and `mapas.md` for the maps; never edited by hand |
 | `.claude/` | hooks, agents and skills for Claude Code |
 
 ## Parsers
