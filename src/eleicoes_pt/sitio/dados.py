@@ -13,6 +13,7 @@ and every row keeps the source it came from.
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -46,8 +47,18 @@ ORDEM_NIVEL = (
 )
 
 
+_NOME_SEGURO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
+
 class SitioError(RuntimeError):
     """The site cannot be built from the data at hand."""
+
+
+def nome_seguro(value: str) -> str:
+    """Return a value that names a file of the site, or stop the build."""
+    if not _NOME_SEGURO.fullmatch(value):
+        raise SitioError(f"{value!r} cannot name a file of the site")
+    return value
 
 
 @dataclass(frozen=True, slots=True)

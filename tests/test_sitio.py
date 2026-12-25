@@ -414,7 +414,7 @@ def test_the_site_is_written_with_sources_next_to_every_result(
         "resultados": 7 + 8 + 2,
         "historicos": 7,
         "pessoas": 2,
-        "paginas": 3 + 5 + 6,
+        "paginas": 3 + 5 + 7,
     }
     pages = sorted(out.rglob("*.html"))
     assert len(pages) == counts["paginas"]
@@ -438,7 +438,9 @@ def test_the_site_is_written_with_sources_next_to_every_result(
                 if target is None or target.startswith(("https://", "#")):
                     continue
                 assert not re.match(r"[a-z]+:|//", target), f"{path.name}: {target}"
-                assert (path.parent / target.partition("#")[0]).is_file(), f"{path.name}: {target}"
+                assert (path.parent / re.split("[?#]", target)[0]).is_file(), (
+                    f"{path.name}: {target}"
+                )
 
     act = (out / "atos" / f"{AR}.html").read_text(encoding="utf-8")
     assert act.count('<section class="resumo">') == 3  # total, country, abroad
@@ -483,6 +485,9 @@ def test_the_site_is_written_with_sources_next_to_every_result(
     assert summary["orgaos"]["AR"] == "Assembleia da República"
     assert summary["tipos"][0] == ["AR", "Assembleia da República"]
     assert summary["atos"][AR][1:4] == ["2024-03-10", "AR", ["AR"]]
+    # the levels at which each organ has names, for the page of lists
+    assert summary["atos"][AR][5] == {}
+    assert summary["atos"][AL][5] == {"AF": ["concelho"], "CM": ["concelho"]}
     assert summary["atos"][AR][4][f"{AR}/comunidade"] == [
         "Comunidade — Resultados <Comunidade>",
         False,
@@ -568,8 +573,33 @@ def test_people_files_hold_only_the_published_fields(
             "mesmo-ato-e-lista",
         ],
     ]
+    # The lists of an act are cut as its results are, with the source of every name.
+    lists = folder / "listas" / AL
+    assert json.loads((lists / "CM" / "110000.json").read_text()) == {
+        "ato": AL,
+        "orgao": "CM",
+        "fontes": [f"{AL}/sgmai"],
+        "territorios": {
+            "110600": [
+                ["A", True, 1, True, 0, person, "Pessoa Fictícia Árvore"],
+                ["A", False, 3, None, 0, "p-" + "cd" * 8, "Outra Pessoa 9"],
+            ]
+        },
+    }
+    assert json.loads((lists / "CM" / "indice.json").read_text()) == [
+        ["110600", "Lisboa", "concelho", "Lisboa", "110000", 1, 2, 1]
+    ]
+    assert sorted(path.name for path in (lists / "AF").iterdir()) == ["110000.json", "indice.json"]
+    assert not (folder / "listas" / AR).exists()
+
+    for name in ("pessoas.html", "listas.html"):
+        page = _ler(out / name)
+        assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) in page.atributos
+    assert ("div", {"id": "consulta", "class": "consulta", "data-nomes": "sim"}) in page.atributos
+    assert f'href="../listas.html?ato={AL}"' in (out / "atos" / f"{AL}.html").read_text(
+        encoding="utf-8"
+    )
     page = _ler(out / "pessoas.html")
-    assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) in page.atributos
     assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) not in _ler(
         out / "index.html"
     ).atributos
@@ -588,12 +618,60 @@ def test_people_files_hold_only_the_published_fields(
     ]  # fmt: skip
 
 
+def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, _ = projeto
+    ato = dados.ler_ato(AL, data)
+
+    def nomes(tid: str) -> sitio_pessoas.Nomes:
+        row = sitio_pessoas.Candidatura(
+            "c9", AL, "CM", tid, "x", "B", 1, None, True, f"{AL}/cne", "Nome Fictício"
+        )
+        return sitio_pessoas.Nomes(por_ato={AL: [row]})
+
+    # A name at a root is in the top document, and a candidacy tied to nobody has no person.
+    assert sitio_pessoas.escrever_listas(ato, nomes("PT"), tmp_path) == {"CM": ["pais"]}
+    top = json.loads((tmp_path / AL / "CM" / "topo.json").read_text())
+    assert top["territorios"] == {"PT": [["B", None, 1, True, 0, None, "Nome Fictício"]]}
+    assert json.loads((tmp_path / AL / "CM" / "indice.json").read_text()) == [
+        ["PT", "Portugal", "pais", None, "topo", 1, 1, 1]
+    ]
+    assert sitio_pessoas.escrever_listas(ato, sitio_pessoas.Nomes(), tmp_path) == {}
+
+    # A list the source does not name stays without a name, and where no source says who was
+    # elected the index has no count of elected.
+    rows = [
+        sitio_pessoas.Candidatura("c7", AL, "AF", "110601", "x", None, 2, None, None, "f", "N B"),
+        sitio_pessoas.Candidatura("c8", AL, "AF", "110601", "x", "A", 1, None, None, "f", "N A"),
+    ]
+    sitio_pessoas.escrever_listas(ato, sitio_pessoas.Nomes(por_ato={AL: rows}), tmp_path)
+    unit = json.loads((tmp_path / AL / "AF" / "110000.json").read_text())
+    assert unit["territorios"]["110601"] == [
+        [None, None, 2, None, 0, None, "N B"],
+        ["A", None, 1, None, 0, None, "N A"],
+    ]
+    assert json.loads((tmp_path / AL / "AF" / "indice.json").read_text()) == [
+        ["110601", "Ajuda & Belém", "freguesia", "Lisboa", "110000", 2, 2, None]
+    ]
+
+    with pytest.raises(sitio.SitioError, match="unknown territories") as error:
+        sitio_pessoas.escrever_listas(ato, nomes("999999"), tmp_path)
+    assert "Fictício" not in str(error.value)
+
+
 def test_the_site_can_be_built_without_any_name(projeto: tuple[Path, Path], tmp_path: Path) -> None:
     data, docs = projeto
     out = tmp_path / "site"
     assert sitio.construir(data, docs, out, com_pessoas=False)["pessoas"] == 0
     assert not (out / "dados" / "pessoas").exists()
-    assert "construída sem as listas" in (out / "pessoas.html").read_text(encoding="utf-8")
+    for name in ("pessoas.html", "listas.html"):
+        assert "construída sem as listas" in (out / name).read_text(encoding="utf-8")
+    # a site without names neither starts the view of lists nor points to it
+    assert 'id="consulta"' not in (out / "listas.html").read_text(encoding="utf-8")
+    assert "listas.html" not in (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
+    summary = json.loads((out / "dados" / "atos.json").read_text(encoding="utf-8"))
+    assert all(act[5] == {} for act in summary["atos"].values())
     for path in out.rglob("*"):
         if path.is_file():
             assert b"Fict" not in path.read_bytes(), path
@@ -796,7 +874,9 @@ def test_the_site_of_the_local_data_set_is_whole(tmp_path: Path) -> None:
                 target = attrs.get(name)
                 if target is None or target.startswith(("https://", "#")):
                     continue
-                assert (path.parent / target.partition("#")[0]).is_file(), f"{path.name}: {target}"
+                assert (path.parent / re.split("[?#]", target)[0]).is_file(), (
+                    f"{path.name}: {target}"
+                )
     for ato_id in built:
         act = (out / "atos" / f"{ato_id}.html").read_text(encoding="utf-8")
         tables = act.count('<section class="resumo">')

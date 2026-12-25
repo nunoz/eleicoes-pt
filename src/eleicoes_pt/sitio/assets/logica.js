@@ -243,3 +243,33 @@ export function nomeCorresponde(nome, palavras) {
     palavras.slice(0, -1).every((palavra) => partes.some((parte) => parte.startsWith(palavra)))
   );
 }
+
+// Positions in a row of a lists document: one name a source gives in a list.
+export const C = { SIGLA: 0, EFETIVO: 1, ORDEM: 2, ELEITO: 3, FONTE: 4, PESSOA: 5, NOME: 6 };
+
+/**
+ * Names in the order a ballot would give them: the lists by their votes
+ * (`votos` maps a sigla to its votes; lists without votes come last, by
+ * sigla), then the source, the effective before the alternates, the position.
+ */
+export function ordenarNomes(linhas, votos = new Map()) {
+  const dosVotos = (sigla) => (Number.isInteger(votos.get(sigla)) ? votos.get(sigla) : -1);
+  return [...linhas].sort(
+    (a, b) =>
+      dosVotos(b[C.SIGLA]) - dosVotos(a[C.SIGLA]) ||
+      String(a[C.SIGLA] ?? "").localeCompare(String(b[C.SIGLA] ?? ""), "pt") ||
+      a[C.FONTE] - b[C.FONTE] ||
+      Number(a[C.EFETIVO] === false) - Number(b[C.EFETIVO] === false) ||
+      (a[C.ORDEM] ?? 0) - (b[C.ORDEM] ?? 0),
+  );
+}
+
+/** How many rows, lists and rows given as elected there are, and for how many the source does not say. */
+export function contagemDeNomes(linhas) {
+  return {
+    nomes: linhas.length,
+    listas: new Set(linhas.map((linha) => linha[C.SIGLA])).size,
+    eleitos: linhas.filter((linha) => linha[C.ELEITO] === true).length,
+    semDizer: linhas.filter((linha) => linha[C.ELEITO] !== true && linha[C.ELEITO] !== false).length,
+  };
+}

@@ -55,7 +55,8 @@ que contenham o nome são substituídos.
 
 ## Medidas de contenção
 
-- As páginas de pessoas pedem aos motores de busca que não as indexem.
+- As páginas de pessoas (a pesquisa de candidatos e as listas e eleitos por território) pedem aos
+  motores de busca que não as indexem; nenhuma outra página mostra os nomes das listas de candidatos.
 - Os ficheiros de origem não são redistribuídos.
 - O site não usa cookies, não tem analítica e não carrega conteúdo de terceiros.
 - Os pedidos de remoção são guardados fora do repositório público.
