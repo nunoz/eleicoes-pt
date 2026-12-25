@@ -16,9 +16,9 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > dezoito legislativas o quadro definitivo da CNE por círculo eleitoral e os referendos o mapa
 > oficial nacional. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI
-> ([relatórios de qualidade](docs/quality/README.md)). Os resultados de 66 atos estão publicados na
-> [versão 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0); as vinte regionais
-> carregadas depois, as listas de candidatos e o sítio ainda não. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
+> ([relatórios de qualidade](docs/quality/README.md)). Os resultados dos 86 atos estão publicados na
+> [versão 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0); as listas de
+> candidatos e o sítio ainda não. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
 > estado de cada objetivo em [docs/quality/objectives.md](docs/quality/objectives.md).
 
 ## Princípios
@@ -116,9 +116,9 @@ parish assembly), European and regional (Azores and Madeira) elections, and nati
 For each one it aims to provide results at the finest territorial level available, lists, candidates
 and elected people, always with the source stated.
 
-**Status:** all 86 general acts are loaded and validated. The results of 66 acts are published as
-[release 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0); the twenty regional
-elections loaded since, candidate lists and the website are not published yet. Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
+**Status:** all 86 general acts are loaded and validated. The results of all 86 are published as
+[release 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0); candidate lists and the
+website are not published yet. Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
 
 - Official sources come first; nothing is invented; every row carries its provenance.
 - Documentation and the website are written in European Portuguese. Code, comments and commit
