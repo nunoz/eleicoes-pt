@@ -6,11 +6,11 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 
 | N.º | Título | Estado |
 |---|---|---|
-| [0001](0001-stack.md) | Stack técnica | aceite |
+| [0001](0001-stack.md) | Stack técnica | aceite; ponto «Site» substituído pelo 0013 |
 | [0002](0002-modelo-de-dados.md) | Modelo de dados | aceite |
 | [0003](0003-licencas.md) | Licenças e atribuição | aceite |
 | [0004](0004-fontes-e-proveniencia.md) | Fontes e proveniência | aceite |
-| [0005](0005-armazenamento-e-distribuicao.md) | Armazenamento e distribuição | aceite |
+| [0005](0005-armazenamento-e-distribuicao.md) | Armazenamento e distribuição | aceite; adenda de 2026-12-25 |
 | [0006](0006-dados-pessoais.md) | Dados pessoais de candidatos e eleitos | aceite |
 | [0007](0007-territorio-e-validacao.md) | Ligação ao território e regras de validação | aceite; regra 3 da ligação substituída pelo 0008 |
 | [0008](0008-territorio-ao-longo-do-tempo.md) | Território ao longo do tempo | aceite |
@@ -18,3 +18,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0010](0010-definitivo-por-circulo.md) | Apuramento definitivo por círculo eleitoral | aceite |
 | [0011](0011-candidaturas-e-pessoas.md) | Listas de candidatos e ligação de pessoas entre atos | aceite |
 | [0012](0012-paginas-pdf-e-referendos.md) | Fontes em árvore de páginas, mapas em PDF e referendos | aceite |
+| [0013](0013-sitio-estatico-em-python.md) | Sítio estático gerado pelo pacote Python | aceite |

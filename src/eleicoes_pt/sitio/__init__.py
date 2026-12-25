@@ -1,0 +1,276 @@
+"""Static site: pages and data files written from the processed tables.
+
+    eleicoes-pt site            write the site to ``site/dist``
+
+The site is plain files: HTML pages, one style sheet, one script and JSON
+documents. It needs no server code and loads nothing from other hosts. It is
+written from the processed tables and from the documents under ``docs/``, so
+it says what the data set says and nothing more.
+"""
+
+from __future__ import annotations
+
+import posixpath
+import re
+import shutil
+from importlib import resources
+from pathlib import Path
+
+from eleicoes_pt.atos import ORGAOS
+from eleicoes_pt.sitio import dados, markdown, paginas, pessoas
+from eleicoes_pt.sitio.dados import SitioError
+
+__all__ = ["SitioError", "construir"]
+
+MARCA = ".eleicoes-pt-site"  # says a folder was written by this command
+_NOME_SEGURO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+_DOCUMENTOS = {
+    "docs/coverage.md": "cobertura.html",
+    "docs/privacy.md": "privacidade.html",
+    "docs/quality/README.md": "qualidade/index.html",
+}
+SOBRE = """# Sobre
+
+Este sítio mostra o conjunto de dados aberto **eleicoes-pt**: os resultados de todos os atos
+eleitorais em Portugal desde 25 de abril de 1974 que as fontes oficiais publicam em formato
+legível, até ao território mais pequeno que cada fonte dá.
+
+## Como ler os resultados
+
+- Cada número é o que a fonte publica. Nada é estimado nem recalculado; as percentagens que o
+  sítio mostra são calculadas sobre os votantes e servem só para leitura.
+- Junto de cada resultado está a fonte de onde veio. Quando há apuramento provisório e definitivo
+  para o mesmo território, mostra-se o definitivo e os dois ficam no conjunto de dados.
+- O que as fontes não publicam está em [Cobertura](docs/coverage.md), como lacuna. As incoerências
+  das próprias fontes estão nos [relatórios de qualidade](docs/quality/README.md).
+
+## Dados para descarregar
+
+As tabelas completas (Parquet) são publicadas nas
+[versões do repositório](https://github.com/nunoz/eleicoes-pt/releases). Os ficheiros originais das
+fontes não são redistribuídos: o manifesto diz de onde veio cada um, com data e soma de controlo.
+
+## Licenças
+
+- Compilação e acrescentos do projeto: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt),
+  com atribuição a cada fonte.
+- Código: licença MIT.
+- Os nomes de candidatos são dados pessoais publicados pelas fontes oficiais; a licença não concede
+  direitos sobre eles. Ver [Privacidade e retificação](docs/privacy.md).
+
+## Erros e contacto
+
+Um erro nos dados ou no sítio comunica-se no
+[repositório](https://github.com/nunoz/eleicoes-pt/issues). Um pedido sobre dados pessoais segue o
+processo descrito em [Privacidade e retificação](docs/privacy.md).
+"""
+
+
+def _ligar(origem: str, raiz: str) -> markdown.Ligacao:
+    """Return how the links of a document of the repository are written in the site."""
+
+    def ligar(url: str) -> str:
+        if re.match(r"[a-z][a-z0-9+.-]*:", url, re.IGNORECASE) or url.startswith("#"):
+            return url
+        path, _, fragment = url.partition("#")
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(origem), path))
+        if target.startswith(".."):
+            return paginas.REPOSITORIO
+        anchor = f"#{fragment}" if fragment else ""
+        if target in _DOCUMENTOS:
+            return raiz + _DOCUMENTOS[target] + anchor
+        report = re.fullmatch(r"docs/quality/([a-z0-9-]+)\.md", target)
+        if report is not None:
+            return f"{raiz}qualidade/{report.group(1)}.html{anchor}"
+        return f"{paginas.REPOSITORIO}/blob/main/{target}{anchor}"
+
+    return ligar
+
+
+def _nossa(folder: Path) -> bool:
+    """Say whether a folder may be cleared: absent, empty or written by this command."""
+    if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+        raise SitioError(f"{folder}: not a folder")
+    if not folder.exists() or not any(folder.iterdir()):
+        return True
+    return (folder / MARCA).is_file() and not (folder / ".git").exists()
+
+
+def _verificar_saida(out: Path, guardar: tuple[Path, ...]) -> None:
+    """Refuse an output folder that holds anything this command did not write."""
+    if not _nossa(out):
+        raise SitioError(f"{out}: not empty and not written by this command; refusing to clear it")
+    resolved = out.resolve()
+    for other in (*guardar, Path.cwd()):
+        if other.resolve().is_relative_to(resolved):
+            raise SitioError(f"{out}: holds {other}; refusing to clear it")
+
+
+def _escrever(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _nome(value: str) -> str:
+    if not _NOME_SEGURO.fullmatch(value):
+        raise SitioError(f"{value!r} cannot name a file of the site")
+    return value
+
+
+def _recursos(out: Path) -> None:
+    source = resources.files("eleicoes_pt.sitio") / "assets"
+    for item in source.iterdir():
+        if item.is_file():
+            target = out / "assets" / item.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(item.read_bytes())
+
+
+def _documentos(docs: Path, out: Path) -> int:
+    """Write the pages made from the documents of the repository; return how many."""
+    written = 0
+    for origem, destino in _DOCUMENTOS.items():
+        source = docs.parent / origem
+        if not source.is_file():
+            raise SitioError(f"{origem}: missing")
+        raiz = "../" * destino.count("/")
+        html = markdown.para_html(source.read_text(encoding="utf-8"), _ligar(origem, raiz))
+        title = source.read_text(encoding="utf-8").lstrip("# ").splitlines()[0]
+        _escrever(out / destino, paginas.pagina_de_documento(title, html, raiz=raiz, atual=destino))
+        written += 1
+    for source in sorted((docs / "quality").glob("*.md")):
+        if source.name == "README.md":
+            continue
+        origem = f"docs/quality/{source.name}"
+        text = source.read_text(encoding="utf-8")
+        html = markdown.para_html(text, _ligar(origem, "../"))
+        title = text.lstrip("# ").splitlines()[0]
+        page = paginas.pagina_de_documento(title, html, raiz="../", atual="qualidade/index.html")
+        _escrever(out / "qualidade" / f"{_nome(source.stem)}.html", page)
+        written += 1
+    about = markdown.para_html(SOBRE, _ligar("SOBRE.md", ""))
+    _escrever(out / "sobre.html", paginas.pagina_de_documento("Sobre", about, atual="sobre.html"))
+    return written + 1
+
+
+def _dinamicas(out: Path, com_pessoas: bool) -> None:
+    _escrever(
+        out / "territorios.html",
+        paginas.pagina_dinamica(
+            "Territórios",
+            "<p>Procure um distrito, uma região, um concelho ou uma freguesia. Para os concelhos e "
+            "acima mostra-se o histórico em todos os atos; para as freguesias, o ato mais recente "
+            "em que existem.</p>",
+            "territorios",
+            atual="territorios.html",
+        ),
+    )
+    _escrever(
+        out / "partidos.html",
+        paginas.pagina_dinamica(
+            "Partidos e listas",
+            "<p>Votos e mandatos de cada partido, coligação, candidato ou resposta no resultado "
+            "mais abrangente de cada ato, com a sigla tal como a fonte a escreve.</p>",
+            "partidos",
+            atual="partidos.html",
+        ),
+    )
+    people = (
+        "<p>Nomes que as fontes oficiais publicam nas listas de candidatos e nos mapas de eleitos. "
+        "A ligação entre atos é automática e prudente: em caso de dúvida, não liga. "
+        '<a href="privacidade.html">Privacidade e retificação</a>.</p>'
+        if com_pessoas
+        else "<p>Esta versão do sítio foi construída sem as listas de candidatos.</p>"
+    )
+    _escrever(
+        out / "pessoas.html",
+        paginas.pagina_dinamica(
+            "Candidatos",
+            people,
+            "pessoas",
+            atual="pessoas.html",
+            indexar=False,
+            so_com_script=True,
+        ),
+    )
+
+
+def construir(data: Path, docs: Path, out: Path, *, com_pessoas: bool = True) -> dict[str, int]:
+    """Write the whole site to ``out``; return what was written, by kind.
+
+    Without ``com_pessoas`` no list of candidates is written. The candidates
+    for President are the options of those acts and are part of the results.
+    """
+    ids = dados.atos_construidos(data)
+    if not ids:
+        raise SitioError("no act is built; run `eleicoes-pt build <act>` first")
+    _verificar_saida(out, (data, docs))
+    # Written beside the output and swapped in at the end: a run that fails
+    # leaves the previous site as it was, never half a site.
+    novo = out.with_name(out.name + ".novo")
+    if not _nossa(novo):
+        raise SitioError(f"{novo}: not written by this command; remove it")
+    shutil.rmtree(novo, ignore_errors=True)
+    try:
+        counts = _escrever_sitio(data, docs, novo, ids, com_pessoas)
+    except BaseException:
+        shutil.rmtree(novo, ignore_errors=True)
+        raise
+    if out.exists():
+        shutil.rmtree(out)
+    novo.rename(out)
+    return counts
+
+
+def _escrever_sitio(
+    data: Path, docs: Path, out: Path, ids: list[str], com_pessoas: bool
+) -> dict[str, int]:
+    out.mkdir(parents=True)
+    (out / MARCA).write_text("Written by `eleicoes-pt site`; the folder is cleared on every run.\n")
+    (out / ".nojekyll").write_text("")
+    _recursos(out)
+    acumulado = dados.Acumulado()
+    indice: list[tuple[str, str, str, str]] = []
+    fontes: list[tuple[str, str, tuple[dados.Fonte, ...]]] = []
+    resumo: dict[str, list[object]] = {}
+    counts = {"atos": 0, "documentos": 0, "resultados": 0}
+    for ato_id in ids:
+        ato = dados.ler_ato(ato_id, data)
+        for name, document in dados.documentos(ato).items():
+            orgao, _, part = name.partition("/")
+            dados.escrever(
+                out / "dados" / "atos" / _nome(ato_id) / _nome(orgao) / f"{_nome(part)}.json",
+                document,
+            )
+            counts["documentos"] += 1
+        report = (docs / "quality" / f"{ato_id}.md").is_file()
+        _escrever(out / "atos" / f"{ato_id}.html", paginas.pagina_do_ato(ato, com_relatorio=report))
+        acumulado.juntar(ato)
+        indice.append((ato_id, ato.tipo, paginas.dia(ato), ato.designacao))
+        fontes.append((ato_id, ato.designacao, ato.fontes))
+        resumo[ato_id] = [
+            ato.designacao,
+            ato.data.isoformat(),
+            ato.tipo,
+            list(ato.orgaos),
+            {f.fonte_id: [f"{f.entidade} — {f.titulo}", f.oficial] for f in ato.fontes},
+        ]
+        counts["atos"] += 1
+        counts["resultados"] += len(ato.resultados)
+    nomes = {codigo: orgao.nome for codigo, orgao in ORGAOS.items()}
+    dados.escrever(out / "dados" / "atos.json", {"atos": resumo, "orgaos": nomes})
+    dados.escrever(out / "dados" / "territorios.json", [*acumulado.territorios.values()])
+    dados.escrever(out / "dados" / "partidos.json", acumulado.partidos)
+    for tid, history in acumulado.historico.items():
+        dados.escrever(out / "dados" / "historico" / f"{_nome(tid)}.json", history)
+    counts["historicos"] = len(acumulado.historico)
+    counts["pessoas"] = (
+        pessoas.escrever_pessoas(data, out / "dados" / "pessoas") if com_pessoas else 0
+    )
+    _escrever(out / "index.html", paginas.pagina_inicial(indice, counts["resultados"]))
+    _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes))
+    _dinamicas(out, counts["pessoas"] > 0)
+    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 5
+    # The page of candidates stays open to crawlers so that they read its noindex.
+    _escrever(out / "robots.txt", "User-agent: *\nDisallow: /dados/pessoas/\n")
+    return counts
