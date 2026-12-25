@@ -20,9 +20,18 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
-from eleicoes_pt import __version__, catalogue, geografia, manifest, sgmai_referendo, sitio
+from eleicoes_pt import (
+    __version__,
+    catalogue,
+    correspondencia,
+    geografia,
+    manifest,
+    sgmai_referendo,
+    sitio,
+)
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import BuildError, build
+from eleicoes_pt.correspondencia import CorrespondenciaError
 from eleicoes_pt.exportar import ExportError, exportar
 from eleicoes_pt.fetch import Fetcher, FetchError, Seguir
 from eleicoes_pt.geografia import GeografiaError
@@ -53,6 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("act", choices=sorted(ATOS))
     check.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
     commands.add_parser("link", help="link the candidacies of every built act into people")
+    places = commands.add_parser(
+        "territorios", help="build the table that ties the territories of one list to the next"
+    )
+    places.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
     geo = commands.add_parser(
         "geo", help="build the boundaries of the maps from the fetched CAOP files"
     )
@@ -167,6 +180,21 @@ def run_link(data: Path) -> int:
     return 0
 
 
+def run_territorios(data: Path, report: Path | None = None) -> int:
+    """Build the correspondence between the territories of the lists of the INE."""
+    try:
+        links = correspondencia.construir(data)
+        if report is not None:
+            report.parent.mkdir(parents=True, exist_ok=True)
+            text = correspondencia.relatorio(links, correspondencia.ler_documentos(data))
+            report.write_text(text, encoding="utf-8")
+    except (CorrespondenciaError, ManifestError, ParseError) as error:
+        log.error("correspondence failed: %s", error)
+        return 1
+    log.info("%-32s %8d", correspondencia.TABELA, len(links))
+    return 0
+
+
 def run_geo(data: Path, report: Path | None = None) -> int:
     """Build the boundaries the maps of the site are drawn from."""
     try:
@@ -230,6 +258,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_validate(args.act, args.data, args.report)
     if args.command == "link":
         return run_link(args.data)
+    if args.command == "territorios":
+        return run_territorios(args.data, args.report)
     if args.command == "geo":
         return run_geo(args.data, args.report)
     if args.command == "export":

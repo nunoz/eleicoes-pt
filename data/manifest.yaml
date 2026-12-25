@@ -322,6 +322,18 @@ files:
   bytes: 205543
   sha256: 1ae75ffe7f45c628b963d2d66ab9430d7f10813103cc537331e663cf9b801f28
   source: INE
+- path: ine/correspondencia_2025_a.xlsx
+  url: https://smi.ine.pt/Versao/Download/10677
+  fetched: '2026-12-25'
+  bytes: 45598
+  sha256: 13a1a1eb54457c769e26595a06aacf5c6f19173a4390163b4ef6058e2cf77d42
+  source: INE
+- path: ine/correspondencia_2025_b.xlsx
+  url: https://smi.ine.pt/Versao/Download/10698
+  fetched: '2026-12-25'
+  bytes: 27382
+  sha256: c13e79cf0a33813e59a0aeb13140b0500df2ef27137aa41b097ee8da8d6e0ab9
+  source: INE
 - path: ine/divisao_administrativa_2025.xlsx
   url: https://smi.ine.pt/Versao/Download/10678
   fetched: '2026-12-24'

@@ -196,6 +196,31 @@ def cut_ine(raw: Path, target: Path) -> None:
     _write(target / "ine_codigos_2021.json", {name: kept})
 
 
+# Rows of the INE correspondences kept in the fixture: the município of Águeda, where
+# unions of 2013 ended in 2025, and the old freguesias of which only a part went on.
+CORRESPONDENCIAS = (
+    ("ine/correspondencia_2013.xlsx", 0, ("0101", "021113", "110633", "110709", "110712")),
+    ("ine/correspondencia_2025_a.xlsx", 1, ("0101",)),
+    ("ine/correspondencia_2025_b.xlsx", 0, ("0101",)),
+)
+
+
+def cut_correspondencias(raw: Path, target: Path) -> None:
+    """Write the three INE correspondences, cut to a few freguesias, one table per workbook."""
+    tables: dict[str, list[Row]] = {}
+    for path, column, prefixes in CORRESPONDENCIAS:
+        book = CalamineWorkbook.from_path(str(raw / path))
+        rows: Sequence[Row] = book.get_sheet_by_name(book.sheet_names[0]).to_python(
+            skip_empty_area=False
+        )
+        tables[Path(path).stem] = [
+            row
+            for number, row in enumerate(rows)
+            if number == 0 or texto(row[column]).startswith(prefixes)
+        ]
+    _write(target / "ine_correspondencias.json", tables)
+
+
 def _write(path: Path, tables: dict[str, list[Row]]) -> None:
     payload = {name: [_trim(row) for row in rows] for name, rows in tables.items()}
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -214,6 +239,7 @@ def main(argv: Sequence[str]) -> int:
         for orgao in ORGAOS_LOCAIS:
             cut_sgmai(raw, year, orgao, target)
     cut_ine(raw, target)
+    cut_correspondencias(raw, target)
     return 0
 
 

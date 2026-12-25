@@ -15,9 +15,11 @@ from pathlib import Path
 import pyarrow.parquet as pq
 import pytest
 
+from eleicoes_pt import correspondencia
 from eleicoes_pt.atos import ATOS, ORGAOS
 from eleicoes_pt.build import build
 from eleicoes_pt.pessoas import Registo, atos_com_candidaturas, construir, ler_ato
+from eleicoes_pt.territorio import data_da_lista
 from eleicoes_pt.validate import Verificacao, passou, validate
 
 DATA = Path(__file__).parent.parent / "data"
@@ -174,6 +176,44 @@ def test_act_meets_the_gate(ato_id: str, data: Path) -> None:
     territories = pq.read_table(data / "processed" / ato_id / "territorio.parquet").to_pylist()
     assert sum(1 for t in territories if t["nivel"] == "concelho") == ato.concelhos
     assert sum(1 for t in territories if t["nivel"] == "freguesia") == ato.freguesias
+
+
+def test_every_ine_freguesia_of_every_act_has_a_lineage_or_is_alone_in_its_list(
+    data: Path,
+) -> None:
+    """The documents of the INE tie the lists the acts use; what they do not tie is counted."""
+    docs = correspondencia.ler_documentos(data)
+    links = correspondencia.ligacoes(docs)
+    found = correspondencia.linhagens(links)
+    relations = Counter(link.relacao for link in links)
+    assert (len(links), len(found.nos)) == (21985, 5510)
+    assert relations[correspondencia.AGREGADO] == 2062
+    assert relations[correspondencia.REPOSTO] == relations[correspondencia.DESAGREGADO] - 1 == 302
+    assert sum(1 for link in links if link.parcial) == 11
+    differ = correspondencia.desacordos(docs)
+    assert (len(differ["so_na_lista"]), len(differ["so_na_correspondencia"])) == (2, 10)
+    assert [key for key in found.nos if "-" in key] == ["110633-2011"]
+    alone: set[tuple[int, str]] = set()
+    for ato_id, ato in ATOS.items():
+        path = data / "processed" / ato_id / "territorio.parquet"
+        if not path.is_file():
+            build(ato_id, data)
+        for row in pq.read_table(path).to_pylist():
+            if row["sistema"] != "INE" or row["nivel"] not in ("freguesia", "concelho"):
+                continue
+            day = data_da_lista(row["fonte_local"]) or ato.territorio_data
+            if (day, row["territorio_id"]) not in found.chave:
+                alone.add((day.year, row["territorio_id"]))
+    # Freguesias of one list that the comparison list does not align with the next.
+    assert sorted(alone) == [
+        (1981, "170308"),
+        (1981, "310801"),
+        (1991, "100117"),
+        (1991, "110718"),
+        (1991, "110720"),
+        (1991, "110721"),
+        (1991, "110725"),
+    ]
 
 
 def test_parliament_acts_note_what_the_workbooks_leave_out(data: Path) -> None:

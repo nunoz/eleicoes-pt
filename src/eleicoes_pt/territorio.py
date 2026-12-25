@@ -138,6 +138,24 @@ def _pai_de(codigo: str) -> tuple[str, str]:
     raise ParseError(f"unexpected INE code {codigo!r}")
 
 
+_DATA_DA_LISTA = re.compile(r" \((\d{4}-\d{2}-\d{2})\)$")
+
+
+def data_da_lista(fonte_local: str | None) -> date | None:
+    """Return the date of the INE list a territory of another date was taken from.
+
+    A territory of the list of the act has none: its place in the source ends
+    with the row, not with a date.
+    """
+    found = _DATA_DA_LISTA.search(fonte_local or "")
+    return date.fromisoformat(found.group(1)) if found else None
+
+
+def nivel_do_codigo(codigo: str) -> str:
+    """Return the level of an INE code: distrito, ilha, concelho or freguesia."""
+    return _pai_de(codigo)[0]
+
+
 @dataclass(frozen=True, slots=True)
 class Entrada:
     """A territory as one date column of the INE list gives it."""
@@ -608,7 +626,7 @@ class Referencia:
                     nivel,
                     entrada.nome,
                     pedido.pai_id,
-                    f"{self._listas.origem}!{entrada.linha} ({day.isoformat()})",
+                    f"{self._listas.origem}!{entrada.linha} ({day.isoformat()})",  # data_da_lista
                 )
                 if self._acrescentar(novo):
                     return Alias(novo.territorio_id, "outra-data", True)

@@ -178,6 +178,13 @@ CATALOGUE: tuple[SourceFile, ...] = (
     ),
     SourceFile("territorio", "ine-1960-2021", f"{INE}/10586", "ine/codigos_1960_2021.xlsx", "INE"),
     SourceFile("territorio", "ine-2013", f"{INE}/9160", "ine/correspondencia_2013.xlsx", "INE"),
+    # The two correspondence tables of the 2025 revision: unions that ended, parishes restored.
+    SourceFile(
+        "territorio", "ine-2025-a", f"{INE}/10677", "ine/correspondencia_2025_a.xlsx", "INE"
+    ),
+    SourceFile(
+        "territorio", "ine-2025-b", f"{INE}/10698", "ine/correspondencia_2025_b.xlsx", "INE"
+    ),
     # Boundaries: the official administrative map (CAOP), one archive per part of the country.
     # The 2024 edition has the parishes of 2013 to 2025; the 2025 one those in force since.
     *(
