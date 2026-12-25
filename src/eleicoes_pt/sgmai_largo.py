@@ -790,6 +790,50 @@ def _verificar_data(
     return "provis" in title or any(folha.provisorio for folha in folhas.values())
 
 
+def _com_titulo(sheets: dict[str, Sequence[Row]], titulo: str) -> list[str]:
+    """Return the sheets whose title rows carry ``titulo``, whatever its case and accents."""
+    wanted = normalizar(titulo)
+    return [
+        name
+        for name, rows in sheets.items()
+        if wanted in normalizar(" ".join(texto(cell) for row in _titulos(rows) for cell in row))
+    ]
+
+
+def read_sheets_com_titulo(
+    sheets: dict[str, Sequence[Row]],
+    *,
+    titulo: str,
+    ato_id: str,
+    data_ato: date,
+    orgao: str,
+    origem: str,
+) -> Parsed:
+    """Parse only the sheets of a workbook whose title carries ``titulo``.
+
+    The workbook of a repeated vote brings the sheets of the first vote along,
+    under their own title: those belong to the other workbook, and the note of
+    the source names them.
+    """
+    kept = _com_titulo(sheets, titulo)
+    if not kept:
+        raise ParseError(f"{origem}: no sheet has {titulo!r} in its title")
+    parsed = read_sheets(
+        {name: sheets[name] for name in kept},
+        ato_id=ato_id,
+        data_ato=data_ato,
+        orgao=orgao,
+        origem=origem,
+    )
+    outras = [name for name in sheets if name not in kept]
+    if outras:
+        parsed.notas["nota folhas de outra votação"] = (
+            f"Só foram lidas as folhas cujo título diz «{titulo}». As outras têm o título da "
+            "votação anterior e não foram lidas deste ficheiro: " + ", ".join(outras) + "."
+        )
+    return parsed
+
+
 def read_sheets(
     sheets: dict[str, Sequence[Row]], *, ato_id: str, data_ato: date, orgao: str, origem: str
 ) -> Parsed:
@@ -827,8 +871,19 @@ def read_sheets(
     return _sem_repetidos(parsed, origem)
 
 
-def read_workbook(path: Path, *, ato_id: str, data_ato: date, orgao: str, origem: str) -> Parsed:
-    """Read every sheet of one workbook; ``origem`` is its path under ``data/raw``."""
+def read_workbook(
+    path: Path,
+    *,
+    ato_id: str,
+    data_ato: date,
+    orgao: str,
+    origem: str,
+    so_titulo: str | None = None,
+) -> Parsed:
+    """Read the sheets of one workbook; ``origem`` is its path under ``data/raw``.
+
+    With ``so_titulo``, only the sheets whose title carries that text.
+    """
     try:
         book = CalamineWorkbook.from_filelike(io.BytesIO(path.read_bytes()))
     except (CalamineError, BadZipFile, OSError) as error:
@@ -838,4 +893,8 @@ def read_workbook(path: Path, *, ato_id: str, data_ato: date, orgao: str, origem
         rows = book.get_sheet_by_name(name).to_python()
         if rows:
             sheets[name] = rows
-    return read_sheets(sheets, ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem)
+    if so_titulo is None:
+        return read_sheets(sheets, ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem)
+    return read_sheets_com_titulo(
+        sheets, titulo=so_titulo, ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem
+    )

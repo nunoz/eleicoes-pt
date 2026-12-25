@@ -32,7 +32,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
@@ -421,12 +421,17 @@ class Referencia:
             return Alias(MADEIRA, "agregado", True)
         raise TerritorioError(f"{where}: {nome!r} is not a known {nivel}")
 
-    def da_fonte(self, pedido: Pedido, nivel: str, *, sistema: str) -> Alias:
+    def da_fonte(self, pedido: Pedido, nivel: str, *, sistema: str, variante: str = "") -> Alias:
         """Tie a row of a level only sources define: abroad, or a constituency.
 
         No official list covers continents, countries and consulates as the
         electoral sources group them, nor constituencies that are not a
         territory, so each is identified by the code of the source.
+
+        A code another source of the act uses under another name is an error,
+        unless the caller gives a ``variante``: the row is then a territory of
+        its own, with the same printed code and the variant in its identifier
+        (the workbook of a repeated vote groups consulates anew, ADR 0018).
         """
         levels = (*NIVEIS_ESTRANGEIRO, NIVEL_CIRCULO)
         if nivel not in levels or sistema not in PREFIXO_FONTE:
@@ -441,6 +446,8 @@ class Referencia:
             pedido.pai_id,
             pedido.where,
         )
+        if not self._acrescentar(novo) and variante:
+            novo = replace(novo, territorio_id=f"{novo.territorio_id}-{variante}")
         if not self._acrescentar(novo):
             raise TerritorioError(
                 f"{pedido.where}: {pedido.codigo} is {self.extra[novo.territorio_id].nome!r} "

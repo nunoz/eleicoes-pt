@@ -40,6 +40,7 @@ from eleicoes_pt import (
     pessoas,
     sgmai_ar,
     sgmai_candidatos,
+    sgmai_estrangeiro,
     sgmai_largo,
     sgmai_referendo,
     sgmai_texto,
@@ -66,6 +67,14 @@ Linha = dict[str, object]
 
 # Precedence between sources of the same organ and territory.
 PRECEDENCIA = {"definitivo": 2, "provisorio": 1}
+# Between two counts of the same kind, the workbook of a repeated vote replaces
+# the one of the vote that was annulled (ADR 0018).
+REPETICAO = "sgmai-repeticao-europa"
+SUBSTITUI = {REPETICAO: "sgmai"}  # the role that replaces, and the one it replaces
+# The role whose codes start with the constituency, so that a continent hangs from its own.
+ESTRANGEIRO_POR_CIRCULO = "sgmai-estrangeiro"
+# What the title of a sheet says when it is of the repeated vote.
+TITULO_REPETICAO = "Repetição"
 
 # Titles of the sources, as shown to readers of the data (Portuguese).
 TITULOS = {
@@ -92,7 +101,7 @@ TITULOS = {
 }
 # Catalogued files of an act that no parser reads yet: they are listed as sources
 # without rows, and the quality report says so.
-POR_LER = ("sgmai-estrangeiro", "sgmai-repeticao-europa", catalogue.MAPA_REGIONAL_IMAGEM)
+POR_LER = (catalogue.MAPA_REGIONAL_IMAGEM,)
 # What is recorded when a source does not say which count it publishes (ADR 0004).
 APURAMENTO_OMISSO = {"SGMAI": "provisorio"}
 NOTA_SITIO = (
@@ -352,6 +361,19 @@ def _ler(
         return sgmai_largo.read_workbook(
             path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
         )
+    if item.role == REPETICAO and ato.leitor == "sgmai-largo":
+        return sgmai_largo.read_workbook(
+            path,
+            ato_id=ato.ato_id,
+            data_ato=ato.data,
+            orgao=ato.orgaos[0],
+            origem=item.path,
+            so_titulo=TITULO_REPETICAO,
+        )
+    if item.role == "sgmai-estrangeiro":
+        return sgmai_estrangeiro.read_workbook(
+            path, ato_id=ato.ato_id, data_ato=ato.data, orgao=ato.orgaos[0], origem=item.path
+        )
     if item.role.startswith("sgmai-") and ato.leitor == "sgmai-al":
         return read_workbook(
             path,
@@ -482,21 +504,54 @@ def _pais_no_estrangeiro(rows: Sequence[Resultado], above: dict[str, str], cut: 
     return [parent or ESTRANGEIRO for parent in found] if all(found) else [ESTRANGEIRO] * len(rows)
 
 
+def _acima_no_codigo(row: Resultado, known: dict[str, str], cut: int) -> str:
+    """Return the parent of a row of a workbook of the vote abroad, from its code.
+
+    The first character of the code is the constituency and the second the
+    continent. A row hangs from the row of its level above or, where the
+    workbook has none (Europa has no continent row), from its constituency;
+    a constituency hangs from "Estrangeiro".
+    """
+    width = len(row.codigo)
+    circulo = row.codigo[:1].ljust(width, "0")
+    if cut == 0 and row.codigo == circulo:
+        return ESTRANGEIRO
+    for key in (row.codigo[:cut].ljust(width, "0"), circulo)[: 1 if cut > 2 else 2]:
+        if key in known and key != row.codigo:
+            return known[key]
+    raise BuildError(f"{row.fonte_local}: no row above the code {row.codigo}")
+
+
 def _resolver_da_fonte(
-    rows: Sequence[Resultado], orgao: str, ref: Referencia
+    rows: Sequence[Resultado], orgao: str, ref: Referencia, papel: str = ""
 ) -> dict[Chave, Alias]:
-    """Tie the rows of the levels only the source defines: abroad, and constituencies."""
+    """Tie the rows of the levels only the source defines: abroad, and constituencies.
+
+    A workbook of the vote abroad says in its codes what each row hangs from.
+    A workbook that replaces another may use a code under another name: that
+    row is a territory of its own.
+    """
     aliases: dict[Chave, Alias] = {}
     above: dict[str, str] = {}
+    variante = "R" if papel in SUBSTITUI else ""
+    por_circulo = papel == ESTRANGEIRO_POR_CIRCULO
     for nivel, cut in zip(NIVEIS_ESTRANGEIRO, (0, 2, 4), strict=True):
         group = [row for row in rows if (row.orgao, row.nivel) == (orgao, nivel)]
-        parents = _pais_no_estrangeiro(group, above, cut)
-        above = {}
-        for row, pai_id in zip(group, parents, strict=True):
+        if group:
+            # A workbook may give rows abroad and no row for the whole of it.
+            ref.agregado("estrangeiro", "", group[0].fonte_local)
+        if por_circulo:
+            # Constituencies first, so that a continent finds its own.
+            group.sort(key=lambda row: row.codigo != row.codigo[:1].ljust(len(row.codigo), "0"))
+        parents = [None] * len(group) if por_circulo else _pais_no_estrangeiro(group, above, cut)
+        below: dict[str, str] = {}
+        for row, parent in zip(group, parents, strict=True):
+            pai_id = parent or _acima_no_codigo(row, above | below, cut)
             pedido = Pedido(row.codigo, row.nome, pai_id, row.fonte_local)
-            alias = ref.da_fonte(pedido, nivel, sistema="SGMAI")
+            alias = ref.da_fonte(pedido, nivel, sistema="SGMAI", variante=variante)
             aliases[_chave(row)] = alias
-            above[row.codigo] = alias.territorio_id
+            below[row.codigo] = alias.territorio_id
+        above = below
     regiao = ORGAOS[orgao].regiao
     for row in rows:
         if (row.orgao, row.nivel) == (orgao, NIVEL_CIRCULO):
@@ -590,7 +645,7 @@ def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
         _chave(row): _agregado(row, ref) for row in rows if row.nivel in AGREGADOS
     }
     for orgao in sorted({row.orgao for row in rows}):
-        aliases.update(_resolver_da_fonte(rows, orgao, ref))
+        aliases.update(_resolver_da_fonte(rows, orgao, ref, fonte.item.role))
         for nivel in ("distrito", "ilha", "concelho"):
             group = [row for row in rows if (row.orgao, row.nivel) == (orgao, nivel)]
             aliases.update(
@@ -810,23 +865,46 @@ def _linha_candidatura(
     }
 
 
+def _papel(row: Linha) -> str:
+    """Return the role of the source of a row: its identifier without the act."""
+    return str(row["fonte_id"]).partition("/")[2]
+
+
+def _precedencia(row: Linha) -> tuple[int, int]:
+    """Return the rank of a row among the sources of its organ and territory."""
+    return PRECEDENCIA[str(row["apuramento"])], int(_papel(row) in SUBSTITUI)
+
+
 def _canonico(resultados: list[Linha], opcoes: list[Linha]) -> tuple[list[Linha], list[Linha]]:
-    """Return, per organ and territory, the rows of the source with precedence."""
+    """Return, per organ and territory, the rows of the source with precedence.
+
+    A workbook that replaces another replaces it whole at the levels it
+    reports: a row the replaced one has there and it has not is of no
+    territory of the count that stands, and is kept with its source only.
+    """
+    replaced = {
+        (row["orgao"], row["nivel"], SUBSTITUI[_papel(row)])
+        for row in resultados
+        if _papel(row) in SUBSTITUI
+    }
     chosen: dict[tuple[object, object], Linha] = {}
     for row in resultados:
+        if (row["orgao"], row["nivel"], _papel(row)) in replaced:
+            continue
         key = (row["orgao"], row["territorio_id"])
         current = chosen.get(key)
-        rank = PRECEDENCIA[str(row["apuramento"])]
-        if current is None or rank > PRECEDENCIA[str(current["apuramento"])]:
+        rank = _precedencia(row)
+        if current is None or rank > _precedencia(current):
             chosen[key] = row
-        elif rank == PRECEDENCIA[str(current["apuramento"])]:
+        elif rank == _precedencia(current):
             raise BuildError(
                 f"{key}: {row['fonte_id']} and {current['fonte_id']} have the same precedence"
             )
     kept = [
         option
         for option in opcoes
-        if chosen[(option["orgao"], option["territorio_id"])]["fonte_id"] == option["fonte_id"]
+        if (row := chosen.get((option["orgao"], option["territorio_id"]))) is not None
+        and row["fonte_id"] == option["fonte_id"]
     ]
     return list(chosen.values()), kept
 

@@ -405,6 +405,27 @@ def test_a_territory_another_source_defined_is_found_by_its_name(ref: Referencia
         ref.ja_definido("continente", "Europa", "g!4")
 
 
+def test_a_code_under_another_name_is_a_territory_of_its_own_only_if_asked(
+    ref: Referencia,
+) -> None:
+    abroad = ref.agregado("estrangeiro", "", "f!1").territorio_id
+    first = ref.da_fonte(
+        Pedido("810899", "Restantes Postos", abroad, "f!2"), "consulado", sistema="SGMAI"
+    )
+    again = Pedido("810899", "Postos Consulares", abroad, "g!2")
+    with pytest.raises(TerritorioError, match="810899 is 'Restantes Postos' elsewhere"):
+        ref.da_fonte(again, "consulado", sistema="SGMAI")
+    other = ref.da_fonte(again, "consulado", sistema="SGMAI", variante="R")
+    assert (first.territorio_id, other.territorio_id) == ("SG-E810899", "SG-E810899-R")
+    assert ref.obter(other.territorio_id).codigo == "810899"
+    # The same name under the same code is the same territory, variant or not.
+    same = Pedido("810899", "RESTANTES POSTOS", abroad, "g!3")
+    assert ref.da_fonte(same, "consulado", sistema="SGMAI", variante="R") == first
+    third = Pedido("810899", "Outros Postos", abroad, "h!2")
+    with pytest.raises(TerritorioError, match="810899 is 'Postos Consulares' elsewhere"):
+        ref.da_fonte(third, "consulado", sistema="SGMAI", variante="R")
+
+
 def test_a_territory_another_source_defined_is_found_by_its_code() -> None:
     ref = _homonyms()
     pedido = Pedido("510000", "Circulo Compensação", "PT-20", "f!1")

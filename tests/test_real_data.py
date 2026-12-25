@@ -177,8 +177,7 @@ def test_act_meets_the_gate(ato_id: str, data: Path) -> None:
 
 
 def test_parliament_acts_note_what_the_workbooks_leave_out(data: Path) -> None:
-    found = checked("ar-1995-10-01", data)
-    assert [r[0] for r in found["fonte-por-ler"].linhas] == ["ar-1995-10-01/sgmai-estrangeiro"]
+    assert checked("ar-1995-10-01", data)["fonte-por-ler"].linhas == []
     # The national row prints the seats of the whole assembly; its lists, those won at home.
     assert [r[2:5] for r in checked("ar-1979-12-02", data)["soma-mandatos"].linhas] == [
         ("PT", 250, 246)
@@ -215,6 +214,79 @@ def test_acts_with_results_abroad_add_up(data: Path) -> None:
     assert by_level == {"ilha": 52, "regiao": 57}
     # The first round of 1986 prints two rows twice among the freguesias.
     assert len(checked("pr-1986-01-26", data)["soma-filhos"].linhas) == 2
+
+
+# Per act read from a workbook of the vote abroad: continents, countries and consulates.
+EMIGRACAO = [
+    ("ar-1995-10-01", 5, 13, 17),
+    ("ar-1999-10-10", 5, 12, 17),
+    ("ar-2002-03-17", 5, 12, 17),
+    ("ar-2005-02-20", 5, 11, 17),
+]
+
+
+@pytest.mark.parametrize(("ato_id", "continentes", "paises", "consulados"), EMIGRACAO)
+def test_the_vote_abroad_until_2005_comes_from_its_own_workbook(
+    ato_id: str, continentes: int, paises: int, consulados: int, data: Path
+) -> None:
+    fonte_id = f"{ato_id}/sgmai-estrangeiro"
+    territories = {
+        t["territorio_id"]: t
+        for t in pq.read_table(data / "processed" / ato_id / "territorio.parquet").to_pylist()
+    }
+    abroad = [t for t in territories.values() if t["territorio_id"].startswith("SG-E")]
+    assert Counter(t["nivel"] for t in abroad) == {
+        "continente": continentes,
+        "pais-estrangeiro": paises,
+        "consulado": consulados,
+    }
+    # The two constituencies hang from the vote abroad, a continent from its constituency,
+    # a country from its continent or, in Europe, from the constituency.
+    parents = Counter(
+        (t["nivel"], territories[t["pai_id"]]["nivel"], t["pai_id"][:5]) for t in abroad
+    )
+    assert parents["continente", "estrangeiro", "EST"] == 2
+    assert parents["continente", "continente", "SG-E2"] == 3
+    assert sum(n for key, n in parents.items() if key[:2] == ("consulado", "pais-estrangeiro")) == (
+        consulados
+    )
+    assert not [key for key in parents if key[0] == "pais-estrangeiro" and key[1] != "continente"]
+    chosen = {
+        r["territorio_id"]: r
+        for r in pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
+    }
+    # The definitive count of the CNE stands for the constituencies; the rest is this workbook.
+    by_source = Counter(chosen[t["territorio_id"]]["fonte_id"] for t in abroad)
+    assert by_source == {f"{ato_id}/cne-quadro": 2, fonte_id: len(abroad) - 2}
+    found = checked(ato_id, data)
+    for check in ("fonte-por-ler", "sem-definitivo", "fonte-substituida"):
+        assert found[check].linhas == [], check
+
+
+def test_the_repeated_vote_of_2022_replaces_the_first_in_europe(data: Path) -> None:
+    ato_id = "ar-2022-01-30"
+    first, second = f"{ato_id}/sgmai", f"{ato_id}/sgmai-repeticao-europa"
+    by_source = {
+        (r["fonte_id"], r["territorio_id"]): r["votantes"]
+        for r in pq.read_table(data / "processed" / ato_id / "resultado_fonte.parquet").to_pylist()
+    }
+    europa, fora = "SG-E800000", "SG-E900000"
+    assert (by_source[first, europa], by_source[second, europa]) == (193_349, 109_350)
+    assert by_source[first, fora] == by_source[second, fora] == 64_442
+    chosen = {
+        r["territorio_id"]: r["fonte_id"]
+        for r in pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
+    }
+    abroad = Counter(source for key, source in chosen.items() if key.startswith("SG-E"))
+    assert abroad == {f"{ato_id}/cne-quadro": 2, second: 47}
+    assert chosen["EST"] == second
+    # Spain is one row in the second workbook; the first has three consulates and the Netherlands.
+    replaced = [r[3] for r in checked(ato_id, data)["fonte-substituida"].linhas]
+    assert replaced == ["SG-E810801", "SG-E810803", "SG-E810899", "SG-E811201", "SG-E811200"]
+    assert chosen["SG-E810899-R"] == second
+    found = checked(ato_id, data)
+    for check in ("fonte-por-ler", "soma-circulos", "soma-circulos-listas"):
+        assert found[check].linhas == [], check
 
 
 # The national row of each referendum in the official map of the CNE: electors,
@@ -282,9 +354,9 @@ def test_parliament_acts_have_the_definitive_count_by_constituency(ato_id: str, 
     assert levels == {**expected, "continente": 2, "total": 1}
     assert found["sem-definitivo"].linhas == []
     assert found["so-provisorio"].linhas == []
-    # The table reuses the emigration constituencies of the SGMAI workbook, if it has them.
+    # The table reuses the emigration constituencies of the SGMAI workbooks, if they have them.
     abroad = {r["territorio_id"][:4] for r in definitive if r["nivel"] == "continente"}
-    assert abroad == ({"SG-E"} if year >= 2009 else {"CN-E"})
+    assert abroad == ({"SG-E"} if year >= 1995 else {"CN-E"})
     options = pq.read_table(data / "processed" / ato_id / "resultado_opcao.parquet").to_pylist()
     keys = {r["territorio_id"] for r in definitive if r["nivel"] != "total"}
     seats = sum(o["mandatos"] or 0 for o in options if o["territorio_id"] in keys)
