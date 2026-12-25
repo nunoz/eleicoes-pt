@@ -1,13 +1,13 @@
 # Cobertura
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
-Estado em **2026-12-25** (Fase 3d): estão carregadas as **catorze eleições autárquicas (1976–2025)**,
+Estado em **2026-12-25**: estão carregadas as **catorze eleições autárquicas (1976–2025)**,
 a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **treze voltas das
 presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024**, as **regionais da Madeira de 2007 a
 2025 e dos Açores de 2024** e os **três referendos nacionais de 1998 e 2007** — 66 atos. Todos, exceto
 os referendos de 1998, têm o apuramento provisório do SGMAI; as autárquicas de 2013, 2017, 2021 e 2025
 têm também o mapa oficial da CNE, as dezoito legislativas o quadro definitivo da CNE por círculo
-eleitoral e os três referendos o mapa oficial nacional. Os restantes atos estão por carregar. As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
+eleitoral e os três referendos o mapa oficial nacional. Ficam por carregar vinte eleições regionais (Açores de 1976 a 2020, Madeira de 1976 a 2004): ver «Lacunas conhecidas». As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
 
 ## Estado de carga
@@ -18,16 +18,16 @@ AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, conce
 
 | Ato | Concelhos | Freguesias | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
-| Autárquicas 1976-12-12 | 304 | 4 035 | carregado | não existe | sem fonte (só presidentes de câmara, Fase 3d) | 25 | [al-1976-12-12](quality/al-1976-12-12.md) |
-| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | sem fonte (só presidentes de câmara, Fase 3d) | 1 | [al-1979-12-16](quality/al-1979-12-16.md) |
-| Autárquicas 1982-12-12 | 305 | 4 050 | carregado | não existe | sem fonte (só presidentes de câmara, Fase 3d) | 8 | [al-1982-12-12](quality/al-1982-12-12.md) |
-| Autárquicas 1985-12-15 | 305 | 4 138 | carregado | não existe | sem fonte (só presidentes de câmara, Fase 3d) | 9 | [al-1985-12-15](quality/al-1985-12-15.md) |
-| Autárquicas 1989-12-17 | 305 | 4 208 | carregado | por carregar (Fase 3b) | por carregar | 3 | [al-1989-12-17](quality/al-1989-12-17.md) |
-| Autárquicas 1993-12-12 | 305 | 4 221 | carregado | por carregar (Fase 3b) | por carregar | 82 | [al-1993-12-12](quality/al-1993-12-12.md) |
-| Autárquicas 1997-12-14 | 305 | 4 241 | carregado | por carregar (Fase 3b) | por carregar | 74 | [al-1997-12-14](quality/al-1997-12-14.md) |
-| Autárquicas 2001-12-16 | 308 | 4 252 | carregado | por carregar (Fase 3b) | por carregar | 15 | [al-2001-12-16](quality/al-2001-12-16.md) |
-| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | por carregar (Fase 3b) | por carregar | 3 | [al-2005-10-09](quality/al-2005-10-09.md) |
-| Autárquicas 2009-10-11 | 308 | 4 260 | carregado | por carregar (Fase 3b) | por carregar | 0 | [al-2009-10-11](quality/al-2009-10-11.md) |
+| Autárquicas 1976-12-12 | 304 | 4 035 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 74 | [al-1976-12-12](quality/al-1976-12-12.md) |
+| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 22 | [al-1979-12-16](quality/al-1979-12-16.md) |
+| Autárquicas 1982-12-12 | 305 | 4 050 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 32 | [al-1982-12-12](quality/al-1982-12-12.md) |
+| Autárquicas 1985-12-15 | 305 | 4 138 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 36 | [al-1985-12-15](quality/al-1985-12-15.md) |
+| Autárquicas 1989-12-17 | 305 | 4 208 | carregado | não carregado (mapa oficial por ler) | não carregado | 42 | [al-1989-12-17](quality/al-1989-12-17.md) |
+| Autárquicas 1993-12-12 | 305 | 4 221 | carregado | não carregado (mapa oficial por ler) | não carregado | 118 | [al-1993-12-12](quality/al-1993-12-12.md) |
+| Autárquicas 1997-12-14 | 305 | 4 241 | carregado | não carregado (mapa oficial por ler) | não carregado | 101 | [al-1997-12-14](quality/al-1997-12-14.md) |
+| Autárquicas 2001-12-16 | 308 | 4 252 | carregado | não carregado (mapa oficial por ler) | não carregado | 40 | [al-2001-12-16](quality/al-2001-12-16.md) |
+| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | não carregado (mapa oficial por ler) | não carregado | 35 | [al-2005-10-09](quality/al-2005-10-09.md) |
+| Autárquicas 2009-10-11 | 308 | 4 260 | carregado | não carregado (mapa oficial por ler) | não carregado | 31 | [al-2009-10-11](quality/al-2009-10-11.md) |
 | Autárquicas 2013-09-29 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 726 nomes (CNE) | 51 | [al-2013-09-29](quality/al-2013-09-29.md) |
 | Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
 | Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 284 | [al-2021-09-26](quality/al-2021-09-26.md) |
@@ -39,7 +39,7 @@ concelhos e freguesias, com os mandatos por lista nos distritos e regiões.
 
 | Ato | Concelhos | Freguesias | SGMAI (território nacional) | Emigração | Definitivo (CNE) | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
-| Constituinte 1975-04-25 | 304 | 4 029 | carregado | não está na folha | por carregar (Fase 3b) | 2 | [ac-1975-04-25](quality/ac-1975-04-25.md) |
+| Constituinte 1975-04-25 | 304 | 4 029 | carregado | não está na folha | não carregado (mapa digitalizado por ler) | 2 | [ac-1975-04-25](quality/ac-1975-04-25.md) |
 | Legislativas 1976-04-25 | 304 | 4 031 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 9 | [ar-1976-04-25](quality/ar-1976-04-25.md) |
 | Legislativas 1979-12-02 | 305 | 4 042 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 4 | [ar-1979-12-02](quality/ar-1979-12-02.md) |
 | Legislativas 1980-10-05 | 305 | 4 042 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 1 | [ar-1980-10-05](quality/ar-1980-10-05.md) |
@@ -140,7 +140,7 @@ Nestes 35 atos:
 - todas as folhas dizem «escrutínio provisório»; só as legislativas têm apuramento definitivo
   carregado, e só por círculo (ver abaixo);
 - as presidenciais não têm mandatos nem vencedor: as folhas não dizem quem foi eleito, e isso não
-  é calculado (fica para o mapa da CNE, Fase 3b). Cada volta é um ato;
+  é calculado (só consta do mapa da CNE, que não foi lido). Cada volta é um ato;
 - os mandatos por lista vêm nos distritos, regiões e círculos do estrangeiro (legislativas), no
   total global (europeias desde 2009), na região (Madeira) e nas ilhas e círculo de compensação
   (Açores). Em nenhum destes atos os mandatos publicados diferem do método de Hondt;
@@ -310,7 +310,7 @@ sem mandatos.
 | Resultado definitivo das autárquicas de 1976 a 1985 | Não existe mapa oficial; fica só o apuramento provisório do SGMAI |
 | Vereadores e membros de AM e AF, 1976 a 1989 | Nenhuma fonte encontrada |
 | Listas completas de candidatos às autarquias | Nenhuma publicação nacional encontrada. Os sítios do SGMAI de 2017, 2021 e 2025 só dão o primeiro nome de cada lista à câmara; os de 2009 e 2013 não têm ficheiros de candidatos |
-| Nomes dos deputados eleitos em 2015 e 2019 (AR) e 2019 (Madeira) | Os sítios do SGMAI não os distinguem nas listas; ficam para os mapas oficiais (Fase 3d) |
+| Nomes dos deputados eleitos em 2015 e 2019 (AR) e 2019 (Madeira) | Os sítios do SGMAI não os distinguem nas listas; só constam dos mapas oficiais, que não foram lidos |
 | Candidatos às europeias de 2009 e 2014, às legislativas de 2009 e 2011 e à Madeira de 2015 | Os sítios do SGMAI não têm ficheiros de candidatos (404) |
 | Candidatos às legislativas antes de 1999 e às europeias antes de 2004 | Nenhuma fonte encontrada |
 | Regionais dos Açores 1976–2020 abaixo do círculo | Sem ficheiro oficial; o portal regional devolveu um desafio anti-robô e não foi contornado |
@@ -328,11 +328,11 @@ sem mandatos.
 | Freguesias de Vizela, Trofa e Odivelas em 1993 e 1997 | Pertenciam a outros concelhos; ligadas à lista do INE de 1991, não à de 2001 (26 freguesias por ato) |
 | Listas sem nome nas autárquicas de 2025 | O SGMAI atribui votos a uma lista sem sigla em 14 linhas (Marinha Grande, Barcelos, Esposende); ficam com a sigla vazia |
 | Somas que não fecham no SGMAI | 1976: seis linhas em que brancos + nulos + listas ≠ votantes; 2001: treze totais diferentes da soma das partes; 1997 e 2005: uma linha cada. Listadas, sem correção |
-| Emigração nas legislativas de 1975 a 1991 | As folhas do SGMAI só têm o território nacional; os círculos de fora ficam para os quadros e mapas da CNE (Fase 3b) |
+| Emigração nas legislativas de 1975 a 1991 | As folhas do SGMAI só têm o território nacional; de 1976 a 1991 os dois círculos de fora vêm do quadro da CNE, carregado; os de 1975 só constam do mapa, que não foi lido |
 | Emigração nas legislativas de 1995 a 2005 | Ficheiros próprios do SGMAI, descarregados e por ler; listados em cada relatório como `fonte-por-ler` |
 | Repetição da votação no círculo da Europa em 2022 | Ficheiro próprio do SGMAI, descarregado e por ler; a folha carregada é a da votação de 30 de janeiro |
-| Estrangeiro nas presidenciais de 1976 a 2006 e nas europeias de 2004 | Não está nas folhas do SGMAI; fica para os mapas da CNE (Fase 3b) |
-| Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Fica para o mapa da CNE (Fase 3b) |
+| Estrangeiro nas presidenciais de 1976 a 2006 e nas europeias de 2004 | Não está nas folhas do SGMAI; só consta dos mapas da CNE, que não foram lidos |
+| Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Só consta do mapa da CNE, que não foi lido |
 | Estrangeiro nas europeias de 1987 a 1999 e mandatos por lista em 1999 | Não estão nos ficheiros de texto do SGMAI; ficam para os mapas da CNE |
 | Macau nas presidenciais de 1976 | A folha conta-o como concelho do distrito de Lisboa (código 119900), com a nota «contém os resultados de Macau»; nenhuma lista do INE o tem. Fica definido pela fonte (`SG119900`) |
 | Linhas repetidas na 1.ª volta de 1986 | A folha das freguesias imprime «Amadora» (111001) com os valores do concelho de Oeiras e «Chaves» (170308) com os de Cela; a da 2.ª volta não as tem. Carregadas como estão; a soma das freguesias de Oeiras e de Chaves fica listada (`soma-filhos`) |
@@ -347,7 +347,7 @@ sem mandatos.
 | Freguesias sem votação | Nas legislativas de 2005 (Souto) e de 2011 (Cabril, Lajeosa) a fonte imprime um texto ou um traço em vez dos valores; a linha fica sem valores e com a nota da fonte |
 | Círculo de compensação dos Açores (2024) | Tem mandatos e não tem votos próprios; não é comparado com o método de Hondt |
 | Regionais da Madeira de 2007 | Os concelhos vêm com o código do antigo distrito do Funchal (22); traduzidos pela lista do INE |
-| Círculos dos Açores em 1975 e 1976 | Eram três (Angra do Heroísmo, Horta, Ponta Delgada); as folhas do SGMAI só dão o total da região, com os mandatos somados. Os mandatos por círculo ficam para a Fase 3b |
+| Círculos dos Açores em 1975 e 1976 | Eram três (Angra do Heroísmo, Horta, Ponta Delgada); as folhas do SGMAI só dão o total da região, com os mandatos somados. Os mandatos por círculo de 1976 estão no quadro da CNE; os de 1975 só constam do mapa, que não foi lido |
 | Total de mandatos nas folhas das legislativas | A linha nacional imprime 250 (1975, 1979–1983), 263 (1976), 246 (1985, 1987) ou 226 (1991–1999): umas vezes com os quatro mandatos da emigração, outras sem. Publicado como está; a diferença para a soma das listas fica listada (`soma-mandatos`) |
 | Freguesias com votos contados noutra (1975, 1976) | 39 freguesias em 1975 e 25 em 1976 têm a nota «resultados acumulados numa outra» e nenhum valor; a folha não diz em qual |
 | Freguesias de Vizela nas legislativas de 1995 | O SGMAI usa nomes que nenhuma lista do INE tem («Caldas de Vizela (S. João)»); ficam definidas pela fonte |

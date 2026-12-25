@@ -79,8 +79,8 @@ com atribuição a cada fonte acima. A licença não concede direitos sobre dado
 {pessoal}"""
 
 SEM_NOMES = """
-Este arquivo não tem a tabela de candidaturas: os nomes de candidatos e de eleitos são publicados à
-parte. Os nomes dos candidatos à Presidência da República fazem parte dos resultados oficiais e
+Este arquivo não tem a tabela de candidaturas: os nomes de candidatos e de eleitos ficam num arquivo
+próprio, que só é publicado quando cumpridas as condições de `docs/privacy.md`. Os nomes dos candidatos à Presidência da República fazem parte dos resultados oficiais e
 constam das opções de voto.
 """
 
