@@ -426,7 +426,6 @@ sem mandatos.
 | Total de mandatos no quadro das legislativas | Só os quadros de 1979 a 1995 o imprimem por círculo; nos outros fica vazio e há só os mandatos por lista |
 | Constituinte de 1975: definitivo | A CNE não publica quadro em folha de cálculo e o mapa oficial é uma digitalização com reconhecimento de texto fraco, que não foi lida; fica só o apuramento provisório |
 | Reprodução por terceiros | Os ficheiros em bruto não são publicados (ADR 0005); o manifesto regista a origem |
-| Sítio: mapas | O sítio não tem mapas (ADR 0013); a consulta é por tabelas e pela árvore de territórios |
 | Sítio: histórico por freguesia | O histórico entre atos existe para o país, regiões, distritos, ilhas e concelhos. Os códigos de freguesia mudam entre revisões (2013, 2025) e a tabela de correspondência não foi construída, pelo que uma freguesia só se consulta ato a ato |
 | Listas de candidatos na versão publicada | A Release de dados leva só os resultados; as candidaturas com nome e a ligação entre atos ficam por publicar até estarem cumpridas as condições de [privacy.md](privacy.md) (ADR 0005, adenda) |
 

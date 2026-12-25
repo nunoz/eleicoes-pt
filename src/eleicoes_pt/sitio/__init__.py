@@ -178,13 +178,24 @@ def _dinamicas(out: Path, com_pessoas: bool) -> None:
             atual="partidos.html",
         ),
     )
+    if not com_pessoas:
+        # No search box: its script would ask for an index that was not written.
+        _escrever(
+            out / "pessoas.html",
+            paginas.pagina(
+                "Candidatos",
+                "<h1>Candidatos</h1>"
+                "<p>Esta versão do sítio foi construída sem as listas de candidatos.</p>",
+                atual="pessoas.html",
+                indexar=False,
+            ),
+        )
+        return
     people = (
         "<p>Nomes que as fontes oficiais publicam nas listas de candidatos e nos mapas de eleitos. "
         "A ligação entre atos é automática e prudente: em caso de dúvida, não liga. "
         '<a href="listas.html">Ver as listas e os eleitos por ato e território</a> · '
         '<a href="privacidade.html">Privacidade e retificação</a>.</p>'
-        if com_pessoas
-        else "<p>Esta versão do sítio foi construída sem as listas de candidatos.</p>"
     )
     _escrever(
         out / "pessoas.html",

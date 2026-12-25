@@ -615,6 +615,9 @@ def test_people_files_hold_only_the_published_fields(
         encoding="utf-8"
     )
     page = _ler(out / "pessoas.html")
+    # The search of names only works with the script: a typed name never goes to the address.
+    form = [attrs for tag, attrs in page.atributos if tag in {"input", "button"}]
+    assert all("disabled" in attrs for attrs in form) and len(form) == 2
     assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) not in _ler(
         out / "index.html"
     ).atributos
@@ -682,6 +685,10 @@ def test_the_site_can_be_built_without_any_name(projeto: tuple[Path, Path], tmp_
     assert not (out / "dados" / "pessoas").exists()
     for name in ("pessoas.html", "listas.html"):
         assert "construída sem as listas" in (out / name).read_text(encoding="utf-8")
+    # and no search box, whose script would ask for an index that was not written
+    people = (out / "pessoas.html").read_text(encoding="utf-8")
+    assert 'id="pessoas"' not in people and "<form" not in people
+    assert 'content="noindex, nofollow"' in people
     # a site without names neither starts the view of lists nor points to it
     assert 'id="consulta"' not in (out / "listas.html").read_text(encoding="utf-8")
     assert "listas.html" not in (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
@@ -844,7 +851,7 @@ def test_candidates_for_president_are_results_and_stay_without_the_lists(
     form = [
         attrs for tag, attrs in _ler(out / "pessoas.html").atributos if tag in {"input", "button"}
     ]
-    assert all("disabled" in attrs for attrs in form) and len(form) == 2
+    assert form == []  # without the lists there is nothing to search
     open_form = [attrs for tag, attrs in _ler(out / "partidos.html").atributos if tag == "button"]
     assert open_form == [{}]
 
