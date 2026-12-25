@@ -17,8 +17,9 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > oficial nacional. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI
 > ([relatórios de qualidade](docs/quality/README.md)). Os resultados dos 86 atos estão publicados na
-> [versão 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0); as listas de
-> candidatos e o sítio ainda não. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
+> [versão 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0); o sítio de consulta
+> está em <https://nunoz.github.io/eleicoes-pt/>, sem as listas de candidatos, que ainda não estão
+> publicadas. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
 > estado de cada objetivo em [docs/quality/objectives.md](docs/quality/objectives.md).
 
 ## Princípios
@@ -53,7 +54,8 @@ evolução entre atos em gráfico e descarga em CSV; as listas e os eleitos de c
 ([ADR 0016](docs/adr/0016-listas-e-eleitos-por-territorio.md)); mapas por distrito, concelho e
 freguesia com os limites da CAOP, da Direção-Geral do Território
 ([ADR 0017](docs/adr/0017-mapas-com-a-caop.md)); pesquisa de territórios, partidos e
-candidatos com filtros; e a fonte junto de cada tabela. Ainda não está publicado. Com os dados construídos em local:
+candidatos com filtros; e a fonte junto de cada tabela. Está publicado em <https://nunoz.github.io/eleicoes-pt/>, sem as
+listas de candidatos. Com os dados construídos em local:
 
 ```bash
 uv run just geo
@@ -117,8 +119,8 @@ For each one it aims to provide results at the finest territorial level availabl
 and elected people, always with the source stated.
 
 **Status:** all 86 general acts are loaded and validated. The results of all 86 are published as
-[release 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0); candidate lists and the
-website are not published yet. Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
+[release 0.2.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.2.0) and the website is at
+<https://nunoz.github.io/eleicoes-pt/>; candidate lists are not published yet. Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
 
 - Official sources come first; nothing is invented; every row carries its provenance.
 - Documentation and the website are written in European Portuguese. Code, comments and commit

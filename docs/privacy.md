@@ -3,10 +3,11 @@
 Este documento descreve que dados pessoais o projeto trata, com que fundamento, e como exercer
 direitos. A decisão de fundo está no [ADR 0006](adr/0006-dados-pessoais.md).
 
-> **Estado:** a versão 0.2.0 publica só resultados. Os únicos nomes de pessoas que contém são os dos
-> candidatos à Presidência da República, que são as opções de voto desses atos. As listas de
-> candidatos e o site não estão publicados: os pontos assinalados com «por definir» têm de estar
-> preenchidos pelo responsável antes disso.
+> **Estado:** a versão 0.2.0 dos dados e o sítio publicado (<https://nunoz.github.io/eleicoes-pt/>)
+> têm só resultados. Os únicos nomes de pessoas que contêm são os dos candidatos à Presidência da
+> República, que são as opções de voto desses atos. As listas de candidatos não estão publicadas,
+> nem nos dados nem no sítio: os pontos assinalados com «por definir» têm de estar preenchidos pelo
+> responsável antes disso.
 
 ## Que dados
 
@@ -65,8 +66,8 @@ que contenham o nome são substituídos.
 
 Qualquer pessoa pode pedir acesso, retificação, oposição ao tratamento ou apagamento dos seus dados.
 
-- **Responsável pelo tratamento:** por definir antes da publicação.
-- **Contacto privado:** por definir antes da publicação. Não faça estes pedidos em registos públicos
+- **Responsável pelo tratamento:** por definir antes da publicação das listas de candidatos.
+- **Contacto privado:** por definir antes da publicação das listas de candidatos. Não faça estes pedidos em registos públicos
   do GitHub.
 - **Prazo de resposta:** um mês a contar da receção do pedido.
 - **O que acontece:** um erro confirmado pela fonte oficial é corrigido; uma ligação entre atos
@@ -75,7 +76,7 @@ Qualquer pessoa pode pedir acesso, retificação, oposição ao tratamento ou ap
 
 Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados: <https://www.cnpd.pt>.
 
-## Antes da publicação
+## Antes da publicação das listas de candidatos
 
 Passos que cabem ao responsável e que ainda não foram dados:
 
