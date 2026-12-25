@@ -29,7 +29,7 @@ gerados.
 
 | Objetivo | Estado | Evidência |
 |---|---|---|
-| Sítio de consulta | **cumprido em local, por publicar** | `just site`: 86 atos, 2 005 documentos de resultados, 185 páginas, cerca de 131 MB ([ADR 0013](../adr/0013-sitio-estatico-em-python.md)) |
+| Sítio de consulta | **cumprido, publicado sem listas de candidatos** | <https://nunoz.github.io/eleicoes-pt/>, publicado em 2026-12-25 com `just site --sem-pessoas`: 86 atos, 2 005 documentos de resultados, 185 páginas, cerca de 78 MB. Com as listas de candidatos, só em local, são cerca de 131 MB ([ADR 0013](../adr/0013-sitio-estatico-em-python.md)) |
 | Consulta com filtros | **cumprido** | Filtros em cascata por eleição, ato, órgão e território, guardados no endereço; indicadores; vistas de resultados, territórios (um nível inteiro de uma vez, por exemplo os 308 concelhos) e evolução; tabelas ordenáveis; descarga em CSV com a fonte em cada linha ([ADR 0015](../adr/0015-consulta-com-filtros-no-navegador.md)). Verificado no navegador em local: fundo claro e escuro, 375 px, teclado |
 | Pesquisa por território, partido e candidato | **cumprido** | Com filtros por nível e distrito (territórios), por eleição e mandatos (partidos), por eleição e eleitos (candidatos). Verificado no navegador em local e nos testes de `tests/test_sitio.py`; o nome pesquisado não vai para o endereço |
 | Listas e eleitos por território | **cumprido nos atos com nomes** | Vista «Listas e eleitos» da consulta, numa página sem indexação: nomes por lista, lugar, posição, eleito e fonte, nos 16 atos com candidaturas (179 934 linhas em 381 documentos); onde duas fontes dão o mesmo lugar há uma linha por fonte ([ADR 0016](../adr/0016-listas-e-eleitos-por-territorio.md)). Verificado no navegador em local e nos testes |
@@ -58,9 +58,12 @@ gerados.
 
 ## O que fica para o responsável
 
-1. Decidir se e onde publicar o sítio, e com ou sem as listas de candidatos. Numa página de projeto
+1. O sítio está publicado sem as listas de candidatos, por decisão do responsável (2026-12-25).
+   Fica por decidir se e onde publicar as listas. Numa página de projeto
    (`…github.io/eleicoes-pt/`) o `robots.txt` não vale, pelo que os ficheiros de nomes ficariam
    indexáveis (ADR 0013).
 2. Preencher em `docs/privacy.md` o responsável pelo tratamento e o contacto privado, e concluir os
    passos do ADR 0006 antes de publicar nomes: o sítio com candidatos e o arquivo de candidaturas.
-3. Criar `data/overrides/supressao.yaml`, mesmo vazio: é exigido para publicar.
+3. Manter `data/overrides/supressao.yaml`, fora do repositório: foi criado vazio para a publicação
+   sem listas, porque nenhum pedido de remoção tinha chegado, e tem de receber os que chegarem
+   antes de qualquer publicação com nomes.
