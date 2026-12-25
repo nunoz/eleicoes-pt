@@ -75,6 +75,12 @@ class Ato:
     varios_circulos: tuple[str, ...] = ()
     # Codes of the concelhos the sources count and no official list has.
     concelhos_da_fonte: tuple[str, ...] = ()
+    # Levels at which the act allots seats, where they are not those of its organs.
+    elege: tuple[str, ...] = ()
+
+    def elege_em(self, orgao: str) -> tuple[str, ...]:
+        """Return the levels at which the act allots the seats of an organ."""
+        return self.elege or ORGAOS[orgao].elege
 
     def esperado(self, nivel: str) -> int:
         """Return the number of territories the act has at a level it counts."""
@@ -287,6 +293,50 @@ def _referendo(dia: date, concelhos: int, freguesias: int, referencia: date) -> 
     return replace(ato, leitor="sgmai-referendo")
 
 
+# Regional elections read from the official maps of the CNE: (organ, date, date
+# of the reference list). The maps of the Açores give the islands, which are the
+# constituencies, and nothing below them. Those of Madeira give the eleven
+# concelhos, which were its constituencies until the single one of 2007.
+_D2001 = date(2001, 12, 31)
+_MAPAS_REGIONAIS = (
+    ("ALRAA", date(1996, 10, 13), _D2001),
+    ("ALRAA", date(2000, 10, 15), _D2001),
+    ("ALRAA", date(2004, 10, 17), _D2011),
+    ("ALRAA", date(2008, 10, 19), _D2011),
+    ("ALRAA", date(2012, 10, 14), _D2021),
+    ("ALRAA", date(2016, 10, 16), _D2021),
+    ("ALRAA", date(2020, 10, 25), _D2021),
+    ("ALRAM", date(1996, 10, 13), _D2001),
+    ("ALRAM", date(2000, 10, 15), _D2001),
+    ("ALRAM", date(2004, 10, 17), _D2011),
+)
+# The same elections before 1996, read from the book of the CNE on the regional
+# elections of 1976 to 1996: the same constituencies, six acts on each page.
+_D1981, _D1991 = date(1981, 12, 31), date(1991, 12, 31)
+_LIVRO_REGIONAL = tuple(
+    (orgao, dia, referencia)
+    for orgao in ("ALRAA", "ALRAM")
+    for dia, referencia in (
+        (date(1976, 6, 27), _D1981),
+        (date(1980, 10, 5), _D1981),
+        (date(1984, 10, 14), _D1991),
+        (date(1988, 10, 9), _D1991),
+        (date(1992, 10, 11), _D2001),
+    )
+)
+_CONCELHOS_DA_MADEIRA = 11
+
+
+def _mapa_regional(orgao: str, dia: date, referencia: date) -> Ato:
+    madeira = orgao == "ALRAM"
+    ato = _largo(orgao, dia, _CONCELHOS_DA_MADEIRA if madeira else 0, 0, referencia)
+    return replace(ato, leitor="cne-mapa-regional", elege=("concelho",) if madeira else ())
+
+
+def _livro_regional(orgao: str, dia: date, referencia: date) -> Ato:
+    return replace(_mapa_regional(orgao, dia, referencia), leitor="cne-livro-regional")
+
+
 def _presidencial(dia: date, volta: str, concelhos: int, freguesias: int, referencia: date) -> Ato:
     return _largo("PR", dia, concelhos, freguesias, referencia, volta)
 
@@ -300,5 +350,7 @@ ATOS: dict[str, Ato] = {
         *(_largo(*row) for row in _LARGOS),
         *(_texto(*row) for row in _TEXTOS),
         *(_referendo(*row) for row in _REFERENDOS),
+        *(_mapa_regional(*row) for row in _MAPAS_REGIONAIS),
+        *(_livro_regional(*row) for row in _LIVRO_REGIONAL),
     )
 }

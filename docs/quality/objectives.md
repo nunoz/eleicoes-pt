@@ -1,6 +1,6 @@
 # Objetivos do projeto: estado e evidência
 
-Estado em **2026-12-25**, no fim das Fases 0 a 5 do [roteiro](../roadmap.md). Uma linha por objetivo
+Estado em **2026-12-25**, no fim das Fases 0 a 6 do [roteiro](../roadmap.md). Uma linha por objetivo
 do pedido inicial e do plano aprovado: **cumprido**, **parcial** ou **lacuna**, com a evidência que
 qualquer pessoa pode repetir. Este ficheiro é escrito à mão; os relatórios por ato desta pasta são
 gerados.
@@ -9,32 +9,32 @@ gerados.
 
 | Objetivo | Estado | Evidência |
 |---|---|---|
-| Todos os atos eleitorais desde 25 de abril de 1974 | **parcial**: 66 de 86 atos gerais | Carregados: Constituinte (1), legislativas (18), presidenciais (13 voltas), autárquicas (14), europeias (9), Madeira (7, de 2007 a 2025), Açores (1, 2024), referendos (3). Em falta: 12 regionais dos Açores (1976 a 2020) e 8 da Madeira (1976 a 2004), só em PDF e imagem na CNE. As eleições autárquicas intercalares não fazem parte do conjunto. Ver [coverage.md](../coverage.md) |
-| Resultados por território ao maior detalhe | **cumprido onde a fonte dá** | 64 atos descem à freguesia; os dois referendos de 1998 só têm o total nacional (o mapa oficial não desce mais e não há ficheiros do SGMAI). 355 217 resultados por território e órgão |
+| Todos os atos eleitorais desde 25 de abril de 1974 | **cumprido, com dez atos parciais**: 86 de 86 atos gerais | Carregados: Constituinte (1), legislativas (18), presidenciais (13 voltas), autárquicas (14), europeias (9), Madeira (15, de 1976 a 2025), Açores (13, de 1976 a 2024), referendos (3). As regionais de 1976 a 1992 das duas regiões vêm de um livro da CNE que só dá as listas que elegeram ([ADR 0014](../adr/0014-regionais-dos-mapas-e-do-livro-da-cne.md)). As eleições autárquicas intercalares não fazem parte do conjunto. Ver [coverage.md](../coverage.md) |
+| Resultados por território ao maior detalhe | **cumprido onde a fonte dá** | 64 atos descem à freguesia; as vinte regionais lidas dos mapas e do livro da CNE param no círculo (ilha nos Açores, concelho na Madeira) e os dois referendos de 1998 só têm o total nacional (o mapa oficial não desce mais e não há ficheiros do SGMAI). 355 437 resultados por território e órgão |
 | Três órgãos autárquicos (CM, AM, AF) | **cumprido** | As catorze autárquicas têm os três órgãos nas folhas do SGMAI |
 | Emigração e círculos fora do território | **parcial** | Legislativas: círculos de fora no quadro da CNE (1976 a 2025) e por país e consulado nas folhas recentes; os ficheiros próprios de 1995 a 2005 e a repetição da Europa em 2022 estão descarregados e por ler |
-| Listas e votos por lista | **cumprido** | 2 452 101 linhas em `resultado_opcao`; a soma de votos, brancos e nulos é verificada contra os votantes em cada relatório |
+| Listas e votos por lista | **cumprido** | 2 453 362 linhas em `resultado_opcao`; a soma de votos, brancos e nulos é verificada contra os votantes em cada relatório |
 | Candidatos | **parcial** | Listas completas dos sítios do SGMAI em 12 atos (legislativas de 2015 a 2025, europeias de 2019 e 2024, Madeira de 2019 a 2025, Açores de 2024): 32 542 candidaturas. Nas autárquicas de 2017, 2021 e 2025 os sítios só dão o primeiro nome de cada lista à câmara (4 559). Para os atos anteriores não foi encontrada nenhuma lista oficial em formato legível |
-| Eleitos | **parcial** | 144 687 nomes de eleitos: 142 833 dos mapas oficiais da CNE das autárquicas de 2013 a 2025 (três órgãos), 924 presidentes de câmara e 930 deputados dos sítios do SGMAI (legislativas de 2022 a 2025, europeias de 2019 e 2024, Madeira de 2023 a 2025, Açores de 2024). Os sítios de 2015 e 2019 não dizem quem foi eleito, e os mapas antigos em PDF ou digitalizados não foram lidos |
+| Eleitos | **parcial** | 144 687 nomes de eleitos: 142 833 dos mapas oficiais da CNE das autárquicas de 2013 a 2025 (três órgãos), 924 presidentes de câmara e 930 deputados dos sítios do SGMAI (legislativas de 2022 a 2025, europeias de 2019 e 2024, Madeira de 2023 a 2025, Açores de 2024). Os sítios de 2015 e 2019 não dizem quem foi eleito, e os mapas antigos em PDF ou digitalizados não foram lidos, nem os eleitos das vinte regionais vindas dos mapas e do livro da CNE |
 | Presidente de junta e de câmara como campo derivado | **lacuna** | Não é calculado. Nas autárquicas de 2013 a 2025 os eleitos vêm do mapa oficial, com a posição na lista |
-| Apuramento provisório e definitivo lado a lado | **cumprido** | 25 atos têm fonte definitiva (4 autárquicas, 18 legislativas, 3 referendos); `resultado_fonte` guarda todas as leituras e cada relatório compara as duas |
-| Proveniência em cada linha | **cumprido** | 0 linhas sem `fonte_id` ou `fonte_local` em 370 593 de `resultado_fonte` e 2 506 015 de `resultado_opcao_fonte` |
-| Fontes oficiais primeiro; não oficiais assinaladas | **cumprido** | 139 fontes de atos, todas oficiais (SGMAI 112, CNE 25, INE 2). Nenhuma fonte comunitária está em uso |
+| Apuramento provisório e definitivo lado a lado | **cumprido** | 45 atos têm fonte definitiva (4 autárquicas, 18 legislativas, 3 referendos, 20 regionais; estas sem provisório); `resultado_fonte` guarda todas as leituras e cada relatório compara as duas |
+| Proveniência em cada linha | **cumprido** | 0 linhas sem `fonte_id` ou `fonte_local` em 370 813 de `resultado_fonte` e 2 507 276 de `resultado_opcao_fonte` |
+| Fontes oficiais primeiro; não oficiais assinaladas | **cumprido** | 169 fontes de atos, todas oficiais (SGMAI 112, CNE 55, INE 2). Nenhuma fonte comunitária está em uso |
 | Nunca inventar dados | **cumprido** | Nenhum valor é estimado nem recalculado; o que falta está em «Lacunas conhecidas» de [coverage.md](../coverage.md) |
 | Correções manuais versionadas | **cumprido** | `data/overrides/al-2013-09-29.yaml` e `al-2025-10-12.yaml`, cada correção com fonte e motivo; uma correção que deixe de ser precisa falha a construção |
 | Pessoa ligada entre atos | **cumprido em local, por publicar** | `just link`: 127 100 pessoas, 82 181 ligações pelo mesmo território e lista, 93 005 candidaturas sem ligação; nunca só pelo nome (ADR 0011) |
-| Validação de cada ato | **cumprido** | 66 atos aprovados, 0 erros, 1 251 avisos explicados ([índice](README.md)); `just test-data`: 114 testes sobre os ficheiros completos |
+| Validação de cada ato | **cumprido** | 86 atos aprovados, 0 erros, 1 330 avisos explicados ([índice](README.md)); `just test-data`: 135 testes sobre os ficheiros completos |
 
 ## Sítio
 
 | Objetivo | Estado | Evidência |
 |---|---|---|
-| Sítio de consulta | **cumprido em local, por publicar** | `just site`: 66 atos, 1 965 documentos de resultados, 141 páginas, cerca de 106 MB ([ADR 0013](../adr/0013-sitio-estatico-em-python.md)) |
+| Sítio de consulta | **cumprido em local, por publicar** | `just site`: 86 atos, 2 005 documentos de resultados, 182 páginas, cerca de 107 MB ([ADR 0013](../adr/0013-sitio-estatico-em-python.md)) |
 | Pesquisa por território, partido e candidato | **cumprido** | Verificado no navegador em local e nos testes de `tests/test_sitio.py` |
-| Histórico e comparação entre atos | **parcial** | Histórico para país, regiões, distritos, ilhas e concelhos (368 documentos). Sem histórico por freguesia: os códigos mudam em 2013 e 2025 e a tabela de correspondência não foi construída |
+| Histórico e comparação entre atos | **parcial** | Histórico para país, regiões, distritos, ilhas e concelhos (377 documentos). Sem histórico por freguesia: os códigos mudam em 2013 e 2025 e a tabela de correspondência não foi construída |
 | Mapas | **lacuna** | O sítio não tem mapas |
 | Fontes discriminadas junto de cada resultado | **cumprido** | Cada tabela de resultados tem a sua fonte e cada página de ato o quadro «que fonte dá o quê»; verificado por teste |
-| Descargas | **cumprido** | [Versão 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0): resultados em Parquet e CSV, manifesto e somas de verificação |
+| Descargas | **cumprido** | [Versão 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0): resultados de 66 atos em Parquet e CSV, manifesto e somas de verificação. As vinte regionais carregadas depois ainda não estão numa versão |
 | Acessibilidade e desempenho | **parcial** | Testes: HTML bem formado, `lang="pt-PT"`, ligações internas válidas, sem marcação perigosa. Revisão manual no navegador: um só `h1`, títulos sem saltos, campos com rótulo, sem transbordo a 375 px. Lighthouse e axe não foram corridos |
 | Publicação do sítio | **à espera do responsável** | `just publish` está pronto e recusa correr sem `PUBLICAR=sim`, sem a lista de supressão ou sem o sítio construído |
 

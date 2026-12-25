@@ -6,17 +6,19 @@ assembleia municipal e assembleia de freguesia), europeias, regionais dos Açore
 referendos nacionais. Para cada ato: resultados por território ao maior detalhe disponível, listas,
 candidatos e eleitos, sempre com a indicação da fonte.
 
-> **Estado:** estão carregados e validados 66 atos: as catorze eleições autárquicas
+> **Estado:** estão carregados e validados os 86 atos gerais: as catorze eleições autárquicas
 > (1976 a 2025), a Assembleia Constituinte de 1975, as legislativas de 1976 a 2025, as presidenciais
-> de 1976 a 2026, as europeias de 1987 a 2024, as regionais da Madeira (2007 a 2025) e dos Açores
-> (2024) e os referendos nacionais de 1998 e 2007. Quase todos vêm do apuramento provisório do SGMAI;
+> de 1976 a 2026, as europeias de 1987 a 2024, as regionais da Madeira e dos Açores
+> (1976 a 2025) e os referendos nacionais de 1998 e 2007. Quase todos vêm do apuramento provisório do SGMAI;
+> as regionais anteriores a 2007 (Madeira) e a 2024 (Açores) vêm dos mapas oficiais e de um livro da
+> CNE, só até ao círculo;
 > as autárquicas de 2013, 2017, 2021 e 2025 têm também o mapa oficial da CNE, com os eleitos, as
 > dezoito legislativas o quadro definitivo da CNE por círculo eleitoral e os referendos o mapa
 > oficial nacional. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI
-> ([relatórios de qualidade](docs/quality/README.md)). Os resultados estão publicados na
-> [versão 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0); as listas de candidatos e o
-> sítio ainda não. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
+> ([relatórios de qualidade](docs/quality/README.md)). Os resultados de 66 atos estão publicados na
+> [versão 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0); as vinte regionais
+> carregadas depois, as listas de candidatos e o sítio ainda não. A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
 > estado de cada objetivo em [docs/quality/objectives.md](docs/quality/objectives.md).
 
 ## Princípios
@@ -102,9 +104,9 @@ parish assembly), European and regional (Azores and Madeira) elections, and nati
 For each one it aims to provide results at the finest territorial level available, lists, candidates
 and elected people, always with the source stated.
 
-**Status:** 66 of 86 acts are loaded and validated. The results are published as
-[release 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0); candidate lists and the
-website are not published yet. Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
+**Status:** all 86 general acts are loaded and validated. The results of 66 acts are published as
+[release 0.1.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.1.0); the twenty regional
+elections loaded since, candidate lists and the website are not published yet. Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
 
 - Official sources come first; nothing is invented; every row carries its provenance.
 - Documentation and the website are written in European Portuguese. Code, comments and commit

@@ -31,7 +31,9 @@ import pyarrow.parquet as pq
 
 from eleicoes_pt import (
     catalogue,
+    cne_livro_regional,
     cne_mapa_referendo,
+    cne_mapa_regional,
     cne_quadro_ar,
     manifest,
     overrides,
@@ -73,6 +75,16 @@ TITULOS = {
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
     "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
     catalogue.MAPA_REFERENDO: "Mapa oficial dos resultados do referendo nacional",
+    catalogue.MAPA_REGIONAL: (
+        "Mapa oficial dos resultados da eleição da assembleia legislativa da região autónoma"
+    ),
+    catalogue.MAPA_REGIONAL_IMAGEM: (
+        "Mapa oficial dos resultados da eleição da assembleia legislativa da região autónoma "
+        "— digitalização sem texto"
+    ),
+    catalogue.LIVRO_REGIONAL: (
+        "Resultados eleitorais das assembleias legislativas regionais, 1976–1996 — livro da CNE"
+    ),
     catalogue.REFERENDO: "Resultados do referendo nacional — páginas do sítio de resultados",
     catalogue.CANDIDATOS: "Listas de candidatos — sítio de resultados do SGMAI",
     "ine-1960-2021": "Código da Divisão Administrativa — comparação 1960-2021",
@@ -80,7 +92,7 @@ TITULOS = {
 }
 # Catalogued files of an act that no parser reads yet: they are listed as sources
 # without rows, and the quality report says so.
-POR_LER = ("sgmai-estrangeiro", "sgmai-repeticao-europa")
+POR_LER = ("sgmai-estrangeiro", "sgmai-repeticao-europa", catalogue.MAPA_REGIONAL_IMAGEM)
 # What is recorded when a source does not say which count it publishes (ADR 0004).
 APURAMENTO_OMISSO = {"SGMAI": "provisorio"}
 NOTA_SITIO = (
@@ -304,6 +316,10 @@ def _leitor_de_bytes(item: catalogue.SourceFile, ato: Ato) -> _LeitorDeBytes | N
     """Return the parser of a source that is read whole, from its bytes, if it is one."""
     if item.role == catalogue.MAPA_REFERENDO:
         return cne_mapa_referendo.parse_mapa
+    if item.role == catalogue.MAPA_REGIONAL:
+        return cne_mapa_regional.parse_mapa
+    if item.role == catalogue.LIVRO_REGIONAL:
+        return cne_livro_regional.parse_livro
     if item.role == catalogue.REFERENDO and ato.leitor == "sgmai-referendo":
         return sgmai_referendo.parse_arquivo
     if item.role == "sgmai" and ato.leitor == "sgmai-texto":
@@ -519,6 +535,45 @@ def _resolver_quadro(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     return aliases
 
 
+def _acima(ref: Referencia, territorio_id: str) -> list[str]:
+    """Return the territories above one, nearest first."""
+    found: list[str] = []
+    current = ref.obter(territorio_id).pai_id
+    while current is not None:
+        found.append(current)
+        current = ref.obter(current).pai_id
+    return found
+
+
+def _resolver_mapa_regional(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the rows of a map or of the book of a regional election: by name, within the region.
+
+    The map numbers nothing. An island is named without the word "Ilha"; a
+    concelho of Madeira may share its name with one of the Açores; the
+    constituency of compensation is a territory only the source has.
+    """
+    aliases: dict[Chave, Alias] = {}
+    for row in fonte.parsed.resultados:
+        regiao = ORGAOS[row.orgao].regiao
+        if regiao is None:
+            raise BuildError(f"{row.fonte_local}: {row.orgao} is not the organ of a region")
+        if row.nivel in AGREGADOS:
+            alias = _agregado(row, ref)
+        elif row.nivel == "ilha":
+            alias = ref.ilha(row.nome, regiao, row.fonte_local)
+        elif row.nivel == "concelho":
+            alias = ref.por_nome("concelho", row.nome, ref.obter(regiao).nome, row.fonte_local)
+            if regiao not in _acima(ref, alias.territorio_id):
+                raise BuildError(f"{row.fonte_local}: the concelho named is not in {regiao}")
+        elif row.nivel == NIVEL_CIRCULO:
+            pedido = Pedido(row.codigo, row.nome, regiao, row.fonte_local)
+            alias = ref.da_fonte(pedido, NIVEL_CIRCULO, sistema="CNE")
+        else:
+            raise BuildError(f"{row.fonte_local}: unexpected level {row.nivel!r} in the map")
+        aliases[_chave(row)] = alias
+    return aliases
+
+
 def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie the rows of an SGMAI workbook, level by level, following its own codes.
 
@@ -620,6 +675,8 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             aliases = _resolver_cne(fonte, ref)
         elif fonte.item.role == "cne-quadro":
             aliases = _resolver_quadro(fonte, ref)
+        elif fonte.item.role in (catalogue.MAPA_REGIONAL, catalogue.LIVRO_REGIONAL):
+            aliases = _resolver_mapa_regional(fonte, ref)
         else:
             aliases = _resolver_sgmai(fonte, ref)
     except TerritorioError as error:

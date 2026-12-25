@@ -39,7 +39,7 @@ from pathlib import Path
 from python_calamine import CalamineWorkbook
 
 from eleicoes_pt.cne_mapa_al import normalizar
-from eleicoes_pt.model import ParseError, texto
+from eleicoes_pt.model import ParseError, curto, texto
 
 Row = Sequence[object]
 
@@ -61,6 +61,7 @@ DATA_ANTIGA = date(1970, 12, 31)
 PREFIXO_FONTE = {"SGMAI": "SG", "CNE": "CN"}
 
 _UNIAO = re.compile(r"^(UNIAO|FREGUESIA) (DAS |DE )?(FREGUESIAS )?(DE |DO |DA |DOS |DAS )?")
+_ILHA = re.compile(r"^ILHA (D[AEO]S? )?")
 _REGIAO = re.compile(r" ?\(R A ?(M|A|MADEIRA|ACORES) ?\)$")
 _CODIGO_INE = re.compile(r"\d{2}|\d{4}|\d{4}[0-9A-Z]{2}")
 
@@ -381,6 +382,18 @@ class Referencia:
                 ((day, column) for day, column in listas.colunas.items() if day != referencia),
                 key=lambda item: (abs((item[0] - referencia).days), item[0]),
             )
+
+    def ilha(self, nome: str, regiao: str, where: str) -> Alias:
+        """Tie an island of a region that a source names without the word "Ilha"."""
+        key = chave_nome(nome)
+        found = [
+            t.territorio_id
+            for t in self.por_id.values()
+            if t.nivel == "ilha" and t.pai_id == regiao and _ILHA.sub("", chave_nome(t.nome)) == key
+        ]
+        if len(found) != 1:
+            raise TerritorioError(f"{where}: {curto(nome)} names {len(found)} islands of {regiao}")
+        return Alias(found[0], "nome", True)
 
     def contar(self, nivel: str) -> int:
         """Return how many territories of a level the list has."""

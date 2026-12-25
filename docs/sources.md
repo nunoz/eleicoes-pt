@@ -173,7 +173,8 @@ Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10
 | Quadro de resultados por círculo | legislativas 1976–2025 (18 atos) | ZIP com ODS e XLSX ou XLS | **carregados** os 18 |
 | Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V 1976, 2005; L restantes |
 | Mapa oficial dos referendos | 1998-06-28 (`resultados_rn_2_98.pdf`), 1998-11-08 (`resultados_rn_4_98.pdf`), 2007 (`resultados_rn_1_2007.pdf`) | PDF com texto, cifrado sem palavra-passe; uma linha nacional. O de novembro de 1998 tem também a pergunta regional por região proposta. O PDF por distrito de 2007 é só imagem | **carregados** os três (total nacional) |
-| Regionais 1976–1996 consolidado | `res_alr.pdf` | livro de 75 páginas, texto e gráficos: totais por círculo e eleitos | V; leitor por escrever |
+| Regionais 1976–1996 consolidado | `res_alr.pdf` | livro de 75 páginas, texto e gráficos: totais por círculo (só das listas que elegeram) e eleitos | **carregados** os dez atos de 1976 a 1992; 1996 serve de controlo; eleitos por ler |
+| Mapa oficial das regionais | Açores 1976–2020, Madeira 1976–2004 (`cne/alr/`, um PDF por ato ou por data) | PDF com texto, impresso de lado, de 1996 em diante; digitalização só em imagem de 1976 a 1992 | **carregados** os dez atos de 1996 a 2020; os de imagem ficam listados, por ler |
 | Listas de candidaturas (sorteio) | autárquicas 2013, 2017, 2025 | folha de cálculo ao nível da lista, sem nomes de pessoas | V 2017, 2025 |
 | Listas de candidatos | legislativas 2025, regionais 2024 e 2025 | PDF por círculo | N |
 

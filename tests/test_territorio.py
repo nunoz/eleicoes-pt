@@ -441,3 +441,24 @@ def test_a_row_without_a_code_is_tied_by_its_name_and_what_is_above_it() -> None
             ref.por_nome("concelho", "Lagoa", above, "f!4")
     with pytest.raises(TerritorioError, match="'Tavira' under 'Faro' names 0 concelhos"):
         ref.por_nome("concelho", "Tavira", "Faro", "f!5")
+
+
+def test_an_island_is_tied_by_its_name_without_the_word_ilha() -> None:
+    ref = Referencia(
+        [
+            Territorio("PT-20", "APP", "PT-20", "regiao", "Região Autónoma dos Açores", None, None),
+            Territorio("PT-30", "APP", "PT-30", "regiao", "Região Autónoma da Madeira", None, None),
+            Territorio("43", "INE", "43", "ilha", "Ilha Terceira", "PT-20", None),
+            Territorio("48", "INE", "48", "ilha", "Ilha das Flores", "PT-20", None),
+            Territorio("41", "INE", "41", "ilha", "Ilha de Santa Maria", "PT-20", None),
+            Territorio("31", "INE", "31", "ilha", "Ilha da Madeira", "PT-30", None),
+        ]
+    )
+
+    assert ref.ilha("Terceira", "PT-20", "f#1") == Alias("43", "nome", True)
+    assert ref.ilha("FLORES", "PT-20", "f#2") == Alias("48", "nome", True)
+    assert ref.ilha("Santa Maria", "PT-20", "f#3") == Alias("41", "nome", True)
+    with pytest.raises(TerritorioError, match="'Madeira' names 0 islands of PT-20"):
+        ref.ilha("Madeira", "PT-20", "f#4")
+    with pytest.raises(TerritorioError, match="'Maria' names 0 islands"):
+        ref.ilha("Maria", "PT-20", "f#5")

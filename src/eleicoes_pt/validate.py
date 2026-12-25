@@ -548,6 +548,15 @@ def abrir(ato_id: str, data: Path) -> duckdb.DuckDBPyConnection:
     return connection
 
 
+def _elege_do_ato(ato: Ato) -> str:
+    """Return the SQL condition "an organ of the act, at a level where the act allots seats"."""
+    parts = []
+    for orgao in ato.orgaos:
+        levels = ", ".join(f"'{nivel}'" for nivel in ato.elege_em(orgao))
+        parts.append(f"(r.orgao = '{orgao}' AND r.nivel IN ({levels or 'NULL'}))")
+    return f"({' OR '.join(parts)})"
+
+
 def _dhondt(connection: duckdb.DuckDBPyConnection, ato: Ato) -> list[Verificacao]:
     """Compare the published seats with d'Hondt, source by source."""
     every = connection.execute(
@@ -557,7 +566,7 @@ def _dhondt(connection: duckdb.DuckDBPyConnection, ato: Ato) -> list[Verificacao
                list(o.mandatos ORDER BY o.sigla_chave)
         FROM resultado_fonte r
         JOIN resultado_opcao_fonte o USING (fonte_id, orgao, territorio_id)
-        WHERE {_ELEGE.replace("nivel", "r.nivel")}
+        WHERE {_elege_do_ato(ato)}
         GROUP BY ALL ORDER BY ALL
         """
     ).fetchall()
@@ -703,7 +712,9 @@ def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: in
             FROM resultado r
             LEFT JOIN (SELECT orgao, territorio_id, sum(mandatos) AS mandatos
                        FROM resultado_opcao GROUP BY ALL) o USING (orgao, territorio_id)
-            WHERE {_COBRE.replace("nivel", "r.nivel")} GROUP BY ALL ORDER BY ALL
+            WHERE {_COBRE.replace("orgao =", "r.orgao =").replace("nivel IN", "r.nivel IN")}
+               OR {_elege_do_ato(ato)}
+            GROUP BY ALL ORDER BY ALL
             """
         ).fetchall()
     finally:
@@ -735,7 +746,10 @@ def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: in
         "",
         "## Cobertura",
         "",
-        "Linhas escolhidas por órgão, ao nível a que o órgão é eleito, e fonte de onde vêm.",
+        (
+            "Linhas escolhidas por órgão, nos níveis contados e naquele a que o órgão é eleito, e "
+            "fonte de onde vêm."
+        ),
         "",
         *_tabela(
             (
