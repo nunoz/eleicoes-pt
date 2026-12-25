@@ -33,11 +33,9 @@ coverage.json
 # Tool caches
 .uv-cache/
 
-# Site (Astro)
-node_modules/
+# Site and data release: written by `eleicoes-pt site` and `eleicoes-pt export`
 /site/dist/
-/site/.astro/
-/site/public/data/
+/site/dist.novo/
 
 # Secrets and local environment
 .env

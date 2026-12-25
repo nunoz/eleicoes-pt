@@ -75,3 +75,25 @@ link:
 # Slow tests: build and validate every act from the full files in data/raw/.
 test-data:
     uv run pytest -m slow --no-cov
+
+# Write the static site into site/dist from the processed tables. Never publishes it.
+site *args:
+    uv run eleicoes-pt site {{args}}
+
+# Serve the built site on http://127.0.0.1:4173 for a local look.
+serve:
+    uv run python -m http.server 4173 --bind 127.0.0.1 --directory site/dist
+
+# Write the archives of a version of the data set into dist/dados (results only unless asked).
+export versao *args:
+    uv run eleicoes-pt export --versao {{versao}} {{args}}
+
+# Publish site/dist as the gh-pages branch. Needs the owner's go-ahead: PUBLICAR=sim just publish.
+publish:
+    @test "${PUBLICAR:-}" = "sim" || { echo "refused: publishing needs the owner's go-ahead (PUBLICAR=sim just publish)" >&2; exit 1; }
+    @test -f data/overrides/supressao.yaml || { echo "refused: data/overrides/supressao.yaml is missing; a published site needs it, even if empty" >&2; exit 1; }
+    @test -f site/dist/.eleicoes-pt-site || { echo "refused: build the site first (just site)" >&2; exit 1; }
+    tmp="$(mktemp -d)" && trap 'rm -rf "$tmp"' EXIT && cp -R site/dist/. "$tmp" && touch "$tmp/.nojekyll" \
+        && git -C "$tmp" init -q -b gh-pages && git -C "$tmp" add -A \
+        && git -C "$tmp" -c user.name="eleicoes-pt" -c user.email="noreply@users.noreply.github.com" commit -q -m "site: $(git rev-parse --short HEAD)" \
+        && git -C "$tmp" push --force "$(git remote get-url origin)" gh-pages
