@@ -100,6 +100,9 @@ ESPERADO = {
     "ar-1991-10-06": (0, 2, 0, 0),
     "ar-1995-10-01": (1, 10, 0, 26),
     "ar-1999-10-10": (5, 0, 0, 3),
+    "ref-1998-06-28": (0, 0, 0, 0),
+    "ref-1998-11-08": (0, 0, 0, 0),
+    "ref-2007-02-11": (0, 0, 0, 0),
 }
 CHECKS = ("soma-votos", "soma-filhos", "dhondt", "territorio-fora-da-referencia")
 
@@ -187,6 +190,51 @@ def test_acts_with_results_abroad_add_up(data: Path) -> None:
     assert by_level == {"ilha": 52, "regiao": 57}
     # The first round of 1986 prints two rows twice among the freguesias.
     assert len(checked("pr-1986-01-26", data)["soma-filhos"].linhas) == 2
+
+
+# The national row of each referendum in the official map of the CNE: electors,
+# voters, blank and null votes, Sim and Não.
+REFERENDOS = {
+    "ref-1998-06-28": (8_496_089, 2_709_503, 29_057, 15_562, 1_308_130, 1_356_754),
+    "ref-1998-11-08": (8_640_026, 4_157_447, 96_501, 76_395, 1_453_749, 2_530_802),
+    "ref-2007-02-11": (8_814_016, 3_840_176, 48_094, 25_884, 2_231_529, 1_534_669),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(REFERENDOS))
+def test_referendums_have_the_official_national_row(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)
+    folder = data / "processed" / ato_id
+    (row,) = [
+        r for r in pq.read_table(folder / "resultado.parquet").to_pylist() if r["nivel"] == "pais"
+    ]
+    assert (row["fonte_id"], row["apuramento"]) == (f"{ato_id}/cne-mapa-referendo", "definitivo")
+    votes = {
+        r["sigla"]: r["votos"]
+        for r in pq.read_table(folder / "resultado_opcao.parquet").to_pylist()
+        if r["territorio_id"] == row["territorio_id"]
+    }
+    figures = (row["inscritos"], row["votantes"], row["brancos"], row["nulos"])
+    assert (*figures, votes["Sim"], votes["Não"]) == REFERENDOS[ato_id]
+    assert set(votes) == {"Sim", "Não"} and row["mandatos"] is None
+    by_source = Counter(
+        (r["nivel"], r["apuramento"])
+        for r in pq.read_table(folder / "resultado_fonte.parquet").to_pylist()
+    )
+    if ato_id == "ref-2007-02-11":
+        # The site of the provisional count gives every level; the map, the country.
+        assert by_source == {
+            ("pais", "definitivo"): 1,
+            ("pais", "provisorio"): 1,
+            ("regiao", "provisorio"): 2,
+            ("distrito", "provisorio"): 18,
+            ("concelho", "provisorio"): 308,
+            ("freguesia", "provisorio"): 4260,
+        }
+        assert len(found["provisorio-definitivo"].linhas) == 1
+        assert len(found["provisorio-definitivo-listas"].linhas) == 2
+    else:
+        assert by_source == {("pais", "definitivo"): 1}  # nothing below the country
 
 
 # Seats of the lists over the constituencies of each CNE table. The table of 1983
