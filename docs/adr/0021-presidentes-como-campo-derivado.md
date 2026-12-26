@@ -38,12 +38,18 @@ cada lista e os eleitos de cada lista pela sua ordem. É o que a regra precisa.
    a ordem na lista e os mandatos não fazem de ninguém eleito.
 4. **Não se deriva nada**
    - onde duas listas têm o mesmo número de votos, o mais alto;
+   - onde a fonte deixa sem votos uma lista do território: a mais votada das restantes pode não
+     ser a mais votada;
    - onde a fonte não nomeia o primeiro eleito da lista mais votada: um nome retirado a pedido do
      titular, ou uma lista escrita de forma diferente no quadro dos votos e no dos eleitos da mesma
      fonte (as siglas não são corrigidas, [ADR 0007](0007-invariantes-e-validacao.md));
    - nas freguesias com plenário de cidadãos eleitores, que não têm lista;
    - onde a fonte dos eleitos não dá os votos do território.
-   Cada um destes casos fica na verificação `presidente-por-derivar` do relatório do ato.
+   A verificação `presidente-por-derivar` conta estes casos no relatório do ato, que mostra os
+   primeiros quinze; as freguesias com plenário estão em `eleitos-sem-lista`. A regra segue a
+   fonte e não o número de eleitores: há presidente derivado onde o mapa dá uma lista com eleitos,
+   mesmo que a freguesia tenha 150 eleitores ou menos no dia da eleição. Uma lista com eleitos e
+   sem linha de votos com a mesma grafia não impede a derivação e fica em `candidatos-sem-lista`.
 5. **O que o campo diz e o que não diz.** Diz quem a lei designa pelo apuramento da eleição. Não diz
    quem tomou posse nem quem exerceu o cargo: uma renúncia, uma morte ou uma substituição
    (artigo 79.º) não constam de nenhuma fonte carregada.
@@ -51,9 +57,14 @@ cada lista e os eleitos de cada lista pela sua ordem. É o que a regra precisa.
    `candidatura`. A verificação `presidente-derivado-outra-fonte` (aviso) lista os concelhos em que
    a lista ou o nome diferem do derivado; nenhuma das duas linhas é alterada.
 7. **Verificações.** `cargo-derivado` (erro): cada cargo aponta para uma candidatura eleita, na
-   primeira posição, da mesma fonte, órgão, território e lista, e há no máximo um por órgão e
-   território. `presidente-por-derivar` (informação) e `presidente-derivado-outra-fonte` (aviso),
-   acima. Nenhuma escreve nomes.
+   primeira posição, da mesma fonte, órgão, território e lista; essa lista é a única com mais votos
+   na fonte e nenhuma outra está sem votos; o cargo é o do órgão; e há no máximo um por órgão e
+   território. `presidente-por-derivar` (informação) e `presidente-derivado-outra-fonte` (aviso):
+   esta compara o derivado com o primeiro nome eleito de outra fonte e avisa quando a lista está
+   escrita de outra forma ou os nomes têm menos de duas palavras de quatro ou mais letras em
+   comum. Nenhuma escreve nomes. Numa fonte com nomes retirados a pedido, `presidente-por-derivar`
+   só conta os territórios em que falta o primeiro eleito da lista mais votada, sem os nomear:
+   o território e a lista apontariam para quem pediu a retirada.
 8. **Dados pessoais.** O cargo é um dado sobre uma pessoa que nenhuma fonte carregada publica nesta
    forma. Passa a ser o único campo derivado da lista do ADR 0006, por decisão do responsável de
    2026-12-26, com estes limites: deriva só de campos já publicados (lista, posição, eleito, votos);
