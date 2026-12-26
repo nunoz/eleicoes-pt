@@ -28,3 +28,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0020](0020-publicacao-das-listas-de-candidatos.md) | Publicação das listas de candidatos | aceite |
 | [0021](0021-presidentes-como-campo-derivado.md) | Presidentes de câmara e de junta como campo derivado | aceite |
 | [0022](0022-eleitos-de-um-mapa-que-so-da-nomes.md) | Eleitos de um mapa que só dá nomes de territórios | aceite |
+| [0023](0023-eleitos-de-um-mapa-impresso-em-colunas.md) | Eleitos de um mapa impresso em colunas | aceite |
