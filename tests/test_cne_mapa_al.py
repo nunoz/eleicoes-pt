@@ -268,13 +268,15 @@ def test_elected_map_must_fit_the_results() -> None:
     broken = copy.deepcopy(tables)
     broken["mapa_iii"][block + 2].extend([""] * 8)
     broken["mapa_iii"][block + 2][7] = "PESSOA SEM LISTA"
-    with pytest.raises(ParseError, match="under no list label"):
+    with pytest.raises(ParseError, match="under no list label") as error:
         parse(broken)
+    assert "PESSOA" not in str(error.value)  # a name is never quoted
 
     broken = copy.deepcopy(tables)
     broken["mapa_iii"][block + 2][0] = "MONONYM"
-    with pytest.raises(ParseError, match="neither a known list nor a full name"):
+    with pytest.raises(ParseError, match="neither a known list nor a full name") as error:
         parse(broken)
+    assert "MONONYM" not in str(error.value)
 
     broken = copy.deepcopy(tables)
     broken["mapa_iii"][block + 1][1] = broken["mapa_iii"][block + 1][0]
