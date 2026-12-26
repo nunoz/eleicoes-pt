@@ -18,9 +18,9 @@ atualizar corre-se `just validate <ato>`.
 | Eleições autárquicas de 9 de outubro de 2005 | aprovado | 0 | 35 | [al-2005-10-09](al-2005-10-09.md) |
 | Eleições autárquicas de 11 de outubro de 2009 | aprovado | 0 | 31 | [al-2009-10-11](al-2009-10-11.md) |
 | Eleições autárquicas de 29 de setembro de 2013 | aprovado | 0 | 51 | [al-2013-09-29](al-2013-09-29.md) |
-| Eleições autárquicas de 1 de outubro de 2017 | aprovado | 0 | 42 | [al-2017-10-01](al-2017-10-01.md) |
-| Eleições autárquicas de 26 de setembro de 2021 | aprovado | 0 | 284 | [al-2021-09-26](al-2021-09-26.md) |
-| Eleições autárquicas de 12 de outubro de 2025 | aprovado | 0 | 134 | [al-2025-10-12](al-2025-10-12.md) |
+| Eleições autárquicas de 1 de outubro de 2017 | aprovado | 0 | 43 | [al-2017-10-01](al-2017-10-01.md) |
+| Eleições autárquicas de 26 de setembro de 2021 | aprovado | 0 | 287 | [al-2021-09-26](al-2021-09-26.md) |
+| Eleições autárquicas de 12 de outubro de 2025 | aprovado | 0 | 135 | [al-2025-10-12](al-2025-10-12.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 27 de junho de 1976 | aprovado | 0 | 1 | [alraa-1976-06-27](alraa-1976-06-27.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 5 de outubro de 1980 | aprovado | 0 | 11 | [alraa-1980-10-05](alraa-1980-10-05.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 14 de outubro de 1984 | aprovado | 0 | 11 | [alraa-1984-10-14](alraa-1984-10-14.md) |

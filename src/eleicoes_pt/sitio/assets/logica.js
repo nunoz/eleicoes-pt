@@ -331,6 +331,18 @@ export function contagemDeNomes(linhas) {
   };
 }
 
+/**
+ * The rows the project derives an office for, as [office, row]: an entry is
+ * kept only where it points at a row given as elected in the first position.
+ */
+export function cargosDerivados(derivados, linhas) {
+  if (!Array.isArray(derivados)) return [];
+  return derivados
+    .filter((entrada) => Array.isArray(entrada) && Number.isInteger(entrada[0]) && typeof entrada[1] === "string")
+    .map(([lugar, cargo]) => [cargo, linhas[lugar]])
+    .filter(([, linha]) => Array.isArray(linha) && linha[C.ELEITO] === true && linha[C.ORDEM] === 1);
+}
+
 // --- Maps -----------------------------------------------------------------------
 
 // The positions of the palette that can be told apart whatever two of them

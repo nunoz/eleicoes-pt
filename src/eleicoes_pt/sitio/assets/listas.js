@@ -3,7 +3,7 @@
 // typed or picked here stays in the page: nothing of it goes to the address.
 
 import { NIVEIS, NIVEIS_PLURAL, NOME_SEGURO, caixaDeTexto, carregar, el, escolha, fonte, numero, por, raiz, visto } from "./base.js";
-import { C, T, abaixo, contagemDeNomes, contem, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
+import { C, T, abaixo, cargosDerivados, contagemDeNomes, contem, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
 import { tabela } from "./tabela.js";
 
 const TODAS = "";
@@ -30,6 +30,29 @@ function outrosAtos(resumo, estado) {
     ]),
     ".",
   );
+}
+
+// The offices the project derives, with the article of Lei n.º 169/99 that gives each.
+const CARGOS = {
+  "presidente-da-camara": ["Presidente da câmara", "57.º"],
+  "presidente-da-junta": ["Presidente da junta", "24.º"],
+};
+
+/** What the project derives for a territory, said apart from what the source says. */
+function notasDosCargos(derivados, linhas) {
+  return cargosDerivados(derivados, linhas)
+    .filter(([cargo]) => Object.hasOwn(CARGOS, cargo))
+    .map(([cargo, linha]) => {
+      const [titulo, artigo] = CARGOS[cargo];
+      return el(
+        "p",
+        { class: "nota" },
+        el("strong", { text: `${titulo} (campo derivado pelo projeto): ` }),
+        `${linha[C.NOME]}, o primeiro eleito de ${linha[C.SIGLA]}, a lista mais votada. ` +
+          `Não é um dado da fonte: é o que resulta do artigo ${artigo} da Lei n.º 169/99 e dos votos e eleitos que o mapa oficial dá. ` +
+          "Não diz quem tomou posse nem quem exerceu o cargo depois.",
+      );
+    });
 }
 
 /** The names of one territory: filters, table and sources. */
@@ -214,6 +237,7 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
     const documento = await carregar(`pessoas/listas/${estado.ato}/${estado.org}/${nome}.json`);
     if (!atual()) return;
     const linhas = Object.hasOwn(documento.territorios, no[T.ID]) ? documento.territorios[no[T.ID]] : [];
+    const derivados = Object.hasOwn(documento.derivados ?? {}, no[T.ID]) ? documento.derivados[no[T.ID]] : [];
     // the votes of the lists there, to show the most voted first
     const origem = doc.linhas.includes(no) ? doc : topo;
     const votos = new Map(no[T.VOTOS].map((voto) => [origem.opcoes[voto[0]]?.[0], voto[1]]));
@@ -225,6 +249,7 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
             class: "nota",
             text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}: mostram-se os de ${no[T.NOME]}.`,
           }),
+      ...notasDosCargos(derivados, linhas),
       ...nomesDoTerritorio({ resumo, estado, documento, linhas, votos }),
     );
     return;

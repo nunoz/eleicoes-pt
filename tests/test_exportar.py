@@ -158,6 +158,7 @@ def test_names_are_written_only_on_request_and_with_the_suppression_list(
         "_pessoas/pessoa.parquet",
         "_pessoas/pessoa_ligacao.parquet",
         f"{AL}/candidatura.parquet",  # the act without candidacies is left out
+        f"{AL}/cargo_derivado.parquet",  # what the project derives goes with the names
     ]
     text = members["LEIA-ME.md"].decode()
     assert "1 candidaturas com nome, de 1 atos" in text and "## Dados pessoais" in text

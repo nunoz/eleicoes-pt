@@ -19,6 +19,7 @@ import {
   semAntepassados,
   contem,
   csv,
+  cargosDerivados,
   contagemDeNomes,
   evolucao,
   graduacao,
@@ -143,6 +144,20 @@ test("names follow the votes of their lists, then the source and the position", 
   // a list the source does not name is one list, last among those without votes
   const semSigla = ordenarNomes([[null, null, 1, true, 0, null, "x"], ["A", null, 1, true, 0, null, "y"]]);
   assert.deepEqual(semSigla.map((linha) => linha[0]), [null, "A"]);
+});
+
+test("a derived office is shown only for a row given as elected in the first position", () => {
+  const linhas = [
+    ["A", null, 1, true, 0, null, "a1"],
+    ["A", null, 2, true, 0, null, "a2"],
+    ["B", true, 1, null, 1, null, "b1"],
+  ];
+  assert.deepEqual(cargosDerivados([[0, "presidente-da-camara"]], linhas), [["presidente-da-camara", linhas[0]]]);
+  // a place that is not the first elected, or no row at all, says nothing
+  assert.deepEqual(cargosDerivados([[1, "presidente-da-camara"], [2, "x"], [9, "x"], [-1, "x"]], linhas), []);
+  assert.deepEqual(cargosDerivados([["0", "x"], [0, 1], null, "x"], linhas), []);
+  assert.deepEqual(cargosDerivados(undefined, linhas), []);
+  assert.deepEqual(cargosDerivados({ 0: "x" }, linhas), []);
 });
 
 test("a map gives a hue to three lists at most, the usual one where the three can be told apart", () => {

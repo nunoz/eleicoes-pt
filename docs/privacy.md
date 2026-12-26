@@ -18,7 +18,11 @@ Diário da República), acompanhados de:
 - ato eleitoral, órgão e território ou círculo;
 - lista ou candidatura por que concorreu;
 - posição na lista e qualidade de efetivo ou suplente, quando a fonte as publica;
-- indicação de ter sido eleito.
+- indicação de ter sido eleito;
+- nas autárquicas de 2013 a 2025, o cargo de presidente da câmara ou de presidente da junta, como
+  **campo derivado pelo projeto**: o primeiro eleito da lista mais votada, segundo a Lei n.º 169/99.
+  É uma leitura do projeto e não um dado de uma fonte; é sempre mostrado à parte e não diz quem tomou posse
+  ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md)).
 
 O projeto **não** publica número de identificação, morada, filiação, idade, naturalidade, profissão,
 fotografia nem contactos, mesmo quando constem do documento de origem. Não acrescenta dados de

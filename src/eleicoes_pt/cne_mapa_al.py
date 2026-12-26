@@ -670,9 +670,13 @@ def _eleitos_do_bloco(
         for index, name in line.cells.items():
             sigla = columns.get(index)
             if sigla is None:
-                raise ParseError(f"{line.where}: name {name!r} under no list label")
+                # the cell is a person's name: it is never quoted
+                raise ParseError(f"{line.where}: a name in column {index} under no list label")
             if " " not in name:
-                raise ParseError(f"{line.where}: {name!r} is neither a known list nor a full name")
+                raise ParseError(
+                    f"{line.where}: the cell in column {index} is neither a known list "
+                    "nor a full name"
+                )
             counts[sigla] += 1
             yield line.where, sigla, counts[sigla], name
 

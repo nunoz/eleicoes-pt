@@ -30,6 +30,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from eleicoes_pt import (
+    cargos,
     catalogue,
     cne_livro_regional,
     cne_mapa_referendo,
@@ -222,6 +223,7 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("fonte_local", _STR),
         ]
     ),
+    cargos.TABELA: cargos.ESQUEMA,
 }
 
 
@@ -1138,6 +1140,9 @@ def build(ato_id: str, data: Path) -> dict[str, int]:
     tables["resultado"], tables["resultado_opcao"] = _canonico(
         tables["resultado_fonte"], tables["resultado_opcao_fonte"]
     )
+
+    # After the names left out on request: an office is never derived for one of them.
+    tables[cargos.TABELA] = cargos.derivar(tables["candidatura"], tables["resultado_opcao_fonte"])
 
     out = data / "processed" / ato_id
     out.mkdir(parents=True, exist_ok=True)
