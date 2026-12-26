@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Dados pessoais — Eleições em Portugal</title>
+<meta name="description" content="Dados pessoais">
+<link rel="stylesheet" href="assets/estilo.css">
+<link rel="icon" type="image/svg+xml" href="assets/icone.svg">
+</head>
+<body data-raiz="">
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topo">
+<p class="marca"><a href="index.html">Eleições em Portugal <span>desde 1974</span></a></p>
+<nav aria-label="Principal"><ul><li><a href="index.html">Atos eleitorais</a></li><li><a href="consulta.html">Consultar</a></li><li><a href="territorios.html">Territórios</a></li><li><a href="partidos.html">Partidos e listas</a></li><li><a href="pessoas.html">Candidatos</a></li><li><a href="fontes.html">Fontes</a></li><li><a href="cobertura.html">Cobertura</a></li><li><a href="qualidade/index.html">Qualidade</a></li><li><a href="sobre.html">Sobre</a></li></ul></nav>
+</header>
+<main id="conteudo">
+<article class="documento"><h1>Dados pessoais</h1>
+<p>Este documento descreve que dados pessoais o projeto trata, com que fundamento, e como exercer direitos. A decisão de fundo está no <a href="https://github.com/nunoz/eleicoes-pt/blob/main/docs/adr/0006-dados-pessoais.md" rel="noopener noreferrer">ADR 0006</a>.</p>
+<blockquote><p><strong>Estado:</strong> desde 2026-12-25, por decisão do responsável (<a href="https://github.com/nunoz/eleicoes-pt/blob/main/docs/adr/0020-publicacao-das-listas-de-candidatos.md" rel="noopener noreferrer">ADR 0020</a>), o sítio publicado (<a href="https://nunoz.github.io/eleicoes-pt/" rel="noopener noreferrer">https://nunoz.github.io/eleicoes-pt/</a>) mostra as listas de candidatos e de eleitos, e as versões dos dados, da 0.3.0 em diante, têm um arquivo de candidaturas ao lado do arquivo de resultados. As versões 0.1.0 e 0.2.0 têm só resultados.</p></blockquote>
+<h2>Que dados</h2>
+<p>Nomes de candidatos e de eleitos em atos eleitorais portugueses, tal como publicados por fontes oficiais (Comissão Nacional de Eleições, Secretaria-Geral do Ministério da Administração Interna, Diário da República), acompanhados de:</p>
+<ul><li>ato eleitoral, órgão e território ou círculo;</li><li>lista ou candidatura por que concorreu;</li><li>posição na lista e qualidade de efetivo ou suplente, quando a fonte as publica;</li><li>indicação de ter sido eleito;</li><li>nas autárquicas de 2013 a 2025, o cargo de presidente da câmara ou de presidente da junta, como <strong>campo derivado pelo projeto</strong>: o primeiro eleito da lista mais votada, segundo a Lei n.º 169/99. É uma leitura do projeto e não um dado de uma fonte; é sempre mostrado à parte e não diz quem tomou posse (<a href="https://github.com/nunoz/eleicoes-pt/blob/main/docs/adr/0021-presidentes-como-campo-derivado.md" rel="noopener noreferrer">ADR 0021</a>).</li></ul>
+<p>O projeto <strong>não</strong> publica número de identificação, morada, filiação, idade, naturalidade, profissão, fotografia nem contactos, mesmo quando constem do documento de origem. Não acrescenta dados de outras origens.</p>
+<p>A candidatura por uma lista partidária revela uma opinião política, que é uma categoria especial de dados.</p>
+<h2>Fundamento</h2>
+<ul><li>Interesse legítimo na transparência e no estudo da vida democrática — artigo 6.º, n.º 1, alínea f), do Regulamento Geral sobre a Proteção de Dados.</li><li>Dados manifestamente tornados públicos pelo próprio titular ao candidatar-se a um cargo público — artigo 9.º, n.º 2, alínea e).</li><li>Reutilização de informação do setor público nos termos da Lei n.º 26/2016, que não dispensa o cumprimento das regras de proteção de dados.</li></ul>
+<h2>Ligação da mesma pessoa entre atos</h2>
+<p>O projeto pode indicar que duas candidaturas pertencem à mesma pessoa. Essa ligação:</p>
+<ul><li>só é feita com indícios fortes e nunca apenas pelo nome: o mesmo nome completo, no mesmo concelho ou círculo, numa lista com um partido em comum e em atos a não mais de doze anos (<a href="https://github.com/nunoz/eleicoes-pt/blob/main/docs/adr/0011-candidaturas-e-pessoas.md" rel="noopener noreferrer">ADR 0011</a>);</li><li>regista o método e o grau de confiança;</li><li>não é feita quando o mesmo nome pertence a duas pessoas no mesmo lugar e ato;</li><li>pode ser corrigida ou desfeita a pedido.</li></ul>
+<h2>Como um pedido de remoção é aplicado</h2>
+<p>O nome passa a constar de uma lista de supressão, guardada fora do repositório público. Todas as construções dos dados retiram as candidaturas com esse nome, nos atos indicados ou em todos, e registam apenas quantas linhas foram retiradas por fonte. Os ficheiros das versões já publicadas que contenham o nome são substituídos.</p>
+<h2>Medidas de contenção</h2>
+<ul><li>As páginas de pessoas (a pesquisa de candidatos e as listas e eleitos por território) pedem aos motores de busca que não as indexem; nenhuma outra página mostra os nomes das listas de candidatos. Os ficheiros de dados que essas páginas leem não podem levar esse pedido, e o alojamento do sítio não permite outro: um motor de busca pode indexá-los.</li><li>Os ficheiros de origem não são redistribuídos.</li><li>O site não usa cookies, não tem analítica e não carrega conteúdo de terceiros.</li><li>A lista dos nomes retirados a pedido é guardada fora do repositório público.</li></ul>
+<h2>Exercer direitos</h2>
+<p>Qualquer pessoa pode pedir acesso, retificação, oposição ao tratamento ou apagamento dos seus dados.</p>
+<ul><li><strong>Responsável pelo tratamento:</strong> o dono deste repositório no GitHub, conta <a href="https://github.com/nunoz" rel="noopener noreferrer"><code>nunoz</code></a>.</li><li><strong>Contacto em privado:</strong> o relato privado do GitHub, <a href="https://github.com/nunoz/eleicoes-pt/security/advisories/new" rel="noopener noreferrer">https://github.com/nunoz/eleicoes-pt/security/advisories/new</a>, que só o dono do repositório lê. Diga no título que é um pedido sobre dados pessoais. Exige conta no GitHub.</li><li><strong>Contacto público:</strong> um <a href="https://github.com/nunoz/eleicoes-pt/issues" rel="noopener noreferrer">registo no repositório</a>. Fica à vista de todos: não escreva nele mais dados pessoais do que os precisos para identificar a candidatura (ato, órgão, território e lista chegam quase sempre).</li><li><strong>Prazo de resposta:</strong> um mês a contar da receção do pedido.</li><li><strong>O que acontece:</strong> um erro confirmado pela fonte oficial é corrigido; uma ligação entre atos contestada é desfeita; um pedido de oposição é avaliado caso a caso, pesando o interesse público na informação (maior para eleitos e para atos recentes) e a situação de quem pede.</li></ul>
+<p>Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados: <a href="https://www.cnpd.pt" rel="noopener noreferrer">https://www.cnpd.pt</a>.</p>
+<h2>A decisão de publicar</h2>
+<p>O <a href="https://github.com/nunoz/eleicoes-pt/blob/main/docs/adr/0006-dados-pessoais.md" rel="noopener noreferrer">ADR 0006</a> punha quatro condições à publicação das listas. Em 2026-12-25 o responsável decidiu publicá-las (<a href="https://github.com/nunoz/eleicoes-pt/blob/main/docs/adr/0020-publicacao-das-listas-de-candidatos.md" rel="noopener noreferrer">ADR 0020</a>): as pessoas que nelas constam candidataram-se a eleições livres, e a lei eleitoral obriga à publicidade das listas. O estado de cada condição:</p>
+<ol><li>identidade e contacto do responsável: indicados acima;</li><li>avaliação de impacto e teste de ponderação do interesse legítimo: <strong>não foram escritos</strong>;</li><li>Deliberação n.º 660/2011 da CNPD, sobre a publicação de candidatos não eleitos: <strong>não foi obtida</strong>;</li><li>candidatos não eleitos e ligação entre atos: o responsável decidiu publicá-los; o projeto não tem registo de parecer jurídico sobre essa decisão.</li></ol></article>
+</main>
+<footer class="rodape">
+<p>Dados de fontes oficiais, identificadas junto de cada resultado. Compilação sob
+<a href="https://creativecommons.org/licenses/by/4.0/deed.pt" rel="noopener noreferrer">CC BY 4.0</a>;
+código sob licença MIT. <a href="privacidade.html">Privacidade e retificação</a> ·
+<a href="https://github.com/nunoz/eleicoes-pt" rel="noopener noreferrer">Repositório</a></p>
+</footer>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

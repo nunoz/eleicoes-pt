@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Sobre — Eleições em Portugal</title>
+<meta name="description" content="Sobre">
+<link rel="stylesheet" href="assets/estilo.css">
+<link rel="icon" type="image/svg+xml" href="assets/icone.svg">
+</head>
+<body data-raiz="">
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topo">
+<p class="marca"><a href="index.html">Eleições em Portugal <span>desde 1974</span></a></p>
+<nav aria-label="Principal"><ul><li><a href="index.html">Atos eleitorais</a></li><li><a href="consulta.html">Consultar</a></li><li><a href="territorios.html">Territórios</a></li><li><a href="partidos.html">Partidos e listas</a></li><li><a href="pessoas.html">Candidatos</a></li><li><a href="fontes.html">Fontes</a></li><li><a href="cobertura.html">Cobertura</a></li><li><a href="qualidade/index.html">Qualidade</a></li><li><a href="sobre.html" aria-current="page">Sobre</a></li></ul></nav>
+</header>
+<main id="conteudo">
+<article class="documento"><h1>Sobre</h1>
+<p>Este sítio mostra o conjunto de dados aberto <strong>eleicoes-pt</strong>: os resultados de todos os atos eleitorais em Portugal desde 25 de abril de 1974 que as fontes oficiais publicam em formato legível, até ao território mais pequeno que cada fonte dá.</p>
+<h2>Como ler os resultados</h2>
+<ul><li>Cada número é o que a fonte publica. Nada é estimado nem recalculado; as percentagens e a abstenção (inscritos menos votantes) que o sítio mostra são calculadas no navegador a partir desses números e servem só para leitura.</li><li>Em <a href="consulta.html">Consultar</a> escolhe-se a eleição, o ato, o órgão e o território; as tabelas ordenam-se pelo cabeçalho e descarregam-se em CSV, com a fonte em cada linha.</li><li>Na evolução entre atos, cada sigla é a que a fonte escreve: uma coligação ou uma mudança de nome é outra série.</li><li>Junto de cada resultado está a fonte de onde veio. Quando há apuramento provisório e definitivo para o mesmo território, mostra-se o definitivo e os dois ficam no conjunto de dados.</li><li>O que as fontes não publicam está em <a href="cobertura.html">Cobertura</a>, como lacuna. As incoerências das próprias fontes estão nos <a href="qualidade/index.html">relatórios de qualidade</a>.</li></ul>
+<h2>Dados para descarregar</h2>
+<p>As tabelas completas (Parquet) são publicadas nas <a href="https://github.com/nunoz/eleicoes-pt/releases" rel="noopener noreferrer">versões do repositório</a>. Os ficheiros originais das fontes não são redistribuídos: o manifesto diz de onde veio cada um, com data e soma de controlo.</p>
+<h2>Licenças</h2>
+<ul><li>Compilação e acrescentos do projeto: <a href="https://creativecommons.org/licenses/by/4.0/deed.pt" rel="noopener noreferrer">CC BY 4.0</a>, com atribuição a cada fonte.</li><li>Código: licença MIT.</li><li>Os nomes de candidatos são dados pessoais publicados pelas fontes oficiais; a licença não concede direitos sobre eles. Ver <a href="privacidade.html">Privacidade e retificação</a>.</li></ul>
+<h2>Erros e contacto</h2>
+<p>Um erro nos dados ou no sítio comunica-se no <a href="https://github.com/nunoz/eleicoes-pt/issues" rel="noopener noreferrer">repositório</a>. Um pedido sobre dados pessoais segue o processo descrito em <a href="privacidade.html">Privacidade e retificação</a>.</p></article>
+</main>
+<footer class="rodape">
+<p>Dados de fontes oficiais, identificadas junto de cada resultado. Compilação sob
+<a href="https://creativecommons.org/licenses/by/4.0/deed.pt" rel="noopener noreferrer">CC BY 4.0</a>;
+código sob licença MIT. <a href="privacidade.html">Privacidade e retificação</a> ·
+<a href="https://github.com/nunoz/eleicoes-pt" rel="noopener noreferrer">Repositório</a></p>
+</footer>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
