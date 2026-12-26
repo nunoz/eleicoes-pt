@@ -1,7 +1,7 @@
 """Manual corrections (``data/overrides/<ato_id>.yaml``).
 
 A correction never changes processed data and never supplies a value. It says
-one of three things about a source, with the reason and the evidence:
+one of four things about a source, with the reason and the evidence:
 
 - ``linhas_sem_votos``: a row cannot be read as printed, so its votes per list
   are not loaded;
@@ -10,7 +10,9 @@ one of three things about a source, with the reason and the evidence:
 - ``territorios_de_eleitos``: a source that names its territories and gives
   them no code heads a block of elected names with a name the list of
   territories of the act does not have; the block is of the territory named
-  here, or is not loaded where ``territorio`` is left empty.
+  here, or is not loaded where ``territorio`` is left empty;
+- ``blocos_por_ler``: a block of elected names is printed in a way that does
+  not say which list each name is of, and none of its names is loaded.
 
 Every entry is checked against the source when the act is built: a correction
 for something the source does not have, or no longer needs, is an error.
@@ -37,6 +39,7 @@ _BLOCOS = (
     "evidencia",
 )
 _TERRITORIOS = ("fonte", "nivel", "acima", "nome", "territorio", "motivo", "evidencia")
+_POR_LER = ("fonte", "orgao", "distrito", "concelho", "freguesia", "motivo", "evidencia")
 # Fields that may be empty: a row of a concelho has no freguesia, and a block
 # that cannot be tied to a territory names none.
 _OPCIONAIS = frozenset({"freguesia", "territorio"})
@@ -97,12 +100,35 @@ class TerritorioDeEleitos:
 
 
 @dataclass(frozen=True, slots=True)
+class BlocoPorLer:
+    """A block of elected names that does not say which list each name is of."""
+
+    fonte: str
+    orgao: str
+    distrito: str  # as the source heads it
+    concelho: str  # as printed
+    freguesia: str  # as printed; empty for an organ of the concelho
+    motivo: str
+    evidencia: str
+
+    def chave(self) -> tuple[str, str, str, str]:
+        """Return what names the block, whatever the case and the spacing."""
+        return (
+            self.orgao,
+            normalizar(self.distrito),
+            normalizar(self.concelho),
+            normalizar(self.freguesia),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Correcoes:
     """The corrections of one act."""
 
     linhas_sem_votos: tuple[LinhaSemVotos, ...] = ()
     blocos_de_eleitos: tuple[BlocoDeEleitos, ...] = ()
     territorios_de_eleitos: tuple[TerritorioDeEleitos, ...] = ()
+    blocos_por_ler: tuple[BlocoPorLer, ...] = ()
     fontes: frozenset[str] = field(default_factory=frozenset[str])
 
 
@@ -134,7 +160,7 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         return Correcoes()
     where = path.name
     loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
-    groups = {"linhas_sem_votos", "blocos_de_eleitos", "territorios_de_eleitos"}
+    groups = {"linhas_sem_votos", "blocos_de_eleitos", "territorios_de_eleitos", "blocos_por_ler"}
     if not isinstance(loaded, dict) or set(cast("dict[object, object]", loaded)) - groups:
         raise OverrideError(f"{where}: expected a mapping with the keys {sorted(groups)}")
     content = cast("dict[str, object]", loaded)
@@ -152,6 +178,10 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         )
         for index, entry in enumerate(_grupo(content, "territorios_de_eleitos", where))
     )
+    unread = tuple(
+        BlocoPorLer(**_campos(entry, _POR_LER, f"{where}: blocos_por_ler[{index}]"))
+        for index, entry in enumerate(_grupo(content, "blocos_por_ler", where))
+    )
     odd = sorted({place.nivel for place in places} - {"concelho", "freguesia"})
     if odd:
         raise OverrideError(f"{where}: territorios_de_eleitos of unknown levels {odd}")
@@ -162,11 +192,13 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         (place.fonte, place.nivel, normalizar(place.acima), normalizar(place.nome))
         for place in places
     ]
+    keys += [(block.fonte, *block.chave()) for block in unread]
     if len(set(keys)) != len(keys):
         raise OverrideError(f"{where}: the same row or block is named twice")
     fontes = frozenset(
         {row.fonte for row in rows}
         | {block.fonte for block in blocks}
         | {place.fonte for place in places}
+        | {block.fonte for block in unread}
     )
-    return Correcoes(rows, blocks, places, fontes)
+    return Correcoes(rows, blocks, places, unread, fontes)

@@ -551,6 +551,15 @@ class Referencia:
             f"{where}: {nome!r} names {len(found)} freguesias of {self.obter(pai_id).nome!r}"
         )
 
+    def freguesia_por_codigo(self, pai_id: str, codigo: str) -> Alias | None:
+        """Tie a freguesia by the code a source prints beside a name the list does not have.
+
+        The code counts only where it is that of a freguesia of the concelho
+        the source names; one of the island districts of 1970 is translated.
+        """
+        found, metodo = self._candidato(Pedido(codigo, "", pai_id, ""), "freguesia", antigo=True)
+        return None if found is None else Alias(found.territorio_id, metodo, False)
+
     def _nomes_acima(self, territorio_id: str) -> list[str]:
         names: list[str] = []
         current = self.por_id[territorio_id].pai_id

@@ -508,3 +508,15 @@ def test_a_freguesia_named_without_a_code_is_found_within_its_concelho() -> None
         ref.freguesia_por_nome("0303", "São Vicente", "f!4")
     with pytest.raises(TerritorioError, match="'Adaúfe' names 0 freguesias of 'Cabeceiras"):
         ref.freguesia_por_nome("0304", "Adaúfe", "f!5")
+
+
+def test_a_printed_code_ties_a_freguesia_only_within_the_concelho_named(old: Referencia) -> None:
+    ref = _parishes()
+    assert ref.freguesia_por_codigo("0303", "030301") == Alias("030301", "codigo", False)
+    # A code of another concelho, of another level or of no territory says nothing.
+    assert ref.freguesia_por_codigo("0304", "030301") is None
+    assert ref.freguesia_por_codigo("0303", "030300") is None
+    assert ref.freguesia_por_codigo("0303", "039999") is None
+    # A code of the island districts of 1970 is read as one.
+    assert old.freguesia_por_codigo("290100", "210101") == Alias("290101", "codigo-1970", False)
+    assert old.freguesia_por_codigo("210100", "210101") is None

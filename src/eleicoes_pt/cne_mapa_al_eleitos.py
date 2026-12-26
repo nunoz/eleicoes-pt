@@ -64,7 +64,7 @@ _INDEPENDENTE = "(IND)"
 _CORTES = ("/", "-", ".")
 
 
-def _forma(line: str) -> str:
+def forma(line: str) -> str:
     """Return the shape of a line, for an error message: no letter of it is quoted."""
     shape = "".join(char if not char.isalpha() else "X" if char.isupper() else "x" for char in line)
     return repr(shape if len(shape) <= 40 else shape[:40] + "…")
@@ -182,14 +182,14 @@ def _concelho(estado: _Estado, nome: str, seguinte: str, where: str) -> None:
         estado.de_resultados.add(key)
         estado.em_eleitos = False
     else:
-        raise ParseError(f"{where}: unexpected line after a concelho: {_forma(seguinte)}")
+        raise ParseError(f"{where}: unexpected line after a concelho: {forma(seguinte)}")
 
 
 def _nome(estado: _Estado, line: str, where: str) -> None:
     """Read a line of a block: a name and its sigla, whole or cut in two."""
     block = estado.bloco
     if block is None:
-        raise ParseError(f"{where}: a line under no heading: {_forma(line)}")
+        raise ParseError(f"{where}: a line under no heading: {forma(line)}")
     if _LEGENDA.match(line) and not block.pendente:
         block.fechado = True
         estado.legendas += 1
@@ -200,19 +200,19 @@ def _nome(estado: _Estado, line: str, where: str) -> None:
             raise ParseError(f"{where}: a name after the legend of its block")
         return
     if block.plenario:
-        raise ParseError(f"{where}: a line under a plenary: {_forma(line)}")
+        raise ParseError(f"{where}: a line under a plenary: {forma(line)}")
     if block.pendente:
         glue = "" if block.pendente.endswith(_CORTES) and " " not in line else " "
         line, block.pendente = f"{block.pendente}{glue}{line}", ""
     parts = _separar(line)
     if parts is None:
         if " " not in line or line.count(" ") > 20:
-            raise ParseError(f"{where}: neither a name nor a heading: {_forma(line)}")
+            raise ParseError(f"{where}: neither a name nor a heading: {forma(line)}")
         block.pendente = line
         return
     if any(char in parts[0] for char in "()[]"):
         # The mark of an independent in another form, or anything else that is not a name.
-        raise ParseError(f"{where}: brackets left in a name: {_forma(line)}")
+        raise ParseError(f"{where}: brackets left in a name: {forma(line)}")
     estado.independentes += _INDEPENDENTE in line.split()
     block.nomes.append((*parts, where))
 
@@ -244,7 +244,7 @@ def _linha(estado: _Estado, line: str, seguinte: str, where: str) -> None:
     _nome(estado, line, where)
 
 
-def _verificar_data(paginas: Sequence[str], data_ato: date, origem: str) -> None:
+def verificar_data(paginas: Sequence[str], data_ato: date, origem: str) -> None:
     """Check that the map is of the act: its title names the day of the election."""
     found: set[date] = set()
     for match in _TITULO.finditer(" ".join(" ".join(paginas[:5]).split())):
@@ -272,7 +272,7 @@ def _linhas(paginas: Sequence[str]) -> list[tuple[int, str]]:
 
 def parse_paginas(paginas: Sequence[str], *, ato_id: str, data_ato: date, origem: str) -> Parsed:
     """Return those elected, block by block, from the text of each page of the map."""
-    _verificar_data(paginas, data_ato, origem)
+    verificar_data(paginas, data_ato, origem)
     estado = _Estado(origem, ato_id)
     lines = _linhas(paginas)
     for index, (page, line) in enumerate(lines):

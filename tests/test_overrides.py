@@ -36,6 +36,15 @@ PLACE = """\
     motivo: O mapa escreve de outro modo.
     evidencia: É a única sem bloco.
 """
+UNREAD = """\
+  - fonte: cne/al/2009/mapa_oficial.pdf
+    orgao: AF
+    distrito: Lisboa
+    concelho: LISBOA
+    freguesia: BEATO
+    motivo: O mapa imprime dois nomes seguidos.
+    evidencia: Página 545 do ficheiro.
+"""
 
 
 def write(directory: Path, body: str, ato_id: str = "al-2013-09-29") -> Path:
@@ -80,10 +89,32 @@ def test_a_heading_of_elected_names_its_territory_or_none(tmp_path: Path) -> Non
     assert found.fontes == {"cne/al/2005/mapa_oficial.pdf"}
 
 
+def test_a_block_that_is_not_read_is_named_by_its_heading(tmp_path: Path) -> None:
+    municipal = UNREAD.replace("orgao: AF", "orgao: CM").replace("BEATO", '""')
+    found = load(write(tmp_path, f"blocos_por_ler:\n{UNREAD}{municipal}"), "al-2013-09-29")
+    parish, council = found.blocos_por_ler
+    assert parish.chave() == ("AF", "LISBOA", "LISBOA", "BEATO")
+    assert council.chave() == ("CM", "LISBOA", "LISBOA", "")
+    assert (parish.motivo, parish.evidencia) == (
+        "O mapa imprime dois nomes seguidos.",
+        "Página 545 do ficheiro.",
+    )
+    assert found.fontes == {"cne/al/2009/mapa_oficial.pdf"}
+
+
 @pytest.mark.parametrize(
     ("body", "message"),
     [
         ("territorios_de_eleitos:\n" + PLACE + PLACE, "named twice"),
+        (
+            "blocos_por_ler:\n" + UNREAD + UNREAD.replace("freguesia: BEATO", "freguesia: Beato"),
+            "named twice",
+        ),
+        (
+            "blocos_por_ler:\n" + UNREAD.replace("concelho: LISBOA", 'concelho: ""'),
+            "concelho must be text and cannot be empty",
+        ),
+        ("blocos_por_ler:\n" + UNREAD + "    nomes: 2\n", "expected exactly the fields"),
         (
             "territorios_de_eleitos:\n" + PLACE + PLACE.replace("nome: Soza", "nome: SOZA"),
             "named twice",
