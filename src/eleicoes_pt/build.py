@@ -813,7 +813,10 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             _linha_candidatura(fonte, person.orgao, territorio_id, person.sigla, None, person.ordem)
             | {"nome": person.nome, "eleito": True, "fonte_local": person.fonte_local}
         )
+    of_results = {_chave(row) for row in fonte.parsed.resultados}
     for key, place in _lugares(fonte.parsed.candidatos).items():
+        if key in of_results:  # the results of the same source already name it
+            continue
         alias = aliases[key]
         tables["territorio_alias"].append(
             {

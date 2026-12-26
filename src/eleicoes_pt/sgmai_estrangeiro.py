@@ -26,8 +26,17 @@ under its country. These codes mean nothing outside the act.
 The total of the sheet of Europa repeats the constituency of the sheet
 ``TOTAL``; it is checked against it and kept once. The year is read from the
 title of the sheet ``TOTAL`` and checked. The sheets of polling tables, of
-electoral rolls, of remarks and of candidates are not read, and the note of
-the source says so.
+electoral rolls and of remarks are not read, and the note of the source says
+so.
+
+**Candidates (2002 and 2005).** A sheet ``Candidatos`` has a column for each
+constituency, titled in its first row with text. Down a column, ``Candidatos
+Efectivos:`` and ``Candidatos Suplentes:`` open the two sections of a list,
+any other cell after a blank one names a list ("name - sigla"), and every
+other cell is a name. The sigla
+is what follows the last `` - ``, as printed: it may be written otherwise
+than in the sheet ``TOTAL``. The sheet does not say who was elected. No error
+of this sheet quotes a cell, since a cell out of place may be a name.
 
 A constituency or a continent is named without the word that says what it is
 ("CIRCULO EUROPA", "Círculo da Europa" and "CONTINENTE ÁFRICA" are Europa and
@@ -39,7 +48,7 @@ from __future__ import annotations
 
 import io
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -49,6 +58,7 @@ from python_calamine import CalamineError, CalamineWorkbook
 
 from eleicoes_pt.cne_mapa_al import normalizar
 from eleicoes_pt.model import (
+    Candidato,
     Parsed,
     ParseError,
     Resultado,
@@ -76,7 +86,19 @@ NOTA_SEM_DATA = (
 _NIVEL_NO_NOME = re.compile(r"(?:C[IÍ]RCULO|CONTINENTE)\s+(?:D[AEO]S?\s+)?(.+)", re.IGNORECASE)
 _TITULO_TOTAL = re.compile(r"Legislativas\s+(\d{4})", re.IGNORECASE)
 _TITULO_FOLHA = re.compile(r"Legislativas\s+(\d{4})\s*\|\s*(.+)", re.IGNORECASE)
-_POR_LER = re.compile(r"Obs\.?|Mesas .+|Cadernos|Candidatos")
+_POR_LER = re.compile(r"Obs\.?|Mesas .+|Cadernos")
+CANDIDATOS = "Candidatos"
+_CIRCULO_DOS_CANDIDATOS = re.compile(
+    r"C[IÍ]RCULO\s+ELEITORAL\s+(?:D[AEO]S?\s+)?(.+)", re.IGNORECASE
+)
+_SECCAO = re.compile(r"Candidatos\s+(Efec?tivos|Suplentes)\s*:?", re.IGNORECASE)
+_SEPARADOR = " - "  # between the name of a list and its sigla
+MAX_NOME = 200  # the longest name of the two sheets has 70 characters
+NOTA_CANDIDATOS = (
+    "A folha «Candidatos» nomeia cada lista pela denominação e pela sigla, separadas por « - »: a "
+    "sigla lida é o que vem depois do último, tal como está escrita, e pode diferir da que a folha "
+    "TOTAL dá à mesma lista. A folha não diz quem foi eleito."
+)
 _FIXAS_1995 = 12  # four codes, the name, and the turnout figures with their percentages
 _GRUPO_1995 = 4
 _CABECALHO = ("mesas", "mesas apuradas", "inscritos", "votantes", "em branco", "nulos")
@@ -473,6 +495,148 @@ def _folha_continente(
     return nome
 
 
+def _coluna(index: int) -> str:
+    """Return the letter a spreadsheet gives a column."""
+    letters = ""
+    index += 1
+    while index:
+        index, rest = divmod(index - 1, 26)
+        letters = chr(ord("A") + rest) + letters
+    return letters
+
+
+def _circulos_dos_candidatos(
+    rows: Sequence[Row], origem: str
+) -> tuple[int, dict[int, tuple[str, str]]]:
+    """Return the row of the titles, and the constituency each column under a title is of."""
+    first = next((index for index, row in enumerate(rows) if not _vazia(row)), None)
+    if first is None:
+        raise ParseError(f"{origem}: an empty sheet")
+    columns: dict[int, tuple[str, str]] = {}
+    for column, cell in enumerate(rows[first]):
+        title = texto(cell)
+        if not title:
+            continue
+        where = f"{origem}!{_coluna(column)}{first + 1}"
+        match = _CIRCULO_DOS_CANDIDATOS.fullmatch(title)
+        codigo = CIRCULOS.get(normalizar(match.group(1))) if match else None
+        if match is None or codigo is None or codigo in {code for code, _ in columns.values()}:
+            # Not quoted: a cell that is not a title may be a name.
+            raise ParseError(f"{where}: expected the title of a constituency not yet seen")
+        columns[column] = (codigo, match.group(1))
+    if len(columns) != len(CIRCULOS):
+        raise ParseError(f"{origem}: expected a column for each of the two constituencies")
+    return first, columns
+
+
+@dataclass(slots=True)
+class _Lista:
+    """The list a column of the sheet of candidates is at, and the section of it."""
+
+    sigla: str
+    where: str
+    tipo: str | None = None
+    ordem: int = 0
+    efetivos: int = 0
+
+
+def _fechar(lista: _Lista | None) -> None:
+    """Check a list when the next one starts or the column ends."""
+    if lista is None:
+        return
+    if lista.efetivos == 0:
+        raise ParseError(f"{lista.where}: a list without an effective candidate")
+    if lista.ordem == 0:
+        raise ParseError(f"{lista.where}: the last section of the list has no name")
+
+
+def _nova_lista(text: str, where: str, siglas: set[str]) -> _Lista:
+    """Start the list a cell after a blank one names."""
+    sigla = text.rpartition(_SEPARADOR)[2].strip()
+    if _SEPARADOR not in text or not sigla or sigla in siglas:
+        raise ParseError(f"{where}: expected the name and the sigla of a new list")
+    siglas.add(sigla)
+    return _Lista(sigla, where)
+
+
+def _abrir_seccao(lista: _Lista, label: str, where: str) -> None:
+    """Open the effective names of a list, or the alternate ones after them."""
+    tipo = "suplente" if label.lower().startswith("s") else "efetivo"
+    if lista.tipo is None:
+        wrong = tipo != "efetivo"
+    else:
+        wrong = tipo != "suplente" or lista.tipo == "suplente" or lista.ordem == 0
+    if wrong:
+        raise ParseError(f"{where}: unexpected section of a list")
+    lista.tipo, lista.ordem = tipo, 0
+
+
+def _nomes(
+    rows: Sequence[Row], first: int, column: int, origem: str
+) -> Iterator[tuple[_Lista, str, str, str]]:
+    """Yield each name of a column with its list, its section and where it is."""
+    lista: _Lista | None = None
+    siglas: set[str] = set()
+    before = ""
+    for index, row in enumerate(rows[first + 1 :], start=first + 2):
+        cell = _celula(row, column)
+        where = f"{origem}!{_coluna(column)}{index}"
+        if cell != "" and not isinstance(cell, str):
+            raise ParseError(f"{where}: a cell that is not text")
+        text, previous = texto(cell), before
+        before = text
+        if not text:
+            continue
+        section = _SECCAO.fullmatch(text)
+        if section:
+            if lista is None:
+                raise ParseError(f"{where}: a section before any list")
+            _abrir_seccao(lista, section.group(1), where)
+        elif not previous:  # after a blank cell: the name of a list
+            _fechar(lista)
+            lista = _nova_lista(text, where, siglas)
+        elif len(text) > MAX_NOME:
+            raise ParseError(f"{where}: a cell longer than the {MAX_NOME} characters of a name")
+        elif lista is None or lista.tipo is None:
+            raise ParseError(f"{where}: a name outside the sections of a list")
+        else:
+            lista.ordem += 1
+            lista.efetivos += lista.tipo == "efetivo"
+            yield lista, lista.tipo, text, where
+    _fechar(lista)
+    if not siglas:
+        raise ParseError(f"{origem}: no list in column {_coluna(column)}")
+
+
+def _folha_candidatos(rows: Sequence[Row], parsed: Parsed, *, ato_id: str, origem: str) -> None:
+    """Read the lists of the two constituencies from the sheet of candidates."""
+    first, columns = _circulos_dos_candidatos(rows, origem)
+    for index, row in enumerate(rows):
+        stray = [c for c, cell in enumerate(row) if c not in columns and texto(cell)]
+        if stray:
+            where = f"{origem}!{_coluna(stray[0])}{index + 1}"
+            raise ParseError(f"{where}: a cell outside the columns of the constituencies")
+    for column, (codigo, nome) in columns.items():
+        for lista, tipo, name, where in _nomes(rows, first, column, origem):
+            parsed.candidatos.append(
+                Candidato(
+                    ato_id=ato_id,
+                    orgao=ORGAO,
+                    codigo=codigo,
+                    nivel=CIRCULO,
+                    territorio=nome,
+                    pai=None,
+                    sigla=lista.sigla,
+                    tipo=tipo,
+                    ordem=lista.ordem,
+                    nome=name,
+                    eleito=None,
+                    fonte_local=where,
+                )
+            )
+    parsed.notas["nota candidatos"] = NOTA_CANDIDATOS
+
+
 def parse_folhas(
     sheets: dict[str, Sequence[Row]], *, ato_id: str, data_ato: date, orgao: str, origem: str
 ) -> Parsed:
@@ -490,6 +654,10 @@ def parse_folhas(
     for name, rows in sheets.items():
         if name == "TOTAL":
             continue
+        if name == CANDIDATOS:
+            # Before any other reader: none of them may quote a cell of this sheet.
+            _folha_candidatos(rows, parsed, ato_id=ato_id, origem=f"{origem}#{name}")
+            continue
         found = _folha_continente(
             rows, parsed, circulos, ato_id=ato_id, data_ato=data_ato, origem=f"{origem}#{name}"
         )
@@ -503,8 +671,8 @@ def parse_folhas(
         raise ParseError(f"{origem}: expected a sheet for each continent, found {continents}")
     if unread:
         parsed.notas["nota folhas por ler"] = (
-            "Folhas do ficheiro que não foram lidas (mesas de voto, cadernos eleitorais, "
-            "observações e candidatos): " + ", ".join(unread) + "."
+            "Folhas do ficheiro que não foram lidas (mesas de voto, cadernos eleitorais e "
+            "observações): " + ", ".join(unread) + "."
         )
     return parsed
 
@@ -525,6 +693,9 @@ def read_workbook(path: Path, *, ato_id: str, data_ato: date, orgao: str, origem
             sheets[name] = rows
     if "TOTAL" in sheets:
         return parse_folhas(sheets, ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem)
+    if CANDIDATOS in sheets:
+        # The reader of 1995 quotes what it does not expect, and these cells are names.
+        raise ParseError(f"{origem}: a sheet of candidates without the sheet TOTAL")
     if len(sheets) != 1:
         raise ParseError(f"{origem}: expected one sheet with data, found {sorted(sheets)}")
     ((name, rows),) = sheets.items()

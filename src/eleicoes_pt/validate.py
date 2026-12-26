@@ -292,7 +292,8 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         ), m AS (
             SELECT fonte_id, orgao, territorio_id, sigla_chave, sigla, mandatos
             FROM resultado_opcao_fonte
-            WHERE fonte_id IN (SELECT DISTINCT fonte_id FROM candidatura)
+            -- A source that prints its lists without saying who was elected names no one.
+            WHERE fonte_id IN (SELECT DISTINCT fonte_id FROM candidatura WHERE eleito IS NOT NULL)
         )
         SELECT fonte_id, orgao, territorio_id, coalesce(m.sigla, e.sigla) AS sigla,
                coalesce(m.mandatos, 0) AS mandatos, coalesce(e.eleitos, 0) AS eleitos
@@ -332,7 +333,10 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         """
         SELECT c.fonte_id, c.orgao, c.territorio_id, c.sigla, count(*) AS nomes
         FROM candidatura c
-        WHERE c.fonte_id NOT IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+        -- A source of results that names only those elected is checked by its seats; one
+        -- that prints whole lists says of each name whether it is effective.
+        WHERE (c.fonte_id NOT IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+               OR c.efetivo IS NOT NULL)
           AND NOT EXISTS (
               SELECT 1 FROM resultado_opcao_fonte o
               WHERE o.orgao = c.orgao AND o.territorio_id = c.territorio_id

@@ -187,8 +187,29 @@ def folhas(year: int = 2002) -> Sheets:
         ),
         "Obs.": [["Os resultados incluem os votos recebidos até ao dia do apuramento."]],
         "Mesas 1 a 18": [["Assembleia da República 2002"], ["Mesa 1", 10.0]],
-        "Candidatos": [["Círculo da Europa"], ["A", "Nome de Teste Um"]],
+        "Candidatos": candidatos(),
     }
+
+
+def candidatos() -> Rows:
+    """The sheet of candidates: a column for each constituency, the lists down each one."""
+    return [
+        [],  # the sheet starts with a blank row
+        ["Círculo Eleitoral da Europa", "", "Círculo Eleitoral Fora da Europa"],
+        [],
+        ["Partido A - A", "", "Partido A - A"],
+        [],
+        ["Candidatos Efectivos:", "", "Candidatos Efectivos:"],
+        ["PESSOA FICTICIA 0001", "", "PESSOA FICTICIA 0005"],
+        ["PESSOA FICTICIA 0002", "", "PESSOA FICTICIA 0006"],
+        ["Candidatos Suplentes:", "", "Candidatos Suplentes:"],
+        ["PESSOA FICTICIA 0003", "", "PESSOA FICTICIA 0007"],
+        [],
+        ["Coligação B - Unidos - B.B.", "", ""],
+        [],
+        ["Candidatos Efectivos:"],
+        ["PESSOA FICTICIA 0004"],
+    ]
 
 
 def ler(sheets: Sheets, dia: date = DIA) -> Parsed:
@@ -229,11 +250,82 @@ def test_the_sheets_of_1999_to_2005_are_read() -> None:
     assert seats["210000", "A"] == (20, None)
     assert seats["220101", "C"] == (15, None)
     assert parsed.notas["nota data"].startswith("A folha TOTAL imprime no fim a data 2002-03-27")
-    assert parsed.notas["nota folhas por ler"].endswith(": Obs., Mesas 1 a 18, Candidatos.")
+    assert parsed.notas["nota folhas por ler"].endswith("e observações): Obs., Mesas 1 a 18.")
     assert not any(key.startswith("nota título") for key in parsed.notas)
-    # Nothing of the sheet of candidates is read: no name, no row.
-    assert parsed.candidatos == []
-    assert "Nome" not in " ".join(parsed.notas.values())
+
+
+def test_the_sheet_of_candidates_is_read() -> None:
+    parsed = ler(folhas())
+    found = [
+        (c.codigo, c.sigla, c.tipo, c.ordem, c.nome[-4:], c.fonte_local) for c in parsed.candidatos
+    ]
+    assert found == [
+        ("100000", "A", "efetivo", 1, "0001", "f.xls#Candidatos!A7"),
+        ("100000", "A", "efetivo", 2, "0002", "f.xls#Candidatos!A8"),
+        ("100000", "A", "suplente", 1, "0003", "f.xls#Candidatos!A10"),
+        # The sigla is what follows the last separator, as printed.
+        ("100000", "B.B.", "efetivo", 1, "0004", "f.xls#Candidatos!A15"),
+        ("200000", "A", "efetivo", 1, "0005", "f.xls#Candidatos!C7"),
+        ("200000", "A", "efetivo", 2, "0006", "f.xls#Candidatos!C8"),
+        ("200000", "A", "suplente", 1, "0007", "f.xls#Candidatos!C10"),
+    ]
+    one = parsed.candidatos[0]
+    assert (one.ato_id, one.orgao, one.nivel, one.territorio) == (
+        A2002,
+        "AR",
+        "continente",
+        "Europa",
+    )
+    assert one.pai is None and {c.eleito for c in parsed.candidatos} == {
+        None
+    }  # the sheet does not say
+    assert "não diz quem foi eleito" in parsed.notas["nota candidatos"]
+    # No name goes into a note.
+    assert "FICTICIA" not in " ".join(parsed.notas.values())
+    # A workbook without the sheet has no candidates and no note about them.
+    without = ler(sem(folhas(), "Candidatos"))
+    assert without.candidatos == [] and "nota candidatos" not in without.notas
+
+
+def nomes(index: int, column: int, value: object) -> Sheets:
+    sheets = folhas()
+    row = sheets["Candidatos"][index + 1]  # under the blank first row
+    row += [""] * (column + 1 - len(row))
+    row[column] = value
+    return sheets
+
+
+@pytest.mark.parametrize(
+    ("sheets", "message"),
+    [
+        (nomes(0, 0, "Círculo Eleitoral da Ásia"), "A2: expected the title of a constituency"),
+        (nomes(0, 2, "Círculo Eleitoral da Europa"), "C2: expected the title of a constituency"),
+        (nomes(0, 2, ""), "a column for each of the two constituencies"),
+        (nomes(5, 1, "PESSOA FICTICIA 0009"), "B7: a cell outside the columns"),
+        (nomes(5, 0, 12.0), "A7: a cell that is not text"),
+        (nomes(2, 0, "Partido A"), "A4: expected the name and the sigla of a new list"),
+        (nomes(10, 0, "Partido A - A"), "A12: expected the name and the sigla of a new list"),
+        (nomes(10, 0, "Candidatos Efectivos:"), "A12: unexpected section of a list"),
+        (nomes(2, 0, "Candidatos Efectivos:"), "A4: a section before any list"),
+        (nomes(4, 0, "PESSOA FICTICIA 0009"), "A4: a list without an effective candidate"),
+        (nomes(4, 0, "Candidatos Suplentes:"), "A6: unexpected section of a list"),
+        (nomes(7, 0, "Candidatos Efectivos:"), "A9: unexpected section of a list"),
+        (nomes(8, 0, "Candidatos Suplentes:"), "A10: unexpected section of a list"),
+        (nomes(13, 0, ""), "A12: a list without an effective candidate"),
+        (nomes(8, 2, ""), "C4: the last section of the list has no name"),
+        (nomes(5, 0, "PESSOA FICTICIA " * 13), "A7: a cell longer than the 200 characters"),
+        (nomes(0, 0, "Legislativas 2002 | PESSOA FICTICIA 0099"), "A2: expected the title of a"),
+        (folhas() | {"Candidatos": [[], ["", ""]]}, "#Candidatos: an empty sheet"),
+        (folhas() | {"Candidatos": []}, "#Candidatos: an empty sheet"),
+        (nomes(1, 0, "Partido Z - Z"), "A4: a name outside the sections of a list"),
+    ],
+)
+def test_an_unexpected_sheet_of_candidates_fails_without_quoting_a_cell(
+    sheets: Sheets, message: str
+) -> None:
+    with pytest.raises(ParseError, match=message) as error:
+        ler(sheets)
+    assert "FICTICIA" not in str(error.value) and "Partido" not in str(error.value)
 
 
 def test_a_continent_sheet_titled_with_another_year_is_noted() -> None:
@@ -303,6 +395,10 @@ def test_the_layout_is_told_from_the_sheets_of_the_workbook(tmp_path: Path) -> N
     assert old.resultados[0].fonte_local == "a.xls#Sheet1!1"
     new = read(write_xlsx(tmp_path / "b.xls", folhas()), A2002, DIA)
     assert len(new.resultados) == 13
+    names = write_xlsx(tmp_path / "e.xls", {"Candidatos": candidatos()})
+    with pytest.raises(ParseError, match="a sheet of candidates without the sheet TOTAL") as error:
+        read(names, A2002, DIA)
+    assert "FICTICIA" not in str(error.value)
     two = write_xlsx(tmp_path / "c.xls", {"a": folha95(), "b": folha95()})
     with pytest.raises(ParseError, match="expected one sheet with data"):
         read(two, A1995, date(1995, 10, 1))
