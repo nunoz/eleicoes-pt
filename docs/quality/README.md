@@ -58,8 +58,8 @@ atualizar corre-se `just validate <ato>`.
 | Eleição da Assembleia da República de 6 de outubro de 1991 | aprovado | 0 | 2 | [ar-1991-10-06](ar-1991-10-06.md) |
 | Eleição da Assembleia da República de 1 de outubro de 1995 | aprovado | 0 | 38 | [ar-1995-10-01](ar-1995-10-01.md) |
 | Eleição da Assembleia da República de 10 de outubro de 1999 | aprovado | 0 | 8 | [ar-1999-10-10](ar-1999-10-10.md) |
-| Eleição da Assembleia da República de 17 de março de 2002 | aprovado | 0 | 7 | [ar-2002-03-17](ar-2002-03-17.md) |
-| Eleição da Assembleia da República de 20 de fevereiro de 2005 | aprovado | 0 | 9 | [ar-2005-02-20](ar-2005-02-20.md) |
+| Eleição da Assembleia da República de 17 de março de 2002 | aprovado | 0 | 8 | [ar-2002-03-17](ar-2002-03-17.md) |
+| Eleição da Assembleia da República de 20 de fevereiro de 2005 | aprovado | 0 | 10 | [ar-2005-02-20](ar-2005-02-20.md) |
 | Eleição da Assembleia da República de 27 de setembro de 2009 | aprovado | 0 | 0 | [ar-2009-09-27](ar-2009-09-27.md) |
 | Eleição da Assembleia da República de 5 de junho de 2011 | aprovado | 0 | 2 | [ar-2011-06-05](ar-2011-06-05.md) |
 | Eleição da Assembleia da República de 4 de outubro de 2015 | aprovado | 0 | 0 | [ar-2015-10-04](ar-2015-10-04.md) |

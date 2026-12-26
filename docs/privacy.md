@@ -5,8 +5,8 @@ direitos. A decisão de fundo está no [ADR 0006](adr/0006-dados-pessoais.md).
 
 > **Estado:** desde 2026-12-25, por decisão do responsável
 > ([ADR 0020](adr/0020-publicacao-das-listas-de-candidatos.md)), o sítio publicado
-> (<https://nunoz.github.io/eleicoes-pt/>) mostra as listas de candidatos e de eleitos, e a versão
-> 0.3.0 dos dados tem um arquivo de candidaturas ao lado do arquivo de resultados. As versões 0.1.0
+> (<https://nunoz.github.io/eleicoes-pt/>) mostra as listas de candidatos e de eleitos, e as versões
+> dos dados, da 0.3.0 em diante, têm um arquivo de candidaturas ao lado do arquivo de resultados. As versões 0.1.0
 > e 0.2.0 têm só resultados.
 
 ## Que dados

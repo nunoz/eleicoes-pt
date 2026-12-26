@@ -84,3 +84,30 @@ Cinco ficheiros oficiais do SGMAI estavam descarregados, catalogados e por ler:
 - **Deixar as linhas de janeiro como resultado onde março não tem linha.** Mostraria, ao lado da
   votação repetida, números de uma votação que deixou de valer.
 - **Adivinhar o ano da folha de 1995** pelas listas concorrentes. Não é o que a fonte diz.
+
+## Adenda (2026-12-26)
+
+As folhas «Candidatos» de 2002 e 2005 passam a ser lidas; o ponto 6 fica sem efeito nessa parte.
+
+- **Formato.** Uma coluna por círculo, com o título na primeira linha com texto. Ao longo da coluna,
+  «Candidatos Efectivos:» e «Candidatos Suplentes:» abrem as duas secções de uma lista; qualquer
+  outra célula a seguir a uma célula vazia nomeia uma lista («denominação - sigla»); as restantes
+  são nomes. Um formato diferente falha a construção, e nenhum erro desta folha cita uma célula,
+  porque uma célula fora do sítio pode ser um nome.
+- **Sigla.** É o que vem depois do último « - », tal como está escrita. As folhas escrevem algumas
+  de outra forma que os resultados («BE» numa coluna e «B.E.» na outra; «P.N.R.» e «PNR»): não são
+  corrigidas (ADR 0007), a fonte leva uma nota e a verificação `candidatos-sem-lista` lista as que
+  não têm resultados com a mesma sigla. Essa verificação passa a abranger as fontes de resultados
+  que imprimem listas inteiras.
+- **Eleito.** As folhas não dizem quem foi eleito: o campo fica em branco, e a verificação
+  `eleitos-mandatos` deixa de comparar os mandatos de uma fonte com nomes de que ela não diz se
+  foram eleitos.
+- **Território.** Os dois círculos são os que os resultados do mesmo ficheiro já definem.
+- **Dados pessoais.** Só o nome, a lista, a posição e a qualidade de efetivo ou suplente (ADR 0006);
+  os testes usam nomes fictícios. Um nome com mais de 200 caracteres falha a construção. Estas
+  listas, quase todas de candidatos não eleitos de atos com mais de vinte anos, são publicadas como
+  as restantes, pela decisão do responsável de publicar tudo
+  ([ADR 0020](0020-publicacao-das-listas-de-candidatos.md)).
+
+São 76 candidaturas em 2002 (19 listas) e 68 em 2005 (17 listas), todas com dois efetivos e dois
+suplentes.
