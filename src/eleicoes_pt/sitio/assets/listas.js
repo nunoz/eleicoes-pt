@@ -3,7 +3,7 @@
 // typed or picked here stays in the page: nothing of it goes to the address.
 
 import { NIVEIS, NIVEIS_PLURAL, NOME_SEGURO, caixaDeTexto, carregar, el, escolha, fonte, numero, por, raiz, visto } from "./base.js";
-import { C, T, abaixo, contagemDeNomes, contem, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
+import { C, T, abaixo, cargosDerivados, contagemDeNomes, contem, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
 import { tabela } from "./tabela.js";
 
 const TODAS = "";
@@ -39,12 +39,11 @@ const CARGOS = {
 };
 
 /** What the project derives for a territory, said apart from what the source says. */
-function cargosDerivados(derivados, linhas) {
-  return derivados
-    .filter(([lugar, cargo]) => Object.hasOwn(CARGOS, cargo) && linhas[lugar])
-    .map(([lugar, cargo]) => {
+function notasDosCargos(derivados, linhas) {
+  return cargosDerivados(derivados, linhas)
+    .filter(([cargo]) => Object.hasOwn(CARGOS, cargo))
+    .map(([cargo, linha]) => {
       const [titulo, artigo] = CARGOS[cargo];
-      const linha = linhas[lugar];
       return el(
         "p",
         { class: "nota" },
@@ -250,7 +249,7 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
             class: "nota",
             text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}: mostram-se os de ${no[T.NOME]}.`,
           }),
-      ...cargosDerivados(derivados, linhas),
+      ...notasDosCargos(derivados, linhas),
       ...nomesDoTerritorio({ resumo, estado, documento, linhas, votos }),
     );
     return;

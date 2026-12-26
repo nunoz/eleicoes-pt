@@ -105,6 +105,13 @@ def test_nothing_is_derived_from_a_tie() -> None:
     assert cargos.derivar(names, counts) == []
 
 
+def test_nothing_is_derived_where_a_list_has_no_votes() -> None:
+    # The list left without votes may be the most voted.
+    names = [nome("CM", "110600", "A", 1), nome("CM", "110600", "B", 1)]
+    counts = [votos("CM", "110600", "A", None), votos("CM", "110600", "B", 500)]
+    assert cargos.derivar(names, counts) == []
+
+
 def test_nothing_is_derived_where_the_first_elected_of_the_list_is_not_named() -> None:
     # The name was left out on request, or the list is written otherwise among the elected.
     names = [nome("CM", "110600", "A", 2), nome("CM", "110600", "B", 1)]

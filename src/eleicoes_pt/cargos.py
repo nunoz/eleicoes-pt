@@ -12,6 +12,8 @@ official maps of the CNE): the first elected name of the list with the most
 votes. Nothing is derived
 
 * where two lists share the most votes;
+* where the source leaves the votes of a list of the place empty: the list
+  with the most votes among the others may not be the most voted;
 * where the source names no first elected for the most voted list, which
   includes a name left out on request and a list written otherwise in the
   two tables of the source;
@@ -81,10 +83,12 @@ def derivar(candidaturas: Sequence[Linha], opcoes: Sequence[Linha]) -> list[dict
     first = _primeiros(candidaturas)
     votes: dict[_Lugar, list[Linha]] = defaultdict(list)
     for row in opcoes:
-        if row["votos"] is not None and _lugar(row) in first:
+        if _lugar(row) in first:
             votes[_lugar(row)].append(row)
     found: list[dict[str, object]] = []
     for place in sorted(votes):
+        if any(row["votos"] is None for row in votes[place]):
+            continue
         top = _mais_votada(votes[place])
         names = first[place].get(str(top["sigla_chave"]), []) if top is not None else []
         if top is None or len(names) != 1:

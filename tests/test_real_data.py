@@ -494,6 +494,46 @@ def test_the_lists_of_the_constituencies_abroad_come_from_their_workbook(
     assert found["chaves-unicas"].linhas == []
 
 
+# act: presidents of câmara and of junta derived, places left without one, differences from the
+# president the results site marks.
+PRESIDENTES = {
+    "al-2013-09-29": (307, 3078, 8, 0),
+    "al-2017-10-01": (308, 3078, 7, 1),
+    "al-2021-09-26": (306, 3040, 25, 3),
+    "al-2025-10-12": (303, 3206, 6, 1),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(PRESIDENTES))
+def test_the_presidents_are_derived_from_the_official_map(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)  # builds the act if no earlier test did
+    camaras, juntas, por_derivar, diferentes = PRESIDENTES[ato_id]
+    derived = pq.read_table(data / "processed" / ato_id / "cargo_derivado.parquet").to_pylist()
+    assert Counter(d["cargo"] for d in derived) == {
+        "presidente-da-camara": camaras,
+        "presidente-da-junta": juntas,
+    }
+    assert {d["fonte_id"] for d in derived} == {f"{ato_id}/cne-mapa"}
+    people = {
+        p["candidatura_id"]: p
+        for p in pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
+    }
+    assert all(
+        (people[d["candidatura_id"]]["eleito"], people[d["candidatura_id"]]["ordem"]) == (True, 1)
+        for d in derived
+    )
+    assert found["cargo-derivado"].linhas == []
+    assert len(found["presidente-por-derivar"].linhas) == por_derivar
+    assert len(found["presidente-derivado-outra-fonte"].linhas) == diferentes
+
+
+def test_only_acts_with_an_official_map_of_elected_have_presidents_derived(data: Path) -> None:
+    for ato_id in ("al-2009-10-11", "ar-2024-03-10"):
+        checked(ato_id, data)
+        path = data / "processed" / ato_id / "cargo_derivado.parquet"
+        assert pq.read_metadata(path).num_rows == 0
+
+
 @pytest.mark.parametrize("ato_id", sorted(CANDIDATOS))
 def test_acts_have_the_names_on_their_lists(ato_id: str, data: Path) -> None:
     found = checked(ato_id, data)

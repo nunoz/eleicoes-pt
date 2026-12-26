@@ -374,13 +374,34 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
     (
         "cargo-derivado",
         "erro",
-        "Cargos derivados que não partem do primeiro eleito de uma lista, ou repetidos",
+        (
+            "Cargos derivados que não partem do primeiro eleito da lista mais votada da mesma "
+            "fonte, de outro órgão, ou repetidos"
+        ),
         """
         SELECT d.fonte_id, d.orgao, d.territorio_id, d.candidatura_id, 'sem primeiro eleito' AS falha
         FROM cargo_derivado d LEFT JOIN candidatura c USING (candidatura_id)
         WHERE c.candidatura_id IS NULL OR c.eleito IS NOT TRUE OR c.ordem <> 1
            OR c.fonte_id <> d.fonte_id OR c.orgao <> d.orgao OR c.territorio_id <> d.territorio_id
            OR c.sigla_chave IS DISTINCT FROM d.sigla_chave
+        UNION ALL
+        SELECT d.fonte_id, d.orgao, d.territorio_id, d.candidatura_id, 'não é a lista mais votada'
+        FROM cargo_derivado d
+        WHERE NOT EXISTS (
+                  SELECT 1 FROM resultado_opcao_fonte o
+                  WHERE o.fonte_id = d.fonte_id AND o.orgao = d.orgao
+                    AND o.territorio_id = d.territorio_id
+                    AND o.sigla_chave = d.sigla_chave AND o.votos = d.votos AND o.votos > 0)
+           OR EXISTS (
+                  SELECT 1 FROM resultado_opcao_fonte o
+                  WHERE o.fonte_id = d.fonte_id AND o.orgao = d.orgao
+                    AND o.territorio_id = d.territorio_id
+                    AND o.sigla_chave IS DISTINCT FROM d.sigla_chave
+                    AND (o.votos IS NULL OR o.votos >= d.votos))
+        UNION ALL
+        SELECT d.fonte_id, d.orgao, d.territorio_id, d.candidatura_id, 'cargo de outro órgão'
+        FROM cargo_derivado d
+        WHERE (d.orgao, d.cargo) NOT IN (('CM', 'presidente-da-camara'), ('AF', 'presidente-da-junta'))
         UNION ALL
         SELECT any_value(fonte_id), orgao, territorio_id, NULL, 'repetido'
         FROM cargo_derivado GROUP BY orgao, territorio_id HAVING count(*) > 1
@@ -391,9 +412,10 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         "presidente-por-derivar",
         "info",
         (
-            "Territórios em que uma fonte dá os votos e os eleitos das listas e não se deriva o "
-            "presidente (0 listas: a fonte não dá os votos; 1: não nomeia o primeiro eleito da "
-            "lista mais votada; 2 ou mais: empate)"
+            "Territórios em que uma fonte dá os eleitos das listas e não se deriva o presidente "
+            "(0 listas: a fonte não dá os votos; 1: não nomeia o primeiro eleito da lista mais "
+            "votada, ou deixa uma lista sem votos; 2 ou mais: empate). Numa fonte com nomes "
+            "retirados a pedido, os territórios com uma lista são só contados, sem os nomear"
         ),
         """
         WITH lugares AS (
@@ -408,17 +430,30 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
             FROM resultado_opcao_fonte o JOIN lugares USING (fonte_id, orgao, territorio_id)
             WHERE o.votos IS NOT NULL
         )
-        SELECT l.fonte_id, l.orgao, l.territorio_id,
-               string_agg(v.sigla, ' = ' ORDER BY v.sigla) AS mais_votadas,
-               count(v.sigla) AS listas
-        FROM lugares l LEFT JOIN v
-             ON v.fonte_id = l.fonte_id AND v.orgao = l.orgao
-            AND v.territorio_id = l.territorio_id AND v.lugar = 1
-        WHERE NOT EXISTS (
-            SELECT 1 FROM cargo_derivado d
-            WHERE d.fonte_id = l.fonte_id AND d.orgao = l.orgao
-              AND d.territorio_id = l.territorio_id)
-        GROUP BY ALL ORDER BY ALL
+        , casos AS (
+            SELECT l.fonte_id, l.orgao, l.territorio_id,
+                   string_agg(v.sigla, ' = ' ORDER BY v.sigla) AS mais_votadas,
+                   count(v.sigla) AS listas
+            FROM lugares l LEFT JOIN v
+                 ON v.fonte_id = l.fonte_id AND v.orgao = l.orgao
+                AND v.territorio_id = l.territorio_id AND v.lugar = 1
+            WHERE NOT EXISTS (
+                SELECT 1 FROM cargo_derivado d
+                WHERE d.fonte_id = l.fonte_id AND d.orgao = l.orgao
+                  AND d.territorio_id = l.territorio_id)
+            GROUP BY ALL
+        ), marcados AS (
+            -- a place and a list would point at who asked to be left out
+            SELECT *, listas = 1 AND fonte_id IN (
+                       SELECT fonte_id FROM fonte_nota WHERE marcador = 'supressao') AS reservado
+            FROM casos
+        )
+        SELECT fonte_id, orgao, territorio_id, mais_votadas, listas, 1 AS territorios
+        FROM marcados WHERE NOT reservado
+        UNION ALL
+        SELECT fonte_id, orgao, NULL, NULL, 1, count(*)
+        FROM marcados WHERE reservado GROUP BY fonte_id, orgao
+        ORDER BY ALL
         """,
     ),
     (
@@ -426,7 +461,8 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         "aviso",
         (
             "Presidente derivado diferente do primeiro nome eleito que outra fonte do ato dá no "
-            "mesmo território (lista escrita de outra forma, ou nome sem palavras em comum)"
+            "mesmo território (lista escrita de outra forma, ou nome com menos de duas palavras "
+            "de quatro ou mais letras em comum)"
         ),
         """
         SELECT d.orgao, d.territorio_id, d.fonte_id, d.sigla AS lista_derivada,
@@ -439,9 +475,10 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
              ON s.orgao = d.orgao AND s.territorio_id = d.territorio_id
             AND s.fonte_id <> d.fonte_id AND s.eleito AND s.efetivo AND s.ordem = 1
         WHERE s.sigla_chave IS DISTINCT FROM d.sigla_chave
-           OR NOT list_has_any(
-                  list_filter(string_split(strip_accents(lower(c.nome)), ' '), lambda x: length(x) > 2),
-                  list_filter(string_split(strip_accents(lower(s.nome)), ' '), lambda x: length(x) > 2))
+           OR len(list_intersect(
+                  list_filter(string_split(strip_accents(lower(c.nome)), ' '), lambda x: length(x) > 3),
+                  list_filter(string_split(strip_accents(lower(s.nome)), ' '), lambda x: length(x) > 3)
+              )) < 2
         ORDER BY ALL
         """,
     ),
