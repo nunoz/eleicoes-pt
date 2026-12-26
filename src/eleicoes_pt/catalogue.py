@@ -300,6 +300,9 @@ CATALOGUE = (
 # The official map of local elections as one file of the journal, with those
 # elected as text: only they are read (the results come from the workbooks).
 MAPA_ELEITOS = "cne-mapa-eleitos"
+# Those of these maps that print the elected of each list in a column, read by
+# where the file draws each name (ADR 0023).
+MAPAS_EM_COLUNAS = frozenset({"cne/al/2009/mapa_oficial.pdf"})
 CATALOGUE = (
     *CATALOGUE,
     SourceFile(
@@ -309,6 +312,14 @@ CATALOGUE = (
         "cne/al/2005/mapa_oficial.pdf",
         "CNE",
         max_bytes=6_000_000,
+    ),
+    SourceFile(
+        "al-2009-10-11",
+        MAPA_ELEITOS,
+        f"{CNE}/resultados_al_2009.pdf",
+        "cne/al/2009/mapa_oficial.pdf",
+        "CNE",
+        max_bytes=8_000_000,
     ),
 )
 

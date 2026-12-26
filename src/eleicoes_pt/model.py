@@ -108,6 +108,8 @@ class Lugar:
     pai: str | None  # name of the concelho of a freguesia, as printed
     acima: str  # the heading of the district or region, as printed
     fonte_local: str
+    # The code the source prints with the heading, where it prints one: it may be wrong.
+    impresso: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +130,20 @@ class Candidato:
     fonte_local: str
 
 
+@dataclass(frozen=True, slots=True)
+class BlocoPorLer:
+    """A block of elected that its reader could not take apart: none of its names is kept.
+
+    ``codigo`` is that of the ``Lugar`` of the block, and ``motivo`` says what
+    the reader found: a word of its own, never a piece of the source.
+    """
+
+    orgao: str
+    codigo: str
+    motivo: str
+    fonte_local: str
+
+
 @dataclass(slots=True)
 class Parsed:
     """Everything one source yields for one act."""
@@ -137,6 +153,7 @@ class Parsed:
     eleitos: list[Eleito] = field(default_factory=list)
     candidatos: list[Candidato] = field(default_factory=list)
     lugares: list[Lugar] = field(default_factory=list)
+    por_ler: list[BlocoPorLer] = field(default_factory=list)
     notas: dict[str, str] = field(default_factory=dict)
 
     def extend(self, other: Parsed) -> None:
@@ -146,6 +163,7 @@ class Parsed:
         self.eleitos.extend(other.eleitos)
         self.candidatos.extend(other.candidatos)
         self.lugares.extend(other.lugares)
+        self.por_ler.extend(other.por_ler)
         for key, value in other.notas.items():
             if self.notas.setdefault(key, value) != value:
                 raise ParseError(f"conflicting {key}: {self.notas[key]!r} and {value!r}")

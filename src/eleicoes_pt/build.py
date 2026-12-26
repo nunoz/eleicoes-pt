@@ -33,6 +33,7 @@ from eleicoes_pt import (
     cargos,
     catalogue,
     cne_livro_regional,
+    cne_mapa_al_colunas,
     cne_mapa_al_eleitos,
     cne_mapa_referendo,
     cne_mapa_regional,
@@ -49,7 +50,7 @@ from eleicoes_pt import (
 )
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
-from eleicoes_pt.model import Candidato, Parsed, Resultado
+from eleicoes_pt.model import Candidato, Lugar, Parsed, Resultado
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
     ESTRANGEIRO,
@@ -336,6 +337,8 @@ class _LeitorDeBytes(Protocol):
 def _leitor_de_bytes(item: catalogue.SourceFile, ato: Ato) -> _LeitorDeBytes | None:
     """Return the parser of a source that is read whole, from its bytes, if it is one."""
     if item.role == catalogue.MAPA_ELEITOS:
+        if item.path in catalogue.MAPAS_EM_COLUNAS:
+            return cne_mapa_al_colunas.parse_mapa
         return cne_mapa_al_eleitos.parse_mapa
     if item.role == catalogue.MAPA_REFERENDO:
         return cne_mapa_referendo.parse_mapa
@@ -650,51 +653,102 @@ def _no_distrito(ref: Referencia, territorio_id: str, distrito: str) -> bool:
     return any(name == wanted or name.endswith(f" {wanted}") for name in names)
 
 
+_Corrigidos = dict[tuple[str, str, str], overrides.TerritorioDeEleitos]
+
+
+def _corrigidos(fonte: Fonte) -> _Corrigidos:
+    return {
+        (place.nivel, normalizar(place.acima), normalizar(place.nome)): place
+        for place in fonte.nomeados
+    }
+
+
+def _concelhos_nomeados(fonte: Fonte, ref: Referencia) -> dict[tuple[str, str], Alias]:
+    """Tie the concelhos a source names, each in the district it is printed under.
+
+    A concelho is named by the heading of its own organs or, where the source
+    prints none, by the headings of its freguesias.
+    """
+    corrected = _corrigidos(fonte)
+    found: dict[tuple[str, str], Alias] = {}
+    for place in fonte.parsed.lugares:
+        nome = place.nome if place.nivel == "concelho" else place.pai or ""
+        if (place.acima, nome) in found:
+            continue
+        correction = corrected.get(("concelho", normalizar(place.acima), normalizar(nome)))
+        wanted = correction.territorio if correction is not None else nome
+        district = place.acima.split(" - ")[0]
+        alias = ref.por_nome("concelho", wanted, district, place.fonte_local)
+        if not _no_distrito(ref, alias.territorio_id, place.acima):
+            raise BuildError(f"{place.fonte_local}: {nome!r} is not in {place.acima!r}")
+        found[(place.acima, nome)] = Alias(
+            alias.territorio_id, "so-nome" if correction is None else "correcao", True
+        )
+    return found
+
+
+def _freguesia_nomeada(
+    ref: Referencia, pai_id: str, nome: str, place: Lugar, corrigida: bool
+) -> Alias:
+    """Tie a freguesia a source names, within the concelho it names.
+
+    Where the name is not one of the list and the source prints a code with the
+    heading, the code is taken if it is that of a freguesia of that concelho.
+    """
+    try:
+        alias = ref.freguesia_por_nome(pai_id, nome, place.fonte_local)
+    except TerritorioError:
+        coded = None
+        if place.impresso is not None and not corrigida:
+            coded = ref.freguesia_por_codigo(pai_id, place.impresso)
+        if coded is None:
+            raise
+        return coded
+    return Alias(alias.territorio_id, "so-nome", alias.nome_confere)
+
+
 def _resolver_nomeados(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie the places a source only names: a concelho in its district, a freguesia in its concelho.
 
     A heading the list of the act does not have needs a correction that names
-    the territory; one the heading does not need, or that names a heading the
-    source does not print, is an error. A freguesia whose correction names no
-    territory was set aside when the source was read.
+    the territory, unless it is a freguesia whose printed code is of its
+    concelho; a correction the heading does not need, or that names a heading
+    the source does not print, is an error. A freguesia whose correction names
+    no territory was set aside when the source was read.
     """
-    corrected = {
-        (place.nivel, normalizar(place.acima), normalizar(place.nome)): place
-        for place in fonte.nomeados
+    corrected = _corrigidos(fonte)
+    concelhos = _concelhos_nomeados(fonte, ref)
+    used = {
+        ("concelho", normalizar(acima), normalizar(nome))
+        for (acima, nome), alias in concelhos.items()
+        if alias.metodo == "correcao"
     }
-    used: set[tuple[str, str, str]] = set()
-    concelhos: dict[tuple[str, str], str] = {}
     tied: set[tuple[str, str]] = set()
     aliases: dict[Chave, Alias] = {}
     for place in fonte.parsed.lugares:
-        above = place.acima if place.nivel == "concelho" else place.pai or ""
-        key = (place.nivel, normalizar(above), normalizar(place.nome))
-        correction = corrected.get(key)
-        wanted = correction.territorio if correction is not None else place.nome
         if place.nivel == "concelho":
-            district = place.acima.split(" - ")[0]
-            alias = ref.por_nome("concelho", wanted, district, place.fonte_local)
-            if not _no_distrito(ref, alias.territorio_id, place.acima):
-                raise BuildError(f"{place.fonte_local}: {place.nome!r} is not in {place.acima!r}")
-            concelhos[(place.acima, place.nome)] = alias.territorio_id
+            alias = concelhos[(place.acima, place.nome)]
+            metodo = alias.metodo
         elif place.nivel == "freguesia":
-            pai_id = concelhos[(place.acima, place.pai or "")]
-            alias = ref.freguesia_por_nome(pai_id, wanted, place.fonte_local)
-            if correction is not None and not alias.nome_confere:
-                raise BuildError(f"{place.fonte_local}: the correction names no freguesia")
+            key = ("freguesia", normalizar(place.pai or ""), normalizar(place.nome))
+            correction = corrected.get(key)
+            wanted = correction.territorio if correction is not None else place.nome
+            pai_id = concelhos[(place.acima, place.pai or "")].territorio_id
+            alias = _freguesia_nomeada(ref, pai_id, wanted, place, correction is not None)
+            if correction is not None:
+                if not alias.nome_confere:
+                    raise BuildError(f"{place.fonte_local}: the correction names no freguesia")
+                used.add(key)
+            metodo = "correcao" if correction is not None else alias.metodo
         else:
             raise BuildError(f"{place.fonte_local}: unexpected level {place.nivel!r}")
-        if correction is not None:
-            used.add(key)
-        metodo = "so-nome" if correction is None else "correcao"
-        confere = alias.nome_confere and correction is None
         if (place.orgao, alias.territorio_id) in tied:
             raise BuildError(
                 f"{place.fonte_local}: a second heading of {place.orgao} for one place"
             )
         tied.add((place.orgao, alias.territorio_id))
         aliases[(place.orgao, place.nivel, place.codigo)] = Alias(
-            alias.territorio_id, metodo, confere
+            alias.territorio_id, metodo, alias.nome_confere and metodo == "so-nome"
         )
     unused = sorted(set(corrected) - used)
     if unused:
@@ -704,11 +758,7 @@ def _resolver_nomeados(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
 
 def _corrigido_sem_precisar(fonte: Fonte, ref: Referencia, aliases: dict[Chave, Alias]) -> None:
     """Fail on a correction of a heading that the list of the act already answers for."""
-    concelhos = {
-        (place.acima, place.nome): aliases[(place.orgao, place.nivel, place.codigo)].territorio_id
-        for place in fonte.parsed.lugares
-        if place.nivel == "concelho"
-    }
+    concelhos = {key: alias.territorio_id for key, alias in _concelhos_nomeados(fonte, ref).items()}
     for place in fonte.parsed.lugares:
         alias = aliases[(place.orgao, place.nivel, place.codigo)]
         if alias.metodo != "correcao":
@@ -739,6 +789,33 @@ def _corrigido_sem_precisar(fonte: Fonte, ref: Referencia, aliases: dict[Chave, 
                 f"{fonte.fonte_id}: {aside.nome!r}, set aside under {aside.acima!r}, "
                 "is a freguesia of the list"
             )
+
+
+def _blocos_por_ler(
+    parsed: Parsed, confirmados: Sequence[overrides.BlocoPorLer], fonte_id: str
+) -> None:
+    """Fail unless the blocks a reader could not take apart are those the corrections name."""
+    places = {(place.orgao, place.codigo): place for place in parsed.lugares}
+    found: Counter[tuple[str, str, str, str]] = Counter()
+    for block in parsed.por_ler:
+        place = places[(block.orgao, block.codigo)]
+        concelho, freguesia = (place.pai, place.nome) if place.pai else (place.nome, "")
+        found[
+            (block.orgao, normalizar(place.acima), normalizar(concelho), normalizar(freguesia))
+        ] += 1
+    named = {block.chave() for block in confirmados}
+    unconfirmed = sorted(set(found) - named)
+    if unconfirmed:
+        raise BuildError(
+            f"{fonte_id}: {len(unconfirmed)} blocks of elected could not be read and no "
+            f"correction names them, the first {unconfirmed[0]}"
+        )
+    needless = sorted(named - set(found))
+    if needless:
+        raise BuildError(f"{fonte_id}: corrections for blocks that are read: {needless[:5]}")
+    twice = sorted(key for key, count in found.items() if count > 1)
+    if twice:
+        raise BuildError(f"{fonte_id}: two unread blocks under one heading: {twice[:5]}")
 
 
 def _por_de_parte(
@@ -775,6 +852,7 @@ def _por_de_parte(
     return Parsed(
         eleitos=[person for person in parsed.eleitos if person.codigo not in out],
         lugares=[place for place in parsed.lugares if place.codigo not in out],
+        por_ler=[block for block in parsed.por_ler if block.codigo not in out],
         notas=notas,
     )
 
@@ -1219,6 +1297,9 @@ def _fontes_do_ato(
         if nomeados and not parsed.lugares:
             raise BuildError(f"{fonte_id}: corrections of headings for a source that has none")
         parsed = _por_de_parte(parsed, nomeados, fonte_id)
+        _blocos_por_ler(
+            parsed, [b for b in correcoes.blocos_por_ler if b.fonte == item.path], fonte_id
+        )
         named = tuple(place for place in nomeados if place.territorio)
         aside = tuple(place for place in nomeados if not place.territorio)
         fontes.append(Fonte(fonte_id, item, entry, parsed, nomeados=named, de_parte=aside))
@@ -1234,11 +1315,16 @@ def _siglas_dos_eleitos(fontes: Sequence[Fonte]) -> None:
     """Fail where a map of names alone has elected under a sigla no list of the act has.
 
     Such a map ends each line with the sigla: a line cut before it would give
-    the last word of a name as one. The word is never quoted.
+    the last word of a name as one. The word is never quoted. A map printed in
+    columns is left out: it gives each group of citizens its own sigla, which
+    the results of 2009 do not, and its reader guards its rows of siglas.
     """
     known = {chave_sigla(row.sigla) for fonte in fontes for row in fonte.parsed.opcoes}
     for fonte in fontes:
-        if fonte.item.role != catalogue.MAPA_ELEITOS:
+        if (
+            fonte.item.role != catalogue.MAPA_ELEITOS
+            or fonte.item.path in catalogue.MAPAS_EM_COLUNAS
+        ):
             continue
         odd = [
             person
