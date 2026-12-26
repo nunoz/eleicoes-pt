@@ -28,6 +28,9 @@ if TYPE_CHECKING:
 
 MAX_PAGINAS = 1500  # the map of the local elections of 2009 has 1 064
 MAX_CELULAS = 600_000
+MAX_GLIFOS = 60_000  # in one page; the fullest of that map has under 6 000
+MAX_LARGURAS = 256  # a font read here gives a width to each byte
+MAX_PILHA = 64  # graphics states saved one inside the other
 # Glyphs further apart than this, in thousandths of the font size, are of two cells.
 SALTO = 1500.0
 # Glyphs of one cell further apart than this part of ``SALTO`` are of two words.
@@ -69,7 +72,11 @@ class _Peca:
     linha: float
     inicio: float
     fim: float
-    texto: str
+    partes: list[str]
+
+
+# What ``q`` saves and ``Q`` restores: the matrix of the page and how the text is set.
+_Guardado = tuple[_Matriz, "_Fonte | None", float, float, float, float, float]
 
 
 def _vezes(m: _Matriz, n: _Matriz) -> _Matriz:
@@ -94,8 +101,9 @@ class _Estado:
     """The text state of a page while its operators are followed."""
 
     fontes: Mapping[str, _Fonte]
+    formas: frozenset[str] = frozenset()
     ctm: _Matriz = _IDENTIDADE
-    pilha: list[_Matriz] = field(default_factory=list[_Matriz])
+    pilha: list[_Guardado] = field(default_factory=list[_Guardado])
     tm: _Matriz = _IDENTIDADE
     tlm: _Matriz = _IDENTIDADE
     entrelinha: float = 0.0
@@ -105,7 +113,37 @@ class _Estado:
     entre_palavras: float = 0.0
     escala: float = 1.0
     espaco: bool = False  # a space was drawn since the last glyph
+    glifos: int = 0
     pecas: list[_Peca] = field(default_factory=list[_Peca])
+
+    def guardar(self) -> None:
+        """Save the graphics state, as ``q`` does."""
+        if len(self.pilha) >= MAX_PILHA:
+            raise ParseError(f"more than {MAX_PILHA} graphics states saved")
+        self.pilha.append(
+            (
+                self.ctm,
+                self.fonte,
+                self.tamanho,
+                self.entre_letras,
+                self.entre_palavras,
+                self.escala,
+                self.entrelinha,
+            )
+        )
+
+    def repor(self) -> None:
+        """Restore the graphics state last saved, as ``Q`` does."""
+        if self.pilha:
+            (
+                self.ctm,
+                self.fonte,
+                self.tamanho,
+                self.entre_letras,
+                self.entre_palavras,
+                self.escala,
+                self.entrelinha,
+            ) = self.pilha.pop()
 
     def mover(self, tx: float, ty: float) -> None:
         """Start a new line, moved from the start of the current one."""
@@ -123,14 +161,17 @@ class _Estado:
 
     def _glifo(self, linha: float, inicio: float, fim: float, char: str, salto: float) -> None:
         """Add a glyph to the cell it goes on, or start a cell with it."""
+        self.glifos += 1
+        if self.glifos > MAX_GLIFOS:
+            raise ParseError(f"more than {MAX_GLIFOS} glyphs, more than a page of a map has")
         last = self.pecas[-1] if self.pecas else None
         gap = inicio - last.fim if last is not None and abs(last.linha - linha) < JUNTO else None
         if last is None or gap is None or not -SOBREPOSTO < gap <= salto:
-            self.pecas.append(_Peca(linha, inicio, fim, char))
+            self.pecas.append(_Peca(linha, inicio, fim, [char]))
             return
         if self.espaco or gap > salto * PALAVRA:
-            last.texto += " "
-        last.texto += char
+            last.partes.append(" ")
+        last.partes.append(char)
         last.fim = fim
 
     def desenhar(self, items: Sequence[Any]) -> None:
@@ -185,10 +226,9 @@ def _posicionar(estado: _Estado, name: str, operands: Sequence[Any]) -> bool:
     elif name == "cm":
         estado.ctm = _vezes(_matriz(_so_numeros(operands, 6)), estado.ctm)
     elif name == "q":
-        estado.pilha.append(estado.ctm)
+        estado.guardar()
     elif name == "Q":
-        if estado.pilha:
-            estado.ctm = estado.pilha.pop()
+        estado.repor()
     else:
         return False
     return True
@@ -216,7 +256,11 @@ def _ajustar(estado: _Estado, name: str, operands: Sequence[Any]) -> bool:
 
 def _mostrar(estado: _Estado, name: str, operands: Sequence[Any]) -> None:
     """Follow an operator that shows text."""
-    if name == "TJ":
+    if name == "Do":
+        if not operands or str(operands[0]) in estado.formas:
+            # A form has operators of its own, and they may draw text.
+            raise ParseError("a form drawn in the page, which this reader does not open")
+    elif name == "TJ":
         estado.desenhar(cast("Sequence[Any]", operands[0]))
     elif name == "Tj":
         estado.desenhar(operands[:1])
@@ -238,15 +282,31 @@ def _fontes(page: Any) -> dict[str, _Fonte]:
         return found
     for name, reference in listed.get_object().items():
         font = reference.get_object()
-        widths = font.get("/Widths")
+        listed_widths = font.get("/Widths")
+        widths = list(listed_widths.get_object()) if listed_widths is not None else None
+        if widths is not None and len(widths) > MAX_LARGURAS:
+            raise ParseError(f"a font with {len(widths)} widths")
         encoding = font.get("/Encoding")
         codec = _CODECS.get(str(encoding)) if widths is not None else None
         found[str(name)] = _Fonte(
-            tuple(float(width) for width in widths.get_object()) if widths is not None else (),
+            tuple(float(width) for width in widths) if widths is not None else (),
             int(font.get("/FirstChar", 0)),
             codec,
         )
     return found
+
+
+def _formas(page: Any) -> frozenset[str]:
+    """Return the names of what the page may draw that is not an image."""
+    resources = page.get("/Resources")
+    listed = resources.get_object().get("/XObject") if resources is not None else None
+    if listed is None:
+        return frozenset()
+    return frozenset(
+        str(name)
+        for name, reference in listed.get_object().items()
+        if str(reference.get_object().get("/Subtype")) != "/Image"
+    )
 
 
 def _celulas(page: Any) -> list[Celula]:
@@ -254,14 +314,19 @@ def _celulas(page: Any) -> list[Celula]:
     contents = page.get_contents()
     if contents is None:
         return []
-    estado = _Estado(_fontes(page))
+    estado = _Estado(_fontes(page), _formas(page))
     for operands, operator in contents.operations:
         name = cast("bytes", operator).decode("latin-1")
         if _posicionar(estado, name, operands) or _ajustar(estado, name, operands):
             continue
         _mostrar(estado, name, operands)
     cells = [
-        Celula(round(piece.linha, 2), round(piece.inicio, 2), round(piece.fim, 2), piece.texto)
+        Celula(
+            round(piece.linha, 2),
+            round(piece.inicio, 2),
+            round(piece.fim, 2),
+            "".join(piece.partes),
+        )
         for piece in estado.pecas
     ]
     return sorted(cells, key=lambda cell: (cell.linha, cell.inicio))
@@ -287,5 +352,6 @@ def celulas_das_paginas(conteudo: bytes, origem: str) -> list[list[Celula]]:
     except ILEGIVEL as error:
         if isinstance(error, ParseError):
             raise
-        raise ParseError(f"{origem}: not a PDF this reader takes") from error
+        # The cause may quote what the file says: it is not kept.
+        raise ParseError(f"{origem}: not a PDF this reader takes") from None
     return found

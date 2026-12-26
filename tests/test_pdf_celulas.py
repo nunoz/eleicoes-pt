@@ -22,16 +22,23 @@ OUTRA_CODIFICACAO = (
 )
 
 
-def pdf(*pages: bytes, fonte: bytes = FONTE) -> bytes:
-    """Return a PDF whose pages have the given content streams and one font, ``/F1``."""
+def pdf(*pages: bytes, fonte: bytes = FONTE, desenho: bytes | None = None) -> bytes:
+    """Return a PDF whose pages have the given content streams and one font, ``/F1``.
+
+    ``desenho`` is the dictionary of something the pages may draw as ``/X1``.
+    """
     objects: list[bytes] = [b"", b"", fonte]  # the catalogue and the page tree, written last
+    drawn = b""
+    if desenho is not None:
+        objects.append(desenho + b"\nstream\n\nendstream")
+        drawn = b" /XObject << /X1 4 0 R >>"
     kids: list[int] = []
     for stream in pages:
         objects.append(b"<< /Length %d >>\nstream\n%b\nendstream" % (len(stream), stream))
         content = len(objects)
         objects.append(
             b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents %d 0 R "
-            b"/Resources << /Font << /F1 3 0 R >> >> >>" % content
+            b"/Resources << /Font << /F1 3 0 R >>%b >> >>" % (content, drawn)
         )
         kids.append(len(objects))
     objects[0] = b"<< /Type /Catalog /Pages 2 0 R >>"
@@ -136,6 +143,14 @@ def test_the_matrix_of_the_page_and_the_spacing_of_the_text_count() -> None:
     assert cells == [Celula(-600.0, 110.0, 127.0, "A B"), Celula(-300.0, 50.0, 54.0, "C")]
 
 
+def test_what_is_saved_is_restored_with_the_font_and_the_spacing() -> None:
+    cells = celulas(
+        b"BT /F1 8 Tf 1 0 0 1 50 700 Tm q /F1 16 Tf 4 Tc 50 Tz 2 0 0 2 0 0 cm Q (AB) Tj ET"
+    )
+
+    assert cells == [Celula(-700.0, 50.0, 58.0, "AB")]
+
+
 def test_text_in_a_font_that_is_not_read_comes_out_as_replacement_characters() -> None:
     for fonte in (SEM_LARGURAS, OUTRA_CODIFICACAO):
         (cell,) = celulas(b"BT /F1 8 Tf 1 0 0 1 50 700 Tm (Um) Tj ET", fonte)
@@ -167,6 +182,39 @@ def test_a_page_without_text_has_no_cells() -> None:
 def test_what_cannot_be_read_fails(content: bytes, message: str) -> None:
     with pytest.raises(ParseError, match=message):
         celulas_das_paginas(content, "mapa.pdf")
+
+
+def test_what_the_file_says_is_not_kept_with_the_error() -> None:
+    with pytest.raises(ParseError) as error:
+        celulas_das_paginas(pdf(b"BT /F1 8 Tf (FICTICIA) Tc (Um) Tj ET"), "mapa.pdf")
+
+    assert str(error.value) == "mapa.pdf: not a PDF this reader takes"
+    assert error.value.__cause__ is None and error.value.__suppress_context__
+
+
+def test_an_image_may_be_drawn_and_a_form_may_not() -> None:
+    stream = b"q /X1 Do Q BT /F1 8 Tf 1 0 0 1 50 700 Tm (Um) Tj ET"
+    image = b"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /Length 0 >>"
+    form = b"<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Length 0 >>"
+
+    (page,) = celulas_das_paginas(pdf(stream, desenho=image), "mapa.pdf")
+    assert [cell.texto for cell in page] == ["Um"]
+    with pytest.raises(ParseError, match="mapa.pdf: page 1: a form drawn in the page"):
+        celulas_das_paginas(pdf(stream, desenho=form), "mapa.pdf")
+
+
+def test_a_page_with_more_than_a_page_holds_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pdf_celulas, "MAX_GLIFOS", 5)
+    with pytest.raises(ParseError, match="mapa.pdf: page 1: more than 5 glyphs"):
+        celulas(b"BT /F1 8 Tf 1 0 0 1 50 700 Tm (Pessoa Um) Tj ET")
+
+    monkeypatch.setattr(pdf_celulas, "MAX_PILHA", 2)
+    with pytest.raises(ParseError, match="mapa.pdf: page 1: more than 2 graphics states saved"):
+        celulas(b"q q q BT /F1 8 Tf (Um) Tj ET Q Q Q")
+
+    wide = FONTE.replace(b" ".join([b"500"] * 224), b" ".join([b"500"] * 257))
+    with pytest.raises(ParseError, match="mapa.pdf: page 1: a font with 257 widths"):
+        celulas(b"BT /F1 8 Tf (Um) Tj ET", wide)
 
 
 def test_a_file_with_too_many_pages_or_cells_fails(monkeypatch: pytest.MonkeyPatch) -> None:
