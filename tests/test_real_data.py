@@ -534,6 +534,34 @@ def test_only_acts_with_an_official_map_of_elected_have_presidents_derived(data:
         assert pq.read_metadata(path).num_rows == 0
 
 
+def test_the_map_of_2005_gives_the_elected_and_names_its_territories(data: Path) -> None:
+    ato_id = "al-2005-10-09"
+    found = checked(ato_id, data)
+    fonte_id = f"{ato_id}/cne-mapa-eleitos"
+    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
+    assert {p["fonte_id"] for p in people} == {fonte_id}
+    assert Counter(p["orgao"] for p in people) == {"AF": 34371, "AM": 6885, "CM": 2046}
+    assert {(p["eleito"], p["efetivo"]) for p in people} == {(True, None)}
+    places = Counter((p["orgao"], p["territorio_id"]) for p in people)
+    assert Counter(orgao for orgao, _ in places) == {"AF": 4135, "AM": 308, "CM": 308}
+    aliases = pq.read_table(data / "processed" / ato_id / "territorio_alias.parquet").to_pylist()
+    tied = Counter((a["metodo"], a["nome_confere"]) for a in aliases if a["fonte_id"] == fonte_id)
+    assert tied == {("so-nome", True): 4705, ("so-nome", False): 128, ("correcao", False): 42}
+    assert len(found["territorio-so-nome"].linhas) == 170
+    # The map gives no results: the act still has the provisional count alone,
+    # and no president is derived from names without votes.
+    assert found["so-provisorio"].linhas == [(3,)]
+    assert pq.read_metadata(data / "processed" / ato_id / "cargo_derivado.parquet").num_rows == 0
+    # The official map and the provisional count do not agree everywhere.
+    assert len(found["eleitos-candidatos"].linhas) == 193
+    assert len(found["candidatos-sem-lista"].linhas) == 21
+    assert found["dados-pessoais"].linhas == []
+    notes = pq.read_table(data / "processed" / ato_id / "fonte_nota.parquet").to_pylist()
+    marks = {n["marcador"]: str(n["texto"]) for n in notes if n["fonte_id"] == fonte_id}
+    assert marks["blocos por ligar"].startswith("1 blocos de eleitos de freguesias, com 7 nomes")
+    assert marks["plenarios"].startswith("124 freguesias com plenário")
+
+
 @pytest.mark.parametrize("ato_id", sorted(CANDIDATOS))
 def test_acts_have_the_names_on_their_lists(ato_id: str, data: Path) -> None:
     found = checked(ato_id, data)
