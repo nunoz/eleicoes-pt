@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import dataclasses
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
 import pyarrow.parquet as pq
 import pytest
 from conftest import raw_data, write_xlsx
+from test_sgmai_estrangeiro import folhas
 
 from eleicoes_pt import catalogue
 from eleicoes_pt.atos import ATOS
@@ -342,3 +344,54 @@ def test_the_vote_abroad_of_1995_is_built_from_its_own_workbook(
         (fonte_id, "continente", 3),
         (fonte_id, "pais-estrangeiro", 2),
     ]
+
+
+def test_the_lists_of_the_vote_abroad_are_built_with_its_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    without_the_cne_table(monkeypatch)
+    a1999 = "ar-1999-10-10"
+    books = {
+        "sgmai/ar/1999/ar-1999-10-10_sgmai.xls": {"AR99": sheet()},
+        "sgmai/ar/1999/ar-1999-10-10_estrangeiro.xls": folhas(1999),
+        "ine/codigos_1960_2021.xlsx": {"Compara": comparison()},
+    }
+    data = raw_data(tmp_path, books)
+    changed = dataclasses.replace(
+        ATOS[a1999], concelhos=3, freguesias=3, territorio_data=date(1981, 12, 31)
+    )
+    monkeypatch.setitem(ATOS, a1999, changed)
+    build(a1999, data)
+
+    def table(name: str) -> list[dict[str, object]]:
+        return pq.read_table(data / "processed" / a1999 / f"{name}.parquet").to_pylist()
+
+    fonte_id = f"{a1999}/sgmai-estrangeiro"
+    names = table("candidatura")
+    assert {n["fonte_id"] for n in names} == {fonte_id}
+    assert [(n["territorio_id"], n["sigla"], n["efetivo"], n["ordem"]) for n in names] == [
+        ("SG-E100000", "A", True, 1),
+        ("SG-E100000", "A", True, 2),
+        ("SG-E100000", "A", False, 1),
+        ("SG-E100000", "B.B.", True, 1),
+        ("SG-E200000", "A", True, 1),
+        ("SG-E200000", "A", True, 2),
+        ("SG-E200000", "A", False, 1),
+    ]
+    one = names[0]
+    assert one["candidatura_id"] == f"{fonte_id}/AR/SG-E100000/A/E001"
+    assert one["eleito"] is None and str(one["fonte_local"]).endswith("#Candidatos!A7")
+    # The constituencies of the lists are those of the results: named once by the source.
+    ties = [a for a in table("territorio_alias") if a["fonte_id"] == fonte_id]
+    assert Counter(a["codigo_fonte"] for a in ties)["100000"] == 1
+    assert Counter(a["codigo_fonte"] for a in ties)["200000"] == 1
+    notes = {n["marcador"]: n["texto"] for n in table("fonte_nota") if n["fonte_id"] == fonte_id}
+    assert "não diz quem foi eleito" in str(notes["candidatos"])
+
+    found = {r.id: r for r in validate(a1999, data)}
+    # A list written otherwise than in the results is listed, by its sigla.
+    assert found["candidatos-sem-lista"].linhas == [(fonte_id, "AR", "SG-E100000", "B.B.", 1)]
+    # The sheet names no one as elected, so its seats are not held against its names.
+    assert found["eleitos-mandatos"].linhas == []
+    assert found["dados-pessoais"].linhas == []
+    assert found["chaves-unicas"].linhas == []
