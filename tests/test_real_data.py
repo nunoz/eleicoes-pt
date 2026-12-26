@@ -562,6 +562,43 @@ def test_the_map_of_2005_gives_the_elected_and_names_its_territories(data: Path)
     assert marks["plenarios"].startswith("124 freguesias com plenário")
 
 
+def test_the_map_of_2009_gives_the_elected_by_where_it_prints_them(data: Path) -> None:
+    ato_id = "al-2009-10-11"
+    found = checked(ato_id, data)
+    fonte_id = f"{ato_id}/cne-mapa-eleitos"
+    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
+    assert {p["fonte_id"] for p in people} == {fonte_id}
+    assert Counter(p["orgao"] for p in people) == {"AF": 34125, "AM": 6094, "CM": 1991}
+    assert {(p["eleito"], p["efetivo"]) for p in people} == {(True, None)}
+    # No cell of two names is left: the longest name has eleven words.
+    assert max(len(str(p["nome"]).split()) for p in people) == 11
+    places = Counter((p["orgao"], p["territorio_id"]) for p in people)
+    assert Counter(orgao for orgao, _ in places) == {"AF": 4066, "AM": 281, "CM": 299}
+    aliases = pq.read_table(data / "processed" / ato_id / "territorio_alias.parquet").to_pylist()
+    tied = Counter((a["metodo"], a["nome_confere"]) for a in aliases if a["fonte_id"] == fonte_id)
+    # Every heading has a place, the 86 blocks that are not read included.
+    assert tied == {
+        ("so-nome", True): 4422,
+        ("so-nome", False): 2,
+        ("codigo", False): 278,
+        ("codigo-1970", False): 26,
+        ("correcao", False): 4,
+    }
+    notes = pq.read_table(data / "processed" / ato_id / "fonte_nota.parquet").to_pylist()
+    marks = {n["marcador"]: str(n["texto"]) for n in notes if n["fonte_id"] == fonte_id}
+    assert marks["blocos"].startswith("86 blocos do mapa")
+    assert "; 2 concelhos não têm" in marks["blocos"]
+    assert "78 nomes vêm com uma palavra dividida" in marks["marcas"]
+    # The map gives no results, and no president is derived from names without votes.
+    assert found["so-provisorio"].linhas == [(3,)]
+    assert pq.read_metadata(data / "processed" / ato_id / "cargo_derivado.parquet").num_rows == 0
+    # The map gives each group of citizens a sigla of its own, the provisional count does
+    # not; and the two do not agree everywhere on the seats of a list.
+    assert len(found["candidatos-sem-lista"].linhas) == 789
+    assert len(found["eleitos-candidatos"].linhas) == 82
+    assert found["dados-pessoais"].linhas == []
+
+
 @pytest.mark.parametrize("ato_id", sorted(CANDIDATOS))
 def test_acts_have_the_names_on_their_lists(ato_id: str, data: Path) -> None:
     found = checked(ato_id, data)

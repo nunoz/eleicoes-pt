@@ -1,0 +1,800 @@
+# Correções manuais às fontes das autárquicas de 11 de outubro de 2009.
+#
+# Uma correção não fornece valores. O mapa oficial dá os eleitos de cada lista numa
+# coluna, sob a sigla da lista. Onde a impressão de um bloco não diz de que lista é cada
+# nome, o bloco não é carregado: a correção confirma que é esse o caso, com o motivo e a
+# evidência. Um bloco aqui nomeado que o leitor consiga ler faz falhar a construção.
+# Onde o nome impresso de um concelho não é o da lista de territórios do ato, a correção
+# diz de que concelho são os blocos.
+territorios_de_eleitos:
+- fonte: cne/al/2009/mapa_oficial.pdf
+  nivel: concelho
+  acima: Aveiro
+  nome: FEIRA
+  territorio: Santa Maria da Feira
+  motivo: O mapa escreve «FEIRA»; a lista de concelhos do ato tem «Santa Maria da Feira».
+  evidencia: O mapa imprime os blocos com o código 010900, que na lista do ato é o de Santa Maria
+    da Feira, e é o único concelho do distrito sem eleitos sob o nome da lista.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  nivel: concelho
+  acima: Açores
+  nome: PRAIA DA VITÓRIA
+  territorio: Vila da Praia da Vitória
+  motivo: O mapa escreve «PRAIA DA VITÓRIA»; a lista de concelhos do ato tem «Vila da Praia da
+    Vitória».
+  evidencia: O mapa imprime os blocos com o código 190500, o do concelho no antigo distrito de
+    Angra do Heroísmo, e é o único concelho dos Açores sem eleitos sob o nome da lista.
+blocos_por_ler:
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: CM
+  distrito: Aveiro
+  concelho: OVAR
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 48 do ficheiro, bloco impresso com o código 011500; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Aveiro
+  concelho: SÃO JOÃO DA MADEIRA
+  freguesia: SÃO JOÃO DA MADEIRA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 50 do ficheiro, bloco impresso com o código 011601; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Braga
+  concelho: BARCELOS
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 112 do ficheiro, bloco impresso com o código 030200; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Braga
+  concelho: BRAGA
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 127 do ficheiro, bloco impresso com o código 030300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Braga
+  concelho: GUIMARÃES
+  freguesia: BARCO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 157 do ficheiro, bloco impresso com o código 030806; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: CM
+  distrito: Castelo Branco
+  concelho: COVILHÃ
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 283 do ficheiro, bloco impresso com o código 050300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Coimbra
+  concelho: ARGANIL
+  freguesia: ''
+  motivo: 'Na linha das siglas o mapa imprime um texto que não é uma sigla, ou a mesma sigla duas
+    vezes: não diz de que lista são os nomes dessa coluna.'
+  evidencia: Página 320 do ficheiro, bloco impresso com o código 060100; o leitor dá-o por não
+    lido (siglas).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Coimbra
+  concelho: ARGANIL
+  freguesia: COJA
+  motivo: 'Na linha das siglas o mapa imprime um texto que não é uma sigla, ou a mesma sigla duas
+    vezes: não diz de que lista são os nomes dessa coluna.'
+  evidencia: Página 321 do ficheiro, bloco impresso com o código 060108; o leitor dá-o por não
+    lido (siglas).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Coimbra
+  concelho: ARGANIL
+  freguesia: MOURA DA SERRA
+  motivo: 'Na linha das siglas o mapa imprime um texto que não é uma sigla, ou a mesma sigla duas
+    vezes: não diz de que lista são os nomes dessa coluna.'
+  evidencia: Página 322 do ficheiro, bloco impresso com o código 060110; o leitor dá-o por não
+    lido (siglas).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Coimbra
+  concelho: COIMBRA
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 327 do ficheiro, bloco impresso com o código 060300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Coimbra
+  concelho: FIGUEIRA DA FOZ
+  freguesia: SÃO JULIÃO DA FIGUEIRA DA FOZ
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 336 do ficheiro, bloco impresso com o código 060511; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Évora
+  concelho: ÉVORA
+  freguesia: SÉ E SÃO PEDRO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 376 do ficheiro, bloco impresso com o código 070521; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Évora
+  concelho: MOURÃO
+  freguesia: ''
+  motivo: 'Na linha das siglas o mapa imprime um texto que não é uma sigla, ou a mesma sigla duas
+    vezes: não diz de que lista são os nomes dessa coluna.'
+  evidencia: Página 380 do ficheiro, bloco impresso com o código 070800; o leitor dá-o por não
+    lido (siglas).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Faro
+  concelho: FARO
+  freguesia: SANTA BARBARA DE NEXE
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 398 do ficheiro, bloco impresso com o código 080503; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Guarda
+  concelho: ALMEIDA
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 431 do ficheiro, bloco impresso com o código 090200; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Guarda
+  concelho: GUARDA
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 446 do ficheiro, bloco impresso com o código 090700; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Guarda
+  concelho: PINHEL
+  freguesia: SOURO PIRES
+  motivo: 'O mapa imprime nomes que não começam onde começa nenhuma das siglas do bloco: não diz
+    de que lista são.'
+  evidencia: Página 461 do ficheiro, bloco impresso com o código 091024; o leitor dá-o por não
+    lido (fora-de-coluna).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Leiria
+  concelho: ALVAIÁZERE
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 494 do ficheiro, bloco impresso com o código 100200; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Leiria
+  concelho: FIGUEIRÓ DOS VINHOS
+  freguesia: AGUDA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 503 do ficheiro, bloco impresso com o código 100801; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Leiria
+  concelho: LEIRIA
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 504 do ficheiro, bloco impresso com o código 100900; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Leiria
+  concelho: LEIRIA
+  freguesia: MARRAZES
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 507 do ficheiro, bloco impresso com o código 100914; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Lisboa
+  concelho: CADAVAL
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 539 do ficheiro, bloco impresso com o código 110400; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: CADAVAL
+  freguesia: ALGUBER
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 540 do ficheiro, bloco impresso com o código 110401; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Lisboa
+  concelho: CASCAIS
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 541 do ficheiro, bloco impresso com o código 110500; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 544 do ficheiro, bloco impresso com o código 110600; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: AJUDA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 544 do ficheiro, bloco impresso com o código 110601; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: BEATO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 545 do ficheiro, bloco impresso com o código 110607; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: CORAÇÃO DE JESUS
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 546 do ficheiro, bloco impresso com o código 110614; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: MARVILA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 548 do ficheiro, bloco impresso com o código 110621; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: PENA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 548 do ficheiro, bloco impresso com o código 110624; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: SANTA ISABEL
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 549 do ficheiro, bloco impresso com o código 110630; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: SANTO CONDESTÁVEL
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 550 do ficheiro, bloco impresso com o código 110635; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: SÃO DOMINGOS DE BENFICA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 551 do ficheiro, bloco impresso com o código 110639; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: SÃO FRANCISCO XAVIER
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 551 do ficheiro, bloco impresso com o código 110640; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: SÃO SEBASTIÃO DA PEDREIRA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 553 do ficheiro, bloco impresso com o código 110650; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: CM
+  distrito: Lisboa
+  concelho: LOURES
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 554 do ficheiro, bloco impresso com o código 110700; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LOURES
+  freguesia: UNHOS
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 557 do ficheiro, bloco impresso com o código 110717; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LOURES
+  freguesia: PORTELA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 557 do ficheiro, bloco impresso com o código 110719; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LOURINHÃ
+  freguesia: LOURINHÃ
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 558 do ficheiro, bloco impresso com o código 110801; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: SINTRA
+  freguesia: QUELUZ
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 566 do ficheiro, bloco impresso com o código 111107; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: VILA FRANCA DE XIRA
+  freguesia: ALVERCA DO RIBATEJO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 574 do ficheiro, bloco impresso com o código 111402; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: VILA FRANCA DE XIRA
+  freguesia: PÓVOA DE SANTA IRIA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 575 do ficheiro, bloco impresso com o código 111406; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: AMADORA
+  freguesia: SÃO BRÁS
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 578 do ficheiro, bloco impresso com o código 111510; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Lisboa
+  concelho: ODIVELAS
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 579 do ficheiro, bloco impresso com o código 111600; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: ODIVELAS
+  freguesia: RAMADA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 580 do ficheiro, bloco impresso com o código 111607; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Portalegre
+  concelho: FRONTEIRA
+  freguesia: CABEÇO DE VIDE
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 598 do ficheiro, bloco impresso com o código 120801; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Porto
+  concelho: MARCO DE CANAVESES
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 654 do ficheiro, bloco impresso com o código 130700; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: CM
+  distrito: Porto
+  concelho: PORTO
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 677 do ficheiro, bloco impresso com o código 131200; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: PORTO
+  freguesia: CEDOFEITA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 678 do ficheiro, bloco impresso com o código 131204; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: PORTO
+  freguesia: SANTO ILDEFONSO
+  motivo: O mapa imprime numa coluna um texto que não é um nome nem a continuação do nome de cima.
+  evidencia: Página 680 do ficheiro, bloco impresso com o código 131212; o leitor dá-o por não
+    lido (nome).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: VALONGO
+  freguesia: ERMESINDE
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 689 do ficheiro, bloco impresso com o código 131503; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: VILA NOVA DE GAIA
+  freguesia: MAFAMUDE
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 698 do ficheiro, bloco impresso com o código 131710; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: ALCANENA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 721 do ficheiro, bloco impresso com o código 140201; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: LOURICEIRA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 722 do ficheiro, bloco impresso com o código 140204; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: MOITAS VENDA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 722 do ficheiro, bloco impresso com o código 140207; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: VILA MOREIRA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 723 do ficheiro, bloco impresso com o código 140210; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Santarém
+  concelho: ALMEIRIM
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 723 do ficheiro, bloco impresso com o código 140300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: CM
+  distrito: Santarém
+  concelho: CARTAXO
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 726 do ficheiro, bloco impresso com o código 140600; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: CHAMUSCA
+  freguesia: CHAMUSCA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 728 do ficheiro, bloco impresso com o código 140701; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Santarém
+  concelho: ENTRONCAMENTO
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 731 do ficheiro, bloco impresso com o código 141000; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ENTRONCAMENTO
+  freguesia: SÃO JOÃO BAPTISTA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 732 do ficheiro, bloco impresso com o código 141001; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: CM
+  distrito: Santarém
+  concelho: RIO MAIOR
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 736 do ficheiro, bloco impresso com o código 141400; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: SALVATERRA DE MAGOS
+  freguesia: SALVATERRA DE MAGOS
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 739 do ficheiro, bloco impresso com o código 141504; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: SANTARÉM
+  freguesia: POMBALINHO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 743 do ficheiro, bloco impresso com o código 141615; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: SANTARÉM
+  freguesia: VALE DE FIGUEIRA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 744 do ficheiro, bloco impresso com o código 141624; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Santarém
+  concelho: SARDOAL
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 745 do ficheiro, bloco impresso com o código 141700; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: TOMAR
+  freguesia: STA MARIA DOS OLIVAIS
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 748 do ficheiro, bloco impresso com o código 141811; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: VILA NOVA DA BARQUINHA
+  freguesia: VILA NOVA DA BARQUINHA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 753 do ficheiro, bloco impresso com o código 142004; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: OURÉM
+  freguesia: GONDEMARIA
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 755 do ficheiro, bloco impresso com o código 142109; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: OURÉM
+  freguesia: N SRA DA PIEDADE
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 756 do ficheiro, bloco impresso com o código 142115; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: CM
+  distrito: Setúbal
+  concelho: ALMADA
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 766 do ficheiro, bloco impresso com o código 150300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Setúbal
+  concelho: ALMADA
+  freguesia: PRAGAL
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 768 do ficheiro, bloco impresso com o código 150307; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Setúbal
+  concelho: MOITA
+  freguesia: ''
+  motivo: 'Na linha das siglas o mapa imprime um texto que não é uma sigla, ou a mesma sigla duas
+    vezes: não diz de que lista são os nomes dessa coluna.'
+  evidencia: Página 772 do ficheiro, bloco impresso com o código 150600; o leitor dá-o por não
+    lido (siglas).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Setúbal
+  concelho: PALMELA
+  freguesia: QUINTA DO ANJO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 776 do ficheiro, bloco impresso com o código 150804; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Setúbal
+  concelho: SANTIAGO DO CACÉM
+  freguesia: SANTIAGO DO CACÉM
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 778 do ficheiro, bloco impresso com o código 150906; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Setúbal
+  concelho: SETÚBAL
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 782 do ficheiro, bloco impresso com o código 151200; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Setúbal
+  concelho: SETÚBAL
+  freguesia: S S JULIÃO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 783 do ficheiro, bloco impresso com o código 151203; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Setúbal
+  concelho: SINES
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 785 do ficheiro, bloco impresso com o código 151300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viana do Castelo
+  concelho: ARCOS DE VALDEVEZ
+  freguesia: AV SALVADOR
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 805 do ficheiro, bloco impresso com o código 160134; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Viseu
+  concelho: CARREGAL DO SAL
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 935 do ficheiro, bloco impresso com o código 180200; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 955 do ficheiro, bloco impresso com o código 180900; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Viseu
+  concelho: PENALVA DO CASTELO
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 959 do ficheiro, bloco impresso com o código 181100; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Viseu
+  concelho: VISEU
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 990 do ficheiro, bloco impresso com o código 182300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Açores
+  concelho: PONTA DELGADA
+  freguesia: FAJÃ DE BAIXO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 1032 do ficheiro, bloco impresso com o código 210305; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Madeira
+  concelho: FUNCHAL
+  freguesia: ''
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 1050 do ficheiro, bloco impresso com o código 220300; o leitor dá-o por não
+    lido (nomes-juntos).
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Madeira
+  concelho: FUNCHAL
+  freguesia: F S PEDRO
+  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
+    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  evidencia: Página 1052 do ficheiro, bloco impresso com o código 220308; o leitor dá-o por não
+    lido (nomes-juntos).
