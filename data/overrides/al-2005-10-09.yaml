@@ -1,0 +1,342 @@
+# Correções manuais às fontes das autárquicas de 9 de outubro de 2005.
+#
+# Uma correção não fornece valores. O mapa oficial dá os eleitos sob o nome de cada
+# concelho e de cada freguesia, sem código; onde o nome impresso não é o da lista de
+# territórios do ato, a correção diz de que território é o bloco, com o motivo e a
+# evidência. Um bloco sem território (campo vazio) não é carregado.
+territorios_de_eleitos:
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: concelho
+  acima: AVEIRO
+  nome: FEIRA
+  territorio: Santa Maria da Feira
+  motivo: O mapa escreve «FEIRA»; a lista de concelhos do ato tem «Santa Maria da Feira».
+  evidencia: É o único concelho do distrito sem eleitos sob o nome da lista, e os mandatos
+    por lista que o escrutínio provisório lhe dá na assembleia e na câmara municipais são
+    os dos eleitos dos dois blocos.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: concelho
+  acima: PORTALEGRE
+  nome: AV I S
+  territorio: Avis
+  motivo: O mapa escreve «AV I S»; a lista de concelhos do ato tem «Avis».
+  evidencia: É o único concelho do distrito sem eleitos sob o nome da lista, e os mandatos
+    por lista que o escrutínio provisório lhe dá na assembleia e na câmara municipais são
+    os dos eleitos dos dois blocos.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: concelho
+  acima: PORTO
+  nome: MARCO DE CANAVEZES
+  territorio: Marco de Canaveses
+  motivo: O mapa escreve «MARCO DE CANAVEZES»; a lista de concelhos do ato tem «Marco de Canaveses».
+  evidencia: É o único concelho do distrito sem eleitos sob o nome da lista, e os mandatos
+    por lista que o escrutínio provisório lhe dá na assembleia e na câmara municipais são
+    os dos eleitos dos dois blocos.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: concelho
+  acima: AÇORES - GRUPO CENTRAL
+  nome: PRAIA DA VITÓRIA
+  territorio: Vila da Praia da Vitória
+  motivo: O mapa escreve «PRAIA DA VITÓRIA»; a lista de concelhos do ato tem «Vila da Praia
+    da Vitória».
+  evidencia: É o único concelho do distrito sem eleitos sob o nome da lista, e os mandatos
+    por lista que o escrutínio provisório lhe dá na assembleia e na câmara municipais são
+    os dos eleitos dos dois blocos.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: VAGOS
+  nome: Soza
+  territorio: Sosa
+  motivo: O mapa escreve «Soza»; a lista de freguesias do ato tem «Sosa».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: BRAGA
+  nome: São Vicente
+  territorio: Braga (São Vicente)
+  motivo: O mapa escreve «São Vicente»; a lista de freguesias do ato tem «Braga (São Vicente)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: GUIMARÃES
+  nome: Penselo
+  territorio: Pencelo
+  motivo: O mapa escreve «Penselo»; a lista de freguesias do ato tem «Pencelo».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: VIEIRA DO MINHO
+  nome: Vilar Chão
+  territorio: Vilar do Chão
+  motivo: O mapa escreve «Vilar Chão»; a lista de freguesias do ato tem «Vilar do Chão».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: VIZELA
+  nome: São Paio)
+  territorio: Vizela (São Paio)
+  motivo: O mapa escreve «São Paio)»; a lista de freguesias do ato tem «Vizela (São Paio)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: MACEDO DE CAVALEIROS
+  nome: Sezulfe
+  territorio: Sesulfe
+  motivo: O mapa escreve «Sezulfe»; a lista de freguesias do ato tem «Sesulfe».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: VILA FLOR
+  nome: Vale de Torno
+  territorio: Valtorno
+  motivo: O mapa escreve «Vale de Torno»; a lista de freguesias do ato tem «Valtorno».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: GÓIS
+  nome: Vila Nova do Ceira
+  territorio: Vila Nova de Ceira
+  motivo: O mapa escreve «Vila Nova do Ceira»; a lista de freguesias do ato tem «Vila Nova
+    de Ceira».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: ALANDROAL
+  nome: São Brás Matos (Mina Bugalho)
+  territorio: São Brás dos Matos (Mina do Bugalho)
+  motivo: O mapa escreve «São Brás Matos (Mina Bugalho)»; a lista de freguesias do ato tem
+    «São Brás dos Matos (Mina do Bugalho)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: ESTREMOZ
+  nome: Santa Maria
+  territorio: Estremoz (Santa Maria)
+  motivo: O mapa escreve «Santa Maria»; a lista de freguesias do ato tem «Estremoz (Santa
+    Maria)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: LOULÉ
+  nome: Almansil
+  territorio: Almancil
+  motivo: O mapa escreve «Almansil»; a lista de freguesias do ato tem «Almancil».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: GUARDA
+  nome: Pousada
+  territorio: Pousade
+  motivo: O mapa escreve «Pousada»; a lista de freguesias do ato tem «Pousade».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: MANTEIGAS
+  nome: Vale da Amoreira
+  territorio: Vale de Amoreira
+  motivo: O mapa escreve «Vale da Amoreira»; a lista de freguesias do ato tem «Vale de Amoreira».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: PINHEL
+  nome: Gouveia
+  territorio: Gouveias
+  motivo: O mapa escreve «Gouveia»; a lista de freguesias do ato tem «Gouveias».
+  evidencia: Duas freguesias do concelho ficam sem bloco com o seu nome no mapa; a outra,
+    «Póvoa d' El-Rei», é a do bloco «Póvoa de El-Rei», de um plenário de cidadãos. Os
+    mandatos por lista que o escrutínio provisório dá a «Gouveias» são os dos eleitos deste
+    bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: TRANCOSO
+  nome: Vila Franca das Neves
+  territorio: Vila Franca das Naves
+  motivo: O mapa escreve «Vila Franca das Neves»; a lista de freguesias do ato tem «Vila Franca
+    das Naves».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: PENICHE
+  nome: Serra d’El-Rei
+  territorio: Serra d'El-Rei
+  motivo: O mapa escreve «Serra d’El-Rei»; a lista de freguesias do ato tem «Serra d'El-Rei».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: CASTELO DE VIDE
+  nome: Nossa Senhora da Graça Póvoa e Meadas
+  territorio: Nossa Senhora da Graça de Póvoa e Meadas
+  motivo: O mapa escreve «Nossa Senhora da Graça Póvoa e Meadas»; a lista de freguesias do
+    ato tem «Nossa Senhora da Graça de Póvoa e Meadas».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: RIO MAIOR
+  nome: Marmeleira
+  territorio: Vila da Marmeleira
+  motivo: O mapa escreve «Marmeleira»; a lista de freguesias do ato tem «Vila da Marmeleira».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: GRÂNDOLA
+  nome: Azinheira dos Barros e S. Mamede Sadão
+  territorio: Azinheira Barros e São Mamede do Sádão
+  motivo: O mapa escreve «Azinheira dos Barros e S. Mamede Sadão»; a lista de freguesias do
+    ato tem «Azinheira Barros e São Mamede do Sádão».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: PONTE DE LIMA
+  nome: Arcos
+  territorio: São Pedro d'Arcos
+  motivo: O mapa escreve «Arcos»; a lista de freguesias do ato tem «São Pedro d'Arcos».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: VIANA DO CASTELO
+  nome: Neiva
+  territorio: São Romão de Neiva
+  motivo: O mapa escreve «Neiva»; a lista de freguesias do ato tem «São Romão de Neiva».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: VALPAÇOS
+  nome: Carrezedo de Montenegro
+  territorio: Carrazedo de Montenegro
+  motivo: O mapa escreve «Carrezedo de Montenegro»; a lista de freguesias do ato tem «Carrazedo
+    de Montenegro».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: LAMEGO
+  nome: Vila Nova de Souto d’El-Rei
+  territorio: Vila Nova de Souto d'El-Rei
+  motivo: O mapa escreve «Vila Nova de Souto d’El-Rei»; a lista de freguesias do ato tem «Vila
+    Nova de Souto d'El-Rei».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: ANGRA DO HEROÍSMO
+  nome: N. Sra da Conceição
+  territorio: Angra (Nossa Senhora da Conceição)
+  motivo: O mapa escreve «N. Sra da Conceição»; a lista de freguesias do ato tem «Angra (Nossa
+    Senhora da Conceição)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: CALHETA
+  nome: Topo (N. Sra do Rosário)
+  territorio: Topo (Nossa Senhora do Rosário)
+  motivo: O mapa escreve «Topo (N. Sra do Rosário)»; a lista de freguesias do ato tem «Topo
+    (Nossa Senhora do Rosário)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: SANTA CRUZ DA GRACIOSA
+  nome: Praia (São Mateus)
+  territorio: São Mateus
+  motivo: O mapa escreve «Praia (São Mateus)»; a lista de freguesias do ato tem «São Mateus».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: VELAS
+  nome: S. Jorge
+  territorio: Velas (São Jorge)
+  motivo: O mapa escreve «S. Jorge»; a lista de freguesias do ato tem «Velas (São Jorge)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: LAJES DO PICO
+  nome: Calheta do Nesquim
+  territorio: Calheta de Nesquim
+  motivo: O mapa escreve «Calheta do Nesquim»; a lista de freguesias do ato tem «Calheta de
+    Nesquim».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: LAGOA
+  nome: N. Sra do Rosário
+  territorio: Lagoa (Nossa Senhora do Rosário)
+  motivo: O mapa escreve «N. Sra do Rosário»; a lista de freguesias do ato tem «Lagoa (Nossa
+    Senhora do Rosário)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
+    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: PONTA DELGADA
+  nome: Matriz
+  territorio: Ponta Delgada (São Sebastião)
+  motivo: O mapa escreve «Matriz»; a lista de freguesias do ato tem «Ponta Delgada (São Sebastião)».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, depois de ligada «Rosto do
+    Cão (S. Roque)», e os mandatos por lista que o escrutínio provisório lhe dá são os dos
+    eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: PONTA DELGADA
+  nome: Rosto do Cão (S. Roque)
+  territorio: Rosto do Cão (São Roque)
+  motivo: O mapa escreve «Rosto do Cão (S. Roque)»; a lista de freguesias do ato tem «Rosto
+    do Cão (São Roque)».
+  evidencia: O nome é o mesmo com «São» abreviado, e os mandatos por lista que o escrutínio
+    provisório lhe dá são os dos eleitos do bloco.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: PINHEL
+  nome: Póvoa de El-Rei
+  territorio: Póvoa d' El-Rei
+  motivo: O mapa escreve «Póvoa de El-Rei»; a lista de freguesias do ato tem «Póvoa d' El-Rei».
+  evidencia: É a única freguesia do concelho sem bloco no mapa, depois de ligada «Gouveia»;
+    o bloco é de um plenário de cidadãos, sem eleitos.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: CALDAS DA RAINHA
+  nome: Nossa Senhora do Pópulo
+  territorio: Caldas da Rainha - Nossa Senhora do Pópulo
+  motivo: O mapa escreve «Nossa Senhora do Pópulo»; a lista de freguesias do ato tem «Caldas
+    da Rainha - Nossa Senhora do Pópulo».
+  evidencia: É a única freguesia do concelho cujo nome acaba no que o mapa escreve.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: CALDAS DA RAINHA
+  nome: Santo Onofre
+  territorio: Caldas da Rainha - Santo Onofre
+  motivo: O mapa escreve «Santo Onofre»; a lista de freguesias do ato tem «Caldas da Rainha
+    - Santo Onofre».
+  evidencia: É a única freguesia do concelho cujo nome acaba no que o mapa escreve.
+- fonte: cne/al/2005/mapa_oficial.pdf
+  nivel: freguesia
+  acima: PONTA DELGADA
+  nome: Bretanha
+  territorio: ''
+  motivo: O mapa tem um bloco de eleitos de «Bretanha», que a lista de freguesias do ato não
+    tem.
+  evidencia: A lista tem «Ajuda da Bretanha» e «Pilar da Bretanha», cada uma com o seu bloco
+    no mapa, e nenhuma freguesia do concelho fica sem bloco; o escrutínio provisório não tem
+    linha para «Bretanha». O bloco não é carregado.

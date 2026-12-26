@@ -15,7 +15,7 @@ atualizar corre-se `just validate <ato>`.
 | Eleições autárquicas de 12 de dezembro de 1993 | aprovado | 0 | 118 | [al-1993-12-12](al-1993-12-12.md) |
 | Eleições autárquicas de 14 de dezembro de 1997 | aprovado | 0 | 101 | [al-1997-12-14](al-1997-12-14.md) |
 | Eleições autárquicas de 16 de dezembro de 2001 | aprovado | 0 | 40 | [al-2001-12-16](al-2001-12-16.md) |
-| Eleições autárquicas de 9 de outubro de 2005 | aprovado | 0 | 35 | [al-2005-10-09](al-2005-10-09.md) |
+| Eleições autárquicas de 9 de outubro de 2005 | aprovado | 0 | 249 | [al-2005-10-09](al-2005-10-09.md) |
 | Eleições autárquicas de 11 de outubro de 2009 | aprovado | 0 | 31 | [al-2009-10-11](al-2009-10-11.md) |
 | Eleições autárquicas de 29 de setembro de 2013 | aprovado | 0 | 51 | [al-2013-09-29](al-2013-09-29.md) |
 | Eleições autárquicas de 1 de outubro de 2017 | aprovado | 0 | 43 | [al-2017-10-01](al-2017-10-01.md) |

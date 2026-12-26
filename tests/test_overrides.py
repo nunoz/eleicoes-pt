@@ -27,6 +27,15 @@ BLOCK = """\
     motivo: O bloco tem outro nome.
     evidencia: É o único sem linha.
 """
+PLACE = """\
+  - fonte: cne/al/2005/mapa_oficial.pdf
+    nivel: freguesia
+    acima: VAGOS
+    nome: Soza
+    territorio: Sosa
+    motivo: O mapa escreve de outro modo.
+    evidencia: É a única sem bloco.
+"""
 
 
 def write(directory: Path, body: str, ato_id: str = "al-2013-09-29") -> Path:
@@ -54,9 +63,39 @@ def test_corrections_are_read_with_their_reason(tmp_path: Path) -> None:
     assert load(write(tmp_path, "linhas_sem_votos:\n"), "al-2013-09-29") == Correcoes()
 
 
+def test_a_heading_of_elected_names_its_territory_or_none(tmp_path: Path) -> None:
+    body = f"territorios_de_eleitos:\n{PLACE}" + PLACE.replace("Soza", "Bretanha").replace(
+        "territorio: Sosa", 'territorio: ""'
+    )
+    found = load(write(tmp_path, body), "al-2013-09-29")
+    named, aside = found.territorios_de_eleitos
+    assert (named.nivel, named.acima, named.nome, named.territorio) == (
+        "freguesia",
+        "VAGOS",
+        "Soza",
+        "Sosa",
+    )
+    assert named.nota() == "O mapa escreve de outro modo. É a única sem bloco."
+    assert (aside.nome, aside.territorio) == ("Bretanha", "")
+    assert found.fontes == {"cne/al/2005/mapa_oficial.pdf"}
+
+
 @pytest.mark.parametrize(
     ("body", "message"),
     [
+        ("territorios_de_eleitos:\n" + PLACE + PLACE, "named twice"),
+        (
+            "territorios_de_eleitos:\n" + PLACE + PLACE.replace("nome: Soza", "nome: SOZA"),
+            "named twice",
+        ),
+        (
+            "territorios_de_eleitos:\n" + PLACE.replace("nivel: freguesia", "nivel: distrito"),
+            "territorios_de_eleitos of unknown levels",
+        ),
+        (
+            "territorios_de_eleitos:\n" + PLACE.replace("nome: Soza", 'nome: ""'),
+            "nome must be text and cannot be empty",
+        ),
         ("- a\n- b\n", "expected a mapping with the keys"),
         ("valores:\n  - a\n", "expected a mapping with the keys"),
         ("linhas_sem_votos: texto\n", "linhas_sem_votos must be a list"),

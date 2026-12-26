@@ -193,11 +193,14 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
     (
         "so-provisorio",
         "info",
-        "O ato só tem apuramento provisório: não há fonte definitiva carregada",
+        "O ato só tem apuramento provisório: não há resultados de uma fonte definitiva",
         """
         SELECT count(*) AS fontes_provisorias FROM fonte
         WHERE apuramento = 'provisorio'
-        HAVING NOT EXISTS (SELECT 1 FROM fonte WHERE apuramento = 'definitivo')
+        HAVING NOT EXISTS (
+            SELECT 1 FROM fonte f JOIN resultado_fonte r USING (fonte_id)
+            WHERE f.apuramento = 'definitivo'
+        )
         """,
     ),
     (
@@ -540,7 +543,20 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         """
         SELECT a.fonte_id, a.orgao, a.territorio_id, a.nome_fonte, t.nome
         FROM territorio_alias a JOIN territorio t USING (territorio_id)
-        WHERE NOT a.nome_confere ORDER BY ALL
+        WHERE NOT a.nome_confere AND a.metodo NOT IN ('so-nome', 'correcao') ORDER BY ALL
+        """,
+    ),
+    (
+        "territorio-so-nome",
+        "info",
+        (
+            "Cabeçalhos de uma fonte que só dá nomes, ligados por um nome que não é o da lista: "
+            "a parte que a lista põe entre parênteses, ou uma correção manual"
+        ),
+        """
+        SELECT a.fonte_id, a.orgao, a.metodo, a.nome_fonte, a.territorio_id, t.nome
+        FROM territorio_alias a JOIN territorio t USING (territorio_id)
+        WHERE NOT a.nome_confere AND a.metodo IN ('so-nome', 'correcao') ORDER BY ALL
         """,
     ),
     (

@@ -17,7 +17,9 @@ ato carregado em [quality/](quality/README.md).
 
 Carregadas e validadas as **catorze eleições autárquicas, de 1976 a 2025**, nos três órgãos (CM, AM,
 AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, concelhos e freguesias. Em
-2013, 2017, 2021 e 2025 está também o mapa oficial da CNE, com os eleitos.
+2013, 2017, 2021 e 2025 está também o mapa oficial da CNE, com os eleitos. Em 2005 estão os eleitos
+do mapa oficial, que só dá nomes de territórios; os seus quadros de resultados não são lidos
+([ADR 0022](adr/0022-eleitos-de-um-mapa-que-so-da-nomes.md)).
 
 | Ato | Concelhos | Freguesias | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
@@ -29,7 +31,7 @@ AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, conce
 | Autárquicas 1993-12-12 | 305 | 4 221 | carregado | não carregado (mapa oficial por ler) | não carregado | 118 | [al-1993-12-12](quality/al-1993-12-12.md) |
 | Autárquicas 1997-12-14 | 305 | 4 241 | carregado | não carregado (mapa oficial por ler) | não carregado | 101 | [al-1997-12-14](quality/al-1997-12-14.md) |
 | Autárquicas 2001-12-16 | 308 | 4 252 | carregado | não carregado (mapa oficial por ler) | não carregado | 40 | [al-2001-12-16](quality/al-2001-12-16.md) |
-| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | não carregado (mapa oficial por ler) | não carregado | 35 | [al-2005-10-09](quality/al-2005-10-09.md) |
+| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | não carregado (quadros do mapa por ler) | carregado: 43 302, três órgãos, do mapa oficial; 1 bloco por ligar | 249 | [al-2005-10-09](quality/al-2005-10-09.md) |
 | Autárquicas 2009-10-11 | 308 | 4 260 | carregado | não carregado (mapa oficial por ler) | não carregado | 31 | [al-2009-10-11](quality/al-2009-10-11.md) |
 | Autárquicas 2013-09-29 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 726 nomes (CNE) | 51 | [al-2013-09-29](quality/al-2013-09-29.md) |
 | Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
@@ -89,6 +91,7 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 | Autárquicas 2021-09-26 | 1 572: idem | os 308 presidentes | 308 no sítio; três órgãos no mapa da CNE |
 | Autárquicas 2025-10-12 | 1 583: idem | os 308 presidentes | 308 no sítio; três órgãos no mapa da CNE |
 | Autárquicas 2013-09-29 | sem ficheiros no sítio | — | três órgãos no mapa da CNE |
+| Autárquicas 2005-10-09 | sem ficheiros no sítio | — | três órgãos no mapa da CNE: 43 302 eleitos, sem as listas completas |
 
 Onde o sítio nomeia os eleitos, o número por lista é igual aos mandatos do resultado em todos os
 territórios. A ligação entre atos (`eleicoes-pt link`) junta 34 095 pessoas com mais de uma
@@ -257,9 +260,9 @@ ficheiros, **todos abertos e carregados**).
 | 1989-12-17 | mapa digitalizado, 186 páginas, sem texto (V) | presidentes de câmara (L); o mapa omite os eleitos | sem fonte | fácil em SG; OCR para o mapa |
 | 1993-12-12 | mapa em três partes, só imagem (V) | presidentes de câmara (L); relação de eleitos parcial (L) | sem fonte | fácil em SG; OCR para o mapa |
 | 1997-12-14 | mapa só imagem, 37 MB (V) | presidentes de câmara (L) | sem fonte | fácil em SG; OCR para o mapa |
-| 2001-12-16 | mapa em PDF, texto provável (N) | presidentes de câmara (L) | sem fonte | fácil em SG; analisador para o mapa |
-| 2005-10-09 | mapa em PDF com texto, 732 páginas (V) | **todos os órgãos**, no mapa (V) | sem fonte | fácil em SG; analisador para nomes |
-| 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | PDF de eleitos (L, conteúdo N) | sem ficheiros no sítio (404 no endereço de 2017) | fácil; nomes com analisador |
+| 2001-12-16 | mapa em PDF, 722 páginas (V): o texto sai em códigos de glifo e cada linha cola o nome à guia que o separa da sigla — **por ler** (ADR 0022) | presidentes de câmara (L); três órgãos no mapa | sem fonte | fácil em SG; o mapa pede leitura por desenho |
+| 2005-10-09 | mapa em PDF com texto, 732 páginas (V); os quadros de resultados, lado a lado, não são lidos | **todos os órgãos**, no mapa (V) — **carregado** (ADR 0022) | sem fonte | fácil em SG; territórios ligados pelo nome |
+| 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | mapa em PDF, 1 064 páginas (V): eleitos em colunas lado a lado, sem separador no texto — **por ler** (ADR 0022) | sem ficheiros no sítio (404 no endereço de 2017) | fácil; nomes com leitor por posição |
 | 2013-09-29 | ZIP com folhas de cálculo (V) — **carregado**; PDF de 553 páginas (V) | três órgãos (V) — **carregado** | sem ficheiros no sítio (404 no endereço de 2017) | fácil |
 | 2017-10-01 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON: primeiro de cada lista à câmara — **carregado**; AM e AF sem ficheiros | fácil |
 | 2021-09-26 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON: primeiro de cada lista à câmara — **carregado**; AM e AF sem ficheiros | fácil |
