@@ -463,6 +463,37 @@ CANDIDATOS = {
 }
 
 
+@pytest.mark.parametrize(
+    ("ato_id", "listas"), [("ar-2002-03-17", (10, 9)), ("ar-2005-02-20", (8, 9))]
+)
+def test_the_lists_of_the_constituencies_abroad_come_from_their_workbook(
+    ato_id: str, listas: tuple[int, int], data: Path
+) -> None:
+    found = checked(ato_id, data)  # builds the act if no earlier test did
+    fonte_id = f"{ato_id}/sgmai-estrangeiro"
+    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
+    assert {p["fonte_id"] for p in people} == {fonte_id}
+    by_place = {
+        place: {p["sigla"] for p in people if p["territorio_id"] == place}
+        for place in ("SG-E100000", "SG-E200000")
+    }
+    assert (len(by_place["SG-E100000"]), len(by_place["SG-E200000"])) == listas
+    # Every list has two effective names and two alternates; the sheet does not say who won.
+    total = sum(listas)
+    assert Counter((p["efetivo"], p["ordem"]) for p in people) == dict.fromkeys(
+        [(True, 1), (True, 2), (False, 1), (False, 2)], total
+    )
+    assert {p["eleito"] for p in people} == {None}
+    # One list is written otherwise than in every source of results of its constituency.
+    assert [row[:3] for row in found["candidatos-sem-lista"].linhas] == [
+        (fonte_id, "AR", "SG-E100000" if ato_id.startswith("ar-2002") else "SG-E200000")
+    ]
+    # The sheet names no one as elected, so its seats are not held against its names.
+    assert found["eleitos-mandatos"].linhas == []
+    assert found["dados-pessoais"].linhas == []
+    assert found["chaves-unicas"].linhas == []
+
+
 @pytest.mark.parametrize("ato_id", sorted(CANDIDATOS))
 def test_acts_have_the_names_on_their_lists(ato_id: str, data: Path) -> None:
     found = checked(ato_id, data)
