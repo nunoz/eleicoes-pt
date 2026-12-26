@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -397,3 +398,49 @@ def test_corrections_are_checked_against_the_act(
     file.write_text(entry.format(fonte="cne/al/2021/mapa_oficial.zip"), encoding="utf-8")
     with pytest.raises(ParseError, match="reads as printed; its correction is stale"):
         build(A2021, data)
+
+
+def test_the_presidents_are_derived_from_the_map_and_marked(built: dict[str, Path]) -> None:
+    derived = table(built[A2021], A2021, "cargo_derivado")
+    people = {p["candidatura_id"]: p for p in table(built[A2021], A2021, "candidatura")}
+    assert Counter(d["cargo"] for d in derived) == {
+        "presidente-da-camara": 9,
+        "presidente-da-junta": 10,
+    }
+    assert ("CM", "051000", "PPD/PSD", 1213) in {
+        (d["orgao"], d["territorio_id"], d["sigla"], d["votos"]) for d in derived
+    }
+    # The freguesia with a plenary has elected people and no president derived.
+    assert "051002" not in {d["territorio_id"] for d in derived}
+    assert {d["regra"] for d in derived} == {"primeiro-eleito-da-lista-mais-votada"}
+    assert {d["fonte_id"] for d in derived} == {f"{A2021}/cne-mapa"}
+    for row in derived:
+        person = people[str(row["candidatura_id"])]
+        assert (person["eleito"], person["ordem"]) == (True, 1)
+        assert person["sigla_chave"] == row["sigla_chave"]
+    found = by_id(validate(A2021, built[A2021]))
+    assert found["cargo-derivado"].linhas == []
+    assert found["presidente-derivado-outra-fonte"].linhas == []
+
+
+def test_validation_fails_on_an_office_not_derived_from_a_first_elected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = _prepare(tmp_path, A2021, monkeypatch)
+    build(A2021, data)
+    derived = table(data, A2021, "cargo_derivado")
+    second = next(
+        p["candidatura_id"]
+        for p in table(data, A2021, "candidatura")
+        if (p["orgao"], p["territorio_id"], p["ordem"]) == ("CM", "051000", 2)
+    )
+    moved = next(d for d in derived if (d["orgao"], d["territorio_id"]) == ("CM", "051000"))
+    moved["candidatura_id"] = second
+    derived.append(dict(derived[0]))
+    _rewrite(data, "cargo_derivado", derived)
+    outcome = validate(A2021, data)
+    assert not passou(outcome)
+    assert sorted(row[1:] for row in by_id(outcome)["cargo-derivado"].linhas) == [
+        (derived[0]["orgao"], derived[0]["territorio_id"], None, "repetido"),
+        ("CM", "051000", second, "sem primeiro eleito"),
+    ]

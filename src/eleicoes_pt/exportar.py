@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from eleicoes_pt import correspondencia
+from eleicoes_pt import cargos, correspondencia
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.pessoas import PASTA
 from eleicoes_pt.pessoas import SCHEMAS as PESSOAS
@@ -87,6 +87,9 @@ está descrito em `docs/coverage.md` no repositório.
 FICHEIROS_DAS_CANDIDATURAS = """- `<ato>/candidatura.parquet`: as candidaturas de cada ato, uma linha por nome e por fonte. O
   território e a lista de cada uma leem-se nas tabelas do mesmo ato, no arquivo de resultados da
   mesma versão.
+- `<ato>/cargo_derivado.parquet`: os cargos que o projeto deriva (presidente da câmara e
+  presidente da junta): a candidatura do primeiro eleito da lista mais votada, com a regra usada.
+  Não é dado de nenhuma fonte e não diz quem tomou posse (ADR 0021).
 - `_pessoas/pessoa_ligacao.parquet` e `_pessoas/pessoa.parquet`: que candidaturas o projeto atribui
   à mesma pessoa, com o método e a confiança de cada ligação.
 
@@ -97,7 +100,7 @@ no repositório.
 
 SEM_NOMES = """
 Este arquivo não tem a tabela de candidaturas: os nomes de candidatos e de eleitos ficam num arquivo
-próprio, que só é publicado quando cumpridas as condições de `docs/privacy.md`. Os nomes dos candidatos à Presidência da República fazem parte dos resultados oficiais e
+próprio da mesma versão, publicado por decisão registada em `docs/privacy.md`. Os nomes dos candidatos à Presidência da República fazem parte dos resultados oficiais e
 constam das opções de voto.
 """
 
@@ -222,7 +225,7 @@ def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
     com = [
         a for a in atos if pq.read_metadata(data / "processed" / a / "candidatura.parquet").num_rows
     ]
-    members = _tabelas(data, com, (CANDIDATURAS,))
+    members = _tabelas(data, com, (CANDIDATURAS, cargos.TABELA))
     rows = 0
     for ato_id in com:
         rows += pq.read_metadata(data / "processed" / ato_id / "candidatura.parquet").num_rows

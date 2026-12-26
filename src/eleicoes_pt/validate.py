@@ -372,6 +372,80 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         """,
     ),
     (
+        "cargo-derivado",
+        "erro",
+        "Cargos derivados que não partem do primeiro eleito de uma lista, ou repetidos",
+        """
+        SELECT d.fonte_id, d.orgao, d.territorio_id, d.candidatura_id, 'sem primeiro eleito' AS falha
+        FROM cargo_derivado d LEFT JOIN candidatura c USING (candidatura_id)
+        WHERE c.candidatura_id IS NULL OR c.eleito IS NOT TRUE OR c.ordem <> 1
+           OR c.fonte_id <> d.fonte_id OR c.orgao <> d.orgao OR c.territorio_id <> d.territorio_id
+           OR c.sigla_chave IS DISTINCT FROM d.sigla_chave
+        UNION ALL
+        SELECT any_value(fonte_id), orgao, territorio_id, NULL, 'repetido'
+        FROM cargo_derivado GROUP BY orgao, territorio_id HAVING count(*) > 1
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "presidente-por-derivar",
+        "info",
+        (
+            "Territórios em que uma fonte dá os votos e os eleitos das listas e não se deriva o "
+            "presidente (0 listas: a fonte não dá os votos; 1: não nomeia o primeiro eleito da "
+            "lista mais votada; 2 ou mais: empate)"
+        ),
+        """
+        WITH lugares AS (
+            SELECT DISTINCT fonte_id, orgao, territorio_id FROM candidatura
+            WHERE eleito AND orgao IN ('CM', 'AF') AND sigla_chave IS NOT NULL
+              AND fonte_id IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+        ), v AS (
+            SELECT o.fonte_id, o.orgao, o.territorio_id, o.sigla,
+                   rank() OVER (
+                       PARTITION BY o.fonte_id, o.orgao, o.territorio_id ORDER BY o.votos DESC
+                   ) AS lugar
+            FROM resultado_opcao_fonte o JOIN lugares USING (fonte_id, orgao, territorio_id)
+            WHERE o.votos IS NOT NULL
+        )
+        SELECT l.fonte_id, l.orgao, l.territorio_id,
+               string_agg(v.sigla, ' = ' ORDER BY v.sigla) AS mais_votadas,
+               count(v.sigla) AS listas
+        FROM lugares l LEFT JOIN v
+             ON v.fonte_id = l.fonte_id AND v.orgao = l.orgao
+            AND v.territorio_id = l.territorio_id AND v.lugar = 1
+        WHERE NOT EXISTS (
+            SELECT 1 FROM cargo_derivado d
+            WHERE d.fonte_id = l.fonte_id AND d.orgao = l.orgao
+              AND d.territorio_id = l.territorio_id)
+        GROUP BY ALL ORDER BY ALL
+        """,
+    ),
+    (
+        "presidente-derivado-outra-fonte",
+        "aviso",
+        (
+            "Presidente derivado diferente do primeiro nome eleito que outra fonte do ato dá no "
+            "mesmo território (lista escrita de outra forma, ou nome sem palavras em comum)"
+        ),
+        """
+        SELECT d.orgao, d.territorio_id, d.fonte_id, d.sigla AS lista_derivada,
+               s.fonte_id AS outra_fonte, s.sigla AS lista_da_outra_fonte,
+               CASE WHEN s.sigla_chave IS DISTINCT FROM d.sigla_chave THEN 'lista' ELSE 'nome' END
+                   AS diferenca
+        FROM cargo_derivado d
+        JOIN candidatura c USING (candidatura_id)
+        JOIN candidatura s
+             ON s.orgao = d.orgao AND s.territorio_id = d.territorio_id
+            AND s.fonte_id <> d.fonte_id AND s.eleito AND s.efetivo AND s.ordem = 1
+        WHERE s.sigla_chave IS DISTINCT FROM d.sigla_chave
+           OR NOT list_has_any(
+                  list_filter(string_split(strip_accents(lower(c.nome)), ' '), lambda x: length(x) > 2),
+                  list_filter(string_split(strip_accents(lower(s.nome)), ' '), lambda x: length(x) > 2))
+        ORDER BY ALL
+        """,
+    ),
+    (
         "provisorio-definitivo",
         "info",
         "Participação diferente entre o apuramento provisório e o definitivo",
