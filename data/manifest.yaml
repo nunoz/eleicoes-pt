@@ -10,6 +10,12 @@
 #   source:   identifier of the publishing body, as in docs/sources.md
 version: 1
 files:
+- path: cne/al/2005/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_al_2005.pdf
+  fetched: '2026-12-26'
+  bytes: 3913578
+  sha256: b896105736a5deddb6a3a93734278846702b21cd3207ff5fa7ac3872bf6b26d2
+  source: CNE
 - path: cne/al/2013/mapa_oficial.zip
   url: https://www.cne.pt/sites/default/files/dl/al2013_mapaoficial_retif.zip
   fetched: '2026-12-24'

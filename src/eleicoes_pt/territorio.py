@@ -526,6 +526,31 @@ class Referencia:
             )
         return Alias(found[0], "nome", True)
 
+    def freguesia_por_nome(self, pai_id: str, nome: str, where: str) -> Alias:
+        """Tie a freguesia a source names without a code, within its concelho.
+
+        A source may print only what the list gives in brackets ("Sé" for
+        "Braga (Sé)"): that is taken where one freguesia of the concelho alone
+        has it, and the name is then recorded as not being that of the list.
+        """
+        key = chave_nome(nome)
+        found = self._por_nome.get((pai_id, "freguesia", key), [])
+        if len(found) == 1:
+            return Alias(found[0], "nome", True)
+        if not found:
+            partial = [
+                territorio_id
+                for (scope, nivel, name), ids in self._por_nome.items()
+                if scope == pai_id and nivel == "freguesia" and name.endswith(f" ({key})")
+                for territorio_id in ids
+            ]
+            if len(partial) == 1:
+                return Alias(partial[0], "nome", False)
+            found = partial
+        raise TerritorioError(
+            f"{where}: {nome!r} names {len(found)} freguesias of {self.obter(pai_id).nome!r}"
+        )
+
     def _nomes_acima(self, territorio_id: str) -> list[str]:
         names: list[str] = []
         current = self.por_id[territorio_id].pai_id

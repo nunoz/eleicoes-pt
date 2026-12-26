@@ -33,6 +33,7 @@ from eleicoes_pt import (
     cargos,
     catalogue,
     cne_livro_regional,
+    cne_mapa_al_eleitos,
     cne_mapa_referendo,
     cne_mapa_regional,
     cne_quadro_ar,
@@ -59,6 +60,7 @@ from eleicoes_pt.territorio import (
     Referencia,
     Territorio,
     TerritorioError,
+    chave_nome,
     read_listas,
     read_revisao,
     territorios_de,
@@ -84,6 +86,10 @@ TITULOS = {
     "sgmai-af": "Resultados do escrutínio provisório — Assembleia de Freguesia",
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
     "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
+    catalogue.MAPA_ELEITOS: (
+        "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais "
+        "— relação dos eleitos"
+    ),
     catalogue.MAPA_REFERENDO: "Mapa oficial dos resultados do referendo nacional",
     catalogue.MAPA_REGIONAL: (
         "Mapa oficial dos resultados da eleição da assembleia legislativa da região autónoma"
@@ -243,6 +249,8 @@ class Fonte:
     entry: manifest.Entry
     parsed: Parsed
     ficheiros: Ficheiros = ()
+    # The corrections of the headings of a source that names its territories.
+    nomeados: tuple[overrides.TerritorioDeEleitos, ...] = ()
 
     @property
     def partes(self) -> Ficheiros:
@@ -325,6 +333,8 @@ class _LeitorDeBytes(Protocol):
 
 def _leitor_de_bytes(item: catalogue.SourceFile, ato: Ato) -> _LeitorDeBytes | None:
     """Return the parser of a source that is read whole, from its bytes, if it is one."""
+    if item.role == catalogue.MAPA_ELEITOS:
+        return cne_mapa_al_eleitos.parse_mapa
     if item.role == catalogue.MAPA_REFERENDO:
         return cne_mapa_referendo.parse_mapa
     if item.role == catalogue.MAPA_REGIONAL:
@@ -631,6 +641,124 @@ def _resolver_mapa_regional(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]
     return aliases
 
 
+def _no_distrito(ref: Referencia, territorio_id: str, distrito: str) -> bool:
+    """Say whether a concelho is under the district or the region a source heads it with."""
+    wanted = chave_nome(distrito.split(" - ")[0])  # "Açores - Grupo Central"
+    names = [chave_nome(ref.obter(above).nome) for above in _acima(ref, territorio_id)]
+    return any(name == wanted or name.endswith(f" {wanted}") for name in names)
+
+
+def _resolver_nomeados(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the places a source only names: a concelho in its district, a freguesia in its concelho.
+
+    A heading the list of the act does not have needs a correction that names
+    the territory; one the heading does not need, or that names a heading the
+    source does not print, is an error. A freguesia whose correction names no
+    territory was set aside when the source was read.
+    """
+    corrected = {
+        (place.nivel, normalizar(place.acima), normalizar(place.nome)): place
+        for place in fonte.nomeados
+    }
+    used: set[tuple[str, str, str]] = set()
+    concelhos: dict[tuple[str, str], str] = {}
+    aliases: dict[Chave, Alias] = {}
+    for place in fonte.parsed.lugares:
+        above = place.acima if place.nivel == "concelho" else place.pai or ""
+        key = (place.nivel, normalizar(above), normalizar(place.nome))
+        correction = corrected.get(key)
+        wanted = correction.territorio if correction is not None else place.nome
+        if place.nivel == "concelho":
+            district = place.acima.split(" - ")[0]
+            alias = ref.por_nome("concelho", wanted, district, place.fonte_local)
+            if not _no_distrito(ref, alias.territorio_id, place.acima):
+                raise BuildError(f"{place.fonte_local}: {place.nome!r} is not in {place.acima!r}")
+            concelhos[(place.acima, place.nome)] = alias.territorio_id
+        elif place.nivel == "freguesia":
+            pai_id = concelhos[(place.acima, place.pai or "")]
+            alias = ref.freguesia_por_nome(pai_id, wanted, place.fonte_local)
+            if correction is not None and not alias.nome_confere:
+                raise BuildError(f"{place.fonte_local}: the correction names no freguesia")
+        else:
+            raise BuildError(f"{place.fonte_local}: unexpected level {place.nivel!r}")
+        if correction is not None:
+            used.add(key)
+        metodo = "so-nome" if correction is None else "correcao"
+        confere = alias.nome_confere and correction is None
+        aliases[(place.orgao, place.nivel, place.codigo)] = Alias(
+            alias.territorio_id, metodo, confere
+        )
+    unused = sorted(set(corrected) - used)
+    if unused:
+        raise BuildError(f"{fonte.fonte_id}: corrections for headings the source lacks: {unused}")
+    return aliases
+
+
+def _corrigido_sem_precisar(fonte: Fonte, ref: Referencia, aliases: dict[Chave, Alias]) -> None:
+    """Fail on a correction of a heading that the list of the act already answers for."""
+    concelhos = {
+        (place.acima, place.nome): aliases[(place.orgao, place.nivel, place.codigo)].territorio_id
+        for place in fonte.parsed.lugares
+        if place.nivel == "concelho"
+    }
+    for place in fonte.parsed.lugares:
+        alias = aliases[(place.orgao, place.nivel, place.codigo)]
+        if alias.metodo != "correcao":
+            continue
+        try:
+            if place.nivel == "concelho":
+                plain = ref.por_nome(
+                    "concelho", place.nome, place.acima.split(" - ")[0], place.fonte_local
+                )
+            else:
+                pai_id = concelhos[(place.acima, place.pai or "")]
+                plain = ref.freguesia_por_nome(pai_id, place.nome, place.fonte_local)
+        except TerritorioError:
+            continue
+        if plain.territorio_id == alias.territorio_id:
+            raise BuildError(
+                f"{place.fonte_local}: the correction of {place.nome!r} is no longer needed"
+            )
+
+
+def _por_de_parte(
+    parsed: Parsed, nomeados: Sequence[overrides.TerritorioDeEleitos], fonte_id: str
+) -> Parsed:
+    """Leave out the blocks of elected whose correction names no territory, and say so."""
+    aside = {
+        (normalizar(place.acima), normalizar(place.nome)): place
+        for place in nomeados
+        if not place.territorio
+    }
+    if any(place.nivel != "freguesia" for place in aside.values()):
+        raise BuildError(f"{fonte_id}: only a freguesia may be left without a territory")
+    out = {
+        place.codigo: aside[key]
+        for place in parsed.lugares
+        if place.nivel == "freguesia"
+        and (key := (normalizar(place.pai or ""), normalizar(place.nome))) in aside
+    }
+    if len(out) != len(aside):
+        raise BuildError(f"{fonte_id}: corrections for headings the source lacks")
+    if not out:
+        return parsed
+    names = sum(1 for person in parsed.eleitos if person.codigo in out)
+    notas = dict(parsed.notas)
+    notas["nota blocos por ligar"] = (
+        f"{len(out)} blocos de eleitos de freguesias, com {names} nomes, não são carregados: o "
+        "cabeçalho não identifica uma freguesia da lista do ato. "
+        + " ".join(
+            f"{place.acima} / {place.nome}: {place.nota()}"
+            for place in sorted(out.values(), key=lambda place: (place.acima, place.nome))
+        )
+    )
+    return Parsed(
+        eleitos=[person for person in parsed.eleitos if person.codigo not in out],
+        lugares=[place for place in parsed.lugares if place.codigo not in out],
+        notas=notas,
+    )
+
+
 def _resolver_sgmai(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie the rows of an SGMAI workbook, level by level, following its own codes.
 
@@ -730,6 +858,9 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             aliases = _resolver_candidatos(fonte, ref)
         elif fonte.item.role == "cne-mapa":
             aliases = _resolver_cne(fonte, ref)
+        elif fonte.item.role == catalogue.MAPA_ELEITOS:
+            aliases = _resolver_nomeados(fonte, ref)
+            _corrigido_sem_precisar(fonte, ref, aliases)
         elif fonte.item.role == "cne-quadro":
             aliases = _resolver_quadro(fonte, ref)
         elif fonte.item.role in (catalogue.MAPA_REGIONAL, catalogue.LIVRO_REGIONAL):
@@ -804,6 +935,21 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
                 "votos": option.votos,
                 "mandatos": option.mandatos,
                 "fonte_local": option.fonte_local,
+            }
+        )
+    for place in fonte.parsed.lugares:
+        alias = aliases[(place.orgao, place.nivel, place.codigo)]
+        tables["territorio_alias"].append(
+            {
+                "ato_id": fonte.fonte_id.partition("/")[0],
+                "fonte_id": fonte.fonte_id,
+                "orgao": place.orgao,
+                "codigo_fonte": place.codigo,
+                "nome_fonte": place.nome,
+                "territorio_id": alias.territorio_id,
+                "metodo": alias.metodo,
+                "nome_confere": alias.nome_confere,
+                "fonte_local": place.fonte_local,
             }
         )
     for person in fonte.parsed.eleitos:
@@ -1047,14 +1193,14 @@ def _fontes_do_ato(
         if item.role in POR_LER:
             _registar(tables, f"{ato_id}/{item.role}", ((item, entry),), {}, _titulo(item, ato))
             continue
-        fontes.append(
-            Fonte(
-                f"{ato_id}/{item.role}",
-                item,
-                entry,
-                _ler(item, ato, data / "raw" / item.path, correcoes),
-            )
-        )
+        fonte_id = f"{ato_id}/{item.role}"
+        parsed = _ler(item, ato, data / "raw" / item.path, correcoes)
+        nomeados = tuple(c for c in correcoes.territorios_de_eleitos if c.fonte == item.path)
+        if nomeados and not parsed.lugares:
+            raise BuildError(f"{fonte_id}: corrections of headings for a source that has none")
+        parsed = _por_de_parte(parsed, nomeados, fonte_id)
+        named = tuple(place for place in nomeados if place.territorio)
+        fontes.append(Fonte(fonte_id, item, entry, parsed, nomeados=named))
     if parts:
         item, entry = parts[0]
         parsed = _ler_candidatos(parts, ato, data)

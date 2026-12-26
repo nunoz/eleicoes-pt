@@ -483,3 +483,28 @@ def test_an_island_is_tied_by_its_name_without_the_word_ilha() -> None:
         ref.ilha("Madeira", "PT-20", "f#4")
     with pytest.raises(TerritorioError, match="'Maria' names 0 islands"):
         ref.ilha("Maria", "PT-20", "f#5")
+
+
+def _parishes() -> Referencia:
+    braga = [
+        Territorio("0303", "INE", "0303", "concelho", "Braga", None, "f!1"),
+        Territorio("030301", "INE", "030301", "freguesia", "Adaúfe", "0303", "f!2"),
+        Territorio("030343", "INE", "030343", "freguesia", "Braga (Sé)", "0303", "f!3"),
+        Territorio("030345", "INE", "030345", "freguesia", "Braga (São Vicente)", "0303", "f!4"),
+        Territorio("030346", "INE", "030346", "freguesia", "Penso (São Vicente)", "0303", "f!5"),
+        Territorio("0304", "INE", "0304", "concelho", "Cabeceiras de Basto", None, "f!6"),
+        Territorio("030401", "INE", "030401", "freguesia", "Sé", "0304", "f!7"),
+    ]
+    return Referencia(braga)
+
+
+def test_a_freguesia_named_without_a_code_is_found_within_its_concelho() -> None:
+    ref = _parishes()
+    assert ref.freguesia_por_nome("0303", "ADAÚFE", "f!1") == Alias("030301", "nome", True)
+    # The part the list gives in brackets, where one freguesia of the concelho alone has it.
+    assert ref.freguesia_por_nome("0303", "Sé", "f!2") == Alias("030343", "nome", False)
+    assert ref.freguesia_por_nome("0304", "Sé", "f!3") == Alias("030401", "nome", True)
+    with pytest.raises(TerritorioError, match="'São Vicente' names 2 freguesias of 'Braga'"):
+        ref.freguesia_por_nome("0303", "São Vicente", "f!4")
+    with pytest.raises(TerritorioError, match="'Adaúfe' names 0 freguesias of 'Cabeceiras"):
+        ref.freguesia_por_nome("0304", "Adaúfe", "f!5")

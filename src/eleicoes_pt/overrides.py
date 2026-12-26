@@ -1,12 +1,16 @@
 """Manual corrections (``data/overrides/<ato_id>.yaml``).
 
 A correction never changes processed data and never supplies a value. It says
-one of two things about a source, with the reason and the evidence:
+one of three things about a source, with the reason and the evidence:
 
 - ``linhas_sem_votos``: a row cannot be read as printed, so its votes per list
   are not loaded;
 - ``blocos_de_eleitos``: a block of elected names is headed by a name the
-  results table does not have, and belongs to the row named here.
+  results table does not have, and belongs to the row named here;
+- ``territorios_de_eleitos``: a source that names its territories and gives
+  them no code heads a block of elected names with a name the list of
+  territories of the act does not have; the block is of the territory named
+  here, or is not loaded where ``territorio`` is left empty.
 
 Every entry is checked against the source when the act is built: a correction
 for something the source does not have, or no longer needs, is an error.
@@ -30,8 +34,10 @@ _BLOCOS = (
     "motivo",
     "evidencia",
 )
-# Fields that may be empty: a row of a concelho has no freguesia.
-_OPCIONAIS = frozenset({"freguesia"})
+_TERRITORIOS = ("fonte", "nivel", "acima", "nome", "territorio", "motivo", "evidencia")
+# Fields that may be empty: a row of a concelho has no freguesia, and a block
+# that cannot be tied to a territory names none.
+_OPCIONAIS = frozenset({"freguesia", "territorio"})
 
 
 class OverrideError(ValueError):
@@ -72,11 +78,29 @@ class BlocoDeEleitos:
 
 
 @dataclass(frozen=True, slots=True)
+class TerritorioDeEleitos:
+    """A heading of elected names that the list of territories does not have."""
+
+    fonte: str
+    nivel: str  # "concelho" or "freguesia"
+    acima: str  # the district of a concelho or the concelho of a freguesia, as printed
+    nome: str  # as printed
+    territorio: str  # its name in the list of the act; empty where the block is not loaded
+    motivo: str
+    evidencia: str
+
+    def nota(self) -> str:
+        """Return the text published with the heading."""
+        return f"{self.motivo} {self.evidencia}"
+
+
+@dataclass(frozen=True, slots=True)
 class Correcoes:
     """The corrections of one act."""
 
     linhas_sem_votos: tuple[LinhaSemVotos, ...] = ()
     blocos_de_eleitos: tuple[BlocoDeEleitos, ...] = ()
+    territorios_de_eleitos: tuple[TerritorioDeEleitos, ...] = ()
     fontes: frozenset[str] = field(default_factory=frozenset[str])
 
 
@@ -108,7 +132,7 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         return Correcoes()
     where = path.name
     loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
-    groups = {"linhas_sem_votos", "blocos_de_eleitos"}
+    groups = {"linhas_sem_votos", "blocos_de_eleitos", "territorios_de_eleitos"}
     if not isinstance(loaded, dict) or set(cast("dict[object, object]", loaded)) - groups:
         raise OverrideError(f"{where}: expected a mapping with the keys {sorted(groups)}")
     content = cast("dict[str, object]", loaded)
@@ -120,9 +144,23 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         BlocoDeEleitos(**_campos(entry, _BLOCOS, f"{where}: blocos_de_eleitos[{index}]"))
         for index, entry in enumerate(_grupo(content, "blocos_de_eleitos", where))
     )
+    places = tuple(
+        TerritorioDeEleitos(
+            **_campos(entry, _TERRITORIOS, f"{where}: territorios_de_eleitos[{index}]")
+        )
+        for index, entry in enumerate(_grupo(content, "territorios_de_eleitos", where))
+    )
+    odd = sorted({place.nivel for place in places} - {"concelho", "freguesia"})
+    if odd:
+        raise OverrideError(f"{where}: territorios_de_eleitos of unknown levels {odd}")
     keys = [(row.fonte, row.orgao, row.concelho, row.freguesia) for row in rows]
     keys += [(b.fonte, b.orgao, b.concelho, b.freguesia_no_mapa_iii) for b in blocks]
+    keys += [(place.fonte, place.nivel, place.acima, place.nome) for place in places]
     if len(set(keys)) != len(keys):
         raise OverrideError(f"{where}: the same row or block is named twice")
-    fontes = frozenset({row.fonte for row in rows} | {block.fonte for block in blocks})
-    return Correcoes(rows, blocks, fontes)
+    fontes = frozenset(
+        {row.fonte for row in rows}
+        | {block.fonte for block in blocks}
+        | {place.fonte for place in places}
+    )
+    return Correcoes(rows, blocks, places, fontes)

@@ -297,6 +297,21 @@ CATALOGUE = (
     ),
 )
 
+# The official map of local elections as one file of the journal, with those
+# elected as text: only they are read (the results come from the workbooks).
+MAPA_ELEITOS = "cne-mapa-eleitos"
+CATALOGUE = (
+    *CATALOGUE,
+    SourceFile(
+        "al-2005-10-09",
+        MAPA_ELEITOS,
+        f"{CNE}/resultados_al_2005.pdf",
+        "cne/al/2005/mapa_oficial.pdf",
+        "CNE",
+        max_bytes=6_000_000,
+    ),
+)
+
 # The official maps of the referendums, one page of the Diário da República each.
 MAPA_REFERENDO = "cne-mapa-referendo"
 _MAPAS_REFERENDO = (
