@@ -51,6 +51,9 @@ file under `$TMPDIR` and read it.
 7. **Personal data** (ADR 0006, ADR 0011): only name, act, organ, territory, list, position,
    effective or alternate, elected. Never link two candidacies by name alone, and never write a
    name to a log, an error message or a quality report: counts and candidacy identifiers only.
+   The one derived field is the office of president of câmara or of junta (ADR 0021): it lives in
+   `cargo_derivado`, never in a row of a source, and comes from one source that gives both the
+   votes and the elected. Never deduce that someone was elected.
 8. **Downloads are untrusted input**: verify the checksum, cap the size, extract archives safely,
    parse XML with `defusedxml`, no `pickle`, no `eval`. HTTP goes through the project's client
    (allowlisted hosts, honest User-Agent, robots.txt and per-host rate limit respected).
@@ -76,7 +79,7 @@ file under `$TMPDIR` and read it.
 
 | Path | Content |
 |---|---|
-| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `exportar.py` the release archives |
+| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `cargos.py` the offices derived (ADR 0021); `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each); `tests/js/` tests the site's script logic, run by pytest through `node --test` when node is installed |
 | `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |

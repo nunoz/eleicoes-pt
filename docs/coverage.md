@@ -273,7 +273,13 @@ Notas:
   mensagem.
 - Eleições intercalares: a CNE lista um mapa por ato desde 2002. Antes de 2002 não foi encontrada
   fonte.
-- «Presidente de junta» é derivado da lista mais votada e será publicado como campo derivado.
+- O presidente da câmara e o presidente da junta são um **campo derivado pelo projeto**
+  ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md)): o primeiro eleito da lista mais votada,
+  a partir do mapa oficial da CNE, que dá os votos e os eleitos de cada lista. Só existe nas
+  autárquicas de 2013, 2017, 2021 e 2025 (tabela `cargo_derivado`: 1 224 presidentes de câmara e
+  12 402 de junta). Não se deriva onde há empate, onde a fonte não nomeia o primeiro eleito da lista
+  mais votada (46 territórios, listados em cada relatório) nem nas freguesias com plenário. Não diz
+  quem tomou posse. De 1976 a 2009 não há fonte carregada com os eleitos pela ordem da lista.
 
 ## Assembleias Legislativas das Regiões Autónomas
 

@@ -52,6 +52,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 12 Correspondência entre territórios | concluída em 2026-12-25: tabela `territorio_correspondencia` das listas e correspondências do INE (1981 a 2025) e histórico por freguesia no sítio, por linhagem ([ADR 0019](adr/0019-correspondencia-entre-territorios.md)) |
 | 13 Listas publicadas | 2026-12-25, por decisão do responsável ([ADR 0020](adr/0020-publicacao-das-listas-de-candidatos.md)): o sítio passa a ter as listas de candidatos e de eleitos e a ligação de pessoas, e a versão 0.3.0 o arquivo de candidaturas. Responsável e contacto em [privacy.md](privacy.md); a avaliação de impacto e a deliberação da CNPD que o ADR 0006 pedia não foram feitas |
 | 14 Candidatos da emigração | concluída em 2026-12-26: listas dos círculos da Europa e de Fora da Europa nas legislativas de 2002 e 2005, das folhas «Candidatos» dos ficheiros da emigração ([ADR 0018](adr/0018-emigracao-1995-2005-e-votacao-repetida.md), adenda); versão 0.3.1 dos dados |
+| 15 Presidentes derivados | concluída em 2026-12-26: presidente da câmara e presidente da junta como campo derivado e marcado, nas autárquicas de 2013 a 2025, do mapa oficial da CNE ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md)); tabela `cargo_derivado`, três verificações novas e nota própria na vista de listas do sítio |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013

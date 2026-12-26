@@ -50,7 +50,7 @@ function cargosDerivados(derivados, linhas) {
         { class: "nota" },
         el("strong", { text: `${titulo} (campo derivado pelo projeto): ` }),
         `${linha[C.NOME]}, o primeiro eleito de ${linha[C.SIGLA]}, a lista mais votada. ` +
-          `A fonte não o diz: é o que resulta do artigo ${artigo} da Lei n.º 169/99 e dos votos e eleitos que a fonte dá. ` +
+          `Não é um dado da fonte: é o que resulta do artigo ${artigo} da Lei n.º 169/99 e dos votos e eleitos que o mapa oficial dá. ` +
           "Não diz quem tomou posse nem quem exerceu o cargo depois.",
       );
     });

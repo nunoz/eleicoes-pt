@@ -26,3 +26,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0018](0018-emigracao-1995-2005-e-votacao-repetida.md) | Emigração de 1995 a 2005 e votação repetida de 2022 | aceite |
 | [0019](0019-correspondencia-entre-territorios.md) | Correspondência entre territórios e histórico por freguesia | aceite |
 | [0020](0020-publicacao-das-listas-de-candidatos.md) | Publicação das listas de candidatos | aceite |
+| [0021](0021-presidentes-como-campo-derivado.md) | Presidentes de câmara e de junta como campo derivado | aceite |
