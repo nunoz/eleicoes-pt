@@ -141,6 +141,7 @@ def _ato(
         resultado=resultado,
         resultado_opcao=opcoes,
         candidatura=candidaturas or [],
+        cargo_derivado=[],
     )
 
 
@@ -780,7 +781,22 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
     assert json.loads((tmp_path / AL / "CM" / "indice.json").read_text()) == [
         ["PT", "Portugal", "pais", None, "topo", 1, 1, 1]
     ]
+    assert "derivados" not in top
     assert sitio_pessoas.escrever_listas(ato, sitio_pessoas.Nomes(), tmp_path) == {}
+
+    # An office the project derives is said beside the rows, by the place of its row.
+    derived = nomes("PT")
+    derived.por_ato[AL].insert(
+        0,
+        sitio_pessoas.Candidatura(
+            "c10", AL, "CM", "PT", "x", "B", 2, None, True, f"{AL}/cne", "Outro Nome Fictício"
+        ),
+    )
+    derived.cargos["c9"] = "presidente-da-camara"
+    sitio_pessoas.escrever_listas(ato, derived, tmp_path)
+    top = json.loads((tmp_path / AL / "CM" / "topo.json").read_text())
+    assert [row[2] for row in top["territorios"]["PT"]] == [1, 2]
+    assert top["derivados"] == {"PT": [[0, "presidente-da-camara"]]}
 
     # A list the source does not name stays without a name, and where no source says who was
     # elected the index has no count of elected.
@@ -1115,3 +1131,21 @@ def test_the_site_of_the_local_data_set_is_whole(tmp_path: Path) -> None:
     assert rows == counts["resultados"]  # every row is in one document, the units also on top
     assert counts["limites"] == len(list(shapes.rglob("*.json")))
     assert not (out / "dados" / "pessoas").exists()
+
+
+def test_the_offices_derived_are_read_with_the_names(projeto: tuple[Path, Path]) -> None:
+    data, _ = projeto
+    found = sitio_pessoas.ler(data)
+    assert found is not None
+    assert found.cargos == {}
+    path = data / "processed" / AL / "cargo_derivado.parquet"
+    row = dict.fromkeys(build.SCHEMAS["cargo_derivado"].names)
+    row.update(candidatura_id="c1", cargo="presidente-da-camara")
+    pq.write_table(pa.Table.from_pylist([row], schema=build.SCHEMAS["cargo_derivado"]), path)
+    found = sitio_pessoas.ler(data)
+    assert found is not None
+    assert found.cargos == {"c1": "presidente-da-camara"}
+    # An act built before the table existed stops the site: nothing is left out in silence.
+    path.unlink()
+    with pytest.raises(sitio.SitioError, match="built before the derived offices"):
+        sitio_pessoas.ler(data)

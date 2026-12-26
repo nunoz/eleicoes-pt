@@ -32,6 +32,30 @@ function outrosAtos(resumo, estado) {
   );
 }
 
+// The offices the project derives, with the article of Lei n.º 169/99 that gives each.
+const CARGOS = {
+  "presidente-da-camara": ["Presidente da câmara", "57.º"],
+  "presidente-da-junta": ["Presidente da junta", "24.º"],
+};
+
+/** What the project derives for a territory, said apart from what the source says. */
+function cargosDerivados(derivados, linhas) {
+  return derivados
+    .filter(([lugar, cargo]) => Object.hasOwn(CARGOS, cargo) && linhas[lugar])
+    .map(([lugar, cargo]) => {
+      const [titulo, artigo] = CARGOS[cargo];
+      const linha = linhas[lugar];
+      return el(
+        "p",
+        { class: "nota" },
+        el("strong", { text: `${titulo} (campo derivado pelo projeto): ` }),
+        `${linha[C.NOME]}, o primeiro eleito de ${linha[C.SIGLA]}, a lista mais votada. ` +
+          `A fonte não o diz: é o que resulta do artigo ${artigo} da Lei n.º 169/99 e dos votos e eleitos que a fonte dá. ` +
+          "Não diz quem tomou posse nem quem exerceu o cargo depois.",
+      );
+    });
+}
+
 /** The names of one territory: filters, table and sources. */
 function nomesDoTerritorio({ resumo, estado, documento, linhas, votos }) {
   const ordenadas = ordenarNomes(linhas, votos);
@@ -214,6 +238,7 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
     const documento = await carregar(`pessoas/listas/${estado.ato}/${estado.org}/${nome}.json`);
     if (!atual()) return;
     const linhas = Object.hasOwn(documento.territorios, no[T.ID]) ? documento.territorios[no[T.ID]] : [];
+    const derivados = Object.hasOwn(documento.derivados ?? {}, no[T.ID]) ? documento.derivados[no[T.ID]] : [];
     // the votes of the lists there, to show the most voted first
     const origem = doc.linhas.includes(no) ? doc : topo;
     const votos = new Map(no[T.VOTOS].map((voto) => [origem.opcoes[voto[0]]?.[0], voto[1]]));
@@ -225,6 +250,7 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
             class: "nota",
             text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}: mostram-se os de ${no[T.NOME]}.`,
           }),
+      ...cargosDerivados(derivados, linhas),
       ...nomesDoTerritorio({ resumo, estado, documento, linhas, votos }),
     );
     return;

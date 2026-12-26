@@ -23,6 +23,11 @@ that have names: [territory, name, level, name of the parent, document, lists,
 rows, rows given as elected]. Nothing is merged: where two sources name the
 same seat, both rows are there, each with its source, and both are counted. The
 count of elected is absent where no source of the territory says who was.
+
+A document also says, under ``derivados``, which of its rows the project
+derives an office for (ADR 0021): [row of the territory, office] by territory.
+That is the project's reading of the law and of the count, not what a source
+says, and the page shows it apart from the table of the source.
 """
 
 from __future__ import annotations
@@ -35,6 +40,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+from eleicoes_pt import cargos
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.pessoas import PASTA, PessoasError, carregar_supressao
 from eleicoes_pt.sitio.dados import ORDEM_NIVEL, Ato, SitioError, escrever, nome_seguro
@@ -106,6 +112,7 @@ class Nomes:
 
     por_ato: dict[str, list[Candidatura]] = field(default_factory=dict)
     ligacoes: dict[str, tuple[str, str]] = field(default_factory=dict)
+    cargos: dict[str, str] = field(default_factory=dict)  # office derived, by candidacy
 
 
 def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
@@ -153,13 +160,31 @@ def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
     return found
 
 
+def _cargos(data: Path, atos: Iterable[str]) -> dict[str, str]:
+    """Return the office the project derives for a candidacy, for every act with names."""
+    found: dict[str, str] = {}
+    old: list[str] = []
+    for ato_id in atos:
+        path = data / "processed" / ato_id / f"{cargos.TABELA}.parquet"
+        if not path.is_file():
+            old.append(ato_id)
+            continue
+        for row in pq.read_table(path, columns=["candidatura_id", "cargo"]).to_pylist():
+            found[str(row["candidatura_id"])] = str(row["cargo"])
+    if old:
+        raise SitioError(f"acts built before the derived offices; rebuild {sorted(old)}")
+    return found
+
+
 def ler(data: Path) -> Nomes | None:
     """Read the candidacies and their people; None where the people were not linked."""
     links_path = data / "processed" / PASTA / "pessoa_ligacao.parquet"
     if not links_path.is_file():
         return None
+    por_ato = _candidaturas(data)
     return Nomes(
-        por_ato=_candidaturas(data),
+        por_ato=por_ato,
+        cargos=_cargos(data, por_ato),
         ligacoes={
             str(link["candidatura_id"]): (str(link["pessoa_id"]), str(link["metodo"]))
             for link in pq.read_table(links_path).to_pylist()
@@ -184,7 +209,15 @@ def _listas_do_orgao(
     for name, territories in sorted(places.items()):
         fontes: dict[str, int] = {}
         content: dict[str, list[list[object]]] = {}
+        derived: dict[str, list[list[object]]] = {}
         for tid, mine in sorted(territories.items()):
+            offices = [
+                [place, nomes.cargos[row.candidatura_id]]
+                for place, row in enumerate(sorted(mine, key=_ordem))
+                if row.candidatura_id in nomes.cargos
+            ]
+            if offices:
+                derived[tid] = offices
             content[tid] = [
                 [
                     row.sigla,
@@ -219,6 +252,7 @@ def _listas_do_orgao(
             "orgao": rows[0].orgao,
             "fontes": list(fontes),
             "territorios": content,
+            **({"derivados": derived} if derived else {}),
         }
     return documents, sorted(index, key=lambda entry: str(entry[0]))
 
