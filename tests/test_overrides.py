@@ -85,6 +85,10 @@ def test_a_heading_of_elected_names_its_territory_or_none(tmp_path: Path) -> Non
     [
         ("territorios_de_eleitos:\n" + PLACE + PLACE, "named twice"),
         (
+            "territorios_de_eleitos:\n" + PLACE + PLACE.replace("nome: Soza", "nome: SOZA"),
+            "named twice",
+        ),
+        (
             "territorios_de_eleitos:\n" + PLACE.replace("nivel: freguesia", "nivel: distrito"),
             "territorios_de_eleitos of unknown levels",
         ),

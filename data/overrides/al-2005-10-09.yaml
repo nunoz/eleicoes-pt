@@ -155,8 +155,10 @@ territorios_de_eleitos:
   nome: Gouveia
   territorio: Gouveias
   motivo: O mapa escreve «Gouveia»; a lista de freguesias do ato tem «Gouveias».
-  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
-    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+  evidencia: Duas freguesias do concelho ficam sem bloco com o seu nome no mapa; a outra,
+    «Póvoa d' El-Rei», é a do bloco «Póvoa de El-Rei», de um plenário de cidadãos. Os
+    mandatos por lista que o escrutínio provisório dá a «Gouveias» são os dos eleitos deste
+    bloco.
 - fonte: cne/al/2005/mapa_oficial.pdf
   nivel: freguesia
   acima: TRANCOSO
@@ -292,8 +294,9 @@ territorios_de_eleitos:
   nome: Matriz
   territorio: Ponta Delgada (São Sebastião)
   motivo: O mapa escreve «Matriz»; a lista de freguesias do ato tem «Ponta Delgada (São Sebastião)».
-  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
-    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+  evidencia: É a única freguesia do concelho sem bloco no mapa, depois de ligada «Rosto do
+    Cão (S. Roque)», e os mandatos por lista que o escrutínio provisório lhe dá são os dos
+    eleitos do bloco.
 - fonte: cne/al/2005/mapa_oficial.pdf
   nivel: freguesia
   acima: PONTA DELGADA
@@ -301,8 +304,8 @@ territorios_de_eleitos:
   territorio: Rosto do Cão (São Roque)
   motivo: O mapa escreve «Rosto do Cão (S. Roque)»; a lista de freguesias do ato tem «Rosto
     do Cão (São Roque)».
-  evidencia: É a única freguesia do concelho sem bloco no mapa, e os mandatos por lista que
-    o escrutínio provisório lhe dá são os dos eleitos do bloco.
+  evidencia: O nome é o mesmo com «São» abreviado, e os mandatos por lista que o escrutínio
+    provisório lhe dá são os dos eleitos do bloco.
 - fonte: cne/al/2005/mapa_oficial.pdf
   nivel: freguesia
   acima: PINHEL

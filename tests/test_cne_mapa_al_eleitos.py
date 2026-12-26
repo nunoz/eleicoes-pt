@@ -240,6 +240,14 @@ def trocar(old: str, new: Sequence[str]) -> list[str]:
         (trocar("Pessoa Ficticia Nove B.E.", ["Pessoa Ficticia 9 B.E."]), "a line cut short"),
         (trocar("Pessoa Ficticia Nove B.E.", ["Ficticia"]), "neither a name nor a heading"),
         (
+            trocar("Pessoa Ficticia Nove B.E.", ["Pessoa Ficticia Livre(IND) B.E."]),
+            "brackets left in a name",
+        ),
+        (
+            trocar("Pessoa Ficticia Nove B.E.", ["Pessoa Ficticia Livre (Ind) B.E."]),
+            "brackets left in a name",
+        ),
+        (
             [*MAPA, "III - Lista de Cidadãos", "Pessoa Ficticia Dez PS"],
             "a name after the legend of its block",
         ),
@@ -297,6 +305,15 @@ def test_what_cannot_be_read_fails(content: bytes, message: str) -> None:
 
 A2017 = "al-2017-10-01"
 ITEM_2017 = "cne/al/2017/eleitos.pdf"
+
+
+def test_the_shape_of_a_line_quotes_no_letter_of_any_alphabet() -> None:
+    with pytest.raises(ParseError, match="neither a name nor a heading") as error:
+        ler(*trocar("Pessoa Ficticia Nove B.E.", ["Šßłﬁ"]))
+
+    assert str(error.value).endswith("'Xxxx'")
+
+
 TITULO_2017 = "órgãos das autarquias locais de 1 de Outubro de 2017"
 ELEITOS_2017 = (
     "DISTRITO: BEJA",
@@ -491,6 +508,24 @@ def test_a_block_whose_correction_names_no_territory_is_left_out_and_noted(
         (MAPA_2017, [CORRECAO | {"territorio": "Lugar Nenhum"}], "names 0 freguesias"),
         (
             MAPA_2017,
+            [CORRECAO | {"territorio": "Fundada"}],
+            "a second heading of AF for one place",
+        ),
+        (
+            MAPA_2017,
+            [CORRECAO, CORRECAO | {"nome": "Fundada", "territorio": ""}],
+            "'Fundada', set aside under 'VILA DE REI', is a freguesia of the list",
+        ),
+        (
+            [
+                line.replace("Pessoa Ficticia Oito PPD/PSD", "Pessoa Ficticia OITO")
+                for line in MAPA_2017
+            ],
+            [CORRECAO],
+            "1 elected under a sigla that no list of the act has, the first at",
+        ),
+        (
+            MAPA_2017,
             [
                 CORRECAO,
                 CORRECAO
@@ -522,8 +557,11 @@ def test_headings_that_cannot_be_tied_fail_the_build(
 ) -> None:
     data = preparar(tmp_path, monkeypatch, lines, correcoes)
 
-    with pytest.raises(BuildError, match=message):
+    with pytest.raises(BuildError, match=message) as error:
         build(A2017, data)
+
+    assert "OITO" not in str(error.value)
+    assert "Ficticia" not in str(error.value)
 
 
 def test_corrections_of_headings_need_a_source_that_names_its_territories(

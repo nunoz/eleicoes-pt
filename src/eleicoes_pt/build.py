@@ -251,6 +251,8 @@ class Fonte:
     ficheiros: Ficheiros = ()
     # The corrections of the headings of a source that names its territories.
     nomeados: tuple[overrides.TerritorioDeEleitos, ...] = ()
+    # Those that set a block aside: the heading names no territory of the list.
+    de_parte: tuple[overrides.TerritorioDeEleitos, ...] = ()
 
     @property
     def partes(self) -> Ficheiros:
@@ -662,6 +664,7 @@ def _resolver_nomeados(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     }
     used: set[tuple[str, str, str]] = set()
     concelhos: dict[tuple[str, str], str] = {}
+    tied: set[tuple[str, str]] = set()
     aliases: dict[Chave, Alias] = {}
     for place in fonte.parsed.lugares:
         above = place.acima if place.nivel == "concelho" else place.pai or ""
@@ -685,6 +688,11 @@ def _resolver_nomeados(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             used.add(key)
         metodo = "so-nome" if correction is None else "correcao"
         confere = alias.nome_confere and correction is None
+        if (place.orgao, alias.territorio_id) in tied:
+            raise BuildError(
+                f"{place.fonte_local}: a second heading of {place.orgao} for one place"
+            )
+        tied.add((place.orgao, alias.territorio_id))
         aliases[(place.orgao, place.nivel, place.codigo)] = Alias(
             alias.territorio_id, metodo, confere
         )
@@ -718,6 +726,18 @@ def _corrigido_sem_precisar(fonte: Fonte, ref: Referencia, aliases: dict[Chave, 
         if plain.territorio_id == alias.territorio_id:
             raise BuildError(
                 f"{place.fonte_local}: the correction of {place.nome!r} is no longer needed"
+            )
+    for aside in fonte.de_parte:
+        for (_, concelho), pai_id in concelhos.items():
+            if normalizar(concelho) != normalizar(aside.acima):
+                continue
+            try:
+                ref.freguesia_por_nome(pai_id, aside.nome, fonte.fonte_id)
+            except TerritorioError:
+                continue
+            raise BuildError(
+                f"{fonte.fonte_id}: {aside.nome!r}, set aside under {aside.acima!r}, "
+                "is a freguesia of the list"
             )
 
 
@@ -1200,12 +1220,36 @@ def _fontes_do_ato(
             raise BuildError(f"{fonte_id}: corrections of headings for a source that has none")
         parsed = _por_de_parte(parsed, nomeados, fonte_id)
         named = tuple(place for place in nomeados if place.territorio)
-        fontes.append(Fonte(fonte_id, item, entry, parsed, nomeados=named))
+        aside = tuple(place for place in nomeados if not place.territorio)
+        fontes.append(Fonte(fonte_id, item, entry, parsed, nomeados=named, de_parte=aside))
     if parts:
         item, entry = parts[0]
         parsed = _ler_candidatos(parts, ato, data)
         fontes.append(Fonte(f"{ato_id}/{item.role}", item, entry, parsed, parts))
+    _siglas_dos_eleitos(fontes)
     return fontes
+
+
+def _siglas_dos_eleitos(fontes: Sequence[Fonte]) -> None:
+    """Fail where a map of names alone has elected under a sigla no list of the act has.
+
+    Such a map ends each line with the sigla: a line cut before it would give
+    the last word of a name as one. The word is never quoted.
+    """
+    known = {chave_sigla(row.sigla) for fonte in fontes for row in fonte.parsed.opcoes}
+    for fonte in fontes:
+        if fonte.item.role != catalogue.MAPA_ELEITOS:
+            continue
+        odd = [
+            person
+            for person in fonte.parsed.eleitos
+            if person.sigla is not None and chave_sigla(person.sigla) not in known
+        ]
+        if odd:
+            raise BuildError(
+                f"{fonte.fonte_id}: {len(odd)} elected under a sigla that no list of the act "
+                f"has, the first at {odd[0].fonte_local}"
+            )
 
 
 NOTA_SUPRESSAO = (

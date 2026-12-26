@@ -66,7 +66,7 @@ _CORTES = ("/", "-", ".")
 
 def _forma(line: str) -> str:
     """Return the shape of a line, for an error message: no letter of it is quoted."""
-    shape = re.sub(r"[A-ZÀ-Ý]", "X", re.sub(r"[a-zà-ÿ]", "x", line))
+    shape = "".join(char if not char.isalpha() else "X" if char.isupper() else "x" for char in line)
     return repr(shape if len(shape) <= 40 else shape[:40] + "…")
 
 
@@ -210,6 +210,9 @@ def _nome(estado: _Estado, line: str, where: str) -> None:
             raise ParseError(f"{where}: neither a name nor a heading: {_forma(line)}")
         block.pendente = line
         return
+    if any(char in parts[0] for char in "()[]"):
+        # The mark of an independent in another form, or anything else that is not a name.
+        raise ParseError(f"{where}: brackets left in a name: {_forma(line)}")
     estado.independentes += _INDEPENDENTE in line.split()
     block.nomes.append((*parts, where))
 

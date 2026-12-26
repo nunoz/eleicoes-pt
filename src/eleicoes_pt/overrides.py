@@ -24,6 +24,8 @@ from typing import cast
 
 import yaml
 
+from eleicoes_pt.cne_mapa_al import normalizar
+
 _SEM_VOTOS = ("fonte", "orgao", "concelho", "freguesia", "motivo", "evidencia")
 _BLOCOS = (
     "fonte",
@@ -155,7 +157,11 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         raise OverrideError(f"{where}: territorios_de_eleitos of unknown levels {odd}")
     keys = [(row.fonte, row.orgao, row.concelho, row.freguesia) for row in rows]
     keys += [(b.fonte, b.orgao, b.concelho, b.freguesia_no_mapa_iii) for b in blocks]
-    keys += [(place.fonte, place.nivel, place.acima, place.nome) for place in places]
+    # The build ties a heading whatever its case and spacing: so are two of them the same.
+    keys += [
+        (place.fonte, place.nivel, normalizar(place.acima), normalizar(place.nome))
+        for place in places
+    ]
     if len(set(keys)) != len(keys):
         raise OverrideError(f"{where}: the same row or block is named twice")
     fontes = frozenset(

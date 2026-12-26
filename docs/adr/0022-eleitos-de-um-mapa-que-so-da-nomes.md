@@ -48,7 +48,12 @@ Duas coisas distinguem-no das fontes já carregadas:
    cabeçalho não precisa, ou de um cabeçalho que a fonte não tem, falha a construção. Com o campo
    `territorio` vazio, o bloco de uma freguesia **não é carregado** e a nota `blocos por ligar` da
    fonte diz quantos nomes ficam de fora e porquê.
-6. **Nada é derivado desta fonte.** Não dá votos, logo não há presidente derivado (ADR 0021); e os
+6. **Salvaguardas da construção.** Falha se dois cabeçalhos do mesmo órgão ficarem no mesmo
+   território, se um bloco posto de parte tiver um nome que a lista do ato resolve, se um nome
+   ficar com parênteses (a marca de independente noutra grafia) e se um eleito vier sob uma sigla
+   que nenhuma lista do ato tem — o que apanha uma linha cortada antes da sigla, sem citar a
+   palavra.
+7. **Nada é derivado desta fonte.** Não dá votos, logo não há presidente derivado (ADR 0021); e os
    mandatos do escrutínio provisório não fazem de ninguém eleito (ADR 0011).
 
 ## Consequências
