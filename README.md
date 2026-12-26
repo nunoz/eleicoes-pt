@@ -12,7 +12,8 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > (1976 a 2025) e os referendos nacionais de 1998 e 2007. Quase todos vêm do apuramento provisório do SGMAI;
 > as regionais anteriores a 2007 (Madeira) e a 2024 (Açores) vêm dos mapas oficiais e de um livro da
 > CNE, só até ao círculo;
-> as autárquicas de 2013, 2017, 2021 e 2025 têm também o mapa oficial da CNE, com os eleitos, as
+> as autárquicas de 2013, 2017, 2021 e 2025 têm também o mapa oficial da CNE, com os eleitos, as de
+> 2005 os eleitos do mapa oficial, as
 > dezoito legislativas o quadro definitivo da CNE por círculo eleitoral e os referendos o mapa
 > oficial nacional. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI, e as legislativas de 2002 e 2005 as dos círculos da emigração

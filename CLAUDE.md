@@ -41,13 +41,14 @@ file under `$TMPDIR` and read it.
 4. **Raw files stay in `data/raw/`**, outside git, each with an entry in `data/manifest.yaml` (URL,
    date, size, sha256). Processed data is not committed either; it ships as a GitHub Release.
 5. **Manual corrections go in `data/overrides/*.yaml`** with source and reason, never into
-   processed data. A correction sets a row aside or says which row a block belongs to; it never
-   supplies a value, and one the source no longer needs fails the build.
+   processed data. A correction sets a row or a block aside, or says which row or territory a
+   block belongs to; it never supplies a value, and one the source no longer needs fails the build.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
    A map draws an act only where codes **and** names are those of the CAOP edition (ADR 0017).
    Two acts are tied only through `territorio_correspondencia` (ADR 0019), and the results of
-   different territories are never added up or split.
+   different territories are never added up or split. A source that only names its territories is
+   tied by exact name within the district and the concelho, or by a correction (ADR 0022).
 7. **Personal data** (ADR 0006, ADR 0011): only name, act, organ, territory, list, position,
    effective or alternate, elected. Never link two candidacies by name alone, and never write a
    name to a log, an error message or a quality report: counts and candidacy identifiers only.
