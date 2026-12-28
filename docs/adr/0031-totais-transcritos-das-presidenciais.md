@@ -47,5 +47,5 @@ nenhuma soma confere, exceto em 1991, que imprime a participação: vale a conco
 - A Rectificação n.º 7/91 só muda a frase que declara o eleito («é proclamado eleito» passa a «é eleito»);
   não altera nenhum número e fica em nota.
 - Em 1976 o mapa conta menos 4 499 votantes do que a folha do SGMAI. Ficam os dois valores.
-- Os nomes dos candidatos ficam como o mapa os escreve, por exemplo «Franca» em 1991. São as opções de voto
+- Os nomes dos candidatos ficam como o mapa os escreve, mesmo onde a grafia parece gralha. São as opções de voto
   e já faziam parte dos resultados ([privacy.md](../privacy.md)), mas passam a estar também no repositório.

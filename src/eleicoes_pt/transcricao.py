@@ -15,9 +15,9 @@ No message quotes a name.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Hashable, Mapping
 from datetime import date
-from typing import cast
+from typing import Any, cast, override
 
 import yaml
 
@@ -80,16 +80,28 @@ def _campos(value: object, expected: frozenset[str], where: str) -> dict[str, ob
 def _conferir_percentagem(printed: object, part: int, whole: int, where: str) -> None:
     if type(printed) not in (int, float):
         raise ParseError(f"{where}: not a percentage")
-    if abs(100 * part / whole - cast("float", printed)) > TOLERANCIA:
+    # Written so that a value that is not a number fails too.
+    if not abs(100 * part / whole - cast("float", printed)) <= TOLERANCIA:
         raise ParseError(f"{where}: a percentage that is not that of the figures typed")
+
+
+class _SemRepetidos(yaml.SafeLoader):
+    """The safe loader, refusing a key written twice in the same entry."""
+
+    @override
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Hashable, Any]:
+        found = super().construct_mapping(node, deep=deep)
+        if len(found) != len(node.value):
+            raise yaml.constructor.ConstructorError(None, None, "a field for the second time")
+        return found
 
 
 def _ler_yaml(conteudo: bytes, origem: str) -> dict[str, object]:
     if len(conteudo) > MAX_BYTES:
         raise ParseError(f"{origem}: larger than the {MAX_BYTES} bytes allowed")
     try:
-        loaded = cast("object", yaml.safe_load(conteudo))
-    except yaml.YAMLError as error:
+        loaded = cast("object", yaml.load(conteudo, Loader=_SemRepetidos))  # noqa: S506 - a safe loader
+    except (yaml.YAMLError, ValueError, RecursionError) as error:
         # The text of the error quotes the line, which may be a name.
         raise ParseError(f"{origem}: not YAML ({type(error).__name__})") from None
     return _campos(loaded, CAMPOS, origem)
@@ -164,6 +176,10 @@ def parse_transcricao(
     votes = _ler_votos(row["candidatos"], origem)
     valid = _conferir(row, turnout, votes, origem)
     elected = _conferir_eleito(row["eleito"], votes, valid, origem)
+
+    texts = [_texto(row[name], origem) for name in ("publicacao", "observacao") if row[name]]
+    if any(name in text for name in votes for text in texts):
+        raise ParseError(f"{origem}: a remark that names a candidate")
 
     parsed = Parsed()
     parsed.notas |= {

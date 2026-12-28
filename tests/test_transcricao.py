@@ -82,6 +82,8 @@ def test_a_first_round_elects_nobody() -> None:
         ({"inscritos": 900}, "more voters than electors"),
         ({"validos": 901}, "valid votes printed"),
         ({"participacao": 51.0}, "a percentage that is not"),
+        ({"participacao": float("nan")}, "a percentage that is not"),
+        ({"observacao": "Sobre Pessoa Exemplo Beta."}, "names a candidate"),
         ({"brancos": True}, "not a number"),
         ({"eleito": None}, "nobody elected"),
         ({"eleito": "Pessoa Exemplo Beta"}, "has not most of the votes"),
@@ -111,5 +113,8 @@ def test_not_yaml_and_too_large() -> None:
     with pytest.raises(ParseError, match="not YAML") as error:
         raw(b"nome: [Pessoa Exemplo")
     assert "Exemplo" not in str(error.value)
+    for content in (b"a: 1\na: 2", b"data: 1976-13-45", b"[" * 5000):
+        with pytest.raises(ParseError, match="not YAML"):
+            raw(content)
     with pytest.raises(ParseError, match="larger than"):
         raw(b" " * (MAX_BYTES + 1))
