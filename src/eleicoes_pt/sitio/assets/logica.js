@@ -368,6 +368,12 @@ export function ordenarNomes(linhas, votos = new Map()) {
   );
 }
 
+/** What is said of a name typed from the image of a map: the page, and whether it was corrected. */
+export function marcaDaTranscricao(marca) {
+  if (!Array.isArray(marca) || !Number.isInteger(marca[0])) return null;
+  return `transcrito, p. ${marca[0]}${marca[1] === true ? "; retificado" : ""}`;
+}
+
 /** How many rows, lists and rows given as elected there are, and for how many the source does not say. */
 export function contagemDeNomes(linhas) {
   return {
@@ -388,6 +394,12 @@ export function cargosDerivados(derivados, linhas) {
     .filter((entrada) => Array.isArray(entrada) && Number.isInteger(entrada[0]) && typeof entrada[1] === "string")
     .map(([lugar, cargo]) => [cargo, linhas[lugar]])
     .filter(([, linha]) => Array.isArray(linha) && linha[C.ELEITO] === true && linha[C.ORDEM] === 1);
+}
+
+/** The office a source prints for a territory, of an entry of the index; null where there is none. */
+export function cargoPublicado(valor) {
+  if (!Array.isArray(valor) || typeof valor[0] !== "string" || typeof valor[1] !== "string" || typeof valor[3] !== "string") return null;
+  return { nome: valor[0], sigla: valor[1], denominacao: typeof valor[2] === "string" ? valor[2] : null, fonte: valor[3] };
 }
 
 // --- Maps -----------------------------------------------------------------------

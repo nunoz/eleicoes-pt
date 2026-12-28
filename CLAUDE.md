@@ -43,8 +43,12 @@ file under `$TMPDIR` and read it.
    date, size, sha256). Processed data is not committed either; it ships as a GitHub Release.
 5. **Manual corrections go in `data/overrides/*.yaml`** with source and reason, never into
    processed data. A correction sets a row or a block aside, says which row or territory a
-   block belongs to, or confirms a block the reader could not read (ADR 0023); it never supplies
-   a value, and one the source no longer needs fails the build.
+   block belongs to, which list a column is of or which freguesia a table is of where the map
+   trades them (ADR 0026), or confirms a block the reader could not read (ADR 0023); it never
+   supplies a value, and one the source no longer needs fails the build. Only a transcription supplies
+   values: what an official image prints, in `data/transcricoes/`, tied to the file by its checksum,
+   for the documents an ADR names (ADR 0031, ADR 0032). A name in doubt stays out, with the
+   reason and without the name.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
    A map draws an act only where codes **and** names are those of the CAOP edition (ADR 0017).
@@ -57,8 +61,9 @@ file under `$TMPDIR` and read it.
    name to a log, an error message or a quality report: counts and candidacy identifiers only.
    The one derived field is the office of president of câmara or of junta (ADR 0021): it lives in
    `cargo_derivado`, never in a row of a source, and comes from one source that gives both the
-   votes and the elected. Never deduce that someone was elected.
-8. **A published sigla is never rewritten** (ADR 0026). What it stands for is derived in
+   votes and the elected. Never deduce that someone was elected. The president of câmara a source
+   prints (ADR 0027) lives in `cargo_publicado`, is tied to no person, and never mixes with either.
+8. **A published sigla is never rewritten** (ADR 0033). What it stands for is derived in
    `_partidos`, from `src/eleicoes_pt/partidos.yaml`, where each entry names its source. A citizens'
    group has an identity only within one act and concelho: never tie two by their sigla.
 9. **Downloads are untrusted input**: verify the checksum, cap the size, extract archives safely,
@@ -86,10 +91,10 @@ file under `$TMPDIR` and read it.
 
 | Path | Content |
 |---|---|
-| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015, ADR 0024) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `cargos.py` the offices derived (ADR 0021); `siglas.py` and `partidos.yaml` what each sigla stands for (ADR 0026); `exportar.py` the release archives |
+| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015, ADR 0024) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `cargos.py` the offices derived (ADR 0021); `siglas.py` and `partidos.yaml` what each sigla stands for (ADR 0033); `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each); `tests/js/` tests the site's script logic, run by pytest through `node --test` when node is installed |
-| `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |
+| `data/manifest.yaml`, `data/overrides/`, `data/transcricoes/` | the only tracked files under `data/` |
 | `docs/adr/` | decisions; `docs/sources.md`, `docs/coverage.md`, `docs/roadmap.md` |
 | `docs/quality/` | one generated report per loaded act, and `mapas.md` for the maps; never edited by hand |
 | `.claude/` | hooks, agents and skills for Claude Code |

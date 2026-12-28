@@ -6,9 +6,9 @@ this module follows the text operators of a page and the widths of its fonts,
 and returns the cells of each page with their place along the line and down
 the page, whichever way the page is turned.
 
-Only fonts of one byte per glyph with a standard encoding are read. Text in any
-other font comes out as replacement characters, for the reader that uses the
-cells to refuse if it meets them where it reads.
+Only fonts of one byte per glyph are read, with a standard encoding or one that
+names its glyphs. Any other text comes out as replacement characters, for the
+reader that uses the cells to refuse if it meets them where it reads.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
 from pypdf import PdfReader
+from pypdf._codecs.adobe_glyphs import adobe_glyphs
 
 from eleicoes_pt.cne_mapa_regional import ILEGIVEL
 from eleicoes_pt.model import ParseError
@@ -42,6 +43,8 @@ SOBREPOSTO = 3.0
 ILEGIVEL_CHAR = "\ufffd"
 
 _CODECS = {"/WinAnsiEncoding": "cp1252", "/MacRomanEncoding": "mac_roman"}
+# Where the standard encoding of PDF is that of ASCII; its other codes are left unread.
+_ASCII = frozenset(range(33, 127)) - {ord("'"), ord("`")}
 _Matriz = tuple[float, float, float, float, float, float]
 _IDENTIDADE: _Matriz = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 
@@ -60,7 +63,7 @@ class Celula:
 class _Fonte:
     larguras: tuple[float, ...]
     primeiro: int
-    codec: str | None  # None: a font this module does not read
+    letras: str | None  # of each byte; None: a font this module does not read
 
     def largura(self, code: int) -> float:
         index = code - self.primeiro
@@ -102,6 +105,7 @@ class _Estado:
 
     fontes: Mapping[str, _Fonte]
     formas: frozenset[str] = frozenset()
+    salto: float = SALTO
     ctm: _Matriz = _IDENTIDADE
     pilha: list[_Guardado] = field(default_factory=list[_Guardado])
     tm: _Matriz = _IDENTIDADE
@@ -169,7 +173,7 @@ class _Estado:
         if last is None or gap is None or not -SOBREPOSTO < gap <= salto:
             self.pecas.append(_Peca(linha, inicio, fim, [char]))
             return
-        if self.espaco or gap > salto * PALAVRA:
+        if self.espaco or gap > salto * SALTO / self.salto * PALAVRA:
             last.partes.append(" ")
         last.partes.append(char)
         last.fim = fim
@@ -181,22 +185,24 @@ class _Estado:
         if font is None or norm == 0.0:
             raise ParseError("text drawn with no font or on a degenerate line")
         pos = 0.0  # along the line, in units of text space
-        salto = SALTO / 1000 * self.tamanho * self.escala * norm
+        salto = self.salto / 1000 * self.tamanho * self.escala * norm
         for item in items:
             if isinstance(item, (int, float)):
                 pos -= float(item) / 1000 * self.tamanho * self.escala
                 continue
             for code in cast("bytes", item.original_bytes):
+                width = font.largura(code) / 1000 * self.tamanho * self.escala
                 advance = font.largura(code) / 1000 * self.tamanho + self.entre_letras
                 if code == 32:
                     advance += self.entre_palavras
                 advance *= self.escala
-                char = bytes((code,)).decode(font.codec, "replace") if font.codec else ILEGIVEL_CHAR
+                char = font.letras[code] if font.letras else ILEGIVEL_CHAR
                 if char.isspace():
                     self.espaco = True
                 else:
                     start = origem + norm * pos
-                    self._glifo(linha, start, start + norm * advance, char, salto)
+                    # The space set between letters comes after the end of the glyph.
+                    self._glifo(linha, start, start + norm * width, char, salto)
                     self.espaco = False
                 pos += advance
         a, b, c, d, e, f = self.tm
@@ -273,7 +279,39 @@ def _mostrar(estado: _Estado, name: str, operands: Sequence[Any]) -> None:
         estado.desenhar(operands[2:3])
 
 
-def _fontes(page: Any) -> dict[str, _Fonte]:
+def _letras(font: Any, ascii_por_omissao: bool) -> str | None:
+    """Return the letter of each byte of a font, if its encoding says them all.
+
+    An encoding may name glyphs one by one, over a standard one or over none.
+    Over none, the letters it does not name are those of ASCII only if the
+    caller knows its files are so: a font may as well use codes of its own.
+    """
+    encoding = font.get("/Encoding")
+    encoding = encoding.get_object() if encoding is not None else None
+    named = encoding if isinstance(encoding, dict) else None
+    codec = _CODECS.get(str(named.get("/BaseEncoding") if named is not None else encoding))
+    if codec is None and named is None:
+        return None
+    if codec is None and ascii_por_omissao:
+        letters = [chr(n) if n in _ASCII or n == 32 else ILEGIVEL_CHAR for n in range(256)]
+    else:
+        letters = [
+            bytes((n,)).decode(codec, "replace") if codec else ILEGIVEL_CHAR for n in range(256)
+        ]
+    code = 0
+    for item in named.get("/Differences", ()) if named is not None else ():
+        if isinstance(item, int):
+            code = int(item)
+            continue
+        if not 0 <= code < len(letters):
+            raise ParseError("a font that names a glyph beyond its bytes")
+        # Longer than one letter only for ligatures, which stay in one glyph.
+        letters[code] = adobe_glyphs.get(str(item), ILEGIVEL_CHAR)[:1]
+        code += 1
+    return "".join(letters)
+
+
+def _fontes(page: Any, ascii_por_omissao: bool) -> dict[str, _Fonte]:
     """Return the fonts of a page that give the width of each glyph by its byte."""
     resources = page.get("/Resources")
     listed = resources.get_object().get("/Font") if resources is not None else None
@@ -286,12 +324,10 @@ def _fontes(page: Any) -> dict[str, _Fonte]:
         widths = list(listed_widths.get_object()) if listed_widths is not None else None
         if widths is not None and len(widths) > MAX_LARGURAS:
             raise ParseError(f"a font with {len(widths)} widths")
-        encoding = font.get("/Encoding")
-        codec = _CODECS.get(str(encoding)) if widths is not None else None
         found[str(name)] = _Fonte(
             tuple(float(width) for width in widths) if widths is not None else (),
             int(font.get("/FirstChar", 0)),
-            codec,
+            _letras(font, ascii_por_omissao) if widths is not None else None,
         )
     return found
 
@@ -309,12 +345,12 @@ def _formas(page: Any) -> frozenset[str]:
     )
 
 
-def _celulas(page: Any) -> list[Celula]:
+def _celulas(page: Any, salto: float, ascii_por_omissao: bool) -> list[Celula]:
     """Return the cells of one page, down the page and then along each line."""
     contents = page.get_contents()
     if contents is None:
         return []
-    estado = _Estado(_fontes(page), _formas(page))
+    estado = _Estado(_fontes(page, ascii_por_omissao), _formas(page), salto=salto)
     for operands, operator in contents.operations:
         name = cast("bytes", operator).decode("latin-1")
         if _posicionar(estado, name, operands) or _ajustar(estado, name, operands):
@@ -332,8 +368,16 @@ def _celulas(page: Any) -> list[Celula]:
     return sorted(cells, key=lambda cell: (cell.linha, cell.inicio))
 
 
-def celulas_das_paginas(conteudo: bytes, origem: str) -> list[list[Celula]]:
-    """Return the cells of every page of a file."""
+def celulas_das_paginas(
+    conteudo: bytes, origem: str, salto: float = SALTO, *, ascii_por_omissao: bool = False
+) -> list[list[Celula]]:
+    """Return the cells of every page of a file.
+
+    ``salto`` is how far apart, in thousandths of the font size, two glyphs are
+    of two cells: a table of numbers set close together needs less than a list
+    of names. Glyphs parted by a space and by less than it are of two words.
+    ``ascii_por_omissao`` reads as ASCII the letters a font does not name.
+    """
     found: list[list[Celula]] = []
     size = 0
     try:
@@ -342,7 +386,7 @@ def celulas_das_paginas(conteudo: bytes, origem: str) -> list[list[Celula]]:
             raise ParseError(f"{origem}: {len(reader.pages)} pages")
         for number, page in enumerate(reader.pages, start=1):
             try:
-                cells = _celulas(page)
+                cells = _celulas(page, salto, ascii_por_omissao)
             except ParseError as error:
                 raise ParseError(f"{origem}: page {number}: {error}") from error
             size += len(cells)

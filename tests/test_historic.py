@@ -115,6 +115,8 @@ def test_an_act_with_the_island_districts_of_1970(
     books["ine/codigos_1960_2021.xlsx"] = {"Compara 1960-2021": comparison()}
     data = raw_data(tmp_path, books)
     expect(monkeypatch, A1976, 3, 3)
+    only = [i for i in catalogue.CATALOGUE if i.role != catalogue.PRESIDENTES]
+    monkeypatch.setattr(catalogue, "CATALOGUE", only)
 
     counts = build(A1976, data)
     assert counts["resultado_fonte"] == 3 * 9

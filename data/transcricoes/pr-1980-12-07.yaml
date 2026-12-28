@@ -1,0 +1,33 @@
+# Typed from the image of the official map (ADR 0031). What the page does not print is null.
+ficheiro: cne/pr/1980-12-07/mapa_oficial.pdf
+sha256: 7b458d4f1312142da5e11ca1825fea5e0fc6fb3e93b1b8226077097a1d8ada44
+pagina: 1
+publicacao: "Diário da República, I Série, n.º 297 (3.º suplemento), 26 de dezembro de 1980."
+data: 1980-12-07
+inscritos: 6920869
+votantes: 5840332
+participacao: null
+brancos: 16076
+nulos: 44014
+validos: 5780242
+candidatos:
+  - nome: "António da Silva Osório Soares Carneiro"
+    votos: 2325481
+    percentagem: 40.23
+  - nome: "António Elísio Capelo Pires Veloso"
+    votos: 45132
+    percentagem: 0.78
+  - nome: "Otelo Nuno Romão Saraiva de Carvalho"
+    votos: 85896
+    percentagem: 1.49
+  - nome: "António dos Santos Ramalho Eanes"
+    votos: 3262520
+    percentagem: 56.44
+  - nome: "Carlos Galvão de Melo"
+    votos: 48468
+    percentagem: 0.84
+  - nome: "António Jorge Oliveira Aires Rodrigues"
+    votos: 12745
+    percentagem: 0.22
+eleito: "António dos Santos Ramalho Eanes"
+observacao: null

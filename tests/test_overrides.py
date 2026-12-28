@@ -154,3 +154,55 @@ def test_a_block_that_is_not_read_is_named_by_its_heading(tmp_path: Path) -> Non
 def test_a_malformed_file_is_refused(tmp_path: Path, body: str, message: str) -> None:
     with pytest.raises(OverrideError, match=message):
         load(write(tmp_path, body), "al-2013-09-29")
+
+
+SWAPPED = """  - fonte: cne/al/2009/mapa_oficial.pdf
+    orgao: AF
+    distrito: Vila Real
+    concelho: MONTALEGRE
+    freguesia: CABRIL
+    coluna: PCP-PEV
+    lista: "[A]"
+    motivo: O mapa imprime na coluna PCP-PEV os votos da coligação.
+    evidencia: O anexo dá a coligação e a coluna [A] está vazia.
+"""
+
+
+def test_a_row_may_have_the_figures_of_a_list_under_the_column_of_another(tmp_path: Path) -> None:
+    found = load(write(tmp_path, f"colunas_trocadas:\n{SWAPPED}"), "al-2013-09-29")
+    (row,) = found.colunas_trocadas
+    assert row.chave() == ("VILA REAL", "AF", "MONTALEGRE", "CABRIL")
+    assert (row.coluna, row.lista) == ("PCP-PEV", "[A]")
+    assert found.fontes == {"cne/al/2009/mapa_oficial.pdf"}
+
+    with pytest.raises(OverrideError, match="named twice"):
+        load(write(tmp_path, f"colunas_trocadas:\n{SWAPPED}{SWAPPED}"), "al-2013-09-29")
+
+    same = SWAPPED.replace("PCP-PEV", "PS").replace("[A]", "PS")
+    with pytest.raises(OverrideError, match="a column swapped with itself"):
+        load(write(tmp_path, f"colunas_trocadas:\n{same}"), "al-2013-09-29")
+
+
+RENAMED = """  - fonte: cne/al/2005/mapa_oficial.pdf
+    concelho: ÉVORA
+    freguesia: Bacelo
+    territorio: Malagueira
+    inscritos: "2317"
+    parte: resultados
+    motivo: O mapa imprime aqui o quadro da Malagueira.
+    evidencia: A série confirma-o.
+"""
+
+
+def test_a_table_may_be_under_the_name_of_another_freguesia(tmp_path: Path) -> None:
+    found = load(write(tmp_path, f"nomes_trocados:\n{RENAMED}"), "al-2013-09-29")
+    (name,) = found.nomes_trocados
+    assert (name.freguesia, name.territorio) == ("Bacelo", "Malagueira")
+    assert found.fontes == {"cne/al/2005/mapa_oficial.pdf"}
+
+    with pytest.raises(OverrideError, match="named twice"):
+        load(write(tmp_path, f"nomes_trocados:\n{RENAMED}{RENAMED}"), "al-2013-09-29")
+
+    other = RENAMED.replace("parte: resultados", "parte: votos")
+    with pytest.raises(OverrideError, match="of a part that is not one of"):
+        load(write(tmp_path, f"nomes_trocados:\n{other}"), "al-2013-09-29")

@@ -3,7 +3,8 @@
 # Uma correção não fornece valores. O mapa oficial dá os eleitos sob o nome de cada
 # concelho e de cada freguesia, sem código; onde o nome impresso não é o da lista de
 # territórios do ato, a correção diz de que território é o bloco, com o motivo e a
-# evidência. Um bloco sem território (campo vazio) não é carregado.
+# evidência. Um bloco sem território (campo vazio) não é carregado. Onde o mapa imprime os
+# quadros de uma freguesia sob o nome de outra, a correção diz de que freguesia são.
 territorios_de_eleitos:
 - fonte: cne/al/2005/mapa_oficial.pdf
   nivel: concelho
@@ -339,4 +340,153 @@ territorios_de_eleitos:
     tem.
   evidencia: A lista tem «Ajuda da Bretanha» e «Pilar da Bretanha», cada uma com o seu bloco
     no mapa, e nenhuma freguesia do concelho fica sem bloco; o escrutínio provisório não tem
-    linha para «Bretanha». O bloco não é carregado.
+    linha para «Bretanha». O quadro e os eleitos são os de «Pilar da Bretanha», impressos duas
+    vezes. O bloco não é carregado.
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Aveiro
+  nome: Feira
+  territorio: Santa Maria da Feira
+  motivo: A relação escreve «Feira»; a lista de concelhos do ato tem «Santa Maria da Feira».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Aveiro
+  nome: S. João da Madeira
+  territorio: São João da Madeira
+  motivo: A relação escreve «S. João da Madeira»; a lista de concelhos do ato tem «São João da Madeira».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Braga
+  nome: Cabeceira de Basto
+  territorio: Cabeceiras de Basto
+  motivo: A relação escreve «Cabeceira de Basto»; a lista de concelhos do ato tem «Cabeceiras de Basto».
+  evidencia: 'É o concelho que falta no distrito de Braga: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Coimbra
+  nome: V. Nova de Poiares
+  territorio: Vila Nova de Poiares
+  motivo: A relação escreve «V. Nova de Poiares»; a lista de concelhos do ato tem «Vila Nova de Poiares».
+  evidencia: 'É o concelho que falta no distrito de Coimbra: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Évora
+  nome: Reguengos Monsaraz
+  territorio: Reguengos de Monsaraz
+  motivo: A relação escreve «Reguengos Monsaraz»; a lista de concelhos do ato tem «Reguengos de Monsaraz».
+  evidencia: 'É o concelho que falta no distrito de Évora: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Faro
+  nome: S. Brás de Alportel
+  territorio: São Brás de Alportel
+  motivo: A relação escreve «S. Brás de Alportel»; a lista de concelhos do ato tem «São Brás de Alportel».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Faro
+  nome: Vila Real de Santo
+  territorio: Vila Real de Santo António
+  motivo: A relação corta o nome em «Vila Real de Santo»; a lista de concelhos do ato tem «Vila Real
+    de Santo António».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Guarda
+  nome: Figueira de Castelo
+  territorio: Figueira de Castelo Rodrigo
+  motivo: A relação corta o nome em «Figueira de Castelo»; a lista de concelhos do ato tem «Figueira
+    de Castelo Rodrigo».
+  evidencia: 'É o concelho que falta no distrito de Guarda: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Porto
+  nome: Marco de Canavezes
+  territorio: Marco de Canaveses
+  motivo: A relação escreve «Marco de Canavezes»; a lista de concelhos do ato tem «Marco de Canaveses».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Porto
+  nome: Póvoa Varzim
+  territorio: Póvoa de Varzim
+  motivo: A relação escreve «Póvoa Varzim»; a lista de concelhos do ato tem «Póvoa de Varzim».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Porto
+  nome: V. Nova Gaia
+  territorio: Vila Nova de Gaia
+  motivo: A relação escreve «V. Nova Gaia»; a lista de concelhos do ato tem «Vila Nova de Gaia».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Santarém
+  nome: Vila Nova de Ourém
+  territorio: Ourém
+  motivo: A relação escreve «Vila Nova de Ourém»; a lista de concelhos do ato tem «Ourém».
+  evidencia: 'É o concelho que falta no distrito de Santarém: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/2005/presidentes.pdf
+  nivel: concelho
+  acima: Açores
+  nome: Vila Praia da Vitória
+  territorio: Vila da Praia da Vitória
+  motivo: A relação escreve «Vila Praia da Vitória»; a lista de concelhos do ato tem «Vila da Praia
+    da Vitória».
+  evidencia: 'É o concelho que falta na Região Autónoma dos Açores: com as correções deste ficheiro,
+    a relação dá cada concelho uma só vez e nenhum fica por nomear.'
+nomes_trocados:
+- fonte: cne/al/2005/mapa_oficial.pdf
+  concelho: ÉVORA
+  freguesia: Bacelo
+  territorio: Sé e São Pedro
+  inscritos: '2317'
+  parte: resultados e eleitos
+  motivo: O mapa imprime sob o nome «Bacelo» o quadro e os eleitos de «Sé e São Pedro».
+  evidencia: 'O quadro tem 2 317 inscritos e 9 mandatos. As folhas do escrutínio provisório dão os
+    mesmos votos por lista a Sé e São Pedro; e a série confirma-o: Bacelo 5 440 inscritos em 2001
+    e 6 803 em 2009; Sé e São Pedro 2 575 e 2 135.'
+- fonte: cne/al/2005/mapa_oficial.pdf
+  concelho: ÉVORA
+  freguesia: Malagueira
+  territorio: Bacelo
+  inscritos: '5906'
+  parte: resultados e eleitos
+  motivo: O mapa imprime sob o nome «Malagueira» o quadro e os eleitos de «Bacelo».
+  evidencia: 'O quadro tem 5 906 inscritos. As folhas do escrutínio provisório dão os mesmos votos
+    por lista a Bacelo; e a série confirma-o: Malagueira 9 515 inscritos em 2001 e 10 792 em 2009;
+    Bacelo 5 440 e 6 803.'
+- fonte: cne/al/2005/mapa_oficial.pdf
+  concelho: ÉVORA
+  freguesia: Senhora da Saúde
+  territorio: Malagueira
+  inscritos: '10264'
+  parte: resultados e eleitos
+  motivo: O mapa imprime sob o nome «Senhora da Saúde» o quadro e os eleitos de «Malagueira».
+  evidencia: 'O quadro tem 10 264 inscritos. As folhas do escrutínio provisório dão os mesmos votos
+    por lista a Malagueira; e a série confirma-o: Senhora da Saúde 8 282 inscritos em 2001 e 8 170
+    em 2009; Malagueira 9 515 e 10 792.'
+- fonte: cne/al/2005/mapa_oficial.pdf
+  concelho: ÉVORA
+  freguesia: Sé e São Pedro
+  territorio: Senhora da Saúde
+  inscritos: '8046'
+  parte: resultados e eleitos
+  motivo: O mapa imprime sob o nome «Sé e São Pedro» o quadro e os eleitos de «Senhora da Saúde».
+  evidencia: 'O quadro tem 8 046 inscritos e 13 mandatos. As folhas do escrutínio provisório dão os
+    mesmos votos por lista a Senhora da Saúde; e a série confirma-o: Sé e São Pedro 2 575 inscritos
+    em 2001 e 2 135 em 2009; Senhora da Saúde 8 282 e 8 170.'

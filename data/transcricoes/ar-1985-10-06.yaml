@@ -1,0 +1,653 @@
+# Typed from the image of the official map (ADR 0032). Each name is as the map prints it, with its page;
+# `duvida` marks a place whose name could not be read for certain and is not loaded.
+ficheiro: cne/ar/1985-10-06/mapa_oficial.pdf
+sha256: 221c7fa3f2279f2a47e2f10eb5f5c7d480936685eff51c6c65760428da32da6e
+publicacao: "Diário da República, I Série, n.º 250 (2.º suplemento), 30 de outubro de 1985."
+data: 1985-10-06
+deputados: 250
+retificacao: null
+circulos:
+  - nome: "Aveiro"
+    deputados: 15
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 6
+        eleitos:
+          - {pagina: 1, nome: "José Ângelo Ferreira Correia"}
+          - {pagina: 1, nome: "José Manuel Rodrigues Casqueiro"}
+          - {pagina: 1, nome: "Arnaldo Ângelo de Brito Lhamas"}
+          - {pagina: 1, nome: "Adérito Manuel Soares de Campos"}
+          - {pagina: 1, nome: "Manuel Maria Portugal da Fonseca"}
+          - {pagina: 1, nome: "Joaquim da Silva Martins"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 4
+        eleitos:
+          - {pagina: 1, nome: "Carlos Manuel Natividade da Costa Candal"}
+          - {pagina: 1, nome: "João Eduardo Coelho Ferraz de Abreu"}
+          - {pagina: 1, nome: "António Frederico Vieira de Moura"}
+          - {pagina: 1, nome: "José Barbosa Mota"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 2
+        eleitos:
+          - {pagina: 1, nome: "António Vasco de Melo Silva César e Meneses"}
+          - {pagina: 1, nome: "José Girão Pereira"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 2
+        eleitos:
+          - {pagina: 1, nome: "Aníbal José da Costa Campos"}
+          - {pagina: 1, nome: "Rui de Sá e Cunha"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 1
+        eleitos:
+          - {pagina: 1, nome: "Zita Maria de Seabra Roseiro"}
+  - nome: "Beja"
+    deputados: 5
+    listas:
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 3
+        eleitos:
+          - {pagina: 1, nome: "Bernardina Lúcia Sebastião"}
+          - {pagina: 1, nome: "Francisco Miguel Duarte"}
+          - {pagina: 1, nome: "Belchior Alves Pereira"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 1, nome: "Helena de Melo Torres Marques"}
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 1
+        eleitos:
+          - {pagina: 1, nome: "Álvaro Roque de Pinho Bissaia Barreto"}
+  - nome: "Braga"
+    deputados: 16
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 6
+        eleitos:
+          - {pagina: 1, nome: "Eurico Silva Teixeira de Melo"}
+          - {pagina: 1, nome: "António Joaquim Bastos Marques Mendes"}
+          - {pagina: 1, nome: "Fernando Dias de Carvalho Conceição"}
+          - {pagina: 1, nome: "Joaquim Carneiro de Barros Domingues"}
+          - {pagina: 1, nome: "António Sérgio Barbosa de Azevedo"}
+          - {pagina: 1, nome: "Virgílio de Oliveira Carneiro"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 4
+        eleitos:
+          - {pagina: 2, nome: "Raul da Assunção Pimenta Rego"}
+          - {pagina: 2, nome: "António Manuel de Carvalho Ferreira Vitorino"}
+          - {pagina: 2, nome: "António Magalhães da Silva"}
+          - {pagina: 2, nome: "Agostinho de Jesus Domingues"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 3
+        eleitos:
+          - {pagina: 2, nome: "António José Fernandes"}
+          - {pagina: 2, nome: "Sérgio Machado dos Santos"}
+          - {pagina: 2, nome: "Eurico Lemos Pires"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "José Luís Nogueira de Brito"}
+          - {pagina: 2, nome: "José Luís Vilaça"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "António Joaquim de Azevedo Ferreira Lopes"}
+  - nome: "Bragança"
+    deputados: 4
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "Casimiro António Pires"}
+          - {pagina: 2, nome: "Domingos Duarte Lima"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "Amadeu Augusto Pires"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "Hernâni Torres Moutinho"}
+  - nome: "Castelo Branco"
+    deputados: 6
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 3
+        eleitos:
+          - {pagina: 2, nome: "Vítor Pereira Crespo"}
+          - {pagina: 2, nome: "José Pereira Lopes"}
+          - {pagina: 2, nome: "Francisco Antunes da Silva"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "Fernando Dias de Carvalho"}
+          - {pagina: 2, nome: "António José Marques Mendes"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "António Manuel de Oliveira Guterres"}
+  - nome: "Coimbra"
+    deputados: 11
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 4
+        eleitos:
+          - {pagina: 2, nome: "Joaquim Fernando Nogueira"}
+          - {pagina: 2, nome: "Manuel Joaquim Dias Loureiro"}
+          - {pagina: 2, nome: "Manuel Pereira"}
+          - {pagina: 2, nome: "Manuel da Costa Andrade"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 3
+        eleitos:
+          - {pagina: 2, nome: "Manuel Alegre de Melo Duarte"}
+          - {pagina: 2, nome: "António Carlos Ribeiro de Campos"}
+          - {pagina: 2, nome: "Carlos Alberto Raposo Santana Maia"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "Arménio Ramos de Carvalho"}
+          - {pagina: 2, nome: "Carlos Artur Trindade de Sá Furtado"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "Jaime dos Santos Serra"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "Manuel Tomás Cortês Rodrigues Queiró"}
+  - nome: "Évora"
+    deputados: 5
+    listas:
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "António Joaquim Gervásio"}
+          - {pagina: 2, nome: "Custódio Jacinto Gingão"}
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "Luís António Damásio Capoulas"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "Joaquim Carmelo Lobo"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "António Miguel de Morais Barreto"}
+  - nome: "Faro"
+    deputados: 9
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 3
+        eleitos:
+          - {pagina: 2, nome: "António de Orey Capucho"}
+          - {pagina: 2, nome: "José Mendes Bota"}
+          - {pagina: 2, nome: "Joaquim Manuel Cabrita Neto"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "Luís Filipe Nascimento Madeira"}
+          - {pagina: 2, nome: "António José Sanches Esteves"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "António Magalhães Barros Feu"}
+          - {pagina: 2, nome: "João Barros Madeira"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "Carlos Alfredo de Brito"}
+          - {pagina: 2, nome: "Maria Margarida Carmo Tengarrinha Campos Costa"}
+  - nome: "Guarda"
+    deputados: 5
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "Marília Dulce Coelho Pires Morgado Raimundo"}
+          - {pagina: 2, nome: "Arménio Jerónimo Martins Matias"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "José Veiga Simão"}
+          - {pagina: 2, nome: "Abílio Aleixo Curto"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "José Maria Andrade Pereira"}
+  - nome: "Leiria"
+    deputados: 11
+    listas:
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "José Miguel Nunes Anacoreta Correia"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "José Alberto Paiva Seabra Rosa"}
+          - {pagina: 2, nome: "António Lopes Marques"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 2
+        eleitos:
+          - {pagina: 2, nome: "Carlos Montez Melancia"}
+          - {pagina: 2, nome: "Rui do Nascimento Rabaça Vieira"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 1
+        eleitos:
+          - {pagina: 2, nome: "Joaquim Gomes dos Santos"}
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 5
+        eleitos:
+          - {pagina: 2, nome: "Mário Ferreira Bastos Raposo"}
+          - {pagina: 2, nome: "José Augusto Santos da Silva Marques"}
+          - {pagina: 2, nome: "Licínio Moreira da Silva"}
+          - {pagina: 2, nome: "Reinaldo Alberto Ramos Gomes"}
+          - {pagina: 2, nome: "Belarmino Henriques Correia"}
+  - nome: "Lisboa"
+    deputados: 56
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 15
+        eleitos:
+          - {pagina: 3, nome: "Aníbal António Cavaco Silva"}
+          - {pagina: 3, nome: "Francisco José Pereira Pinto Balsemão"}
+          - {pagina: 3, nome: "Rui Manuel Parente Chancerelle de Machete"}
+          - {pagina: 3, nome: "Fernando José Russo Roque Correia Afonso"}
+          - {pagina: 3, nome: "Rui Manuel de Sousa Almeida Mendes"}
+          - {pagina: 3, nome: "Pedro Miguel de Santana Lopes"}
+          - {pagina: 3, nome: "Afonso de Sousa Freire de Moura Guedes"}
+          - {pagina: 3, nome: "Arménio dos Santos"}
+          - {pagina: 3, nome: "Pedro Augusto Cunha Pinto"}
+          - {pagina: 3, nome: "José Manuel Durão Barroso"}
+          - {pagina: 3, nome: "Rui Carlos de Alvarez Carp"}
+          - {pagina: 3, nome: "José Luís Bonifácio Ramos"}
+          - {pagina: 3, nome: "Rui Manuel de Oliveira Costa"}
+          - {pagina: 3, nome: "António do Nascimento Machado Lourenço"}
+          - {pagina: 3, duvida: "No último apelido, uma letra partida que nenhum programa leu como «e»."}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 13
+        eleitos:
+          - {pagina: 3, nome: "Carlos Jorge Mendes Corrêa Gago"}
+          - {pagina: 3, nome: "José Manuel de Medeiros Ferreira"}
+          - {pagina: 3, nome: "José Carlos Torres Matos de Vasconcelos"}
+          - {pagina: 3, nome: "Vasco da Gama Lopes Fernandes"}
+          - {pagina: 3, nome: "Joaquim Jorge de Magalhães Saraiva da Mota"}
+          - {pagina: 3, nome: "José Carlos Pereira Lilaia"}
+          - {pagina: 3, nome: "Ivo Jorge de Almeida dos Santos Pinho"}
+          - {pagina: 3, nome: "Vasco Pinto da Silva Marques"}
+          - {pagina: 3, nome: "Jorge Pegado Liz"}
+          - {pagina: 3, nome: "Manuel dos Santos Messias Silvestre"}
+          - {pagina: 3, nome: "Maria Cristina Gomes da Silva Cardoso de Albuquerque"}
+          - {pagina: 3, nome: "Alexandre Manuel da Fonseca Leite"}
+          - {pagina: 3, nome: "Carlos Alberto da Silva Narciso Martins"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 12
+        eleitos:
+          - {pagina: 3, nome: "Álvaro Barreirinhas Cunhal"}
+          - {pagina: 3, nome: "José Manuel Marques do Carmo Mendes Tengarrinha"}
+          - {pagina: 3, nome: "Octávio Floriano Rodrigues Pato"}
+          - {pagina: 3, nome: "António Anselmo Aníbal"}
+          - {pagina: 3, nome: "Jerónimo Carvalho de Sousa"}
+          - {pagina: 3, nome: "Maria Alda Barbosa Nogueira"}
+          - {pagina: 3, nome: "Carlos Alberto do Vale Gomes Carvalhas"}
+          - {pagina: 3, nome: "João António Gonçalves do Amaral"}
+          - {pagina: 3, nome: "João Cerveira Corregedor da Fonseca"}
+          - {pagina: 3, nome: "Maria Amélia do Carmo Mota Santos"}
+          - {pagina: 3, nome: "Rogério Paulo Sardinha de Sousa Moreira"}
+          - {pagina: 3, nome: "Jorge Manuel Abreu de Lemos"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 12
+        eleitos:
+          - {pagina: 3, nome: "Mário Alberto Nobre Lopes Soares"}
+          - {pagina: 3, nome: "Manuel Alfredo Tito de Morais"}
+          - {pagina: 3, nome: "Jaime José Matos da Gama"}
+          - {pagina: 3, nome: "Rui Fernando Pereira Mateus"}
+          - {pagina: 3, nome: "Joaquim Jorge de Pinho Campinos"}
+          - {pagina: 3, nome: "Teófilo Carvalho dos Santos"}
+          - {pagina: 3, nome: "Alfredo José Somera Simões Barroso"}
+          - {pagina: 3, nome: "Mário Augusto Sottomayor Leal Cardia"}
+          - {pagina: 3, nome: "Walter Ruivo Pinto Gomes Rosa"}
+          - {pagina: 3, nome: "José Manuel Torres Couto"}
+          - {pagina: 3, nome: "António Poppe Lopes Cardoso"}
+          - {pagina: 3, nome: "António Gonçalves Janeiro"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 4
+        eleitos:
+          - {pagina: 3, nome: "Francisco António Lucas Pires"}
+          - {pagina: 3, nome: "Nuno Krus Abecasis"}
+          - {pagina: 3, nome: "Narana Sinai Coissoró"}
+          - {pagina: 3, nome: "Luís Filipe Paes Beiroco"}
+  - nome: "Portalegre"
+    deputados: 3
+    listas:
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 1
+        eleitos:
+          - {pagina: 3, nome: "Joaquim António Miranda da Silva"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 3, nome: "Júlio Francisco Miranda Calha"}
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 1
+        eleitos:
+          - {pagina: 3, nome: "João Luís Malato Correia"}
+  - nome: "Porto"
+    deputados: 39
+    listas:
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 4
+        eleitos:
+          - {pagina: 3, nome: "Adriano José Alves Moreira"}
+          - {pagina: 3, nome: "José Vieira de Carvalho"}
+          - {pagina: 3, nome: "Joaquim Rocha dos Santos"}
+          - {pagina: 3, nome: "Manuel Eugénio Pimentel Cavaleiro Brandão"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 10
+        eleitos:
+          - {pagina: 3, nome: "António Cândido Miranda de Macedo"}
+          - {pagina: 3, nome: "Mário Manuel Cal Brandão"}
+          - {pagina: 3, nome: "António de Almeida Santos"}
+          - {pagina: 3, nome: "José Luís do Amaral Nunes"}
+          - {pagina: 3, nome: "Carlos Cardoso Lage"}
+          - {pagina: 3, nome: "João Rosado Correia"}
+          - {pagina: 3, nome: "Fernando Manuel dos Santos Gomes"}
+          - {pagina: 3, nome: "José Narciso Rodrigues de Miranda"}
+          - {pagina: 3, nome: "Gonçalo Pereira Ribeiro Teles"}
+          - {pagina: 3, nome: "Carlos Manuel Gonçalves Pereira Pinto"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 5
+        eleitos:
+          - {pagina: 3, nome: "Carlos Campos Rodrigues Costa"}
+          - {pagina: 3, nome: "Ângelo Matos Mendes Veloso"}
+          - {pagina: 3, nome: "António da Silva Mota"}
+          - {pagina: 3, nome: "Raul Fernandes de Morais e Castro"}
+          - {pagina: 3, nome: "Maria Ilda da Costa Figueiredo"}
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 12
+        eleitos:
+          - {pagina: 3, nome: "Mário Júlio Montalvão Machado"}
+          - {pagina: 3, nome: "Luís Francisco Valente de Oliveira"}
+          - {pagina: 3, nome: "José Augusto Baptista Lopes Seabra"}
+          - {pagina: 3, nome: "Amélia Cavaleiro Monteiro de Andrade de Azevedo"}
+          - {pagina: 3, nome: "Alípio Barrosa Pereira Dias"}
+          - {pagina: 3, nome: "Leonor Couceiro Pizarro Beleza de Mendonça Tavares"}
+          - {pagina: 3, nome: "Rui Alberto Barradas do Amaral"}
+          - {pagina: 3, nome: "Manuel Maria Moreira"}
+          - {pagina: 3, nome: "José Albino da Silva Peneda"}
+          - {pagina: 3, nome: "António Manuel Lopes Tavares"}
+          - {pagina: 3, nome: "Guido Orlando de Freitas Rodrigues"}
+          - {pagina: 3, nome: "António Augusto Lacerda de Queiroz"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 8
+        eleitos:
+          - {pagina: 3, nome: "Maria da Glória Moreira da Costa Padrão e Costa Carvalho"}
+          - {pagina: 3, nome: "José da Silva Lopes"}
+          - {pagina: 3, nome: "Bártolo de Paiva Campos"}
+          - {pagina: 3, nome: "José Maria Vieira Dias de Carvalho"}
+          - {pagina: 3, nome: "Francisco Barbosa da Costa"}
+          - {pagina: 3, nome: "José Rodrigo Carneiro da Costa Carvalho"}
+          - {pagina: 3, nome: "Jaime Manuel Coutinho Gomes da Silva Ramos"}
+          - {pagina: 3, nome: "António Eduardo Andrade de Sousa Pereira"}
+  - nome: "Santarém"
+    deputados: 12
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 4
+        eleitos:
+          - {pagina: 3, nome: "António José Baptista Cardoso e Cunha"}
+          - {pagina: 3, nome: "Fernando dos Reis Condesso"}
+          - {pagina: 4, nome: "Abílio Gaspar Rodrigues"}
+          - {pagina: 4, nome: "Mário de Oliveira Mendes dos Santos"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 3
+        eleitos:
+          - {pagina: 4, nome: "Hermínio Paiva Fernandes Martinho"}
+          - {pagina: 4, nome: "Francisco Armando Fernandes"}
+          - {pagina: 4, nome: "Paulo Manuel Quintão Guedes de Campos"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 2
+        eleitos:
+          - {pagina: 4, nome: "Pedro Amadeu de Albuquerque Santos Coelho"}
+          - {pagina: 4, nome: "Jorge Lacão Costa"}
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 2
+        eleitos:
+          - {pagina: 4, nome: "António Dias Lourenço Silva"}
+          - {pagina: 4, nome: "Álvaro Favas Brasileiro"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Henrique Manuel Soares Cruz"}
+  - nome: "Setúbal"
+    deputados: 17
+    listas:
+      - titulo: "APU — Aliança Povo Unido"
+        sigla: APU
+        deputados: 7
+        eleitos:
+          - {pagina: 4, nome: "Domingos Abrantes Ferreira"}
+          - {pagina: 4, nome: "José Rodrigues Vitoriano"}
+          - {pagina: 4, nome: "José Manuel Maia Nunes de Almeida"}
+          - {pagina: 4, nome: "Maria Odete dos Santos"}
+          - {pagina: 4, nome: "Manuel Rogério de Sousa Brito"}
+          - {pagina: 4, nome: "Carlos Manafaia"}
+          - {pagina: 4, nome: "Jorge Manuel Lampreia Patrício"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 4
+        eleitos:
+          - {pagina: 4, nome: "António Alves Marques Júnior"}
+          - {pagina: 4, nome: "Ana da Graça Carreira Gonçalves Crujeira Antunes"}
+          - {pagina: 4, nome: "José Caeiro Passinhas"}
+          - {pagina: 4, nome: "Carlos Joaquim de Carvalho Ganopa"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 3
+        eleitos:
+          - {pagina: 4, nome: "Eduardo Ribeiro Pereira"}
+          - {pagina: 4, nome: "António Manuel Maldonado Gonelha"}
+          - {pagina: 4, nome: "Manuel da Mata de Cáceres"}
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 3
+        eleitos:
+          - {pagina: 4, nome: "Carlos Alberto Martins Pimenta"}
+          - {pagina: 4, nome: "Joaquim Eduardo Gomes"}
+          - {pagina: 4, nome: "Fernando Manuel Alves Cardoso Ferreira"}
+  - nome: "Viana do Castelo"
+    deputados: 6
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 3
+        eleitos:
+          - {pagina: 4, nome: "João de Deus Rogado Salvador Pinheiro"}
+          - {pagina: 4, nome: "Henrique Rodrigues da Mata"}
+          - {pagina: 4, nome: "José da Silva Domingos"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Agostinho Correia de Sousa"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Alberto Marques de Oliveira e Silva"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "João Gomes de Abreu de Lima"}
+  - nome: "Vila Real"
+    deputados: 6
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 3
+        eleitos:
+          - {pagina: 4, nome: "Amândio Anes de Azevedo"}
+          - {pagina: 4, nome: "Daniel Abílio Ferreira Bastos"}
+          - {pagina: 4, nome: "João Maria Ferreira Teixeira"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 2
+        eleitos:
+          - {pagina: 4, nome: "António Antero Coimbra Martins"}
+          - {pagina: 4, nome: "Aloísio Fernando Macedo Fonseca"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Francisco António Oliveira Teixeira"}
+  - nome: "Viseu"
+    deputados: 10
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 5
+        eleitos:
+          - {pagina: 4, nome: "Fernando Monteiro do Amaral"}
+          - {pagina: 4, nome: "António Jorge de Figueiredo Lopes"}
+          - {pagina: 4, nome: "Luís António Martins"}
+          - {pagina: 4, nome: "Álvaro Barros Marques de Figueiredo"}
+          - {pagina: 4, nome: "José de Almeida Cesário"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 2
+        eleitos:
+          - {pagina: 4, nome: "Armando dos Santos Lopes"}
+          - {pagina: 4, nome: "Raul Manuel Gouveia Bordalo Junqueiro"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 2
+        eleitos:
+          - {pagina: 4, nome: "António José Tomás Gomes de Pinho"}
+          - {pagina: 4, nome: "João da Silva Mendes Morgado"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "João Teixeira Leão de Meireles"}
+  - nome: "Açores"
+    deputados: 5
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 3
+        eleitos:
+          - {pagina: 4, nome: "João Bosco Soares Mota Amaral"}
+          - {pagina: 4, nome: "José Mendes Melo Alves"}
+          - {pagina: 4, nome: "José Vargas Bulcão"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "António Carrilho Simas Santos"}
+      - titulo: "PRD — Partido Renovador Democrático"
+        sigla: PRD
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Roberto de Sousa Rocha Amaral"}
+  - nome: "Madeira"
+    deputados: 5
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 4
+        eleitos:
+          - {pagina: 4, nome: "Manuel Filipe Correia de Jesus"}
+          - {pagina: 4, nome: "Virgílio Higino Gonçalves Pereira"}
+          - {pagina: 4, nome: "Cecília Pita Catarino"}
+          - {pagina: 4, nome: "Francisco Jardim Ramos"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "José Carlos Pinto Bastos da Mota Torres"}
+  - nome: "Europa"
+    deputados: 2
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Maria Manuela Aguiar Dias Moreira"}
+      - titulo: "PS — Partido Socialista"
+        sigla: PS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Rodolfo Alexandrino Suzano Crespo"}
+  - nome: "Fora da Europa"
+    deputados: 2
+    listas:
+      - titulo: "PPD/PSD — Partido Social-Democrata"
+        sigla: PPD/PSD
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "Luís Costa Geraldes"}
+      - titulo: "CDS — Partido do Centro Democrático Social"
+        sigla: CDS
+        deputados: 1
+        eleitos:
+          - {pagina: 4, nome: "José Augusto Gama"}

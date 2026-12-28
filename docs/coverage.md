@@ -6,10 +6,12 @@ a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **tre
 presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024**, as **quinze regionais da Madeira (1976 a
 2025) e as treze dos Açores (1976 a 2024)** e os **três referendos nacionais de 1998 e 2007** — os 86 atos
 gerais. Todos, exceto os referendos de 1998 e as regionais anteriores às folhas do SGMAI, têm o
-apuramento provisório do SGMAI; as autárquicas de 2013, 2017, 2021 e 2025
+apuramento provisório do SGMAI; as autárquicas de 2005, 2009, 2013, 2017, 2021 e 2025
 têm também o mapa oficial da CNE, as dezoito legislativas o quadro definitivo da CNE por círculo
-eleitoral e os três referendos o mapa oficial nacional. As regionais dos Açores de 1976 a 2020 e da Madeira de 1976 a 2004 vêm dos
-mapas oficiais e de um livro da CNE, só até ao círculo, e as de 1976 a 1992 só com as listas que
+eleitoral e os três referendos o mapa oficial nacional. As europeias desde
+1999 e as presidenciais têm o total nacional definitivo do mapa oficial, e essas europeias
+também os resultados definitivos por distrito, região e estrangeiro. As regionais dos Açores de 1976 a
+2020 e da Madeira de 1976 a 2004 vêm dos mapas oficiais e de um livro da CNE, só até ao círculo, e as de 1976 a 1992 só com as listas que
 elegeram: ver «Assembleias Legislativas das Regiões Autónomas». As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
 ato carregado em [quality/](quality/README.md).
 
@@ -17,28 +19,31 @@ ato carregado em [quality/](quality/README.md).
 
 Carregadas e validadas as **catorze eleições autárquicas, de 1976 a 2025**, nos três órgãos (CM, AM,
 AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, concelhos e freguesias. Em
-2013, 2017, 2021 e 2025 está também o mapa oficial da CNE, com os eleitos. Em 2005 estão os eleitos
-do mapa oficial, que só dá nomes de territórios; os seus quadros de resultados não são lidos
-([ADR 0022](adr/0022-eleitos-de-um-mapa-que-so-da-nomes.md)). Em 2009 estão os eleitos do mapa
-oficial, impresso em colunas e lido pela posição na página; 86 blocos que não dizem de que lista é
-cada nome ficam de fora ([ADR 0023](adr/0023-eleitos-de-um-mapa-impresso-em-colunas.md)).
+2013, 2017, 2021 e 2025 está também o mapa oficial da CNE, com os eleitos. Em 2005 estão os resultados
+e os eleitos do mapa oficial, que só dá nomes de territórios
+([ADR 0022](adr/0022-eleitos-de-um-mapa-que-so-da-nomes.md),
+[ADR 0026](adr/0026-resultados-definitivos-dos-mapas-em-pdf.md)). Em 2009 estão os resultados
+e os eleitos do mapa oficial, impresso em colunas e lido pela posição na página, e da sua
+retificação, que dá Oeiras e Sintra ([ADR 0028](adr/0028-retificacoes-e-blocos-recuperados-de-2009.md)); sete blocos de eleitos
+que não dizem de que lista é cada nome ficam de fora
+([ADR 0023](adr/0023-eleitos-de-um-mapa-impresso-em-colunas.md), [ADR 0026](adr/0026-resultados-definitivos-dos-mapas-em-pdf.md)).
 
 | Ato | Concelhos | Freguesias | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
-| Autárquicas 1976-12-12 | 304 | 4 035 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 74 | [al-1976-12-12](quality/al-1976-12-12.md) |
-| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 22 | [al-1979-12-16](quality/al-1979-12-16.md) |
-| Autárquicas 1982-12-12 | 305 | 4 050 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 32 | [al-1982-12-12](quality/al-1982-12-12.md) |
-| Autárquicas 1985-12-15 | 305 | 4 138 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 36 | [al-1985-12-15](quality/al-1985-12-15.md) |
-| Autárquicas 1989-12-17 | 305 | 4 208 | carregado | não carregado (mapa oficial por ler) | não carregado | 42 | [al-1989-12-17](quality/al-1989-12-17.md) |
-| Autárquicas 1993-12-12 | 305 | 4 221 | carregado | não carregado (mapa oficial por ler) | não carregado | 118 | [al-1993-12-12](quality/al-1993-12-12.md) |
-| Autárquicas 1997-12-14 | 305 | 4 241 | carregado | não carregado (mapa oficial por ler) | não carregado | 101 | [al-1997-12-14](quality/al-1997-12-14.md) |
-| Autárquicas 2001-12-16 | 308 | 4 252 | carregado | não carregado (mapa oficial por ler) | não carregado | 40 | [al-2001-12-16](quality/al-2001-12-16.md) |
-| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | não carregado (quadros do mapa por ler) | carregado: 43 302, três órgãos, do mapa oficial; 1 bloco por ligar | 249 | [al-2005-10-09](quality/al-2005-10-09.md) |
-| Autárquicas 2009-10-11 | 308 | 4 260 | carregado | não carregado (quadros do mapa por ler) | carregado: 42 210, três órgãos, do mapa oficial; 86 blocos por ler e 2 concelhos sem bloco municipal | 902 | [al-2009-10-11](quality/al-2009-10-11.md) |
+| Autárquicas 1976-12-12 | 304 | 4 035 | carregado | não existe | só os presidentes de câmara | 74 | [al-1976-12-12](quality/al-1976-12-12.md) |
+| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | só os presidentes de câmara | 33 | [al-1979-12-16](quality/al-1979-12-16.md) |
+| Autárquicas 1982-12-12 | 305 | 4 050 | carregado | não existe | só os presidentes de câmara | 32 | [al-1982-12-12](quality/al-1982-12-12.md) |
+| Autárquicas 1985-12-15 | 305 | 4 138 | carregado | não existe | só os presidentes de câmara | 36 | [al-1985-12-15](quality/al-1985-12-15.md) |
+| Autárquicas 1989-12-17 | 305 | 4 208 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 42 | [al-1989-12-17](quality/al-1989-12-17.md) |
+| Autárquicas 1993-12-12 | 305 | 4 221 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 118 | [al-1993-12-12](quality/al-1993-12-12.md) |
+| Autárquicas 1997-12-14 | 305 | 4 241 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 101 | [al-1997-12-14](quality/al-1997-12-14.md) |
+| Autárquicas 2001-12-16 | 308 | 4 252 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 40 | [al-2001-12-16](quality/al-2001-12-16.md) |
+| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | 308 CM, 308 AM, 4 259 AF | carregado: 43 302, três órgãos, do mapa oficial; 1 quadro e o seu bloco por ligar | 301 | [al-2005-10-09](quality/al-2005-10-09.md) |
+| Autárquicas 2009-10-11 | 308 | 4 260 | carregado | 308 CM, 308 AM, 4 259 AF | carregado: 43 692, três órgãos, do mapa oficial e da sua retificação; 7 blocos por ler | 67 | [al-2009-10-11](quality/al-2009-10-11.md) |
 | Autárquicas 2013-09-29 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 726 nomes (CNE) | 51 | [al-2013-09-29](quality/al-2013-09-29.md) |
-| Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
-| Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 284 | [al-2021-09-26](quality/al-2021-09-26.md) |
-| Autárquicas 2025-10-12 | 308 | 3 259 | carregado | 308 CM, 308 AM, 3 259 AF | 36 353 nomes (CNE) | 134 | [al-2025-10-12](quality/al-2025-10-12.md) |
+| Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 43 | [al-2017-10-01](quality/al-2017-10-01.md) |
+| Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 287 | [al-2021-09-26](quality/al-2021-09-26.md) |
+| Autárquicas 2025-10-12 | 308 | 3 259 | carregado | 308 CM, 308 AM, 3 259 AF | 36 353 nomes (CNE) | 135 | [al-2025-10-12](quality/al-2025-10-12.md) |
 
 Carregadas também a **Assembleia Constituinte de 1975 e as nove eleições legislativas de 1976 a
 1999**, das folhas do SGMAI com uma linha por território: país, as duas regiões, 18 distritos,
@@ -47,11 +52,11 @@ concelhos e freguesias, com os mandatos por lista nos distritos e regiões.
 | Ato | Concelhos | Freguesias | SGMAI (território nacional) | Emigração | Definitivo (CNE) | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
 | Constituinte 1975-04-25 | 304 | 4 029 | carregado | não está na folha | não carregado (mapa digitalizado por ler) | 2 | [ac-1975-04-25](quality/ac-1975-04-25.md) |
-| Legislativas 1976-04-25 | 304 | 4 031 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 9 | [ar-1976-04-25](quality/ar-1976-04-25.md) |
+| Legislativas 1976-04-25 | 304 | 4 031 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 11 | [ar-1976-04-25](quality/ar-1976-04-25.md) |
 | Legislativas 1979-12-02 | 305 | 4 042 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 4 | [ar-1979-12-02](quality/ar-1979-12-02.md) |
 | Legislativas 1980-10-05 | 305 | 4 042 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 1 | [ar-1980-10-05](quality/ar-1980-10-05.md) |
-| Legislativas 1983-04-25 | 305 | 4 050 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 8 | [ar-1983-04-25](quality/ar-1983-04-25.md) |
-| Legislativas 1985-10-06 | 305 | 4 095 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 13 | [ar-1985-10-06](quality/ar-1985-10-06.md) |
+| Legislativas 1983-04-25 | 305 | 4 050 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 9 | [ar-1983-04-25](quality/ar-1983-04-25.md) |
+| Legislativas 1985-10-06 | 305 | 4 095 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 14 | [ar-1985-10-06](quality/ar-1985-10-06.md) |
 | Legislativas 1987-07-19 | 305 | 4 161 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 1 | [ar-1987-07-19](quality/ar-1987-07-19.md) |
 | Legislativas 1991-10-06 | 305 | 4 208 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 2 | [ar-1991-10-06](quality/ar-1991-10-06.md) |
 | Legislativas 1995-10-01 | 305 | 4 221 | carregado | 13 países, 17 consulados (ficheiro próprio); dois círculos no quadro da CNE | quadro por círculo | 38 | [ar-1995-10-01](quality/ar-1995-10-01.md) |
@@ -77,8 +82,15 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 
 | Ato | Nomes nas listas (SGMAI) | Com indicação de eleito ou não | Eleitos nomeados |
 |---|---|---|---|
-| Legislativas 2015-10-04 | 4 524, efetivos e suplentes | nenhum: o sítio não nomeia eleitos | — |
-| Legislativas 2019-10-06 | 5 979 | nenhum: o sítio não nomeia eleitos | — |
+| Legislativas 1976-04-25 | — | — | 261 de 263, transcritos do mapa da CNE |
+| Legislativas 1979-12-02, 1980-10-05, 1987-07-19 | — | — | 250 em cada, transcritos do mapa da CNE |
+| Legislativas 1983-04-25, 1985-10-06 | — | — | 249 de 250 em cada, transcritos do mapa da CNE |
+| Legislativas 1991-10-06, 1995-10-01 | — | — | 230 em cada, transcritos do mapa da CNE |
+| Legislativas 1999-10-10, 2009-09-27, 2011-06-05 | sem ficheiros no sítio | — | 230 em cada, do mapa da CNE |
+| Legislativas 2002-03-17 e 2005-02-20 | 76 e 68, só os círculos da emigração (ficheiro próprio) | nenhum | 230 em cada, do mapa da CNE |
+| Legislativas 2015-10-04 | 4 524, efetivos e suplentes | nenhum: o sítio não nomeia eleitos | 230, do mapa da CNE |
+| Legislativas 2019-10-06 | 5 979 | nenhum: o sítio não nomeia eleitos | 230, do mapa da CNE |
+| Europeias 1987 a 2014 | sem ficheiros no sítio | — | 24, 24, 25, 25, 24, 22 e 21, da relação ou do mapa da CNE |
 | Legislativas 2022-01-30 | 5 260 | todos | 230 |
 | Legislativas 2024-03-10 | 4 633 | todos | 230 |
 | Legislativas 2025-05-18 | 4 757 | todos | 230 |
@@ -94,11 +106,13 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 | Autárquicas 2025-10-12 | 1 583: idem | os 308 presidentes | 308 no sítio; três órgãos no mapa da CNE |
 | Autárquicas 2013-09-29 | sem ficheiros no sítio | — | três órgãos no mapa da CNE |
 | Autárquicas 2005-10-09 | sem ficheiros no sítio | — | três órgãos no mapa da CNE: 43 302 eleitos, sem as listas completas |
-| Autárquicas 2009-10-11 | sem ficheiros no sítio | — | três órgãos no mapa da CNE: 42 210 eleitos, sem as listas completas; faltam 86 blocos |
+| Autárquicas 2009-10-11 | sem ficheiros no sítio | — | três órgãos no mapa da CNE e na sua retificação: 43 692 eleitos, sem as listas completas; faltam 7 blocos |
 
 Onde o sítio nomeia os eleitos, o número por lista é igual aos mandatos do resultado em todos os
-territórios. A ligação entre atos (`eleicoes-pt link`) junta 49 990 pessoas com mais de uma
-candidatura, em 181 165; 130 940 das 266 639 candidaturas ficam sem ligação.
+territórios. Nos mapas nacionais da CNE os deputados de cada lista são tantos como os mandatos que
+outra fonte lhe dá, onde a há ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)). A ligação entre atos
+(`eleicoes-pt link`) junta 51 005 pessoas com mais de uma candidatura, em 182 492; 131 487 das 269 896
+candidaturas ficam sem ligação.
 
 Carregadas também, das folhas do SGMAI com **uma coluna por candidato ou lista**, as presidenciais,
 as legislativas desde 2002, as europeias desde 2004 e as regionais ([ADR 0009](adr/0009-estrangeiro-circulos-e-opcoes.md)):
@@ -114,14 +128,14 @@ as legislativas desde 2002, as europeias desde 2004 e as regionais ([ADR 0009](a
 | Presidenciais 2001-01-14 | 308 | 4 241 | não está na folha | 3 | [pr-2001-01-14](quality/pr-2001-01-14.md) |
 | Presidenciais 2006-01-22 | 308 | 4 260 | não está na folha | 3 | [pr-2006-01-22](quality/pr-2006-01-22.md) |
 | Presidenciais 2011-01-23 | 308 | 4 260 | 30 países, 71 consulados | 0 | [pr-2011-01-23](quality/pr-2011-01-23.md) |
-| Presidenciais 2016-01-24 | 308 | 3 092 | 36 países, 73 consulados | 0 | [pr-2016-01-24](quality/pr-2016-01-24.md) |
+| Presidenciais 2016-01-24 | 308 | 3 092 | 36 países, 73 consulados | 1 | [pr-2016-01-24](quality/pr-2016-01-24.md) |
 | Presidenciais 2021-01-24 | 308 | 3 092 | 59 países, 99 consulados | 0 | [pr-2021-01-24](quality/pr-2021-01-24.md) |
 | Presidenciais 2026-01-18 | 308 | 3 259 | 68 países, 109 consulados | 0 | [pr-2026-01-18](quality/pr-2026-01-18.md) |
 | Presidenciais 2026-02-08 | 308 | 3 259 | 66 países, 107 consulados | 0 | [pr-2026-02-08](quality/pr-2026-02-08.md) |
-| Legislativas 2002-03-17 | 308 | 4 252 | 12 países, 17 consulados (ficheiro próprio) | 7 | [ar-2002-03-17](quality/ar-2002-03-17.md) |
-| Legislativas 2005-02-20 | 308 | 4 252 | 11 países, 17 consulados (ficheiro próprio) | 9 | [ar-2005-02-20](quality/ar-2005-02-20.md) |
+| Legislativas 2002-03-17 | 308 | 4 252 | 12 países, 17 consulados (ficheiro próprio) | 8 | [ar-2002-03-17](quality/ar-2002-03-17.md) |
+| Legislativas 2005-02-20 | 308 | 4 252 | 11 países, 17 consulados (ficheiro próprio) | 10 | [ar-2005-02-20](quality/ar-2005-02-20.md) |
 | Legislativas 2009-09-27 | 308 | 4 260 | 9 países, 11 consulados | 0 | [ar-2009-09-27](quality/ar-2009-09-27.md) |
-| Legislativas 2011-06-05 | 308 | 4 260 | 9 países, 11 consulados | 2 | [ar-2011-06-05](quality/ar-2011-06-05.md) |
+| Legislativas 2011-06-05 | 308 | 4 260 | 9 países, 11 consulados | 7 | [ar-2011-06-05](quality/ar-2011-06-05.md) |
 | Legislativas 2015-10-04 | 308 | 3 092 | 12 países, 23 consulados | 0 | [ar-2015-10-04](quality/ar-2015-10-04.md) |
 | Legislativas 2019-10-06 | 308 | 3 092 | 14 países, 26 consulados | 1 | [ar-2019-10-06](quality/ar-2019-10-06.md) |
 | Legislativas 2022-01-30 | 308 | 3 092 | 16 países, 31 consulados (votação repetida na Europa) | 0 | [ar-2022-01-30](quality/ar-2022-01-30.md) |
@@ -130,7 +144,7 @@ as legislativas desde 2002, as europeias desde 2004 e as regionais ([ADR 0009](a
 | Europeias 1987-07-19 | 305 | 4 161 | não está no ficheiro | 1 | [pe-1987-07-19](quality/pe-1987-07-19.md) |
 | Europeias 1989-06-18 | 305 | 4 183 | não está no ficheiro | 2 | [pe-1989-06-18](quality/pe-1989-06-18.md) |
 | Europeias 1994-06-12 | 305 | 4 221 | não está no ficheiro | 27 | [pe-1994-06-12](quality/pe-1994-06-12.md) |
-| Europeias 1999-06-13 | 308 | 4 241 | não está no ficheiro | 3 | [pe-1999-06-13](quality/pe-1999-06-13.md) |
+| Europeias 1999-06-13 | 308 | 4 241 | não está no ficheiro | 4 | [pe-1999-06-13](quality/pe-1999-06-13.md) |
 | Europeias 2004-06-13 | 308 | 4 252 | não está na folha | 3 | [pe-2004-06-13](quality/pe-2004-06-13.md) |
 | Europeias 2009-06-07 | 308 | 4 260 | 31 países, 71 consulados | 0 | [pe-2009-06-07](quality/pe-2009-06-07.md) |
 | Europeias 2014-05-25 | 308 | 3 092 | 34 países, 71 consulados | 0 | [pe-2014-05-25](quality/pe-2014-05-25.md) |
@@ -149,14 +163,14 @@ Nestes 35 atos:
 
 - todas as folhas dizem «escrutínio provisório»; só as legislativas têm apuramento definitivo
   carregado, e só por círculo (ver abaixo);
-- as presidenciais não têm mandatos nem vencedor: as folhas não dizem quem foi eleito, e isso não
-  é calculado (só consta do mapa da CNE, que não foi lido). Cada volta é um ato;
+- as presidenciais não têm mandatos nem, nas folhas, vencedor: isso não é calculado, e vem do mapa
+  da CNE. Cada volta é um ato;
 - os mandatos por lista vêm nos distritos, regiões e círculos do estrangeiro (legislativas), no
   total global (europeias desde 2009), na região (Madeira) e nas ilhas e círculo de compensação
   (Açores). Em nenhum destes atos os mandatos publicados diferem do método de Hondt;
 - o estrangeiro só está nas folhas das presidenciais desde 2011, das legislativas e europeias desde
   2009; os seus territórios são definidos pela fonte e não são comparáveis entre atos;
-- as europeias de 2004 não trazem mandatos; a Madeira de 2007 trá-los numa linha própria;
+- as folhas das europeias de 2004 não trazem mandatos, que vêm do mapa da CNE; a Madeira de 2007 trá-los numa linha própria;
 - as europeias de 1987 a 1999 vêm de arquivos de texto de largura fixa, com o mesmo registo das
   folhas antigas: país, regiões, distritos, concelhos e freguesias. O registo nacional avisa que
   a votação dos residentes nos países da CEE não está incluída. Os de 1987, 1989 e 1994 dão os
@@ -206,18 +220,18 @@ O que cada fonte dá:
 | Ato | Data | Resultados (grão mais fino) | Definitivo | Eleitos | Candidatos | Viabilidade |
 |---|---|---|---|---|---|---|
 | Constituinte | 1975-04-25 | SG, freguesia — **carregado**; emigração, Macau e Moçambique só no mapa | CNE, PDF digitalizado com OCR fraco (V) | nomes no mapa | sem fonte | analisador; OCR para nomes e círculos fora do território |
-| AR | 1976-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa | mapa (L) | sem fonte | analisador; OCR para nomes |
-| AR | 1979-12-02, 1980-10-05, 1983-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa (L) | mapa (L) | sem fonte | analisador; OCR para nomes |
-| AR | 1985-10-06 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
-| AR | 1987-07-19 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
-| AR | 1991-10-06 | SG, freguesia, só território nacional — **carregado** | CNE: quadro por círculo — **carregado** e mapa (L) | mapa (L) | sem fonte | analisador |
-| AR | 1995-10-01 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | mapa (L) | sem fonte | analisador |
-| AR | 1999-10-10 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** (as folhas por mesa não foram lidas) | CNE: quadro por círculo — **carregado** | mapa (L); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
-| AR | 2002-03-17, 2005-02-20 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | mapa (L) | 2002: PDF (L); listas dos dois círculos da emigração, das folhas «Candidatos» do ficheiro da emigração — **carregado** | analisador |
-| AR | 2009-09-27 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | mapa (L) | sem ficheiros no sítio (404) | fácil |
-| AR | 2011-06-05 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa (L) | sem ficheiros no sítio (404) | fácil |
-| AR | 2015-10-04 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa (L); o sítio não os nomeia | MAI JSON, listas completas — **carregado** | fácil |
-| AR | 2019-10-06 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa (L); o sítio não os nomeia | MAI JSON, listas completas — **carregado** | fácil |
+| AR | 1976-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1979-12-02, 1980-10-05, 1983-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1985-10-06 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1987-07-19 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1991-10-06 | SG, freguesia, só território nacional — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1995-10-01 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1999-10-10 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** (as folhas por mesa não foram lidas) | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
+| AR | 2002-03-17, 2005-02-20 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029) | 2002: PDF (L); listas dos dois círculos da emigração, das folhas «Candidatos» do ficheiro da emigração — **carregado** | analisador |
+| AR | 2009-09-27 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029) | sem ficheiros no sítio (404) | fácil |
+| AR | 2011-06-05 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029) | sem ficheiros no sítio (404) | fácil |
+| AR | 2015-10-04 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029); o sítio não os nomeia | MAI JSON, listas completas — **carregado** | fácil |
+| AR | 2019-10-06 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029); o sítio não os nomeia | MAI JSON, listas completas — **carregado** | fácil |
 | AR | 2022-01-30 | SG, freguesia, país e consulado — **carregado**; repetição do círculo da Europa, de ficheiro próprio — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | MAI JSON — **carregado**; mapa (L) | MAI JSON, listas completas — **carregado**; PDF por círculo (L) | fácil |
 | AR | 2024-03-10 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | MAI JSON — **carregado**; mapa (L) | MAI JSON, listas completas — **carregado**; PDF por círculo (L) | fácil |
 | AR | 2025-05-18 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE: quadro por círculo — **carregado** | MAI JSON — **carregado**; mapa | MAI JSON, listas completas — **carregado** | fácil |
@@ -226,15 +240,16 @@ O que cada fonte dá:
 
 | Data | Resultados (grão mais fino) | Definitivo | Viabilidade |
 |---|---|---|---|
-| 1976-06-27 | SG, freguesia — **carregado** (com Macau) | CNE (L) | fácil |
-| 1980-12-07 | SG, freguesia — **carregado** | CNE (L) | fácil |
-| 1986-01-26 (1.ª volta), 1986-02-16 (2.ª volta) | SG, freguesia, um ficheiro por volta — **carregado** | CNE; 2.ª volta digitalizada (V) | fácil |
-| 1991-01-13, 1996-01-14 | SG, freguesia — **carregado** | CNE (L) | fácil |
-| 2001-01-14 | SG, freguesia, sem consulados — **carregado** | CNE (L) | fácil; estrangeiro pelo mapa |
-| 2006-01-22, 2011-01-23, 2016-01-24 | SG, freguesia; país e consulado desde 2011 — **carregado**; MAI | CNE (L) | fácil |
-| 2021-01-24 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | CNE (L) | fácil |
-| 2026-01-18 (1.ª volta) | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | fácil |
-| 2026-02-08 (2.ª volta) | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | fácil |
+| 1976-06-27 | SG, freguesia — **carregado** (com Macau) | total nacional e candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
+| 1980-12-07 | SG, freguesia — **carregado** | total nacional e candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
+| 1986-01-26 (1.ª volta), 1986-02-16 (2.ª volta) | SG, freguesia, um ficheiro por volta — **carregado** | total nacional e, na segunda volta, candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
+| 1991-01-13 | SG, freguesia — **carregado** | total nacional e candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
+| 1996-01-14 | SG, freguesia — **carregado** | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil |
+| 2001-01-14 | SG, freguesia, sem consulados — **carregado** | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil; o mapa não separa o estrangeiro |
+| 2006-01-22, 2011-01-23, 2016-01-24 | SG, freguesia; país e consulado desde 2011 — **carregado**; MAI | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil |
+| 2021-01-24 | SG, freguesia, país e consulado — **carregado**; MAI JSON (V) | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil |
+| 2026-01-18 (1.ª volta) | SG, freguesia, país e consulado — **carregado**; MAI JSON | total nacional, do mapa da CNE — **carregado** (ADR 0029); não houve eleito | fácil |
+| 2026-02-08 (2.ª volta) | SG, freguesia, país e consulado — **carregado**; MAI JSON | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil |
 
 Os candidatos são as colunas dos próprios resultados. Por confirmar: adiamento local da 2.ª volta de
 2026 (N).
@@ -243,13 +258,13 @@ Os candidatos são as colunas dos próprios resultados. Por confirmar: adiamento
 
 | Data | Resultados (grão mais fino) | Definitivo | Eleitos | Viabilidade |
 |---|---|---|---|---|
-| 1987-07-19 | SG, freguesia, texto de largura fixa, sem estrangeiro — **carregado** | CNE, digitalização com texto ruidoso (V) | mapa | analisador; OCR para nomes |
-| 1989-06-18, 1994-06-12 | SG, freguesia, texto de largura fixa, sem estrangeiro — **carregado** | CNE (L) | mapa (L) | analisador; OCR para nomes |
-| 1999-06-13 | SG, freguesia, texto de largura fixa, sem estrangeiro nem mandatos por lista — **carregado** | CNE (L) | mapa (L) | analisador |
-| 2004-06-13 | SG, freguesia, sem estrangeiro nem mandatos — **carregado** | CNE (L) | mapa (L); listas em texto e PDF (L) | analisador |
-| 2009-06-07, 2014-05-25 | SG, freguesia, país e consulado — **carregado**; MAI | CNE (L) | mapa (L); sem ficheiros de candidatos no sítio (404) | fácil |
-| 2019-05-26 | SG, freguesia, país e consulado — **carregado** | CNE (L) | MAI JSON, lista completa e eleitos — **carregado**; mapa (L); lista em PDF (L) | fácil |
-| 2024-06-09 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE (L) | MAI JSON, lista completa e eleitos — **carregado**; mapa (L); lista em PDF (L) | fácil |
+| 1987-07-19 | SG, freguesia, texto de largura fixa, sem estrangeiro — **carregado** | CNE, digitalização com texto ruidoso (V) | relação da CNE — **carregado** (ADR 0029) | analisador |
+| 1989-06-18, 1994-06-12 | SG, freguesia, texto de largura fixa, sem estrangeiro — **carregado** | CNE, digitalização com texto ruidoso (V) | relação da CNE — **carregado** (ADR 0029) | analisador |
+| 1999-06-13 | SG, freguesia, texto de largura fixa, sem estrangeiro nem mandatos por lista — **carregado** | total nacional, do mapa da CNE, e por distrito, região e estrangeiro — **carregado** (ADR 0029) | relação da CNE — **carregado** (ADR 0029) | analisador |
+| 2004-06-13 | SG, freguesia, sem estrangeiro nem mandatos — **carregado** | total nacional, do mapa da CNE, e por distrito, região e estrangeiro — **carregado** (ADR 0029) | mapa da CNE — **carregado** (ADR 0029); listas em texto e PDF (L) | analisador |
+| 2009-06-07, 2014-05-25 | SG, freguesia, país e consulado — **carregado**; MAI | total nacional, do mapa da CNE, e por distrito, região e estrangeiro — **carregado** (ADR 0029) | mapa da CNE — **carregado** (ADR 0029); sem ficheiros de candidatos no sítio (404) | fácil |
+| 2019-05-26 | SG, freguesia, país e consulado — **carregado** | total nacional, do mapa da CNE, e por distrito, região e estrangeiro — **carregado** (ADR 0029) | MAI JSON, lista completa e eleitos — **carregado**; lista em PDF (L) | fácil |
+| 2024-06-09 | SG, freguesia, país e consulado — **carregado**; MAI JSON | total nacional, do mapa da CNE, e por distrito, região e estrangeiro — **carregado** (ADR 0029) | MAI JSON, lista completa e eleitos — **carregado**; lista em PDF (L) | fácil |
 
 ## Autarquias locais
 
@@ -259,13 +274,13 @@ ficheiros, **todos abertos e carregados**).
 
 | Data | Definitivo (CNE) | Eleitos | Candidatos | Viabilidade |
 |---|---|---|---|---|
-| 1976-12-12, 1979-12-16, 1982-12-12, 1985-12-15 | **não existe**: a CNE declara que não houve publicação no Diário da República | só presidentes de câmara, em PDF da CNE (V 1976; L restantes) | sem fonte | fácil; só apuramento provisório |
-| 1989-12-17 | mapa digitalizado, 186 páginas, sem texto (V) | presidentes de câmara (L); o mapa omite os eleitos | sem fonte | fácil em SG; OCR para o mapa |
-| 1993-12-12 | mapa em três partes, só imagem (V) | presidentes de câmara (L); relação de eleitos parcial (L) | sem fonte | fácil em SG; OCR para o mapa |
-| 1997-12-14 | mapa só imagem, 37 MB (V) | presidentes de câmara (L) | sem fonte | fácil em SG; OCR para o mapa |
-| 2001-12-16 | mapa em PDF, 722 páginas (V): o texto sai em códigos de glifo e cada linha cola o nome à guia que o separa da sigla — **por ler** (ADR 0022) | presidentes de câmara (L); três órgãos no mapa | sem fonte | fácil em SG; o mapa pede leitura por desenho |
-| 2005-10-09 | mapa em PDF com texto, 732 páginas (V); os quadros de resultados, lado a lado, não são lidos | **todos os órgãos**, no mapa (V) — **carregado** (ADR 0022) | sem fonte | fácil em SG; territórios ligados pelo nome |
-| 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | mapa em PDF, 1 064 páginas (V): **eleitos dos três órgãos carregados**, lidos pela posição na página (ADR 0023); 86 blocos por ler, sem os blocos municipais de 2 concelhos; quadros de resultados por ler | sem ficheiros no sítio (404 no endereço de 2017) | fácil em SG; territórios ligados pelo nome e, dentro do concelho, pelo código impresso |
+| 1976-12-12, 1979-12-16, 1982-12-12, 1985-12-15 | **não existe**: a CNE declara que não houve publicação no Diário da República | só presidentes de câmara, em PDF da CNE (**carregados**, ADR 0027) | sem fonte | fácil; só apuramento provisório |
+| 1989-12-17 | mapa digitalizado, 186 páginas, sem texto (V) | presidentes de câmara (**carregados**, ADR 0027); o mapa omite os eleitos | sem fonte | fácil em SG; OCR para o mapa |
+| 1993-12-12 | mapa em três partes, só imagem (V) | presidentes de câmara (**carregados**, ADR 0027); relação de eleitos parcial (L) | sem fonte | fácil em SG; OCR para o mapa |
+| 1997-12-14 | mapa só imagem, 37 MB (V) | presidentes de câmara (**carregados**, ADR 0027) | sem fonte | fácil em SG; OCR para o mapa |
+| 2001-12-16 | mapa em PDF, 722 páginas (V): o texto sai em códigos de glifo e cada linha cola o nome à guia que o separa da sigla — **por ler** (ADR 0022) | presidentes de câmara (**carregados**, ADR 0027); três órgãos no mapa | sem fonte | fácil em SG; o mapa pede leitura por desenho |
+| 2005-10-09 | mapa em PDF com texto, 732 páginas (V): resultados dos três órgãos, lidos pela posição na página — **carregado** (ADR 0026) | **todos os órgãos**, no mapa (V) — **carregado** (ADR 0022) | sem fonte | fácil em SG; territórios ligados pelo nome |
+| 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | mapa em PDF, 1 064 páginas (V): **resultados e eleitos dos três órgãos carregados**, lidos pela posição na página (ADR 0023, ADR 0026); retificação com Oeiras e Sintra — **carregada** (ADR 0028); 7 blocos de eleitos por ler | sem ficheiros no sítio (404 no endereço de 2017) | fácil em SG; territórios ligados pelo nome e, dentro do concelho, pelo código impresso |
 | 2013-09-29 | ZIP com folhas de cálculo (V) — **carregado**; PDF de 553 páginas (V) | três órgãos (V) — **carregado** | sem ficheiros no sítio (404 no endereço de 2017) | fácil |
 | 2017-10-01 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON: primeiro de cada lista à câmara — **carregado**; AM e AF sem ficheiros | fácil |
 | 2021-09-26 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON: primeiro de cada lista à câmara — **carregado**; AM e AF sem ficheiros | fácil |
@@ -282,10 +297,16 @@ Notas:
 - O presidente da câmara e o presidente da junta são um **campo derivado pelo projeto**
   ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md)): o primeiro eleito da lista mais votada,
   a partir do mapa oficial da CNE, que dá os votos e os eleitos de cada lista. Só existe nas
-  autárquicas de 2013, 2017, 2021 e 2025 (tabela `cargo_derivado`: 1 224 presidentes de câmara e
-  12 402 de junta). Não se deriva onde há empate, onde a fonte não nomeia o primeiro eleito da lista
-  mais votada ou não dá os votos (46 territórios, contados em cada relatório) nem nas freguesias
-  com plenário. Não diz quem tomou posse. De 1976 a 2001 não há fonte carregada com os eleitos pela ordem da lista; os mapas de 2005 e de 2009 dão os eleitos, mas os seus votos não são lidos.
+  autárquicas de 2005, 2009, 2013, 2017, 2021 e 2025 (tabela `cargo_derivado`: 1 831 presidentes de
+  câmara e 20 601 de junta). Não se deriva onde há empate, onde a fonte não nomeia o primeiro eleito da lista
+  mais votada ou não dá os votos (49 territórios, contados em cada relatório) nem nas freguesias
+  com plenário. Não diz quem tomou posse. De 1976 a 2001 não há fonte carregada com os eleitos pela ordem da lista.
+- Os presidentes de câmara de 1976 a 2005 estão também como a CNE os publica, numa relação por
+  concelho (tabela `cargo_publicado`, 2 750 linhas,
+  [ADR 0027](adr/0027-presidentes-de-camara-publicados-pela-cne.md)): nome e sigla, muitas vezes com o
+  nome abreviado, sem votos nem posição na lista. Em 1979 a lista publicada difere da mais votada em
+  dez concelhos, e a relação dá o mesmo nome a dois (Alfândega da Fé e Vila Nova de Foz Côa); em 2005
+  o nome difere do derivado em dois.
 
 ## Assembleias Legislativas das Regiões Autónomas
 
@@ -375,7 +396,14 @@ sem mandatos.
 | Resultado definitivo das autárquicas de 1976 a 1985 | Não existe mapa oficial; fica só o apuramento provisório do SGMAI |
 | Vereadores e membros de AM e AF, 1976 a 1989 | Nenhuma fonte encontrada |
 | Listas completas de candidatos às autarquias | Nenhuma publicação nacional encontrada. Os sítios do SGMAI de 2017, 2021 e 2025 só dão o primeiro nome de cada lista à câmara; os de 2009 e 2013 não têm ficheiros de candidatos |
-| Nomes dos deputados eleitos em 2015 e 2019 (AR) e 2019 (Madeira) | Os sítios do SGMAI não os distinguem nas listas; só constam dos mapas oficiais, que não foram lidos |
+| Deputados eleitos em 1975 | O mapa oficial é uma digitalização com um texto que troca letras; não são carregados |
+| Quatro deputados eleitos entre 1976 e 1985 | Ficaram em dúvida na transcrição e não estão carregados: 1976, Leiria e Lisboa, um da lista do PPD em cada; 1983, Porto, um do PPD/PSD; 1985, Lisboa, um do PPD/PSD. O motivo de cada um está em `data/transcricoes/` ([ADR 0032](adr/0032-deputados-transcritos-dos-mapas.md)) |
+| Grafia dos deputados de 1976 a 1995 | Os 1 969 nomes são transcrição de uma imagem feita pelo projeto e estão como o mapa os imprime, mesmo onde parece gralha, salvo quatro (dois de 1976 e dois de 1995) que uma declaração do Diário da República corrigiu |
+| Deputados eleitos em 2019 na Madeira | O sítio do SGMAI não os distingue nas listas |
+| Total definitivo das europeias de 1987, 1989 e 1994 | Os mapas são imagem ou têm texto que não se lê com segurança ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
+| Voto no estrangeiro por país nas presidenciais até 2006 e nas europeias até 2004 | Os mapas oficiais só dão o total nacional; nas europeias de 1999 e 2004 a ata do apuramento geral dá o total do estrangeiro, carregado |
+| Total definitivo abaixo do provisório | Nas presidenciais de 1976, 1996 e 2001 o mapa oficial conta menos votantes do que a folha do SGMAI dá só para o país; ficam os dois valores, sem correção |
+| Declaração de retificação das legislativas de 2005 | Só corrige resultados do círculo de Évora e é uma imagem; não é carregada. Os resultados vêm do quadro da CNE |
 | Candidatos às europeias de 2009 e 2014, às legislativas de 2009 e 2011 e à Madeira de 2015 | Os sítios do SGMAI não têm ficheiros de candidatos (404) |
 | Candidatos às legislativas antes de 1999 e às europeias antes de 2004 | Nenhuma fonte encontrada |
 | Mapas com limites anteriores a 2024 | Só as edições de 2024 e 2025 da CAOP estão carregadas. Um ato é desenhado onde tem os mesmos códigos e nomes de uma delas: freguesias inteiras de 2013 em diante, concelhos desde 1999, ilhas dos Açores desde 1992; o resto fica sem mapa ([quality/mapas.md](quality/mapas.md), [ADR 0017](adr/0017-mapas-com-a-caop.md)) |
@@ -387,7 +415,7 @@ sem mandatos.
 | Listas sem mandatos nas regionais de 1976 a 1992 | O livro da CNE só dá as listas que elegeram em algum ato e círculo; os votos das outras só constam dos mapas oficiais, que são digitalizações só em imagem e não foram lidas. A soma dos votos fica abaixo dos votantes em 2 a 12 linhas por ato |
 | Brancos e nulos das regionais de 1976 | O livro dá-os juntos; as linhas ficam sem brancos e sem nulos, e o valor conjunto fica em nota da fonte |
 | Siglas das regionais de 1976 a 1992 | O livro usa uma sigla por força política para os seis atos, que pode não ser a do ato; fica como está impressa, com nota |
-| Siglas por classificar | 55 siglas de autárquicas (uma em 2001, 40 em 2017, oito em 2021, seis em 2025) que só as folhas do SGMAI escrevem assim: nenhuma fonte diz o tipo da lista e não são de partidos registados. Ficam sem tipo ([ADR 0026](adr/0026-siglas-normalizadas.md)) |
+| Siglas por classificar | 55 siglas de autárquicas (uma em 2001, 40 em 2017, oito em 2021, seis em 2025) que só as folhas do SGMAI escrevem assim: nenhuma fonte diz o tipo da lista e não são de partidos registados. Ficam sem tipo ([ADR 0033](adr/0033-siglas-normalizadas.md)) |
 | Partidos da União Democrática (UD), autárquicas de 1982 | A CNE só diz que apresentou contas com a AD; a composição fica vazia |
 | Composição da AD nas autárquicas de 1979 e 1982 | A CNE dá os três partidos da coligação (PPD/PSD, CDS e PPM) e a duração até 1983, sem separar as eleições locais; aplica-se essa composição |
 | Total de mandatos por círculo nas regionais de 1976 a 1992 e de 2020 | O livro e o mapa de 2020 não o imprimem; ficam os mandatos por lista |
@@ -413,9 +441,9 @@ sem mandatos.
 | Data na folha da emigração de 1995 | A folha não imprime data nem ano; a ligação ao ato vem do endereço e da soma de controlo no manifesto. No ficheiro de 1999 as folhas dos continentes têm «2002» no título; lidas depois de conferidas com a folha `TOTAL`, com nota na fonte |
 | Candidatos dos círculos da emigração em 2002 e 2005 | Resolvida: as folhas «Candidatos» dos ficheiros da emigração estão lidas (76 nomes em 2002, 68 em 2005, efetivos e suplentes de cada lista; [ADR 0018](adr/0018-emigracao-1995-2005-e-votacao-repetida.md), adenda). As folhas não dizem quem foi eleito, e escrevem algumas siglas de outra forma que os resultados («BE» e «B.E.», «P.N.R.» e «PNR»): o relatório de qualidade lista-as. As listas dos círculos do território nacional desses atos continuam sem fonte legível |
 | Territórios de janeiro de 2022 que a votação repetida não tem | Barcelona, Madrid, «Restantes Postos Consulares da Espanha», Países Baixos e Haia: o ficheiro de março junta-os noutras linhas. Ficam só em `resultado_fonte`, listados em `fonte-substituida` |
-| Estrangeiro nas presidenciais de 1976 a 2006 e nas europeias de 2004 | Não está nas folhas do SGMAI; só consta dos mapas da CNE, que não foram lidos |
-| Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Só consta do mapa da CNE, que não foi lido |
-| Estrangeiro nas europeias de 1987 a 1999 e mandatos por lista em 1999 | Não estão nos ficheiros de texto do SGMAI; ficam para os mapas da CNE |
+| Estrangeiro nas presidenciais de 1976 a 2006 | Não está nas folhas do SGMAI. Os mapas da CNE incluem-no no total nacional, sem o separar |
+| Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Vem do mapa da CNE, que o escreve ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md), [ADR 0031](adr/0031-totais-transcritos-das-presidenciais.md)) |
+| Estrangeiro nas europeias de 1987, 1989 e 1994 | Não está nos ficheiros de texto do SGMAI, e os mapas da CNE desses anos não se leem com segurança |
 | Macau nas presidenciais de 1976 | A folha conta-o como concelho do distrito de Lisboa (código 119900), com a nota «contém os resultados de Macau»; nenhuma lista do INE o tem. Fica definido pela fonte (`SG119900`) |
 | Linhas repetidas na 1.ª volta de 1986 | A folha das freguesias imprime «Amadora» (111001) com os valores do concelho de Oeiras e «Chaves» (170308) com os de Cela; a da 2.ª volta não as tem. Carregadas como estão; a soma das freguesias de Oeiras e de Chaves fica listada (`soma-filhos`) |
 | Territórios do estrangeiro entre atos | Continentes, países e consulados são definidos pela fonte (`SG-E…`) e os códigos mudam de ato para ato: não há correspondência entre atos |
@@ -446,9 +474,18 @@ sem mandatos.
 | Mandatos diferentes do método de Hondt sem nota | Uma linha em 2013 (assembleia municipal de Castelo Branco) e cinco em 2025 (freguesias de Seia, em que o mapa II dá zero mandatos a uma lista que tem eleitos no mapa III); listadas, sem correção |
 | Mais votantes do que inscritos no mapa de 2013 | Covelas (030906): 420 inscritos e 422 votantes; publicado como está |
 | Assembleia de freguesia do Corvo no mapa de 2025 | O mapa de 2025 tem uma linha para o Corvo, que não tem órgãos de freguesia; os mapas anteriores não a têm |
-| Autárquicas de 2009: mapa oficial | A folha de cálculo da CNE (`resultados_al2009.xls`) só tem o mapa I: sem mandatos, sem eleitos e sem o anexo que diz que coligações e grupos são as colunas `[A]` a `[D]`. Não foi carregada; o definitivo de 2009 fica para o mapa em PDF |
+| Autárquicas de 2009: mapa oficial | A folha de cálculo da CNE (`resultados_al2009.xls`) só tem o mapa I: sem mandatos, sem eleitos e sem o anexo que diz que coligações e grupos são as colunas `[A]` a `[D]`. Não foi carregada; o definitivo de 2009 vem do mapa em PDF |
+| Eleitos por ler no mapa de 2009 | Sete blocos: assembleias municipais de Arganil, Mourão e Moita e freguesias de Coja, Moura da Serra, Santa Isabel (Lisboa) e Santo Ildefonso (Porto). O mapa não diz de que lista é cada nome; os resultados estão carregados |
+| Colunas trocadas no mapa de 2009 | Em 58 linhas o mapa imprime os votos de uma lista na coluna de outra e o seu anexo ou os seus eleitos desmentem-no; uma correção em `data/overrides/` diz de que lista são. Em mais 12 só o provisório tem as colunas ao contrário: ficam como o mapa as imprime |
+| Mandatos e eleitos no mapa de 2009 | Em 6 órgãos os mandatos do quadro II não são os dos eleitos da relação (Vinhais, Linda-a-Velha, Algés, Alfena, Deão e Tabuaço), quase sempre pela sigla; listados, sem correção |
+| Freguesias com o nome trocado nos mapas de 2005 e 2009 | Em 2005 o mapa imprime quatro freguesias de Évora (Bacelo, Malagueira, Sé e São Pedro, Senhora da Saúde) sob o nome umas das outras; em 2009 troca os resultados das duas freguesias de Carreiras (Vila Verde). O escrutínio provisório e os inscritos dos outros atos desmentem-no: uma correção em `data/overrides/` diz de que freguesia é cada quadro, sem mudar os números, e as linhas trazem uma nota |
+| Votos que não somam aos votantes no mapa de 2005 | 187 linhas; o próprio mapa assinala 156. Publicadas como estão, com a nota do mapa |
+| Grupos de cidadãos no mapa de 2005 | O mapa numera-os em romano e enche a sigla com a letra X, e em 33 listas sem eleitos não se sabe qual é o número: ficam as leituras possíveis («I ou IX»). A denominação só existe no mapa onde a lista elegeu alguém (1 386 listas, com as coligações) |
+| Eleitos das freguesias de Fafe em 2005 | O mapa só nomeia um eleito em cada uma das 36 freguesias; os mandatos por lista estão completos |
+| Bretanha (Ponta Delgada) em 2005 | O mapa tem um quadro e um bloco sob um nome que não identifica uma freguesia da lista do ato: não estão carregados |
 | Definitivo das legislativas abaixo do círculo | O quadro da CNE não desce ao concelho nem à freguesia; aí só existe o provisório |
 | Quadros das legislativas que não fecham | Votos que não somam aos votantes em 26 linhas (1979, 1983, 1985, 1995, 1999, 2002, 2005, 2011); totais diferentes da soma dos círculos (inscritos em 1976 e 1979; votos de uma ou mais listas em 1976, 1979, 1983, 1985 e 1995); em 1983 o círculo de Fora da Europa tem três mandatos nas listas e dois no total. Publicados como estão |
+| Inscritos dos concelhos nas legislativas de 1985, 1991 e 1995 | Em 14 concelhos das folhas do SGMAI (2, 2 e 10) os inscritos das freguesias somam mais do que os do concelho; votantes, brancos e nulos coincidem. Listados no aviso `soma-filhos` do relatório de cada ato e publicados como estão |
 | Brancos e nulos das legislativas de 1976 | O quadro da CNE dá-os juntos; as linhas definitivas ficam sem brancos e sem nulos, e o valor conjunto fica em nota da fonte |
 | Total de mandatos no quadro das legislativas | Só os quadros de 1979 a 1995 o imprimem por círculo; nos outros fica vazio e há só os mandatos por lista |
 | Constituinte de 1975: definitivo | A CNE não publica quadro em folha de cálculo e o mapa oficial é uma digitalização com reconhecimento de texto fraco, que não foi lida; fica só o apuramento provisório |

@@ -5,7 +5,11 @@
 # nome, o bloco não é carregado: a correção confirma que é esse o caso, com o motivo e a
 # evidência. Um bloco aqui nomeado que o leitor consiga ler faz falhar a construção.
 # Onde o nome impresso de um concelho não é o da lista de territórios do ato, a correção
-# diz de que concelho são os blocos.
+# diz de que concelho são os blocos. Onde o mapa imprime os números de uma lista na coluna
+# de outra, e o seu próprio anexo ou a relação dos eleitos o desmentem, a correção diz de que
+# coluna são; os números ficam como estão impressos.
+# Onde imprime os resultados de uma freguesia sob o nome de outra, a correção diz de que
+# freguesia são.
 territorios_de_eleitos:
 - fonte: cne/al/2009/mapa_oficial.pdf
   nivel: concelho
@@ -25,60 +29,6 @@ territorios_de_eleitos:
   evidencia: O mapa imprime os blocos com o código 190500, o do concelho no antigo distrito de
     Angra do Heroísmo, e é o único concelho dos Açores sem eleitos sob o nome da lista.
 blocos_por_ler:
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: CM
-  distrito: Aveiro
-  concelho: OVAR
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 48 do ficheiro, bloco impresso com o código 011500; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Aveiro
-  concelho: SÃO JOÃO DA MADEIRA
-  freguesia: SÃO JOÃO DA MADEIRA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 50 do ficheiro, bloco impresso com o código 011601; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Braga
-  concelho: BARCELOS
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 112 do ficheiro, bloco impresso com o código 030200; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Braga
-  concelho: BRAGA
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 127 do ficheiro, bloco impresso com o código 030300; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Braga
-  concelho: GUIMARÃES
-  freguesia: BARCO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 157 do ficheiro, bloco impresso com o código 030806; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: CM
-  distrito: Castelo Branco
-  concelho: COVILHÃ
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 283 do ficheiro, bloco impresso com o código 050300; o leitor dá-o por não
-    lido (nomes-juntos).
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AM
   distrito: Coimbra
@@ -108,33 +58,6 @@ blocos_por_ler:
     lido (siglas).
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AM
-  distrito: Coimbra
-  concelho: COIMBRA
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 327 do ficheiro, bloco impresso com o código 060300; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Coimbra
-  concelho: FIGUEIRA DA FOZ
-  freguesia: SÃO JULIÃO DA FIGUEIRA DA FOZ
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 336 do ficheiro, bloco impresso com o código 060511; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Évora
-  concelho: ÉVORA
-  freguesia: SÉ E SÃO PEDRO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 376 do ficheiro, bloco impresso com o código 070521; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
   distrito: Évora
   concelho: MOURÃO
   freguesia: ''
@@ -144,327 +67,12 @@ blocos_por_ler:
     lido (siglas).
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
-  distrito: Faro
-  concelho: FARO
-  freguesia: SANTA BARBARA DE NEXE
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 398 do ficheiro, bloco impresso com o código 080503; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Guarda
-  concelho: ALMEIDA
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 431 do ficheiro, bloco impresso com o código 090200; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Guarda
-  concelho: GUARDA
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 446 do ficheiro, bloco impresso com o código 090700; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Guarda
-  concelho: PINHEL
-  freguesia: SOURO PIRES
-  motivo: 'O mapa imprime nomes que não começam onde começa nenhuma das siglas do bloco: não diz
-    de que lista são.'
-  evidencia: Página 461 do ficheiro, bloco impresso com o código 091024; o leitor dá-o por não
-    lido (fora-de-coluna).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Leiria
-  concelho: ALVAIÁZERE
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 494 do ficheiro, bloco impresso com o código 100200; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Leiria
-  concelho: FIGUEIRÓ DOS VINHOS
-  freguesia: AGUDA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 503 do ficheiro, bloco impresso com o código 100801; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Leiria
-  concelho: LEIRIA
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 504 do ficheiro, bloco impresso com o código 100900; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Leiria
-  concelho: LEIRIA
-  freguesia: MARRAZES
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 507 do ficheiro, bloco impresso com o código 100914; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Lisboa
-  concelho: CADAVAL
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 539 do ficheiro, bloco impresso com o código 110400; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: CADAVAL
-  freguesia: ALGUBER
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 540 do ficheiro, bloco impresso com o código 110401; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Lisboa
-  concelho: CASCAIS
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 541 do ficheiro, bloco impresso com o código 110500; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 544 do ficheiro, bloco impresso com o código 110600; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: AJUDA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 544 do ficheiro, bloco impresso com o código 110601; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: BEATO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 545 do ficheiro, bloco impresso com o código 110607; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: CORAÇÃO DE JESUS
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 546 do ficheiro, bloco impresso com o código 110614; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: MARVILA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 548 do ficheiro, bloco impresso com o código 110621; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: PENA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 548 do ficheiro, bloco impresso com o código 110624; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
   distrito: Lisboa
   concelho: LISBOA
   freguesia: SANTA ISABEL
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
+  motivo: 'O mapa imprime quase encostados os nomes de duas listas e, separados, só nomeia seis
+    eleitos de uma lista a que dá sete mandatos: não se sabe se a separação é a certa.'
   evidencia: Página 549 do ficheiro, bloco impresso com o código 110630; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: SANTO CONDESTÁVEL
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 550 do ficheiro, bloco impresso com o código 110635; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: SÃO DOMINGOS DE BENFICA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 551 do ficheiro, bloco impresso com o código 110639; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: SÃO FRANCISCO XAVIER
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 551 do ficheiro, bloco impresso com o código 110640; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LISBOA
-  freguesia: SÃO SEBASTIÃO DA PEDREIRA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 553 do ficheiro, bloco impresso com o código 110650; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: CM
-  distrito: Lisboa
-  concelho: LOURES
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 554 do ficheiro, bloco impresso com o código 110700; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LOURES
-  freguesia: UNHOS
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 557 do ficheiro, bloco impresso com o código 110717; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LOURES
-  freguesia: PORTELA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 557 do ficheiro, bloco impresso com o código 110719; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: LOURINHÃ
-  freguesia: LOURINHÃ
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 558 do ficheiro, bloco impresso com o código 110801; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: SINTRA
-  freguesia: QUELUZ
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 566 do ficheiro, bloco impresso com o código 111107; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: VILA FRANCA DE XIRA
-  freguesia: ALVERCA DO RIBATEJO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 574 do ficheiro, bloco impresso com o código 111402; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: VILA FRANCA DE XIRA
-  freguesia: PÓVOA DE SANTA IRIA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 575 do ficheiro, bloco impresso com o código 111406; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: AMADORA
-  freguesia: SÃO BRÁS
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 578 do ficheiro, bloco impresso com o código 111510; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Lisboa
-  concelho: ODIVELAS
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 579 do ficheiro, bloco impresso com o código 111600; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Lisboa
-  concelho: ODIVELAS
-  freguesia: RAMADA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 580 do ficheiro, bloco impresso com o código 111607; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Portalegre
-  concelho: FRONTEIRA
-  freguesia: CABEÇO DE VIDE
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 598 do ficheiro, bloco impresso com o código 120801; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Porto
-  concelho: MARCO DE CANAVESES
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 654 do ficheiro, bloco impresso com o código 130700; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: CM
-  distrito: Porto
-  concelho: PORTO
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 677 do ficheiro, bloco impresso com o código 131200; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Porto
-  concelho: PORTO
-  freguesia: CEDOFEITA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 678 do ficheiro, bloco impresso com o código 131204; o leitor dá-o por não
     lido (nomes-juntos).
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
@@ -475,204 +83,6 @@ blocos_por_ler:
   evidencia: Página 680 do ficheiro, bloco impresso com o código 131212; o leitor dá-o por não
     lido (nome).
 - fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Porto
-  concelho: VALONGO
-  freguesia: ERMESINDE
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 689 do ficheiro, bloco impresso com o código 131503; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Porto
-  concelho: VILA NOVA DE GAIA
-  freguesia: MAFAMUDE
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 698 do ficheiro, bloco impresso com o código 131710; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: ALCANENA
-  freguesia: ALCANENA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 721 do ficheiro, bloco impresso com o código 140201; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: ALCANENA
-  freguesia: LOURICEIRA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 722 do ficheiro, bloco impresso com o código 140204; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: ALCANENA
-  freguesia: MOITAS VENDA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 722 do ficheiro, bloco impresso com o código 140207; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: ALCANENA
-  freguesia: VILA MOREIRA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 723 do ficheiro, bloco impresso com o código 140210; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Santarém
-  concelho: ALMEIRIM
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 723 do ficheiro, bloco impresso com o código 140300; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: CM
-  distrito: Santarém
-  concelho: CARTAXO
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 726 do ficheiro, bloco impresso com o código 140600; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: CHAMUSCA
-  freguesia: CHAMUSCA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 728 do ficheiro, bloco impresso com o código 140701; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Santarém
-  concelho: ENTRONCAMENTO
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 731 do ficheiro, bloco impresso com o código 141000; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: ENTRONCAMENTO
-  freguesia: SÃO JOÃO BAPTISTA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 732 do ficheiro, bloco impresso com o código 141001; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: CM
-  distrito: Santarém
-  concelho: RIO MAIOR
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 736 do ficheiro, bloco impresso com o código 141400; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: SALVATERRA DE MAGOS
-  freguesia: SALVATERRA DE MAGOS
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 739 do ficheiro, bloco impresso com o código 141504; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: SANTARÉM
-  freguesia: POMBALINHO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 743 do ficheiro, bloco impresso com o código 141615; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: SANTARÉM
-  freguesia: VALE DE FIGUEIRA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 744 do ficheiro, bloco impresso com o código 141624; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Santarém
-  concelho: SARDOAL
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 745 do ficheiro, bloco impresso com o código 141700; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: TOMAR
-  freguesia: STA MARIA DOS OLIVAIS
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 748 do ficheiro, bloco impresso com o código 141811; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: VILA NOVA DA BARQUINHA
-  freguesia: VILA NOVA DA BARQUINHA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 753 do ficheiro, bloco impresso com o código 142004; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: OURÉM
-  freguesia: GONDEMARIA
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 755 do ficheiro, bloco impresso com o código 142109; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Santarém
-  concelho: OURÉM
-  freguesia: N SRA DA PIEDADE
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 756 do ficheiro, bloco impresso com o código 142115; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: CM
-  distrito: Setúbal
-  concelho: ALMADA
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 766 do ficheiro, bloco impresso com o código 150300; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Setúbal
-  concelho: ALMADA
-  freguesia: PRAGAL
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 768 do ficheiro, bloco impresso com o código 150307; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AM
   distrito: Setúbal
   concelho: MOITA
@@ -681,120 +91,714 @@ blocos_por_ler:
     vezes: não diz de que lista são os nomes dessa coluna.'
   evidencia: Página 772 do ficheiro, bloco impresso com o código 150600; o leitor dá-o por não
     lido (siglas).
+colunas_trocadas:
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
-  distrito: Setúbal
-  concelho: PALMELA
-  freguesia: QUINTA DO ANJO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 776 do ficheiro, bloco impresso com o código 150804; o leitor dá-o por não
-    lido (nomes-juntos).
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: EIROL
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
-  distrito: Setúbal
-  concelho: SANTIAGO DO CACÉM
-  freguesia: SANTIAGO DO CACÉM
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 778 do ficheiro, bloco impresso com o código 150906; o leitor dá-o por não
-    lido (nomes-juntos).
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: NARIZ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: SÃO JACINTO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: N SRA DE FÁTIMA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Braga
+  concelho: ESPOSENDE
+  freguesia: FÃO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . MPT.'
+  evidencia: Página 89 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . MPT e nenhum sob PCP-PEV.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Braga
+  concelho: ESPOSENDE
+  freguesia: FONTE BOA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . MPT.'
+  evidencia: Página 89 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . MPT e nenhum sob PCP-PEV.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Braga
+  concelho: VIEIRA DO MINHO
+  freguesia: ANISSÓ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 93 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Bragança
+  concelho: FREIXO DE ESPADA A CINTA
+  freguesia: LIGARES
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 208 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AM
-  distrito: Setúbal
-  concelho: SETÚBAL
+  distrito: Guarda
+  concelho: FORNOS DE ALGODRES
   freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 782 do ficheiro, bloco impresso com o código 151200; o leitor dá-o por não
-    lido (nomes-juntos).
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . PPM.'
+  evidencia: Página 416 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . PPM e nenhum sob PCP-PEV.
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
-  distrito: Setúbal
-  concelho: SETÚBAL
-  freguesia: S S JULIÃO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 783 do ficheiro, bloco impresso com o código 151203; o leitor dá-o por não
-    lido (nomes-juntos).
+  distrito: Guarda
+  concelho: FORNOS DE ALGODRES
+  freguesia: FIGUEIRÓ DA GRANJA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: os 3 mandatos que põe em PCP-PEV são
+    de eleitos que a relação dos eleitos dá a CDS-PP . PPM.'
+  evidencia: Página 416 do ficheiro, quadros I e II; a relação dos eleitos tem 3 nome(s) sob CDS-PP
+    . PPM e nenhum sob PCP-PEV.
 - fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Setúbal
-  concelho: SINES
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 785 do ficheiro, bloco impresso com o código 151300; o leitor dá-o por não
-    lido (nomes-juntos).
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: SÉ
+  coluna: B.E.
+  lista: PS
+  motivo: 'O mapa troca nesta linha as colunas B.E. e PS: os 3 mandatos que põe em B.E. são de eleitos
+    que a relação dos eleitos dá a PS.'
+  evidencia: Página 525 do ficheiro, quadros I e II; a relação dos eleitos tem 3 nome(s) sob PS e
+    nenhum sob B.E..
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: AIÃO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 610 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: LORDELO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 1 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: PENACOVA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: PINHEIRO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a lista não elegeu ninguém.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: REVINHADE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: SANTÃO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 5 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: VIZELA (S JORGE)
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a lista não elegeu ninguém.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: SOUSA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: VARZIELA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: MOITAS VENDA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 708 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    o bloco dos eleitos não se lê.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: SERRA DE SANTO ANTÓNIO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 708 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: FERREIRA DO ZÊZERE
+  freguesia: FERREIRA DO ZEZERE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . MPT.'
+  evidencia: Página 709 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . MPT e nenhum sob PCP-PEV.
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
   distrito: Viana do Castelo
-  concelho: ARCOS DE VALDEVEZ
-  freguesia: AV SALVADOR
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 805 do ficheiro, bloco impresso com o código 160134; o leitor dá-o por não
-    lido (nomes-juntos).
+  concelho: VIANA DO CASTELO
+  freguesia: VILA NOVA DE ANHA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 791 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
 - fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CABRIL
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CAMBESES DO RIO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CERVOS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 5 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CHÃ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: COVELO DO GERES
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: FERRAL
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: FERVIDELAS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: GRALHAS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: MEIXEDO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: MORGADE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: MOURILHE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PADORNELOS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PADROSO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PARADELA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PITÕES DAS JUNIAS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 1 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: REIGOSO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SALTO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SANTO ANDRÉ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: VILAR DE PERDIZES (S MIGUEL)
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SARRAQUINHOS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SOLVEIRA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: VIADE DE BAIXO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: VILA DA PONTE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: SABROSA
+  freguesia: CELEIROS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 856 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
   distrito: Viseu
-  concelho: CARREGAL DO SAL
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 935 do ficheiro, bloco impresso com o código 180200; o leitor dá-o por não
-    lido (nomes-juntos).
+  concelho: LAMEGO
+  freguesia: BRITIANDE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
 - fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: FIGUEIRA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: LALIM
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: LAZARIM
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: MAGUEIJA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: VÁRZEA DE ABRUNHAIS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 5 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
   distrito: Viseu
   concelho: NELAS
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 955 do ficheiro, bloco impresso com o código 180900; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Viseu
-  concelho: PENALVA DO CASTELO
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 959 do ficheiro, bloco impresso com o código 181100; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Viseu
-  concelho: VISEU
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 990 do ficheiro, bloco impresso com o código 182300; o leitor dá-o por não
-    lido (nomes-juntos).
+  freguesia: CARVALHAL REDONDO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
-  distrito: Açores
-  concelho: PONTA DELGADA
-  freguesia: FAJÃ DE BAIXO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 1032 do ficheiro, bloco impresso com o código 210305; o leitor dá-o por não
-    lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AM
-  distrito: Madeira
-  concelho: FUNCHAL
-  freguesia: ''
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 1050 do ficheiro, bloco impresso com o código 220300; o leitor dá-o por não
-    lido (nomes-juntos).
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: SENHORIM
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AF
-  distrito: Madeira
-  concelho: FUNCHAL
-  freguesia: F S PEDRO
-  motivo: 'O mapa imprime seguidos, sem separação, os nomes de duas listas: o primeiro chega à
-    coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
-  evidencia: Página 1052 do ficheiro, bloco impresso com o código 220308; o leitor dá-o por não
-    lido (nomes-juntos).
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: AGUIEIRA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: LAPA DO LOBO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+nomes_trocados:
+- fonte: cne/al/2009/mapa_oficial.pdf
+  concelho: VILA VERDE
+  freguesia: CARREIRAS (SANTIAGO)
+  territorio: CARREIRAS (S MIGUEL)
+  inscritos: '589'
+  parte: resultados
+  motivo: O mapa troca os resultados das duas freguesias de Carreiras.
+  evidencia: 'As folhas do escrutínio provisório dão os mesmos números com os nomes ao contrário,
+    e a série confirma-as: Carreiras (São Miguel) teve sempre mais inscritos (521 contra 410 em 2001,
+    531 contra 403 em 2005). As duas têm uma só lista com sete mandatos: os eleitos ficam sob o nome
+    impresso.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  concelho: VILA VERDE
+  freguesia: CARREIRAS (S MIGUEL)
+  territorio: CARREIRAS (SANTIAGO)
+  inscritos: '454'
+  parte: resultados
+  motivo: O mapa troca os resultados das duas freguesias de Carreiras.
+  evidencia: 'As folhas do escrutínio provisório dão os mesmos números com os nomes ao contrário,
+    e a série confirma-as: Carreiras (São Miguel) teve sempre mais inscritos (521 contra 410 em 2001,
+    531 contra 403 em 2005). As duas têm uma só lista com sete mandatos: os eleitos ficam sob o nome
+    impresso.'

@@ -78,3 +78,10 @@ As amostras de teste em `tests/fixtures/` são cortes dos ficheiros reais, mas o
 são substituídos por nomes fictícios** (`PESSOA FICTICIA 0001`) antes de entrarem no repositório. O
 histórico do git não permite retificar nem apagar, por isso nenhum nome real fica versionado. Os
 relatórios em `docs/quality/` também não contêm nomes de pessoas.
+
+## Adenda (2026-12-28)
+
+O ponto anterior e a última consequência deixaram de valer para `data/transcricoes/`: por decisão do responsável,
+os candidatos às presidenciais de 1976 a 1991 ([ADR 0031](0031-totais-transcritos-das-presidenciais.md)) e os
+deputados eleitos de 1976 a 1995 ([ADR 0032](0032-deputados-transcritos-dos-mapas.md)) estão no repositório com o
+nome real. As amostras de teste e os relatórios continuam sem nomes.

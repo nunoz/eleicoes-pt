@@ -48,7 +48,8 @@ ESPERADO = {
     "pr-2001-01-14": (0, 0, 0, 3),
     "pr-2006-01-22": (0, 0, 0, 3),
     "pr-2011-01-23": (0, 0, 0, 0),
-    "pr-2016-01-24": (0, 0, 0, 0),
+    # The official map counts 30 voters whose votes could not be known, as its note says.
+    "pr-2016-01-24": (1, 0, 0, 0),
     "pr-2021-01-24": (0, 0, 0, 0),
     "pr-2026-01-18": (0, 0, 0, 0),
     "pr-2026-02-08": (0, 0, 0, 0),
@@ -86,7 +87,7 @@ ESPERADO = {
     "al-1993-12-12": (0, 0, 4, 78),
     "al-1997-12-14": (0, 1, 1, 72),
     "al-2001-12-16": (0, 13, 2, 0),
-    "al-2005-10-09": (1, 0, 2, 0),
+    "al-2005-10-09": (188, 0, 9, 0),
     "al-2009-10-11": (0, 0, 0, 0),
     "al-2013-09-29": (0, 0, 1, 0),
     "al-2017-10-01": (0, 0, 0, 0),
@@ -140,6 +141,7 @@ def data(tmp_path_factory: pytest.TempPathFactory) -> Path:
     (root / "raw").symlink_to(DATA / "raw", target_is_directory=True)
     shutil.copy(DATA / "manifest.yaml", root / "manifest.yaml")
     shutil.copytree(DATA / "overrides", root / "overrides")
+    shutil.copytree(DATA / "transcricoes", root / "transcricoes")
     return root
 
 
@@ -471,8 +473,10 @@ def test_the_lists_of_the_constituencies_abroad_come_from_their_workbook(
 ) -> None:
     found = checked(ato_id, data)  # builds the act if no earlier test did
     fonte_id = f"{ato_id}/sgmai-estrangeiro"
-    people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
-    assert {p["fonte_id"] for p in people} == {fonte_id}
+    names = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
+    # The official map names the deputies elected, and they stay beside the lists.
+    assert {p["fonte_id"] for p in names} == {fonte_id, f"{ato_id}/cne-mapa-nacional"}
+    people = [p for p in names if p["fonte_id"] == fonte_id]
     by_place = {
         place: {p["sigla"] for p in people if p["territorio_id"] == place}
         for place in ("SG-E100000", "SG-E200000")
@@ -497,6 +501,8 @@ def test_the_lists_of_the_constituencies_abroad_come_from_their_workbook(
 # act: presidents of câmara and of junta derived, places left without one, differences from the
 # president the results site marks.
 PRESIDENTES = {
+    "al-2005-10-09": (308, 4135, 0, 0),
+    "al-2009-10-11": (308, 4113, 3, 0),
     "al-2013-09-29": (307, 3078, 8, 0),
     "al-2017-10-01": (308, 3078, 7, 1),
     "al-2021-09-26": (306, 3040, 25, 3),
@@ -513,7 +519,10 @@ def test_the_presidents_are_derived_from_the_official_map(ato_id: str, data: Pat
         "presidente-da-camara": camaras,
         "presidente-da-junta": juntas,
     }
-    assert {d["fonte_id"] for d in derived} == {f"{ato_id}/cne-mapa"}
+    roles = {"cne-mapa-eleitos"} if ato_id < "al-2013" else {"cne-mapa"}
+    if ato_id.startswith("al-2009"):
+        roles.add("cne-mapa-retificacao")  # Oeiras and Sintra, which the map left out
+    assert {d["fonte_id"] for d in derived} == {f"{ato_id}/{role}" for role in roles}
     people = {
         p["candidatura_id"]: p
         for p in pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
@@ -527,8 +536,36 @@ def test_the_presidents_are_derived_from_the_official_map(ato_id: str, data: Pat
     assert len(found["presidente-derivado-outra-fonte"].linhas) == diferentes
 
 
+# act: presidents the CNE lists, those of a list that is not the most voted in the count at hand,
+# names that differ from the president derived from the official map.
+PUBLICADOS = {
+    "al-1976-12-12": (304, 0, 0),
+    "al-1979-12-16": (305, 10, 0),
+    "al-1982-12-12": (305, 0, 0),
+    "al-1985-12-15": (305, 0, 0),
+    "al-1989-12-17": (305, 0, 0),
+    "al-1993-12-12": (305, 0, 0),
+    "al-1997-12-14": (305, 0, 0),
+    "al-2001-12-16": (308, 0, 0),
+    "al-2005-10-09": (308, 1, 2),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(PUBLICADOS))
+def test_the_presidents_the_cne_lists_are_one_for_each_concelho(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)
+    presidentes, outra_lista, outro_nome = PUBLICADOS[ato_id]
+    rows = pq.read_table(data / "processed" / ato_id / "cargo_publicado.parquet").to_pylist()
+    assert len(rows) == len({row["territorio_id"] for row in rows}) == presidentes
+    assert ATOS[ato_id].concelhos == presidentes
+    assert found["presidente-por-publicar"].linhas == []
+    assert found["cargo-publicado"].linhas == []
+    assert len(found["presidente-publicado-lista"].linhas) == outra_lista
+    assert len(found["presidente-publicado-derivado"].linhas) == outro_nome
+
+
 def test_only_acts_with_an_official_map_of_elected_have_presidents_derived(data: Path) -> None:
-    for ato_id in ("al-2009-10-11", "ar-2024-03-10"):
+    for ato_id in ("al-2001-12-16", "ar-2024-03-10"):
         checked(ato_id, data)
         path = data / "processed" / ato_id / "cargo_derivado.parquet"
         assert pq.read_metadata(path).num_rows == 0
@@ -547,14 +584,7 @@ def test_the_map_of_2005_gives_the_elected_and_names_its_territories(data: Path)
     aliases = pq.read_table(data / "processed" / ato_id / "territorio_alias.parquet").to_pylist()
     tied = Counter((a["metodo"], a["nome_confere"]) for a in aliases if a["fonte_id"] == fonte_id)
     assert tied == {("so-nome", True): 4705, ("so-nome", False): 128, ("correcao", False): 42}
-    assert len(found["territorio-so-nome"].linhas) == 170
-    # The map gives no results: the act still has the provisional count alone,
-    # and no president is derived from names without votes.
-    assert found["so-provisorio"].linhas == [(3,)]
-    assert pq.read_metadata(data / "processed" / ato_id / "cargo_derivado.parquet").num_rows == 0
-    # The official map and the provisional count do not agree everywhere.
-    assert len(found["eleitos-candidatos"].linhas) == 193
-    assert len(found["candidatos-sem-lista"].linhas) == 21
+    assert len(found["territorio-so-nome"].linhas) == 170 + 13  # and the list of presidents
     assert found["dados-pessoais"].linhas == []
     notes = pq.read_table(data / "processed" / ato_id / "fonte_nota.parquet").to_pylist()
     marks = {n["marcador"]: str(n["texto"]) for n in notes if n["fonte_id"] == fonte_id}
@@ -562,41 +592,115 @@ def test_the_map_of_2005_gives_the_elected_and_names_its_territories(data: Path)
     assert marks["plenarios"].startswith("124 freguesias com plenário")
 
 
+def test_the_map_of_2005_gives_the_definitive_results(data: Path) -> None:
+    ato_id = "al-2005-10-09"
+    found = checked(ato_id, data)
+    fonte_id = f"{ato_id}/cne-mapa-eleitos"
+    folder = data / "processed" / ato_id
+    printed = pq.read_table(folder / "resultado_fonte.parquet").to_pylist()
+    rows = {(r["orgao"], r["territorio_id"]): r for r in printed if r["fonte_id"] == fonte_id}
+    assert Counter(orgao for orgao, _ in rows) == {"AF": 4259, "AM": 308, "CM": 308}
+    assert sum(r["votantes"] is None for r in rows.values()) == 124  # plenaries of electors
+    options = pq.read_table(folder / "resultado_opcao_fonte.parquet").to_pylist()
+    lists = [o for o in options if o["fonte_id"] == fonte_id]
+    seats: Counter[str] = Counter()
+    for option in lists:
+        seats[str(option["orgao"])] += option["mandatos"]
+    assert (len(lists), seats) == (14316, {"AF": 34609, "AM": 6885, "CM": 2046})
+    assert found["so-provisorio"].linhas == []
+    # Corvo has no freguesia: the sheets have a row for its electors and the map has none.
+    assert [r[:3] for r in found["sem-definitivo"].linhas] == [("AF", "490101", "Corvo")]
+    # Of the 187 rows that do not add up the map itself notes 156, and it notes no other.
+    differ = {(r[1], r[2]) for r in found["soma-votos"].linhas if r[0] == fonte_id}
+    noted = {key for key, r in rows.items() if "nota votantes a" in (r["mensagem"] or "")}
+    assert (len(differ), len(noted)) == (187, 156)
+    assert noted < differ
+    # The seats of every list are those of its elected, but in the freguesias of Fafe, whose
+    # elected the map does not print whole.
+    odd = {r[2] for r in found["eleitos-mandatos"].linhas if r[0] == fonte_id}
+    assert odd
+    assert {str(codigo)[:4] for codigo in odd} == {"0307"}
+    # A list without seats whose number nothing tells keeps every reading.
+    assert sum(" ou " in str(o["sigla"]) for o in lists) == 33
+    # The map prints four freguesias of Évora under the names of one another.
+    assert {t: rows["AF", t]["inscritos"] for t in ("070517", "070519", "070520", "070521")} == {
+        "070517": 5906,
+        "070519": 10264,
+        "070520": 2317,
+        "070521": 8046,
+    }
+
+
 def test_the_map_of_2009_gives_the_elected_by_where_it_prints_them(data: Path) -> None:
     ato_id = "al-2009-10-11"
     found = checked(ato_id, data)
     fonte_id = f"{ato_id}/cne-mapa-eleitos"
     people = pq.read_table(data / "processed" / ato_id / "candidatura.parquet").to_pylist()
-    assert {p["fonte_id"] for p in people} == {fonte_id}
-    assert Counter(p["orgao"] for p in people) == {"AF": 34125, "AM": 6094, "CM": 1991}
+    assert Counter((p["fonte_id"], p["orgao"]) for p in people) == {
+        (fonte_id, "AF"): 34731,
+        (fonte_id, "AM"): 6817,
+        (fonte_id, "CM"): 2056,
+        (f"{ato_id}/cne-mapa-retificacao", "AM"): 66,
+        (f"{ato_id}/cne-mapa-retificacao", "CM"): 22,
+    }
     assert {(p["eleito"], p["efetivo"]) for p in people} == {(True, None)}
     # No cell of two names is left: the longest name has eleven words.
     assert max(len(str(p["nome"]).split()) for p in people) == 11
     places = Counter((p["orgao"], p["territorio_id"]) for p in people)
-    assert Counter(orgao for orgao, _ in places) == {"AF": 4066, "AM": 281, "CM": 299}
+    assert Counter(orgao for orgao, _ in places) == {"AF": 4116, "AM": 305, "CM": 308}
     aliases = pq.read_table(data / "processed" / ato_id / "territorio_alias.parquet").to_pylist()
     tied = Counter((a["metodo"], a["nome_confere"]) for a in aliases if a["fonte_id"] == fonte_id)
-    # Every heading has a place, the 86 blocks that are not read included.
+    # Every row of results has a place, those of the 7 blocks that are not read included.
     assert tied == {
-        ("so-nome", True): 4422,
+        ("so-nome", True): 4558,
         ("so-nome", False): 2,
-        ("codigo", False): 278,
+        ("codigo", False): 281,
         ("codigo-1970", False): 26,
         ("correcao", False): 4,
     }
     notes = pq.read_table(data / "processed" / ato_id / "fonte_nota.parquet").to_pylist()
     marks = {n["marcador"]: str(n["texto"]) for n in notes if n["fonte_id"] == fonte_id}
-    assert marks["blocos"].startswith("86 blocos do mapa")
+    assert marks["blocos"].startswith("7 blocos do mapa")
+    assert "Outros 78 blocos têm nomes" in marks["blocos"]
     assert "; 2 concelhos não têm" in marks["blocos"]
     assert "78 nomes vêm com uma palavra dividida" in marks["marcas"]
-    # The map gives no results, and no president is derived from names without votes.
-    assert found["so-provisorio"].linhas == [(3,)]
-    assert pq.read_metadata(data / "processed" / ato_id / "cargo_derivado.parquet").num_rows == 0
-    # The map gives each group of citizens a sigla of its own, the provisional count does
-    # not; and the two do not agree everywhere on the seats of a list.
-    assert len(found["candidatos-sem-lista"].linhas) == 789
-    assert len(found["eleitos-candidatos"].linhas) == 82
     assert found["dados-pessoais"].linhas == []
+
+
+def test_the_map_of_2009_gives_the_definitive_results(data: Path) -> None:
+    ato_id = "al-2009-10-11"
+    found = checked(ato_id, data)
+    fonte_id = f"{ato_id}/cne-mapa-eleitos"
+    folder = data / "processed" / ato_id
+    printed = pq.read_table(folder / "resultado_fonte.parquet").to_pylist()
+    rows = [r for r in printed if r["fonte_id"] == fonte_id]
+    assert Counter(r["orgao"] for r in rows) == {"AF": 4259, "AM": 306, "CM": 306}
+    assert sum(r["votantes"] is None for r in rows) == 139  # plenaries of electors
+    options = pq.read_table(folder / "resultado_opcao_fonte.parquet").to_pylist()
+    lists = [o for o in options if o["fonte_id"] == fonte_id]
+    seats: Counter[str] = Counter()
+    for option in lists:
+        seats[str(option["orgao"])] += option["mandatos"]
+    assert (len(lists), seats) == (14391, {"AF": 34770, "AM": 6880, "CM": 2056})
+    assert found["so-provisorio"].linhas == []
+    # The municipal organs of Oeiras and Sintra are in the declaration that corrects the map.
+    assert [r[:3] for r in found["sem-definitivo"].linhas] == [
+        ("AF", "490101", "Corvo"),
+    ]
+    # Every row adds up, and the seats are those of the method but where the map says it erred.
+    assert found["soma-votos"].linhas == []
+    assert found["dhondt"].linhas == []
+    assert len(found["dhondt-com-nota"].linhas) == 5
+    # Seats and elected differ in six organs, besides the 7 blocks that are not read.
+    people = pq.read_table(folder / "candidatura.parquet").to_pylist()
+    read = {(p["orgao"], p["territorio_id"]) for p in people}
+    differ = {(r[1], r[2]) for r in found["eleitos-mandatos"].linhas}
+    assert (len(differ & read), len(differ - read)) == (6, 7)
+    # The map trades the names of the two freguesias of Carreiras, in the results alone.
+    voters = {r["territorio_id"]: r["votantes"] for r in rows if r["orgao"] == "AF"}
+    assert (voters["031344"], voters["031348"]) == (261, 357)
+    swapped = [r for r in rows if "colunas trocadas" in (r["mensagem"] or "")]
+    assert len(swapped) == 58
 
 
 @pytest.mark.parametrize("ato_id", sorted(CANDIDATOS))
@@ -727,7 +831,155 @@ def test_european_acts_read_from_text_have_the_seats_the_files_give(
     national = [o["mandatos"] for o in options if o["territorio_id"] == country[0]["territorio_id"]]
     seats = None if all(m is None for m in national) else sum(m or 0 for m in national)
     assert (country[0]["mandatos"], seats) == EUROPEIAS_EM_TEXTO[ato_id]
-    # Seats are printed for the country alone.
-    assert all(o["mandatos"] is None for o in options if o["territorio_id"] != "PT")
+    # These files print seats for the country alone; the official map, for the whole vote.
+    assert all(o["mandatos"] is None for o in options if o["territorio_id"] not in ("PT", "TOTAL"))
     assert country[0]["mensagem"] == "A VOTACAO DOS RESIDENTES NOS PAISES DA CEE NAO ESTA INCLUIDA"
     assert found["soma-votos"].linhas == []
+
+
+# act: deputies named, rows of the lists whose sigla the count does not have.
+DEPUTADOS = {
+    "ar-1999-10-10": (230, 0),
+    "ar-2002-03-17": (230, 1),  # one list of the workbook of the vote abroad
+    "ar-2005-02-20": (230, 1),
+    "ar-2009-09-27": (230, 0),
+    "ar-2011-06-05": (230, 5),  # BE in one source, B.E. in the other
+    "ar-2015-10-04": (230, 0),
+    "ar-2019-10-06": (230, 0),
+    "pe-1987-07-19": (24, 0),
+    "pe-1989-06-18": (24, 0),
+    "pe-1994-06-12": (25, 0),
+    "pe-1999-06-13": (25, 1),  # PCP/PEV in one source, PCP-PEV in the other
+    "pe-2004-06-13": (24, 0),
+    "pe-2009-06-07": (22, 0),
+    "pe-2014-05-25": (21, 0),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(DEPUTADOS))
+def test_the_national_maps_name_every_deputy(ato_id: str, data: Path) -> None:
+    deputados, sem_lista = DEPUTADOS[ato_id]
+    found = checked(ato_id, data)
+    # Only what is no name is read: a failed test shows what it compares.
+    path = data / "processed" / ato_id / "candidatura.parquet"
+    rows = pq.read_table(path, columns=["fonte_id", "eleito"]).to_pylist()
+    of_the_cne = [row for row in rows if str(row["fonte_id"]).partition("/")[2].startswith("cne-")]
+    assert len(of_the_cne) == deputados
+    assert all(row["eleito"] is True for row in of_the_cne)
+    assert len({row["fonte_id"] for row in of_the_cne}) == 1
+
+    for check in ("eleitos-mandatos", "eleitos-candidatos", "deputados-mandatos"):
+        assert found[check].linhas == []
+    assert len(found["candidatos-sem-lista"].linhas) == sem_lista
+
+
+# act: voters of the official map, and whether it names a candidate elected.
+MAPAS_PR = {
+    # Until 1991 the map is an image, transcribed (ADR 0031).
+    "pr-1976-06-27": (4881125, True),
+    "pr-1980-12-07": (5840332, True),
+    "pr-1986-01-26": (5742151, False),
+    "pr-1986-02-16": (5937100, True),
+    "pr-1991-01-13": (5098768, True),
+    "pr-1996-01-14": (5762978, True),
+    "pr-2001-01-14": (4449800, True),
+    "pr-2006-01-22": (5590132, True),
+    "pr-2011-01-23": (4492453, True),
+    "pr-2016-01-24": (4744597, True),
+    "pr-2021-01-24": (4258356, True),
+    "pr-2026-01-18": (5768536, False),
+    "pr-2026-02-08": (5515977, True),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(MAPAS_PR))
+def test_the_presidential_maps_give_the_definitive_total_and_the_elected(
+    ato_id: str, data: Path
+) -> None:
+    votantes, eleito = MAPAS_PR[ato_id]
+    checked(ato_id, data)
+    folder = data / "processed" / ato_id
+    (total,) = [
+        row
+        for row in pq.read_table(folder / "resultado.parquet").to_pylist()
+        if row["territorio_id"] == "TOTAL"
+    ]
+    assert (total["votantes"], total["apuramento"]) == (votantes, "definitivo")
+    offices = pq.read_table(folder / "cargo_publicado.parquet").to_pylist()
+    assert [(row["orgao"], row["cargo"], row["territorio_id"]) for row in offices] == (
+        [("PR", "presidente-da-republica", "TOTAL")] if eleito else []
+    )
+    # The one elected is the option with most votes, by the name both sources share.
+    options = [
+        row
+        for row in pq.read_table(folder / "resultado_opcao.parquet").to_pylist()
+        if row["territorio_id"] == "TOTAL"
+    ]
+    first = max(options, key=lambda row: row["votos"])
+    same = all(row["sigla"] == first["sigla"] for row in offices)
+    assert same
+    names = {row["sigla_chave"] for row in options}
+    country = pq.read_table(folder / "resultado_opcao_fonte.parquet").to_pylist()
+    same = names == {row["sigla_chave"] for row in country if row["territorio_id"] == "PT"}
+    assert same
+
+
+# Deputies of the maps that are images, and the lists where the names loaded are not as many as
+# the seats of the sheet: (names, seats). All but the last are names in doubt (ADR 0032); the sheet
+# gives the PS a seat outside Europe in 1983 that the map does not have.
+DEPUTADOS_TRANSCRITOS: dict[str, tuple[int, dict[tuple[str, str], tuple[int, int]]]] = {
+    "ar-1976-04-25": (261, {("100000", "PPD"): (3, 4), ("110000", "PPD"): (9, 10)}),
+    "ar-1979-12-02": (250, {}),
+    "ar-1980-10-05": (250, {}),
+    "ar-1983-04-25": (249, {("130000", "PPD/PSD"): (9, 10), ("CN-E22", "PS"): (0, 1)}),
+    "ar-1985-10-06": (249, {("110000", "PPD/PSD"): (14, 15)}),
+    "ar-1987-07-19": (250, {}),
+    "ar-1991-10-06": (230, {}),
+    "ar-1995-10-01": (230, {}),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(DEPUTADOS_TRANSCRITOS))
+def test_the_transcribed_deputies_fill_the_seats_of_the_sheet(ato_id: str, data: Path) -> None:
+    deputados, expected = DEPUTADOS_TRANSCRITOS[ato_id]
+    checked(ato_id, data)
+    folder = data / "processed" / ato_id
+    people = pq.read_table(folder / "candidatura.parquet").to_pylist()
+    assert len(people) == deputados
+    assert {row["fonte_id"] for row in people} == {f"{ato_id}/cne-mapa-transcrito"}
+    printed = all("mapa_oficial.pdf#p" in row["fonte_local"] and row["eleito"] for row in people)
+    assert printed
+    named = Counter((row["territorio_id"], row["sigla_chave"]) for row in people)
+    seats = {
+        (row["territorio_id"], row["sigla_chave"]): row["mandatos"]
+        for row in pq.read_table(folder / "resultado_opcao_fonte.parquet").to_pylist()
+        if row["fonte_id"].endswith("/cne-quadro")
+        and row["mandatos"]
+        and row["territorio_id"] != "TOTAL"
+    }
+    both = {key: (named[key], seats.get(key, 0)) for key in named.keys() | seats.keys()}
+    assert {key: pair for key, pair in both.items() if pair[0] != pair[1]} == expected
+
+
+def test_the_european_maps_give_the_definitive_total(data: Path) -> None:
+    voters = {
+        "pe-1999-06-13": 3467085,
+        "pe-2004-06-13": 3404782,
+        "pe-2009-06-07": 3568943,
+        "pe-2014-05-25": 3284453,  # as the declaration corrects it
+        "pe-2019-05-26": 3307644,
+        "pe-2024-06-09": 3951979,
+    }
+    for ato_id, expected in voters.items():
+        checked(ato_id, data)
+        rows = pq.read_table(data / "processed" / ato_id / "resultado.parquet").to_pylist()
+        (total,) = [row for row in rows if row["territorio_id"] == "TOTAL"]
+        assert (total["votantes"], total["apuramento"]) == (expected, "definitivo")
+        # The map and the minutes print the same total, and the minutes divide it.
+        sources = pq.read_table(data / "processed" / ato_id / "resultado_fonte.parquet").to_pylist()
+        cne = [row for row in sources if "/cne-" in row["fonte_id"]]
+        assert {row["votantes"] for row in cne if row["nivel"] == "total"} == {expected}
+        parts = [row for row in cne if row["nivel"] in ("distrito", "regiao", "estrangeiro")]
+        assert len(parts) == 21
+        assert sum(row["votantes"] for row in parts) == expected
+        assert all(row in rows for row in parts)

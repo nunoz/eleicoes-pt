@@ -13,7 +13,8 @@ the file draws them (``pdf_celulas``): a cell belongs to the list whose sigla
 starts where it starts. A name too long for its column goes on in the line
 below, set in from the start of the column.
 
-Only those elected are read. The codes of the headings are not trusted (the
+This module reads the elected; the tables of results are those of
+``cne_mapa_al_quadros``, and ``parse_mapa`` puts the two together. The codes of the headings are not trusted (the
 map prints some of them wrong): each block carries the place of its heading in
 the file, the names as printed and the code printed with them, and tying them
 to territories is left to the build, as for the map of 2005. The marks that send a name or a heading to
@@ -24,27 +25,35 @@ a name where a sigla should be, the names of two lists run together where the
 first reaches the column of the second, a column that starts elsewhere. Such
 a block is reported as not read and none of its names is kept; which blocks
 those are is for the corrections of the act to confirm (ADR 0023).
+
+Most names that run together do so only on paper: the file still draws them a
+little further apart than the words of one name. Those blocks are read a second
+time with a narrower gap between cells, and kept only where the names of every
+list are as many as the seats the same map gives it (ADR 0028).
+
+``parse_retificacao`` reads the declaration that published what the map of 2009
+left out, in the same tables.
 """
 
 from __future__ import annotations
 
 import re
-from collections import Counter
-from dataclasses import dataclass, field
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from eleicoes_pt.cne_mapa_al import chave_sigla
 from eleicoes_pt.cne_mapa_al_eleitos import verificar_data
+from eleicoes_pt.cne_mapa_al_quadros import SALTO, Chave, juntar, ler_quadros, linhas
 from eleicoes_pt.model import BlocoPorLer, Eleito, Lugar, Parsed, ParseError, forma
 from eleicoes_pt.pdf_celulas import ILEGIVEL_CHAR, Celula, celulas_das_paginas
+from eleicoes_pt.sgmai_al import MESES
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Mapping, Sequence
     from datetime import date
 
-# Points. Cells of one row are drawn within this of each other down the page.
-MESMA_LINHA = 2.5
-# A cell starts a column when it starts within this of the sigla of the column.
+# Points. A cell starts a column when it starts within this of the sigla of the column.
 ALINHADO = 1.5
 # The rest of a name too long for its column is set in by this much.
 RECUO = (4.0, 12.0)
@@ -53,6 +62,8 @@ PERTO = 10.5
 # A name ends at least this far before the next column: one that does not has run into
 # the name of the next list, which the map then prints right after it.
 ANTES = 2.0
+# The gap that parts the names of two lists set close together, as ``pdf_celulas`` counts it.
+SALTO_NOMES = 800.0
 
 # What stops a block from being read, as ``BlocoPorLer.motivo`` gives it.
 SEM_LINHAS = "sem-linhas"  # nothing under the heading
@@ -118,6 +129,7 @@ class _Bloco:
 @dataclass(slots=True)
 class _Estado:
     origem: str
+    so_eleitos: bool = False  # a second reading, which looks at nothing outside the elected
     em_eleitos: bool = False
     distrito: tuple[str, str] | None = None  # code and name, as the title prints them
     bloco: _Bloco | None = None
@@ -132,18 +144,6 @@ class _Estado:
     marcas: int = 0
     translineados: int = 0  # names cut at a hyphen where their line ends
     estranhos: int = 0  # headings whose code is not that of their organ
-
-
-def _linhas(cells: Sequence[Celula]) -> Iterator[list[Celula]]:
-    """Yield the cells of a page row by row, each row from left to right."""
-    row: list[Celula] = []
-    for cell in sorted(cells, key=lambda cell: (cell.linha, cell.inicio)):
-        if row and cell.linha - row[0].linha > MESMA_LINHA:
-            yield sorted(row, key=lambda cell: cell.inicio)
-            row = []
-        row.append(cell)
-    if row:
-        yield sorted(row, key=lambda cell: cell.inicio)
 
 
 def _formas(cells: Sequence[Celula]) -> str:
@@ -317,7 +317,7 @@ def _fora(estado: _Estado, cells: Sequence[Celula], where: str) -> None:
     texts = [cell.texto for cell in cells]
     if len(texts) == 1 and _ELEITOS.match(texts[0]):
         estado.em_eleitos, estado.distrito = True, None
-    elif _e_cabecalho(texts):
+    elif not estado.so_eleitos and _e_cabecalho(texts):
         raise ParseError(f"{where}: a heading of elected outside their section")
 
 
@@ -388,20 +388,11 @@ def _eleitos(estado: _Estado, ato_id: str) -> list[Eleito]:
 
 def _notas(estado: _Estado) -> dict[str, str]:
     repeated = sum(1 for count in estado.impressos.values() if count > 1)
-    faults = Counter(block.falha for block in estado.blocos if block.falha is not None)
-    without = sum(1 for printed in estado.orgaos.values() if not {"CM", "AM"} <= set(printed))
     return {
         "apuramento": "definitivo",
         "nota eleitos": (
             "O mapa dá os eleitos de cada lista numa coluna, pela ordem em que os imprime, sob "
-            "a sigla da lista; os nomes são lidos pela posição na página. Os quadros de "
-            "resultados do mapa não são lidos."
-        ),
-        "nota blocos": (
-            f"{sum(faults.values())} blocos do mapa não se deixam separar por listas (um nome "
-            "onde devia estar uma sigla, dois nomes seguidos sem separação, uma coluna fora do "
-            f"sítio) e não são carregados; {without} concelhos não têm no mapa o bloco da "
-            "câmara ou o da assembleia municipal."
+            "a sigla da lista; os nomes são lidos pela posição na página."
         ),
         "nota codigos": (
             f"O mapa imprime {repeated} códigos em dois cabeçalhos do mesmo órgão e "
@@ -412,25 +403,41 @@ def _notas(estado: _Estado) -> dict[str, str]:
         ),
         "nota marcas": (
             f"O mapa assinala {estado.marcas} nomes ou cabeçalhos com uma chamada para as "
-            "observações do fim do distrito; nem a chamada nem as observações são carregadas. "
+            "observações do fim do distrito; nem a chamada nem essas observações são carregadas. "
             f"{estado.translineados} nomes vêm com uma palavra dividida por hífen no fim da "
             "linha, que se junta sem o hífen."
         ),
     }
 
 
-def parse_celulas(
-    paginas: Sequence[Sequence[Celula]], *, ato_id: str, data_ato: date, origem: str
-) -> Parsed:
-    """Return those elected, block by block, from the cells of each page of the map."""
-    opening = [" ".join(cell.texto for cell in page) for page in paginas[:5]]
-    verificar_data(opening, data_ato, origem)
-    estado = _Estado(origem)
+def _nota_dos_blocos(parsed: Parsed, recuperados: int = 0) -> str:
+    organs: dict[str, set[str]] = defaultdict(set)
+    for place in parsed.lugares:
+        organs[place.codigo.partition("-")[0]].add(place.orgao)
+    without = sum(not {"CM", "AM"} <= printed for printed in organs.values())
+    text = (
+        f"{len(parsed.por_ler)} blocos do mapa não se deixam separar por listas (um nome "
+        "onde devia estar uma sigla, dois nomes seguidos sem separação, uma coluna fora do "
+        f"sítio) e não são carregados; {without} concelhos não têm no mapa o bloco da "
+        "câmara ou o da assembleia municipal."
+    )
+    if recuperados:
+        text += (
+            f" Outros {recuperados} blocos têm nomes de listas vizinhas quase encostados: foram "
+            "lidos com um intervalo menor entre colunas e só ficam porque o número de nomes de "
+            "cada lista é o dos mandatos que o mapa lhe dá."
+        )
+    return text
+
+
+def _ler_eleitos(paginas: Sequence[Sequence[Celula]], ato_id: str, estado: _Estado) -> Parsed:
+    """Read the elected of every page, block by block."""
+    origem = estado.origem
     for number, page in enumerate(paginas, start=1):
         if estado.bloco is not None:
             # A name does not go on from one page to the next.
             estado.bloco.ultimo, estado.bloco.topo = {}, True
-        for cells in _linhas(page):
+        for cells in linhas(page):
             _linha(estado, cells, f"{origem}: page {number}")
     _fechar(estado)
     _verificar(estado)
@@ -441,12 +448,170 @@ def parse_celulas(
         if block.falha is not None
     ]
     parsed.notas.update(_notas(estado))
+    parsed.notas["nota blocos"] = _nota_dos_blocos(parsed)
     return parsed
 
 
-def parse_mapa(conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str) -> Parsed:
-    """Return those elected in the map; ``orgao`` is not used, the map has the three organs."""
+def parse_celulas(
+    paginas: Sequence[Sequence[Celula]], *, ato_id: str, data_ato: date, origem: str
+) -> Parsed:
+    """Return those elected, block by block, from the cells of each page of the map."""
+    opening = [" ".join(cell.texto for cell in page) for page in paginas[:5]]
+    verificar_data(opening, data_ato, origem)
+    return _ler_eleitos(paginas, ato_id, _Estado(origem))
+
+
+_Sitio = tuple[str, str]  # the organ and the code of a place
+
+
+def _recuperar(parsed: Parsed, apertada: Parsed) -> dict[_Sitio, BlocoPorLer]:
+    """Take from a second reading the blocks whose names the first one found run together."""
+    if [replace(p, fonte_local="") for p in parsed.lugares] != [
+        replace(p, fonte_local="") for p in apertada.lugares
+    ]:
+        raise ParseError("the two readings of the elected do not have the same headings")
+    still = {(block.orgao, block.codigo) for block in apertada.por_ler}
+    found = {
+        (block.orgao, block.codigo): block
+        for block in parsed.por_ler
+        if block.motivo == NOMES_JUNTOS and (block.orgao, block.codigo) not in still
+    }
+    parsed.por_ler = [b for b in parsed.por_ler if (b.orgao, b.codigo) not in found]
+    parsed.eleitos.extend(e for e in apertada.eleitos if (e.orgao, e.codigo) in found)
+    return found
+
+
+def _conferir_recuperados(parsed: Parsed, recuperados: dict[_Sitio, BlocoPorLer]) -> None:
+    """Keep a block read the second time only where each list has as many names as seats."""
+    names: dict[_Sitio, Counter[str]] = defaultdict(Counter)
+    seats: dict[_Sitio, Counter[str]] = defaultdict(Counter)
+    for person in parsed.eleitos:
+        names[person.orgao, person.codigo][chave_sigla(person.sigla or "")] += 1
+    for option in parsed.opcoes:
+        if option.mandatos:
+            seats[option.orgao, option.codigo][chave_sigla(option.sigla)] += option.mandatos
+    wrong = {place for place in recuperados if names[place] != seats[place]}
+    parsed.por_ler.extend(recuperados[place] for place in sorted(wrong))
+    parsed.eleitos = [e for e in parsed.eleitos if (e.orgao, e.codigo) not in wrong]
+    parsed.notas["nota blocos"] = _nota_dos_blocos(parsed, len(recuperados) - len(wrong))
+
+
+def parse_mapa(
+    conteudo: bytes,
+    *,
+    ato_id: str,
+    data_ato: date,
+    orgao: str,
+    origem: str,
+    trocas: Mapping[Chave, tuple[str, str]] | None = None,
+) -> Parsed:
+    """Return the map, its results and its elected; ``orgao`` is not used, it has the three.
+
+    ``trocas`` are the versioned corrections that say, for a row, which two columns
+    the map swapped (ADR 0026).
+    """
     del orgao
-    return parse_celulas(
+    parsed = parse_celulas(
         celulas_das_paginas(conteudo, origem), ato_id=ato_id, data_ato=data_ato, origem=origem
     )
+    found: dict[_Sitio, BlocoPorLer] = {}
+    if any(block.motivo == NOMES_JUNTOS for block in parsed.por_ler):
+        closer = celulas_das_paginas(conteudo, origem, SALTO_NOMES)
+        found = _recuperar(parsed, _ler_eleitos(closer, ato_id, _Estado(origem, so_eleitos=True)))
+    # The figures of the tables are set closer together than the names of the elected.
+    quadros = ler_quadros(celulas_das_paginas(conteudo, origem, SALTO), origem, trocas)
+    juntar(parsed, quadros, ato_id)
+    if found:
+        if quadros.nomeados & set(found):
+            raise ParseError(f"{origem}: a list named by a block that is not checked yet")
+        _conferir_recuperados(parsed, found)
+    return parsed
+
+
+_TITULO_DA_DECLARACAO = re.compile(
+    r"\bautarquias locais realizadas em (\d{1,2}) de ([a-zç]+) de (\d{4})", re.IGNORECASE
+)
+COLUNA_DIREITA = 300.0  # where the second column of a page of the journal starts, in points
+
+
+def _verificar_declaracao(pages: Sequence[Sequence[Celula]], dia: date, origem: str) -> None:
+    """Check that the declaration before the tables is of the map of the act."""
+    lines = [c.texto for page in pages for c in page if c.inicio >= COLUNA_DIREITA]
+    title = _TITULO_DA_DECLARACAO.search(" ".join(" ".join(lines).split()))
+    if title is None or (int(title[3]), MESES.get(title[2].lower()), int(title[1])) != (
+        dia.year,
+        dia.month,
+        dia.day,
+    ):
+        raise ParseError(f"{origem}: no declaration on the elections of {dia.isoformat()}")
+
+
+def _com_distrito(page: Sequence[Celula], distrito: str, origem: str) -> tuple[list[Celula], int]:
+    """Head each table with the district, which the declaration does not print.
+
+    A heading of a municipal organ that names a freguesia loses that name: the
+    code and the organ are those of the concelho. How many did is returned too.
+    """
+    dropped = 0
+    found: list[Celula] = []
+    for row in linhas(page):
+        texts = [cell.texto for cell in row]
+        organ = _ORGAO.match(texts[-1])
+        misplaced = (
+            organ is not None
+            and organ.group(1) != "AF"
+            and len(texts) == len(_COLUNAS)
+            and texts[0].endswith("00")
+            and _CODIGO.match(texts[0]) is not None
+        )
+        dropped += misplaced
+        if organ is not None and _CODIGO.match(texts[0]) and texts[0][:2] != distrito[:2]:
+            raise ParseError(f"{origem}: a heading with the code of another district")
+        found.extend([*row[:2], row[3]] if misplaced else row)
+        if len(row) == 1 and (_SECCAO.match(texts[0]) or texts[0] == "ANEXO"):
+            found.append(replace(row[0], linha=row[0].linha + PERTO / 2, texto=distrito))
+    return found, dropped
+
+
+def parse_retificacao(
+    conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str, distrito: str
+) -> Parsed:
+    """Return what a declaration adds to the map: municipal organs the map left out.
+
+    ``distrito`` is that of the concelhos, with its code as the map heads it.
+    """
+    del orgao
+    names = celulas_das_paginas(conteudo, origem, SALTO_NOMES)
+    figures = celulas_das_paginas(conteudo, origem, SALTO)
+    start = next(
+        (n for n, page in enumerate(names) if any(_SECCAO.match(c.texto) for c in page)), None
+    )
+    if not start:
+        raise ParseError(f"{origem}: no declaration before the tables")
+    _verificar_declaracao(names[:start], data_ato, origem)
+    # The pages before the tables are kept empty, so that each row says its page of the file.
+    blank: list[list[Celula]] = [[] for _ in range(start)]
+    headed = [_com_distrito(page, distrito, origem) for page in names[start:]]
+    parsed = _ler_eleitos(
+        [*blank, *(page for page, _ in headed)],
+        ato_id,
+        _Estado(origem),
+    )
+    quadros = ler_quadros(
+        [*blank, *(_com_distrito(page, distrito, origem)[0] for page in figures[start:])],
+        origem,
+        orgaos=("CM", "AM"),
+    )
+    juntar(parsed, quadros, ato_id)
+    # What these say is of the map, and not of the declaration.
+    del parsed.notas["nota codigos"], parsed.notas["nota resultados"]
+    if not parsed.por_ler:
+        del parsed.notas["nota blocos"]
+    parsed.notas["nota retificacao"] = (
+        "Declaração de Rectificação n.º 13-B/2010, que publica os resultados e os eleitos das "
+        "câmaras e assembleias municipais que o Mapa Oficial n.º 1-A/2010 omitiu. A declaração "
+        "não imprime o distrito dos concelhos, que é o do seu código. Em "
+        f"{sum(count for _, count in headed)} cabeçalho de um órgão municipal imprime também o "
+        "nome de uma freguesia, que não foi considerado."
+    )
+    return parsed

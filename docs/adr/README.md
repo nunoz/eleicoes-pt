@@ -31,4 +31,11 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0023](0023-eleitos-de-um-mapa-impresso-em-colunas.md) | Eleitos de um mapa impresso em colunas | aceite |
 | [0024](0024-organizacao-pesquisa-e-tema-do-sitio.md) | Organização do sítio, pesquisa global e tema | aceite |
 | [0025](0025-deputados-regionais-dos-mapas-e-do-livro.md) | Deputados regionais dos mapas oficiais e do livro da CNE | aceite |
-| [0026](0026-siglas-normalizadas.md) | Siglas normalizadas de partidos, coligações e grupos de cidadãos | aceite |
+| [0026](0026-resultados-definitivos-dos-mapas-em-pdf.md) | Resultados definitivos dos mapas oficiais em PDF | aceite |
+| [0027](0027-presidentes-de-camara-publicados-pela-cne.md) | Presidentes de câmara publicados pela CNE, de 1976 a 2005 | aceite |
+| [0028](0028-retificacoes-e-blocos-recuperados-de-2009.md) | Retificação do mapa de 2009 e blocos de eleitos recuperados | aceite |
+| [0029](0029-mapas-nacionais-da-cne.md) | Mapas nacionais da CNE: deputados, total definitivo e Presidente eleito | aceite |
+| [0030](0030-estudo-das-digitalizacoes.md) | Estudo das digitalizações: o que o reconhecimento de texto consegue ler | aceite |
+| [0031](0031-totais-transcritos-das-presidenciais.md) | Totais das presidenciais de 1976 a 1991, transcritos do mapa oficial | aceite |
+| [0032](0032-deputados-transcritos-dos-mapas.md) | Deputados de 1976 a 1995, transcritos dos mapas oficiais | aceite |
+| [0033](0033-siglas-normalizadas.md) | Siglas normalizadas de partidos, coligações e grupos de cidadãos | aceite |

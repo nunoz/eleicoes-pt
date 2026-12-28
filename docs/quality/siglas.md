@@ -3,7 +3,7 @@
 Gerado por `uv run just siglas`. Não editar à mão.
 
 A sigla publicada fica como está em cada fonte; estas tabelas dizem a que corresponde
-([ADR 0026](../adr/0026-siglas-normalizadas.md)).
+([ADR 0033](../adr/0033-siglas-normalizadas.md)).
 
 ## Siglas distintas por ato e tipo
 

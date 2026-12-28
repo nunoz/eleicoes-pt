@@ -171,13 +171,18 @@ Base `CNE` = `https://www.cne.pt/sites/default/files/dl`. O `robots.txt` pede 10
 | Conteúdo | Atos | Formato | Estado |
 |---|---|---|---|
 | Mapa oficial (cópia do Diário da República) | todos os atos desde 1975, exceto autárquicas 1976–1985 | PDF; os antigos são digitalizações (1975 com OCR fraco, 1985 e 1987 só imagem, autárquicas 1989–1997 só imagem) | V em amostras |
-| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | 2013, 2017, 2021 e 2025 carregados; 2009 só tem o mapa I, sem anexo (V): não carregado |
+| Mapa oficial em folha de cálculo, autárquicas | 2009 (`resultados_al2009.xls`), 2013, 2017, 2021, 2025 (ZIP com ODS/XLSX) | resultados, percentagens e mandatos, **eleitos dos três órgãos**, anexo de coligações e grupos de cidadãos | 2013, 2017, 2021 e 2025 carregados; 2009 só tem o mapa I, sem anexo (V): não carregado, lê-se o PDF |
 | Quadro de resultados por círculo | legislativas 1976–2025 (18 atos) | ZIP com ODS e XLSX ou XLS | **carregados** os 18 |
-| Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V 1976, 2005; L restantes; por ler (ADR 0022) |
-| Mapa oficial das autárquicas num só PDF | 2001 (`resultados_al_2001.pdf`, 722 páginas), 2005 (`resultados_al_2005.pdf`, 732 páginas, 3,9 MB), 2009 (`resultados_al_2009.pdf`, 1 064 páginas) | PDF com texto, cifrado sem palavra-passe; por distrito, quadros de resultados e relação dos eleitos dos três órgãos | **carregados** os eleitos de 2005 ([ADR 0022](adr/0022-eleitos-de-um-mapa-que-so-da-nomes.md)) e os de 2009, estes pela posição na página, menos 86 blocos ([ADR 0023](adr/0023-eleitos-de-um-mapa-impresso-em-colunas.md)); 2001 lido em 2026-12-26 e por carregar |
+| Presidentes de câmara | autárquicas 1976–2005 (`ce_al{ano}.pdf`) | PDF com texto | V: nove ficheiros, um presidente por concelho; carregados ([ADR 0027](adr/0027-presidentes-de-camara-publicados-pela-cne.md)) |
+| Mapa oficial das autárquicas num só PDF | 2001 (`resultados_al_2001.pdf`, 722 páginas), 2005 (`resultados_al_2005.pdf`, 732 páginas, 3,9 MB), 2009 (`resultados_al_2009.pdf`, 1 064 páginas) | PDF com texto, cifrado sem palavra-passe; por distrito, quadros de resultados e relação dos eleitos dos três órgãos | **carregados** os resultados e os eleitos de 2005 ([ADR 0022](adr/0022-eleitos-de-um-mapa-que-so-da-nomes.md)) e os de 2009, estes com a retificação (`resultados_al_2009_rectificacao_dr.pdf`, 4 páginas, [ADR 0028](adr/0028-retificacoes-e-blocos-recuperados-de-2009.md)) e menos 7 blocos de eleitos ([ADR 0023](adr/0023-eleitos-de-um-mapa-impresso-em-colunas.md), [ADR 0026](adr/0026-resultados-definitivos-dos-mapas-em-pdf.md)); 2001 lido em 2026-12-26 e por carregar |
 | Mapa oficial dos referendos | 1998-06-28 (`resultados_rn_2_98.pdf`), 1998-11-08 (`resultados_rn_4_98.pdf`), 2007 (`resultados_rn_1_2007.pdf`) | PDF com texto, cifrado sem palavra-passe; uma linha nacional. O de novembro de 1998 tem também a pergunta regional por região proposta. O PDF por distrito de 2007 é só imagem | **carregados** os três (total nacional) |
 | Regionais 1976–1996 consolidado | `res_alr.pdf` | livro de 75 páginas, texto e gráficos: totais por círculo (só das listas que elegeram) e eleitos | **carregados** os dez atos de 1976 a 1992; 1996 serve de controlo; eleitos por região dos mesmos dez atos |
 | Mapa oficial das regionais | Açores 1976–2020, Madeira 1976–2004 (`cne/alr/`, um PDF por ato ou por data) | PDF com texto, impresso de lado, de 1996 em diante; digitalização só em imagem de 1976 a 1992 | **carregados** os dez atos de 1996 a 2020, com os eleitos por círculo; os de imagem ficam listados, por ler |
+| Mapa oficial das legislativas | 1999 (`resultados_ar_1999.pdf`), 2002, 2005, 2009, 2011, 2015 (`ar2015_mapa_oficial_resultados.pdf`), 2019 (`2019ar_mapa_oficial_resultados.pdf`); retificações de 2009 e 2011 | PDF com texto: deputados por círculo e lista, e o mesmo quadro de resultados que a folha | **carregados** os deputados ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)). De 1976 a 1995 (`resultados_ar_{ano}.pdf`) é só imagem: os deputados foram **transcritos** ([ADR 0032](adr/0032-deputados-transcritos-dos-mapas.md)), com as retificações `resultados_ar_1976_rectificacao.pdf` e `resultados_ar_1995_rectificacao2.pdf`; `resultados_ar_1995_rectificacao1.pdf` só corrige o quadro e não é usada; de 2022 em diante os deputados vêm do SGMAI |
+| Mapa oficial das europeias | 1999 (`resultados_pe_1999.pdf`), 2004, 2009, 2014, 2019, 2024; retificação de 2014 | PDF com texto: uma linha nacional por lista e os deputados | **carregados** ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)). 1987, 1989 e 1994 têm um OCR que troca letras e algarismos |
+| Resultados das europeias por distrito, região e estrangeiro | 1999, 2004, 2009, 2014, 2019, 2024 (`{ano}_pe_resultados_distrito.pdf`) | PDF com texto, uma página, com os dados da ata do apuramento geral | **carregados** ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)); todas as linhas e colunas somam |
+| Relação de deputados europeus | 1987, 1989, 1994, 1999, 2004 (`ce_pe{ano}.pdf`) | PDF com texto, uma página | **carregados** até 1999 ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)); a de 2004 repete os nomes do mapa |
+| Mapa oficial das presidenciais | 1996 (`resultados_pr_1996.pdf`), 2001, 2006, 2011 (o mapa que a retificação n.º 7/2011 publicou de novo), 2016, 2021 e as duas voltas de 2026 | PDF com texto: uma linha nacional por candidato e o candidato eleito; sem votos por país | **carregados** ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)). 1976, 1980, 1986 (duas voltas) e 1991 são só imagem: o total e o eleito foram **transcritos** ([ADR 0031](adr/0031-totais-transcritos-das-presidenciais.md)) |
 | Listas de candidaturas (sorteio) | autárquicas 2013, 2017, 2025 | folha de cálculo ao nível da lista, sem nomes de pessoas | V 2017, 2025 |
 | Listas de candidatos | legislativas 2025, regionais 2024 e 2025 | PDF por círculo | N |
 
@@ -268,7 +273,7 @@ autárquicas de 2025.
 
 ### Tribunal Constitucional e CNE — partidos e coligações
 
-Consultadas em 2026-12-28 para o registo de partidos ([ADR 0026](adr/0026-siglas-normalizadas.md)); cada
+Consultadas em 2026-12-28 para o registo de partidos ([ADR 0033](adr/0033-siglas-normalizadas.md)); cada
 entrada de `src/eleicoes_pt/partidos.yaml` diz de que página vem.
 
 - **V** <https://www.tribunalconstitucional.pt/tc/partidos.html>: partidos registados, com nome, sigla e
@@ -312,6 +317,7 @@ entrada de `src/eleicoes_pt/partidos.yaml` diz de que página vem.
 |---|---|
 | Conjuntos da CNE no dados.gov.pt (33, arquivados em 2023-06-07, CC BY 4.0) | Param em 2013; esquemas inconsistentes; «Autárquicas 2005» é cópia de 1982; o `robots.txt` exclui `/api/` e `/s/` |
 | `eleicoes.cne.pt` | Inacessível na data da consulta; só HTML; cobre atos até 2012 |
+| Assembleia da República, dados abertos, [«Informação de Base»](https://www.parlamento.pt/Cidadania/Paginas/DAInformacaoBase.aspx), legislaturas I a VII | Nomes dos deputados na grafia da Assembleia, que não é a do mapa oficial; serviu só para confrontar a transcrição de 1976 a 1995 ([ADR 0032](adr/0032-deputados-transcritos-dos-mapas.md)), sem copiar valores |
 
 ## Fontes comunitárias (recurso, não oficiais)
 

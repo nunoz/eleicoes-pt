@@ -1,11 +1,12 @@
 # data
 
-Só três coisas desta pasta estão no repositório:
+Só quatro coisas desta pasta estão no repositório:
 
 | Caminho | Conteúdo |
 |---|---|
 | `manifest.yaml` | registo de cada ficheiro de origem: endereço, data de consulta, tamanho, `sha256`, fonte |
 | `overrides/` | correções manuais, cada uma com a fonte oficial e a justificação: um ficheiro por ato e `pessoas.yaml` para ligações e separações revistas entre candidaturas (só identificadores de candidatura; o motivo e a evidência não levam nomes de pessoas) |
+| `transcricoes/` | o que um mapa oficial que é imagem imprime, transcrito pelo projeto, com a página e o `sha256` do ficheiro lido ([ADR 0031](../docs/adr/0031-totais-transcritos-das-presidenciais.md), [ADR 0032](../docs/adr/0032-deputados-transcritos-dos-mapas.md)); inclui nomes de eleitos |
 | `README.md` | este ficheiro |
 
 O resto fica apenas na máquina de quem corre o pipeline:

@@ -1,0 +1,27 @@
+# Typed from the image of the official map (ADR 0031). What the page does not print is null.
+ficheiro: cne/pr/1976-06-27/mapa_oficial.pdf
+sha256: 7d5368908b71599215e5ae88d0bee5c5b93e983c3a8fdbc6fb336108880ab11b
+pagina: 1
+publicacao: "Diário da República, I Série, n.º 156 (suplemento), 6 de julho de 1976."
+data: 1976-06-27
+inscritos: 6467480
+votantes: 4881125
+participacao: null
+brancos: 20253
+nulos: 43242
+validos: null
+candidatos:
+  - nome: "António dos Santos Ramalho Eanes"
+    votos: 2967137
+    percentagem: 61.59
+  - nome: "José Baptista Pinheiro de Azevedo"
+    votos: 692147
+    percentagem: 14.37
+  - nome: "Octávio Floriano Rodrigues Pato"
+    votos: 365586
+    percentagem: 7.59
+  - nome: "Otelo Nuno Romão Saraiva de Carvalho"
+    votos: 792760
+    percentagem: 16.46
+eleito: "António dos Santos Ramalho Eanes"
+observacao: null

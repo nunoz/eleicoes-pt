@@ -10,17 +10,77 @@
 #   source:   identifier of the publishing body, as in docs/sources.md
 version: 1
 files:
+- path: cne/al/1976/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1976.pdf
+  fetched: '2026-12-28'
+  bytes: 132849
+  sha256: 785c7ea10b04136f5e460ebf5f5a33b80681c98bd4b1ce55b5b1618012e02c86
+  source: CNE
+- path: cne/al/1979/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1979.pdf
+  fetched: '2026-12-28'
+  bytes: 133459
+  sha256: 010948b008d2b2fdef5a6f9d27775885a8e77d6e97157d34e5f9b239709b9a20
+  source: CNE
+- path: cne/al/1982/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1982.pdf
+  fetched: '2026-12-28'
+  bytes: 133821
+  sha256: 194941b64a9e8abfb8204b7da024e6c2147183caa8b16e3c285d866d38578cbb
+  source: CNE
+- path: cne/al/1985/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1985.pdf
+  fetched: '2026-12-28'
+  bytes: 134212
+  sha256: 235903a8aaf8c1707d459d74adeeb21fcbff278dd6d4e2e619ad816973b1aa22
+  source: CNE
+- path: cne/al/1989/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1989.pdf
+  fetched: '2026-12-28'
+  bytes: 134099
+  sha256: c2aa1351bd8cb3499838b7b3a494c2d3105ef22296ecf002a77d87339a562247
+  source: CNE
+- path: cne/al/1993/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1993.pdf
+  fetched: '2026-12-28'
+  bytes: 134729
+  sha256: ccf389d5bbef67c36857c289b38758985db8de9eeb3fbd218d20573213b70a88
+  source: CNE
+- path: cne/al/1997/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1997.pdf
+  fetched: '2026-12-28'
+  bytes: 620620
+  sha256: 0699fb330916fc8e1ec8f0a2cb8f9ed14635c047e71ec9a9ae5a22df6dca673f
+  source: CNE
+- path: cne/al/2001/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al2001.pdf
+  fetched: '2026-12-28'
+  bytes: 652127
+  sha256: 21d8c0f251241cacf55eae99a99ff2196f60f9a7e0071b6c9fdd2e82ca40ced9
+  source: CNE
 - path: cne/al/2005/mapa_oficial.pdf
   url: https://www.cne.pt/sites/default/files/dl/resultados_al_2005.pdf
   fetched: '2026-12-26'
   bytes: 3913578
   sha256: b896105736a5deddb6a3a93734278846702b21cd3207ff5fa7ac3872bf6b26d2
   source: CNE
+- path: cne/al/2005/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al2005.pdf
+  fetched: '2026-12-28'
+  bytes: 76711
+  sha256: 972b2b1036f39c307aac81ea4f1a93d3af3857a985a9f9abbc145a2a7ce79758
+  source: CNE
 - path: cne/al/2009/mapa_oficial.pdf
   url: https://www.cne.pt/sites/default/files/dl/resultados_al_2009.pdf
   fetched: '2026-12-26'
   bytes: 5646709
   sha256: dd4f02c6b73cd24ee086104b5a8c9fda4e72aaf644239029e9a75b4461173a3e
+  source: CNE
+- path: cne/al/2009/mapa_retificacao.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_al_2009_rectificacao_dr.pdf
+  fetched: '2026-12-28'
+  bytes: 160899
+  sha256: fe0cfc9dbf6f471967450329b08e301e1607476b9926ecf82c4a003d9102bb63
   source: CNE
 - path: cne/al/2013/mapa_oficial.zip
   url: https://www.cne.pt/sites/default/files/dl/al2013_mapaoficial_retif.zip
@@ -160,11 +220,29 @@ files:
   bytes: 258827
   sha256: 6a5575a7bc486bd6af8f848cba98f8456d8645d1fdaecdb4bfedd74eb48f87d7
   source: CNE
+- path: cne/ar/1976-04-25/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1976.pdf
+  fetched: '2026-12-28'
+  bytes: 328415
+  sha256: baf8f3339a154f62d6ecb51761602437960cd04cf06ad29de0b38eed32072f86
+  source: CNE
+- path: cne/ar/1976-04-25/mapa_retificacao.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1976_rectificacao.pdf
+  fetched: '2026-12-28'
+  bytes: 173260
+  sha256: 93266a2a134121bab48b098c35db0d91baf5252224fdab66a946575669038391
+  source: CNE
 - path: cne/ar/1976/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1976_ar/docs_geral/1976_ar_quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 35883
   sha256: a39111f8bb6966fe721989137f6e1d255cc951d1036ad5b1a5602ad64c594176
+  source: CNE
+- path: cne/ar/1979-12-02/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1979.pdf
+  fetched: '2026-12-28'
+  bytes: 327014
+  sha256: c910acf02a5d4c2b17e24776b95c5506ca5df708b4458d58e9b339092711fdc4
   source: CNE
 - path: cne/ar/1979/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1979_ar/docs_geral/1979_ar_quadro_resultados.zip
@@ -172,11 +250,23 @@ files:
   bytes: 30446
   sha256: 86e6a8a179c3c2ec3cf7b66ecd1a9332e044e3e4aaf81634527f6dc814f4bc84
   source: CNE
+- path: cne/ar/1980-10-05/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1980.pdf
+  fetched: '2026-12-28'
+  bytes: 368095
+  sha256: 4f291851fffcc417823cee361a7de31d219d16983c682442f269ed51a9da2b10
+  source: CNE
 - path: cne/ar/1980/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1980_ar/docs_geral/1980_ar_quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 34395
   sha256: 72c0acbb5f5105b1bb2144a4d45f6e4e68abe77dd4f4fdd8e562952f22e12aae
+  source: CNE
+- path: cne/ar/1983-04-25/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1983.pdf
+  fetched: '2026-12-28'
+  bytes: 328685
+  sha256: f3b9552c441385652404997bb9f8c3e016ec6bd901eabab9f5e55f3cf43c94e7
   source: CNE
 - path: cne/ar/1983/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1983_ar/docs_geral/1983_ar_quadro_resultados.zip
@@ -184,11 +274,23 @@ files:
   bytes: 35569
   sha256: cbd8385cf79e833e1824b0d1e974ae1f7ef3227e0269587c947dbf103304a729
   source: CNE
+- path: cne/ar/1985-10-06/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1985.pdf
+  fetched: '2026-12-28'
+  bytes: 339921
+  sha256: 221c7fa3f2279f2a47e2f10eb5f5c7d480936685eff51c6c65760428da32da6e
+  source: CNE
 - path: cne/ar/1985/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1985_ar/docs_geral/1985_ar_quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 33155
   sha256: 18fef0ab6ce8301d2eeb324a985d0c167f497cac091c5f52151acd393d2bcbe4
+  source: CNE
+- path: cne/ar/1987-07-19/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1987.pdf
+  fetched: '2026-12-28'
+  bytes: 393656
+  sha256: 69d73c07c91a8fe1eed78950d3f50d98965f34cd47cbfee022a7813491bfb39a
   source: CNE
 - path: cne/ar/1987/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1987_ar/docs_geral/1987_ar_quadro_resultados.zip
@@ -196,11 +298,29 @@ files:
   bytes: 35903
   sha256: 45a1ccada4830642f5cca4e4d7cf30894e2fe5d472877e7458ae3d1d5dc1f922
   source: CNE
+- path: cne/ar/1991-10-06/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1991.pdf
+  fetched: '2026-12-28'
+  bytes: 353450
+  sha256: 569486f0c0fb81b2ba79f1f0b714172a4df48a4ff09c576f1ebafddb2a8530da
+  source: CNE
 - path: cne/ar/1991/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1991_ar/docs_geral/1991_ar_quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 33947
   sha256: 17970c45449f39d5b9e5b2cbb90fed810d3e6a8654e69af9b048a91e2c9478e5
+  source: CNE
+- path: cne/ar/1995-10-01/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1995.pdf
+  fetched: '2026-12-28'
+  bytes: 355331
+  sha256: 4dc68c85c237d885c598d8509867be11b59c280dd34b63fd63c10101c69bf075
+  source: CNE
+- path: cne/ar/1995-10-01/mapa_retificacao.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1995_rectificacao2.pdf
+  fetched: '2026-12-28'
+  bytes: 20458
+  sha256: 9d650afbcf012491cad56df6ebaaee034778e82cf30642d39f08832ebca78587
   source: CNE
 - path: cne/ar/1995/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1995_ar/docs_geral/1995_ar_quadro_resultados.zip
@@ -208,11 +328,23 @@ files:
   bytes: 33536
   sha256: b3616f0c24eb46ce6761a19f8a3209d923eb806a09f056fa9028f8690486e38d
   source: CNE
+- path: cne/ar/1999-10-10/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_1999.pdf
+  fetched: '2026-12-28'
+  bytes: 129410
+  sha256: 7811389c95904d7de479c6c9205623080f153e231c528d1d703671a0e3a0856e
+  source: CNE
 - path: cne/ar/1999/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/1999_ar/docs_geral/1999_ar_quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 32949
   sha256: 9d1c3256e26e5e54a8929c05c029c187af2a5630313057ca02013ea82bf48802
+  source: CNE
+- path: cne/ar/2002-03-17/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_2002.pdf
+  fetched: '2026-12-28'
+  bytes: 160396
+  sha256: 677e0297e82d020f33a612d23df44ac04e85bd35e3d982d747c0987c9b10efb8
   source: CNE
 - path: cne/ar/2002/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/2002_ar/docs_geral/2002_ar_quadro_resultados.zip
@@ -220,11 +352,29 @@ files:
   bytes: 33812
   sha256: 8785f4fad9b6e21f3121a653f2f6f94870f3b84480ff6c6386b412ed6a393f90
   source: CNE
+- path: cne/ar/2005-02-20/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_2005.pdf
+  fetched: '2026-12-28'
+  bytes: 98351
+  sha256: 243d142b37d4bab4f77a656d78ddfe08fc97783ae603eba8aca122ac32c71560
+  source: CNE
 - path: cne/ar/2005/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/2005_ar/docs_geral/2005_ar_quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 33000
   sha256: 3f312586d0d70a89bc95f9d13c4ed46d2cf5c75cb05f8ee81b85c1ebe9ba695d
+  source: CNE
+- path: cne/ar/2009-09-27/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_2009.pdf
+  fetched: '2026-12-28'
+  bytes: 495686
+  sha256: ad9819e58acb8606d43d80c2a81333b11f89da2b3edf7b12e52f455feb8e970d
+  source: CNE
+- path: cne/ar/2009-09-27/mapa_retificacao.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar_2009_rectificacao_dr.pdf
+  fetched: '2026-12-28'
+  bytes: 148516
+  sha256: 86006056e2641aa81c7cf8ac66fe34a587116b49e2861ea0068e35cbea8bc39e
   source: CNE
 - path: cne/ar/2009/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/2009_ar/docs_geral/2009_ar_quadro_resultados.zip
@@ -232,17 +382,41 @@ files:
   bytes: 37853
   sha256: 3522107b4df1cdeef3f81122e165e944c644a571804fd736290a59d44a55ab4f
   source: CNE
+- path: cne/ar/2011-06-05/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar2011.pdf
+  fetched: '2026-12-28'
+  bytes: 648289
+  sha256: d57b0f9d941f58e8c5c472a930c46b8564ff50ae685ebc4de3f72769accf257a
+  source: CNE
+- path: cne/ar/2011-06-05/mapa_retificacao.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_ar2011_rectificacao.pdf
+  fetched: '2026-12-28'
+  bytes: 155437
+  sha256: cf0a5b67f86cb3259f9d3165cc8ac1198dde5b13b251dae87362f8c8453a75a4
+  source: CNE
 - path: cne/ar/2011/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/eleicoes/2011_ar/docs_geral/2011_ar_quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 37761
   sha256: fdbb7b78e290920c5603bfe962f9b18b539ebc1132902b7e6286055508d0757b
   source: CNE
+- path: cne/ar/2015-10-04/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ar2015_mapa_oficial_resultados.pdf
+  fetched: '2026-12-28'
+  bytes: 189836
+  sha256: 0c55ba9fbc7da86afdd522fdbef187083ca1e00c4923e32cfb7ee31456984089
+  source: CNE
 - path: cne/ar/2015/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/2015ar-quadro_resultados.zip
   fetched: '2026-12-24'
   bytes: 36821
   sha256: 5506bdfcd87f796eacb9e71a9538a0eef65af5417dfaa2f7d734a026a171557a
+  source: CNE
+- path: cne/ar/2019-10-06/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/2019ar_mapa_oficial_resultados.pdf
+  fetched: '2026-12-28'
+  bytes: 1597624
+  sha256: 2bf843da33ff3554d33195f885e300311a714fcc051d92274fb24a658db83ae0
   source: CNE
 - path: cne/ar/2019/quadro_resultados.zip
   url: https://www.cne.pt/sites/default/files/dl/ar2019-quadro-resultados.zip
@@ -267,6 +441,186 @@ files:
   fetched: '2026-12-24'
   bytes: 57288
   sha256: ae6d865df87289413783be298b23fbef719d6f198bc09dfde8c25c383526754b
+  source: CNE
+- path: cne/pe/1987-07-19/relacao_deputados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_pe1987.pdf
+  fetched: '2026-12-28'
+  bytes: 99513
+  sha256: 3463ad3f55bb6ce99e0858ca9d4bef721ada34f4b968b91fa6d82cf597d42e03
+  source: CNE
+- path: cne/pe/1989-06-18/relacao_deputados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_pe1989.pdf
+  fetched: '2026-12-28'
+  bytes: 108968
+  sha256: 3dcfa2429a4c498c849ba356e258e6e022fc2b85d690fc42c0365659cfa3b701
+  source: CNE
+- path: cne/pe/1994-06-12/relacao_deputados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_pe1994.pdf
+  fetched: '2026-12-28'
+  bytes: 99685
+  sha256: 634cafb6c43b22a7affdfeb43725ca32ff2788c388b1682da2b0b4f713a7ed8d
+  source: CNE
+- path: cne/pe/1999-06-13/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pe_1999.pdf
+  fetched: '2026-12-28'
+  bytes: 36728
+  sha256: 4fee82cb9b26e75f0a46834b3cdbdb8dbe764e7408137575366dec855d1ee628
+  source: CNE
+- path: cne/pe/1999-06-13/quadro_resultados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/1999_pe_resultados_distrito.pdf
+  fetched: '2026-12-28'
+  bytes: 267348
+  sha256: 8ac79fab89acf52c6ad12a73bf3925f1d7d267180484b550c470d008f0f2b261
+  source: CNE
+- path: cne/pe/1999-06-13/relacao_deputados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_pe1999.pdf
+  fetched: '2026-12-28'
+  bytes: 99977
+  sha256: 7a432ebe87a8b140687bec9335e41a7e9be208456ea8b339ff7653e4638a7d22
+  source: CNE
+- path: cne/pe/2004-06-13/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pe_2004.pdf
+  fetched: '2026-12-28'
+  bytes: 484583
+  sha256: bc004d5da5055a0cb3d372c32db734679a8baba2b099357e8cdd8e6d131373ed
+  source: CNE
+- path: cne/pe/2004-06-13/quadro_resultados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/2004_pe_resultados_distrito.pdf
+  fetched: '2026-12-28'
+  bytes: 279921
+  sha256: 2de9d359365ef436bb73dd97bb486c8a40ea90aad04c8a36a1f1391355314d16
+  source: CNE
+- path: cne/pe/2009-06-07/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pe_2009_.pdf
+  fetched: '2026-12-28'
+  bytes: 243118
+  sha256: 774632a0b97777cf5929a3b8733cf680d40622a74b2de99b8c5f04a77d73459e
+  source: CNE
+- path: cne/pe/2009-06-07/quadro_resultados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/2009_pe_resultados_distrito.pdf
+  fetched: '2026-12-28'
+  bytes: 280012
+  sha256: bd155b9c932bb3034d22036e8f1ec7730c473610ec2d9440cf07094464bdeb4b
+  source: CNE
+- path: cne/pe/2014-05-25/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/pe_2014_mapa_resultados_dr_0.pdf
+  fetched: '2026-12-28'
+  bytes: 187977
+  sha256: 0f63a7e0bc6be70d5acd8de6515140fd8cadfebd268b95c8915b6d9bd8883ae4
+  source: CNE
+- path: cne/pe/2014-05-25/mapa_retificacao.pdf
+  url: https://www.cne.pt/sites/default/files/dl/pe_2014_mapa_resultados_retificacao.pdf
+  fetched: '2026-12-28'
+  bytes: 225461
+  sha256: 02eed37e642197d501488ed3854832d5bed2ff82024df828c95325b7f6043ba9
+  source: CNE
+- path: cne/pe/2014-05-25/quadro_resultados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/2014_pe_resultados_distrito.pdf
+  fetched: '2026-12-28'
+  bytes: 283742
+  sha256: 37225c7c3959bae9026d944084b242aaa94fc76880cb21d64d292fbe72f9bde8
+  source: CNE
+- path: cne/pe/2019-05-26/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/2019_pe_mapa_resultados.pdf
+  fetched: '2026-12-28'
+  bytes: 207077
+  sha256: ce4cd124a127addaac833043b4781403702cb3f404b82867814c141e48b54552
+  source: CNE
+- path: cne/pe/2019-05-26/quadro_resultados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/2019_pe_resultados_distrito.pdf
+  fetched: '2026-12-28'
+  bytes: 288903
+  sha256: cd1bedbd252471dc12464d1b2484ca266b96705951ba447afff9a1c99ddb7b5f
+  source: CNE
+- path: cne/pe/2024-06-09/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/eleicoes/2024_pe/docs_geral/2024_pe_mapa_oficial_resultados_dr.pdf
+  fetched: '2026-12-28'
+  bytes: 106760
+  sha256: 001e6982177a9737981ef64e7a8252585a1c55f53bde9e664387ab2a7373c4bf
+  source: CNE
+- path: cne/pe/2024-06-09/quadro_resultados.pdf
+  url: https://www.cne.pt/sites/default/files/dl/eleicoes/2024_pe/docs_geral/2024_pe_resultados_distrito.pdf
+  fetched: '2026-12-28'
+  bytes: 277010
+  sha256: a505f52cb47828e90688870f5c140a9693113398a8f9846e75a08b91a3ee52f5
+  source: CNE
+- path: cne/pr/1976-06-27/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1976.pdf
+  fetched: '2026-12-28'
+  bytes: 50891
+  sha256: 7d5368908b71599215e5ae88d0bee5c5b93e983c3a8fdbc6fb336108880ab11b
+  source: CNE
+- path: cne/pr/1980-12-07/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1980.pdf
+  fetched: '2026-12-28'
+  bytes: 1342188
+  sha256: 7b458d4f1312142da5e11ca1825fea5e0fc6fb3e93b1b8226077097a1d8ada44
+  source: CNE
+- path: cne/pr/1986-01-26/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1986_primeiravolta.pdf
+  fetched: '2026-12-28'
+  bytes: 472121
+  sha256: 8cecb1933c4cbd86f0e7a070e2b128d47877d3461cf4879c1dcc058f9b41176c
+  source: CNE
+- path: cne/pr/1986-02-16/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1986_segundavolta.pdf
+  fetched: '2026-12-28'
+  bytes: 507494
+  sha256: 61e16fe7ae411b6830751e3813d1c99f39ae4cef536c16924cc3a68e4fbf8cab
+  source: CNE
+- path: cne/pr/1991-01-13/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1991.pdf
+  fetched: '2026-12-28'
+  bytes: 390367
+  sha256: 9490e13dc65b6855869dfde49598ed8a27e38393f6f017f4396b035603a5a238
+  source: CNE
+- path: cne/pr/1996-01-14/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1996.pdf
+  fetched: '2026-12-28'
+  bytes: 36760
+  sha256: 8cd1fb756cb7526adc37922f1ba944a76486c282a845eff313c6b790b25c4a11
+  source: CNE
+- path: cne/pr/2001-01-14/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_2001.pdf
+  fetched: '2026-12-28'
+  bytes: 262801
+  sha256: 265eebb5c41677080d6153253893bf9dda99f117184215477403c646a188333a
+  source: CNE
+- path: cne/pr/2006-01-22/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_2006.pdf
+  fetched: '2026-12-28'
+  bytes: 184871
+  sha256: 856edef935007ec06138a8bf76cb7d4cf4eb96a6c73f08a194fa8ebd8edd857e
+  source: CNE
+- path: cne/pr/2011-01-23/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_2011_rectificado.pdf
+  fetched: '2026-12-28'
+  bytes: 180571
+  sha256: 6b1670af3a8792bbc13e25c7233d8b37db2f4210a02f0a87389b8aa2425ed378
+  source: CNE
+- path: cne/pr/2016-01-24/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/pr_2016_mapa_oficial_resultados_3_2016.pdf
+  fetched: '2026-12-28'
+  bytes: 128562
+  sha256: 96aa67dbe9f0791f9435f0597f886956ce3da7f87141e71df2165d8870914f67
+  source: CNE
+- path: cne/pr/2021-01-24/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/2021_pr_mapa_oficial_resultados.pdf
+  fetched: '2026-12-28'
+  bytes: 173190
+  sha256: 3b0cfa52c81e220d651aa8817745ce3739040b2f152c1cebbb8c040d96ab8a9e
+  source: CNE
+- path: cne/pr/2026-01-18/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/eleicoes/2026_pr/docs_geral/2026_pr_1-sufragio_mapa_oficial_dr.pdf
+  fetched: '2026-12-28'
+  bytes: 89502
+  sha256: e042e8fe100edf7619722803380c1d294aaf732a316df0df86ed249054b196b8
+  source: CNE
+- path: cne/pr/2026-02-08/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/eleicoes/2026_pr/docs_geral/2026_pr_2-sufragio_mapa_oficial_dr.pdf
+  fetched: '2026-12-28'
+  bytes: 63714
+  sha256: 7db2906840fa00b2d223ab043080691c8fd88bce01643b74979fe21b3422a456
   source: CNE
 - path: cne/ref/1998/resultados_rn_2_98.pdf
   url: https://www.cne.pt/sites/default/files/dl/resultados_rn_2_98.pdf

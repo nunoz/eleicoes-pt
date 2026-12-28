@@ -139,8 +139,8 @@ def test_the_matrix_of_the_page_and_the_spacing_of_the_text_count() -> None:
     )
 
     # Three glyphs of 4 points with 1 between letters and 2 more at the space, at half
-    # the width, twice over.
-    assert cells == [Celula(-600.0, 110.0, 127.0, "A B"), Celula(-300.0, 50.0, 54.0, "C")]
+    # the width, twice over; the 1 after the last glyph is not of the cell.
+    assert cells == [Celula(-600.0, 110.0, 126.0, "A B"), Celula(-300.0, 50.0, 54.0, "C")]
 
 
 def test_what_is_saved_is_restored_with_the_font_and_the_spacing() -> None:
@@ -226,3 +226,32 @@ def test_a_file_with_too_many_pages_or_cells_fails(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(pdf_celulas, "MAX_CELULAS", 5)
     with pytest.raises(ParseError, match="mapa.pdf: 6 cells of text"):
         celulas_das_paginas(pdf(stream, stream), "mapa.pdf")
+
+
+def test_the_gap_that_parts_two_cells_may_be_told() -> None:
+    conteudo = pdf(b"BT /F1 8 Tf 1 0 0 1 50 700 Tm [(12) -800 (34)] TJ ET")
+
+    assert [textos(page) for page in celulas_das_paginas(conteudo, "mapa.pdf")] == [["12 34"]]
+    assert [textos(p) for p in celulas_das_paginas(conteudo, "mapa.pdf", 330.0)] == [["12", "34"]]
+
+
+def codificada(differences: bytes, base: bytes = b"") -> bytes:
+    """Return the font with an encoding of its own, which names some of its glyphs."""
+    return FONTE.replace(
+        b"/WinAnsiEncoding", b"<< /Type /Encoding %b /Differences [%b] >>" % (base, differences)
+    )
+
+
+def test_a_font_may_name_its_glyphs_one_by_one() -> None:
+    stream = b'BT /F1 8 Tf 1 0 0 1 50 700 Tm (!"#A) Tj ET'
+    named = b"33 /Eacute /v /bullet"
+
+    (cell,) = celulas(stream, codificada(named))
+    assert cell.texto == f"Év•{ILEGIVEL_CHAR}"
+    (cell,) = celulas(stream, codificada(named, b"/BaseEncoding /WinAnsiEncoding"))
+    assert cell.texto == "Év•A"
+    (cell,) = celulas(stream, codificada(b"33 /g17", b"/BaseEncoding /WinAnsiEncoding"))
+    assert cell.texto == f'{ILEGIVEL_CHAR}"#A'
+
+    with pytest.raises(ParseError, match="a glyph beyond its bytes"):
+        celulas(stream, codificada(b"255 /A /B"))

@@ -12,18 +12,23 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > (1976 a 2025) e os referendos nacionais de 1998 e 2007. Quase todos vêm do apuramento provisório do SGMAI;
 > as regionais anteriores a 2007 (Madeira) e a 2024 (Açores) vêm dos mapas oficiais e de um livro da
 > CNE, só até ao círculo;
-> as autárquicas de 2013, 2017, 2021 e 2025 têm também o mapa oficial da CNE, com os eleitos, as de
-> 2005 e de 2009 os eleitos do mapa oficial, as
+> as autárquicas de 2005 a 2025 têm também o mapa oficial da CNE, com os eleitos, as
 > dezoito legislativas o quadro definitivo da CNE por círculo eleitoral e os referendos o mapa
-> oficial nacional. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
+> oficial nacional. As europeias desde 1999 e todas as presidenciais têm o total nacional
+> definitivo, e os deputados eleitos estão carregados desde 1976 (Assembleia da República e
+> regiões autónomas) e 1987 (Parlamento Europeu). Os da Assembleia de 1976 a 1995 são uma
+> transcrição de mapas que são imagens, marcada nome a nome
+> ([ADR 0032](docs/adr/0032-deputados-transcritos-dos-mapas.md)). Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI, e as legislativas de 2002 e 2005 as dos círculos da emigração
 > ([relatórios de qualidade](docs/quality/README.md)). Os resultados dos 86 atos estão publicados na
-> [versão 0.5.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.5.0); o sítio de consulta
+> [versão 0.7.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.7.0); o sítio de consulta
 > está em <https://nunoz.github.io/eleicoes-pt/>. As listas de candidatos e de eleitos estão no
 > sítio e num arquivo próprio da mesma versão, por decisão do responsável
 > ([ADR 0020](docs/adr/0020-publicacao-das-listas-de-candidatos.md), [dados pessoais](docs/privacy.md)).
-> Nas autárquicas de 2013 a 2025 o presidente da câmara e o da junta são um campo derivado pelo
-> projeto, marcado como tal ([ADR 0021](docs/adr/0021-presidentes-como-campo-derivado.md)).
+> Nas autárquicas de 2005 a 2025 o presidente da câmara e o da junta são um campo derivado pelo
+> projeto, marcado como tal ([ADR 0021](docs/adr/0021-presidentes-como-campo-derivado.md)). Os
+> presidentes de câmara de 1976 a 2005 vêm da relação da CNE
+> ([ADR 0027](docs/adr/0027-presidentes-de-camara-publicados-pela-cne.md)).
 > A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
 > estado de cada objetivo em [docs/quality/objectives.md](docs/quality/objectives.md).
 
@@ -125,7 +130,7 @@ For each one it aims to provide results at the finest territorial level availabl
 and elected people, always with the source stated.
 
 **Status:** all 86 general acts are loaded and validated. The results of all 86 are published as
-[release 0.5.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.5.0) and the website is at
+[release 0.7.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.7.0) and the website is at
 <https://nunoz.github.io/eleicoes-pt/>; candidate lists are on the website and in an archive of
 their own, by the owner's decision ([ADR 0020](docs/adr/0020-publicacao-das-listas-de-candidatos.md)). Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
 

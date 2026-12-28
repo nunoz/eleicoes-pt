@@ -297,14 +297,122 @@ CATALOGUE = (
     ),
 )
 
-# The official map of local elections as one file of the journal, with those
-# elected as text: only they are read (the results come from the workbooks).
+# The official map of local elections as one file of the journal, with the results
+# and those elected.
 MAPA_ELEITOS = "cne-mapa-eleitos"
-# Those of these maps that print the elected of each list in a column, read by
-# where the file draws each name (ADR 0023).
+# Those of these maps that print their tables and the elected of each list in
+# columns, read by where the file draws each figure and name (ADR 0023, ADR 0026).
 MAPAS_EM_COLUNAS = frozenset({"cne/al/2009/mapa_oficial.pdf"})
+# The declaration that published what one of these maps left out, and the district of
+# the concelhos it is about, which it does not print (ADR 0028).
+RETIFICACAO_DO_MAPA = "cne-mapa-retificacao"
+DISTRITO_DA_RETIFICACAO = {"cne/al/2009/mapa_retificacao.pdf": "110000 — Lisboa"}
+# The official map of a national election as one file of the journal, the declaration that
+# corrects it, and the file that only names the deputies to the Parlamento Europeu (ADR 0029).
+MAPA_NACIONAL = "cne-mapa-nacional"
+RETIFICACAO_NACIONAL = "cne-mapa-nacional-retificacao"
+RELACAO_NACIONAL = "cne-relacao-deputados"
+_MAPAS_NACIONAIS = (
+    ("ar-1999-10-10", MAPA_NACIONAL, "resultados_ar_1999.pdf"),
+    ("ar-2002-03-17", MAPA_NACIONAL, "resultados_ar_2002.pdf"),
+    ("ar-2005-02-20", MAPA_NACIONAL, "resultados_ar_2005.pdf"),
+    ("ar-2009-09-27", MAPA_NACIONAL, "resultados_ar_2009.pdf"),
+    ("ar-2009-09-27", RETIFICACAO_NACIONAL, "resultados_ar_2009_rectificacao_dr.pdf"),
+    ("ar-2011-06-05", MAPA_NACIONAL, "resultados_ar2011.pdf"),
+    ("ar-2011-06-05", RETIFICACAO_NACIONAL, "resultados_ar2011_rectificacao.pdf"),
+    ("ar-2015-10-04", MAPA_NACIONAL, "ar2015_mapa_oficial_resultados.pdf"),
+    ("ar-2019-10-06", MAPA_NACIONAL, "2019ar_mapa_oficial_resultados.pdf"),
+    ("pe-1987-07-19", RELACAO_NACIONAL, "ce_pe1987.pdf"),
+    ("pe-1989-06-18", RELACAO_NACIONAL, "ce_pe1989.pdf"),
+    ("pe-1994-06-12", RELACAO_NACIONAL, "ce_pe1994.pdf"),
+    ("pe-1999-06-13", MAPA_NACIONAL, "resultados_pe_1999.pdf"),
+    ("pe-1999-06-13", RELACAO_NACIONAL, "ce_pe1999.pdf"),
+    ("pe-2004-06-13", MAPA_NACIONAL, "resultados_pe_2004.pdf"),
+    ("pe-2009-06-07", MAPA_NACIONAL, "resultados_pe_2009_.pdf"),
+    ("pe-2014-05-25", MAPA_NACIONAL, "pe_2014_mapa_resultados_dr_0.pdf"),
+    ("pe-2014-05-25", RETIFICACAO_NACIONAL, "pe_2014_mapa_resultados_retificacao.pdf"),
+    ("pe-2019-05-26", MAPA_NACIONAL, "2019_pe_mapa_resultados.pdf"),
+    (
+        "pe-2024-06-09",
+        MAPA_NACIONAL,
+        "eleicoes/2024_pe/docs_geral/2024_pe_mapa_oficial_resultados_dr.pdf",
+    ),
+    ("pr-1996-01-14", MAPA_NACIONAL, "resultados_pr_1996.pdf"),
+    ("pr-2001-01-14", MAPA_NACIONAL, "resultados_pr_2001.pdf"),
+    ("pr-2006-01-22", MAPA_NACIONAL, "resultados_pr_2006.pdf"),
+    # A later meeting corrected every figure of the count: the CNE published the whole map again.
+    ("pr-2011-01-23", MAPA_NACIONAL, "resultados_pr_2011_rectificado.pdf"),
+    ("pr-2016-01-24", MAPA_NACIONAL, "pr_2016_mapa_oficial_resultados_3_2016.pdf"),
+    ("pr-2021-01-24", MAPA_NACIONAL, "2021_pr_mapa_oficial_resultados.pdf"),
+    (
+        "pr-2026-01-18",
+        MAPA_NACIONAL,
+        "eleicoes/2026_pr/docs_geral/2026_pr_1-sufragio_mapa_oficial_dr.pdf",
+    ),
+    (
+        "pr-2026-02-08",
+        MAPA_NACIONAL,
+        "eleicoes/2026_pr/docs_geral/2026_pr_2-sufragio_mapa_oficial_dr.pdf",
+    ),
+)
+# The results of the European elections by constituency, from the minutes of the general count.
+QUADRO_EUROPEU = "cne-quadro-europeu"
+_MAPAS_NACIONAIS = (
+    *_MAPAS_NACIONAIS,
+    ("pe-1999-06-13", QUADRO_EUROPEU, "1999_pe_resultados_distrito.pdf"),
+    ("pe-2004-06-13", QUADRO_EUROPEU, "2004_pe_resultados_distrito.pdf"),
+    ("pe-2009-06-07", QUADRO_EUROPEU, "2009_pe_resultados_distrito.pdf"),
+    ("pe-2014-05-25", QUADRO_EUROPEU, "2014_pe_resultados_distrito.pdf"),
+    ("pe-2019-05-26", QUADRO_EUROPEU, "2019_pe_resultados_distrito.pdf"),
+    (
+        "pe-2024-06-09",
+        QUADRO_EUROPEU,
+        "eleicoes/2024_pe/docs_geral/2024_pe_resultados_distrito.pdf",
+    ),
+)
+_NOMES_NACIONAIS = {
+    QUADRO_EUROPEU: "quadro_resultados.pdf",
+    MAPA_NACIONAL: "mapa_oficial.pdf",
+    RETIFICACAO_NACIONAL: "mapa_retificacao.pdf",
+    RELACAO_NACIONAL: "relacao_deputados.pdf",
+}
+# The maps of the presidential elections until 1991 are images without text. Their one row of
+# national totals was typed from the page, into data/transcricoes (ADR 0031).
+MAPA_TRANSCRITO = "cne-mapa-transcrito"
+_MAPAS_NACIONAIS = (
+    *_MAPAS_NACIONAIS,
+    ("pr-1976-06-27", MAPA_TRANSCRITO, "resultados_pr_1976.pdf"),
+    ("pr-1980-12-07", MAPA_TRANSCRITO, "resultados_pr_1980.pdf"),
+    ("pr-1986-01-26", MAPA_TRANSCRITO, "resultados_pr_1986_primeiravolta.pdf"),
+    ("pr-1986-02-16", MAPA_TRANSCRITO, "resultados_pr_1986_segundavolta.pdf"),
+    ("pr-1991-01-13", MAPA_TRANSCRITO, "resultados_pr_1991.pdf"),
+    # Those of the parliamentary elections until 1995 too: their deputies were typed from the
+    # page, with what two declarations corrected in 1976 and 1996 (ADR 0032).
+    ("ar-1976-04-25", MAPA_TRANSCRITO, "resultados_ar_1976.pdf"),
+    ("ar-1976-04-25", RETIFICACAO_NACIONAL, "resultados_ar_1976_rectificacao.pdf"),
+    ("ar-1979-12-02", MAPA_TRANSCRITO, "resultados_ar_1979.pdf"),
+    ("ar-1980-10-05", MAPA_TRANSCRITO, "resultados_ar_1980.pdf"),
+    ("ar-1983-04-25", MAPA_TRANSCRITO, "resultados_ar_1983.pdf"),
+    ("ar-1985-10-06", MAPA_TRANSCRITO, "resultados_ar_1985.pdf"),
+    ("ar-1987-07-19", MAPA_TRANSCRITO, "resultados_ar_1987.pdf"),
+    ("ar-1991-10-06", MAPA_TRANSCRITO, "resultados_ar_1991.pdf"),
+    ("ar-1995-10-01", MAPA_TRANSCRITO, "resultados_ar_1995.pdf"),
+    ("ar-1995-10-01", RETIFICACAO_NACIONAL, "resultados_ar_1995_rectificacao2.pdf"),
+)
+_NOMES_NACIONAIS[MAPA_TRANSCRITO] = "mapa_oficial.pdf"
 CATALOGUE = (
     *CATALOGUE,
+    *(
+        SourceFile(
+            ato,
+            role,
+            f"{CNE}/{name}",
+            f"cne/{ato[:2]}/{ato[3:]}/{_NOMES_NACIONAIS[role]}",
+            "CNE",
+            max_bytes=2_500_000,
+        )
+        for ato, role, name in _MAPAS_NACIONAIS
+    ),
     SourceFile(
         "al-2005-10-09",
         MAPA_ELEITOS,
@@ -320,6 +428,33 @@ CATALOGUE = (
         "cne/al/2009/mapa_oficial.pdf",
         "CNE",
         max_bytes=8_000_000,
+    ),
+    SourceFile(
+        "al-2009-10-11",
+        RETIFICACAO_DO_MAPA,
+        f"{CNE}/resultados_al_2009_rectificacao_dr.pdf",
+        "cne/al/2009/mapa_retificacao.pdf",
+        "CNE",
+        max_bytes=1_000_000,
+    ),
+)
+
+# Who was elected president of each câmara municipal, in the lists the CNE keeps of
+# the elections until 2005: a name and a sigla by concelho, without votes (ADR 0027).
+PRESIDENTES = "cne-presidentes"
+CATALOGUE = (
+    *CATALOGUE,
+    *(
+        SourceFile(
+            ato,
+            PRESIDENTES,
+            f"{CNE}/ce_al{ato[3:7]}.pdf",
+            f"cne/al/{ato[3:7]}/presidentes.pdf",
+            "CNE",
+            max_bytes=2_000_000,
+        )
+        for ato in _LOCAIS_ANTIGAS
+        if ato < "al-2009"
     ),
 )
 

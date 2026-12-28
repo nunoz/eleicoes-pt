@@ -142,6 +142,7 @@ def _ato(
         resultado_opcao=opcoes,
         candidatura=candidaturas or [],
         cargo_derivado=[],
+        cargo_publicado=[],
     )
 
 
@@ -355,6 +356,25 @@ def test_markdown_gives_headings_the_anchors_links_expect() -> None:
 
 
 # --- Data ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("mensagem", "texto"),
+    [
+        (None, None),
+        ("Resultados Apurados", None),
+        ("Falta apurar 1 freguesia", "Falta apurar 1 freguesia"),
+        ("nota (1)", "Erro na ata."),
+        ("nota (1); nota II Beja (2)", "Erro na ata. Dois mandatos a mais."),
+        ("nota (1); nota (3)", "Erro na ata."),
+        ("nota (9)", "nota (9)"),  # a mark without a text is shown as it is
+    ],
+)
+def test_the_marks_of_a_row_become_the_notes_of_its_source(
+    mensagem: str | None, texto: str | None
+) -> None:
+    notas = {"(1)": "Erro na ata.", "(3)": "Erro na ata.", "II Beja (2)": "Dois mandatos a mais"}
+    assert dados._mensagem(mensagem, notas) == texto
 
 
 def test_documents_cut_an_act_by_the_territory_below_each_root(projeto: tuple[Path, Path]) -> None:
@@ -769,7 +789,7 @@ def test_people_files_hold_only_the_published_fields(
         },
     }
     assert json.loads((lists / "CM" / "indice.json").read_text()) == [
-        ["110600", "Lisboa", "concelho", "Lisboa", "110000", 1, 2, 1]
+        ["110600", "Lisboa", "concelho", "Lisboa", "110000", 1, 2, 1, None]
     ]
     assert sorted(path.name for path in (lists / "AF").iterdir()) == ["110000.json", "indice.json"]
     assert not (folder / "listas" / AR).exists()
@@ -824,7 +844,7 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
     top = json.loads((tmp_path / AL / "CM" / "topo.json").read_text())
     assert top["territorios"] == {"PT": [["B", None, 1, True, 0, None, "Nome Fictício"]]}
     assert json.loads((tmp_path / AL / "CM" / "indice.json").read_text()) == [
-        ["PT", "Portugal", "pais", None, "topo", 1, 1, 1]
+        ["PT", "Portugal", "pais", None, "topo", 1, 1, 1, None]
     ]
     assert "derivados" not in top
     assert sitio_pessoas.escrever_listas(ato, sitio_pessoas.Nomes(), tmp_path) == {}
@@ -843,6 +863,17 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
     assert [row[2] for row in top["territorios"]["PT"]] == [1, 2]
     assert top["derivados"] == {"PT": [[0, "presidente-da-camara"]]}
 
+    # A name typed from an image is said to be so, with its page, beside the others.
+    typed = [
+        sitio_pessoas.Candidatura(
+            f"t{n}", AL, "CM", "PT", "x", "B", n, None, True, "f", "N", transcrita=mark
+        )
+        for n, mark in ((2, [3, True]), (1, [2, False]))
+    ]
+    sitio_pessoas.escrever_listas(ato, sitio_pessoas.Nomes(por_ato={AL: typed}), tmp_path)
+    top = json.loads((tmp_path / AL / "CM" / "topo.json").read_text())
+    assert top["transcritas"] == {"PT": [[2, False], [3, True]]}
+
     # A list the source does not name stays without a name, and where no source says who was
     # elected the index has no count of elected.
     rows = [
@@ -856,7 +887,7 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
         ["A", None, 1, None, 0, None, "N A"],
     ]
     assert json.loads((tmp_path / AL / "AF" / "indice.json").read_text()) == [
-        ["110601", "Ajuda & Belém", "freguesia", "Lisboa", "110000", 2, 2, None]
+        ["110601", "Ajuda & Belém", "freguesia", "Lisboa", "110000", 2, 2, None, None]
     ]
 
     with pytest.raises(sitio.SitioError, match="unknown territories") as error:
@@ -1190,6 +1221,63 @@ def test_the_site_of_the_local_data_set_is_whole(tmp_path: Path) -> None:
     assert not (out / "dados" / "pessoas").exists()
 
 
+def test_a_published_office_is_in_the_index_even_where_no_list_is(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, _ = projeto
+    path = data / "processed" / AL / "cargo_publicado.parquet"
+    schema = build.SCHEMAS["cargo_publicado"]
+    row = {
+        "ato_id": AL,
+        "orgao": "CM",
+        "territorio_id": "110600",
+        "cargo": "presidente-da-camara",
+        "nome": "Pessoa Fictícia Publicada",
+        "sigla": "I",
+        "denominacao": "Grupo Fictício",
+        "fonte_id": f"{AL}/cne-presidentes",
+    }
+    pq.write_table(pa.Table.from_pylist([dict.fromkeys(schema.names) | row], schema=schema), path)
+    found = sitio_pessoas.ler(data)
+    assert found is not None
+    office = ["Pessoa Fictícia Publicada", "I", "Grupo Fictício", f"{AL}/cne-presidentes"]
+    assert found.publicados == {AL: {("CM", "110600"): office}}
+
+    found.por_ato[AL] = []
+    ato = dados.ler_ato(AL, data)
+    assert ato.presidentes == 1
+    assert sitio_pessoas.escrever_listas(ato, found, tmp_path / "sem") == {"CM": ["concelho"]}
+    folder = tmp_path / "sem" / AL / "CM"
+    assert [path.name for path in folder.iterdir()] == ["indice.json"]  # no lists to load
+    (entry,) = json.loads((folder / "indice.json").read_text())
+    assert (entry[0], entry[5:]) == ("110600", [0, 0, None, office])
+    assert "org=CM" in paginas.pagina_do_ato(ato, com_relatorio=True)
+    assert "Presidentes eleitos" not in paginas.pagina_do_ato(
+        ato, com_relatorio=True, com_pessoas=False
+    )
+
+    # Beside the lists of the place, it does not change what is counted.
+    linha = sitio_pessoas.Candidatura(
+        "c1", AL, "CM", "110600", "x", "A", 1, None, True, "f", "Nome Fictício"
+    )
+    found.por_ato[AL] = [linha]
+    sitio_pessoas.escrever_listas(ato, found, tmp_path / "com")
+    (entry,) = json.loads((tmp_path / "com" / AL / "CM" / "indice.json").read_text())
+    assert entry[5:] == [1, 1, 1, office]
+
+    # A name on the suppression list, or an act built before the table, stops the site.
+    (data / "overrides").mkdir(exist_ok=True)
+    (data / "overrides" / "supressao.yaml").write_text(
+        "nomes:\n  - nome: Pessoa Fictícia Publicada\n", encoding="utf-8"
+    )
+    with pytest.raises(sitio.SitioError, match="suppression list changed") as error:
+        sitio_pessoas.ler(data)
+    assert "Pessoa" not in str(error.value)
+    path.unlink()
+    with pytest.raises(sitio.SitioError, match="built before the published offices"):
+        sitio_pessoas.ler(data)
+
+
 def test_the_offices_derived_are_read_with_the_names(projeto: tuple[Path, Path]) -> None:
     data, _ = projeto
     found = sitio_pessoas.ler(data)
@@ -1206,3 +1294,28 @@ def test_the_offices_derived_are_read_with_the_names(projeto: tuple[Path, Path])
     path.unlink()
     with pytest.raises(sitio.SitioError, match="built before the derived offices"):
         sitio_pessoas.ler(data)
+
+
+def test_the_page_of_a_transcribed_name() -> None:
+    mark = sitio_pessoas._transcrita
+    assert mark("a/cne-quadro", "x.pdf#p2") is None
+    assert mark("a/cne-mapa-transcrito", "x.pdf#p2") == [2, False]
+    assert mark("a/cne-mapa-transcrito", "x.pdf#p2; y.pdf#p1") == [2, True]
+    with pytest.raises(sitio_pessoas.SitioError, match="without its page"):
+        mark("a/cne-mapa-transcrito", "x.pdf")
+
+
+def test_the_page_of_a_person_says_which_names_were_typed(tmp_path: Path) -> None:
+    rows = [
+        sitio_pessoas.Candidatura(
+            f"c{n}", AL, "CM", "110600", "x", "A", n, None, True, "f", "N B", transcrita=mark
+        )
+        for n, mark in ((1, [2, False]), (2, None))
+    ]
+    person = "p-" + "ab" * 8
+    links = {"c1": (person, "m"), "c2": (person, "m")}
+    names = sitio_pessoas.Nomes(por_ato={AL: rows}, ligacoes=links)
+    assert sitio_pessoas.escrever_pessoas(names, tmp_path) == 1
+    typed, other = json.loads((tmp_path / "ab.json").read_text())[person]
+    assert typed[9:] == ["m", [2, False]]
+    assert other[9:] == ["m"]

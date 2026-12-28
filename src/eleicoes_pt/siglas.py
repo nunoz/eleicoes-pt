@@ -1,4 +1,4 @@
-"""What each published sigla stands for: a party, a coalition or a citizens' group (ADR 0026).
+"""What each published sigla stands for: a party, a coalition or a citizens' group (ADR 0033).
 
 The sigla of a list is kept as each source prints it (ADR 0007), so one party
 has several ("B.E.", "BE") and one sigla may name several lists ("MI" is a
@@ -518,7 +518,7 @@ def relatorio(tables: Mapping[str, Sequence[Linha]]) -> str:
         "Gerado por `uv run just siglas`. Não editar à mão.",
         "",
         "A sigla publicada fica como está em cada fonte; estas tabelas dizem a que corresponde",
-        "([ADR 0026](../adr/0026-siglas-normalizadas.md)).",
+        "([ADR 0033](../adr/0033-siglas-normalizadas.md)).",
         "",
         "## Siglas distintas por ato e tipo",
         "",

@@ -1,4 +1,4 @@
-# 0026 — Siglas normalizadas de partidos, coligações e grupos de cidadãos
+# 0033 — Siglas normalizadas de partidos, coligações e grupos de cidadãos
 
 Estado: aceite (2026-12-28). Concretiza as tabelas `partido` e `opcao_componente`, a sigla normalizada
 e o tipo de lista previstos no [ADR 0002](0002-modelo-de-dados.md). Mantém o

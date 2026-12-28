@@ -21,8 +21,9 @@ import os
 import tempfile
 from collections import Counter
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
+from functools import partial
 from pathlib import Path
 from typing import Protocol
 
@@ -35,9 +36,12 @@ from eleicoes_pt import (
     cne_livro_regional,
     cne_mapa_al_colunas,
     cne_mapa_al_eleitos,
+    cne_mapa_nacional,
     cne_mapa_referendo,
     cne_mapa_regional,
+    cne_presidentes,
     cne_quadro_ar,
+    cne_quadro_pe,
     manifest,
     overrides,
     pessoas,
@@ -47,10 +51,13 @@ from eleicoes_pt import (
     sgmai_largo,
     sgmai_referendo,
     sgmai_texto,
+    transcricao,
+    transcricao_deputados,
 )
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Candidato, Lugar, Parsed, Resultado
+from eleicoes_pt.nomes_trocados import destrocar
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
     ESTRANGEIRO,
@@ -75,6 +82,9 @@ PRECEDENCIA = {"definitivo": 2, "provisorio": 1}
 # the one of the vote that was annulled (ADR 0018).
 REPETICAO = "sgmai-repeticao-europa"
 SUBSTITUI = {REPETICAO: "sgmai"}  # the role that replaces, and the one it replaces
+# The map published in the Diário da República stands before the table of the
+# minutes it is made from, which has no seats: both print the national total.
+PUBLICADO = (catalogue.MAPA_NACIONAL,)
 # The role whose codes start with the constituency, so that a continent hangs from its own.
 ESTRANGEIRO_POR_CIRCULO = "sgmai-estrangeiro"
 # What the title of a sheet says when it is of the repeated vote.
@@ -88,9 +98,20 @@ TITULOS = {
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
     "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
     catalogue.MAPA_ELEITOS: (
-        "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais "
-        "— relação dos eleitos"
+        "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais"
     ),
+    catalogue.RETIFICACAO_DO_MAPA: (
+        "Retificação do mapa oficial dos resultados das eleições gerais dos órgãos das "
+        "autarquias locais"
+    ),
+    catalogue.MAPA_NACIONAL: "Mapa oficial dos resultados da eleição",
+    catalogue.MAPA_TRANSCRITO: (
+        "Mapa oficial dos resultados da eleição — transcrição de uma imagem, feita pelo projeto"
+    ),
+    catalogue.QUADRO_EUROPEU: (
+        "Resultados oficiais por distrito, região e estrangeiro — ata do apuramento geral"
+    ),
+    catalogue.RELACAO_NACIONAL: "Relação dos deputados eleitos ao Parlamento Europeu",
     catalogue.MAPA_REFERENDO: "Mapa oficial dos resultados do referendo nacional",
     catalogue.MAPA_REGIONAL: (
         "Mapa oficial dos resultados da eleição da assembleia legislativa da região autónoma"
@@ -99,6 +120,7 @@ TITULOS = {
         "Mapa oficial dos resultados da eleição da assembleia legislativa da região autónoma "
         "— digitalização sem texto"
     ),
+    catalogue.PRESIDENTES: "Relação dos eleitos para presidente da câmara municipal",
     catalogue.LIVRO_REGIONAL: (
         "Resultados eleitorais das assembleias legislativas regionais, 1976–1996 — livro da CNE"
     ),
@@ -110,6 +132,13 @@ TITULOS = {
 # Catalogued files of an act that no parser reads yet: they are listed as sources
 # without rows, and the quality report says so.
 POR_LER = (catalogue.MAPA_REGIONAL_IMAGEM,)
+# Sources that may name who was elected and count no votes.
+SEM_CONTAGEM = (
+    catalogue.PRESIDENTES,
+    catalogue.MAPA_NACIONAL,
+    catalogue.MAPA_TRANSCRITO,
+    catalogue.RELACAO_NACIONAL,
+)
 # What is recorded when a source does not say which count it publishes (ADR 0004).
 APURAMENTO_OMISSO = {"SGMAI": "provisorio"}
 NOTA_SITIO = (
@@ -232,6 +261,7 @@ SCHEMAS: dict[str, pa.Schema] = {
         ]
     ),
     cargos.TABELA: cargos.ESQUEMA,
+    cargos.PUBLICADO: cargos.ESQUEMA_PUBLICADO,
 }
 
 
@@ -270,7 +300,8 @@ class Fonte:
     @property
     def notas(self) -> dict[str, str]:
         """Return the notes of the source, with what the build assumed about it."""
-        if "apuramento" in self.parsed.notas:
+        # A list of those elected counts no votes: it is of neither count.
+        if "apuramento" in self.parsed.notas or self.item.role in SEM_CONTAGEM:
             return self.parsed.notas
         return {
             **self.parsed.notas,
@@ -326,6 +357,19 @@ def _correcoes_do_ato(
     unknown = sorted(correcoes.fontes - {item.path for item in items})
     if unknown:
         raise BuildError(f"{ato_id}: corrections for files the act does not use: {unknown}")
+    unread = sorted(
+        {row.fonte for row in correcoes.colunas_trocadas} - set(catalogue.MAPAS_EM_COLUNAS)
+    )
+    if unread:
+        raise BuildError(f"{ato_id}: corrections of columns for files not read by them: {unread}")
+    # The other reader takes the numbers of the groups of citizens from the elected under the
+    # same name: there the results cannot trade places without them.
+    alone = sorted(
+        {row.fonte for row in correcoes.nomes_trocados if row.parte == overrides.SO_RESULTADOS}
+        - set(catalogue.MAPAS_EM_COLUNAS)
+    )
+    if alone:
+        raise BuildError(f"{ato_id}: results that trade names without their elected: {alone}")
     return correcoes
 
 
@@ -335,18 +379,38 @@ class _LeitorDeBytes(Protocol):
     ) -> Parsed: ...
 
 
-def _leitor_de_bytes(item: catalogue.SourceFile, ato: Ato) -> _LeitorDeBytes | None:
+# The parsers that need nothing but the file and the act.
+LEITORES: dict[str, _LeitorDeBytes] = {
+    catalogue.MAPA_NACIONAL: cne_mapa_nacional.parse_mapa,
+    catalogue.RELACAO_NACIONAL: cne_mapa_nacional.parse_relacao,
+    catalogue.QUADRO_EUROPEU: cne_quadro_pe.parse_quadro,
+    catalogue.PRESIDENTES: cne_presidentes.parse_lista,
+    catalogue.MAPA_REFERENDO: cne_mapa_referendo.parse_mapa,
+    catalogue.MAPA_REGIONAL: cne_mapa_regional.parse_mapa,
+    catalogue.LIVRO_REGIONAL: cne_livro_regional.parse_livro,
+}
+
+
+def _leitor_de_bytes(
+    item: catalogue.SourceFile, ato: Ato, correcoes: overrides.Correcoes
+) -> _LeitorDeBytes | None:
     """Return the parser of a source that is read whole, from its bytes, if it is one."""
     if item.role == catalogue.MAPA_ELEITOS:
         if item.path in catalogue.MAPAS_EM_COLUNAS:
-            return cne_mapa_al_colunas.parse_mapa
+            trocas = {
+                row.chave(): (row.coluna, row.lista)
+                for row in correcoes.colunas_trocadas
+                if row.fonte == item.path
+            }
+            return partial(cne_mapa_al_colunas.parse_mapa, trocas=trocas)
         return cne_mapa_al_eleitos.parse_mapa
-    if item.role == catalogue.MAPA_REFERENDO:
-        return cne_mapa_referendo.parse_mapa
-    if item.role == catalogue.MAPA_REGIONAL:
-        return cne_mapa_regional.parse_mapa
-    if item.role == catalogue.LIVRO_REGIONAL:
-        return cne_livro_regional.parse_livro
+    if item.role == catalogue.RETIFICACAO_DO_MAPA:
+        return partial(
+            cne_mapa_al_colunas.parse_retificacao,
+            distrito=catalogue.DISTRITO_DA_RETIFICACAO[item.path],
+        )
+    if item.role in LEITORES:
+        return LEITORES[item.role]
     if item.role == catalogue.REFERENDO and ato.leitor == "sgmai-referendo":
         return sgmai_referendo.parse_arquivo
     if item.role == "sgmai" and ato.leitor == "sgmai-texto":
@@ -360,7 +424,8 @@ def _ler(
     path: Path,
     correcoes: overrides.Correcoes | None = None,
 ) -> Parsed:
-    inteiro = _leitor_de_bytes(item, ato)
+    correcoes = correcoes or overrides.Correcoes()
+    inteiro = _leitor_de_bytes(item, ato, correcoes)
     if inteiro is not None:
         if path.stat().st_size > item.max_bytes:
             raise BuildError(f"{item.path}: larger than the {item.max_bytes} bytes allowed")
@@ -407,7 +472,7 @@ def _ler(
                 ato_id=ato.ato_id,
                 origem=item.path,
                 workdir=Path(workdir),
-                correcoes=_correcoes_do_mapa(item, correcoes or overrides.Correcoes()),
+                correcoes=_correcoes_do_mapa(item, correcoes),
             )
     if item.role == "cne-quadro":
         with tempfile.TemporaryDirectory() as workdir:
@@ -605,6 +670,36 @@ def _resolver_quadro(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             pedido = Pedido(row.codigo, row.nome, abroad, row.fonte_local)
             alias = ref.da_fonte(pedido, "continente", sistema="CNE")
         aliases[_chave(row)] = alias
+    return aliases
+
+
+def _distrito_do_circulo(place: Lugar, ref: Referencia) -> Alias | None:
+    """Tie a constituency to its district.
+
+    The islands were districts in 1976, which the list of the INE no longer has: they are those
+    the sheet of the CNE defined.
+    """
+    defined = ref.ja_definido("distrito", place.nome, place.fonte_local)
+    return defined or ref.por_nome("distrito", place.nome, None, place.fonte_local)
+
+
+def _resolver_nacional(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
+    """Tie the national total, or the constituencies of the deputies, by their names.
+
+    The emigration constituencies are those another source of the act defined.
+    """
+    aliases = {_chave(row): _agregado(row, ref) for row in fonte.parsed.resultados}
+    for place in fonte.parsed.lugares:
+        alias = None
+        if place.nivel == "distrito":
+            alias = _distrito_do_circulo(place, ref)
+        elif place.nivel == "continente":
+            alias = ref.ja_definido("continente", place.nome, place.fonte_local)
+        elif place.nivel in AGREGADOS:
+            alias = ref.agregado(place.nivel, place.nome, place.fonte_local)
+        if alias is None:
+            raise BuildError(f"{place.fonte_local}: a constituency no source of the act has")
+        aliases[(place.orgao, place.nivel, place.codigo)] = alias
     return aliases
 
 
@@ -851,9 +946,12 @@ def _por_de_parte(
         )
     )
     return Parsed(
+        resultados=[row for row in parsed.resultados if row.codigo not in out],
+        opcoes=[option for option in parsed.opcoes if option.codigo not in out],
         eleitos=[person for person in parsed.eleitos if person.codigo not in out],
         lugares=[place for place in parsed.lugares if place.codigo not in out],
         por_ler=[block for block in parsed.por_ler if block.codigo not in out],
+        presidentes=list(parsed.presidentes),  # each of a concelho, which is never set aside
         notas=notas,
     )
 
@@ -957,11 +1055,21 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             aliases = _resolver_candidatos(fonte, ref)
         elif fonte.item.role == "cne-mapa":
             aliases = _resolver_cne(fonte, ref)
-        elif fonte.item.role == catalogue.MAPA_ELEITOS:
+        elif fonte.item.role in (
+            catalogue.MAPA_ELEITOS,
+            catalogue.RETIFICACAO_DO_MAPA,
+            catalogue.PRESIDENTES,
+        ):
             aliases = _resolver_nomeados(fonte, ref)
             _corrigido_sem_precisar(fonte, ref, aliases)
-        elif fonte.item.role == "cne-quadro":
+        elif fonte.item.role in ("cne-quadro", catalogue.QUADRO_EUROPEU):
             aliases = _resolver_quadro(fonte, ref)
+        elif fonte.item.role in (
+            catalogue.MAPA_NACIONAL,
+            catalogue.MAPA_TRANSCRITO,
+            catalogue.RELACAO_NACIONAL,
+        ):
+            aliases = _resolver_nacional(fonte, ref)
         elif fonte.item.role in (catalogue.MAPA_REGIONAL, catalogue.LIVRO_REGIONAL):
             aliases = _resolver_mapa_regional(fonte, ref)
         else:
@@ -1004,6 +1112,7 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
         "resultado_fonte": [],
         "resultado_opcao_fonte": [],
         "candidatura": [],
+        cargos.PUBLICADO: [],
     }
     for row in fonte.parsed.resultados:
         alias = aliases[_chave(row)]
@@ -1037,8 +1146,12 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
                 "fonte_local": option.fonte_local,
             }
         )
+    of_results = {_chave(row) for row in fonte.parsed.resultados}
     for place in fonte.parsed.lugares:
-        alias = aliases[(place.orgao, place.nivel, place.codigo)]
+        key = (place.orgao, place.nivel, place.codigo)
+        if key in of_results:  # the results of the same source already name it
+            continue
+        alias = aliases[key]
         tables["territorio_alias"].append(
             {
                 "ato_id": fonte.fonte_id.partition("/")[0],
@@ -1061,7 +1174,23 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             _linha_candidatura(fonte, person.orgao, territorio_id, person.sigla, None, person.ordem)
             | {"nome": person.nome, "eleito": True, "fonte_local": person.fonte_local}
         )
-    of_results = {_chave(row) for row in fonte.parsed.resultados}
+    for president in fonte.parsed.presidentes:
+        orgao = president.orgao
+        key = (orgao, cargos.NIVEL_PUBLICADO[orgao], president.codigo)
+        tables[cargos.PUBLICADO].append(
+            {
+                "ato_id": president.ato_id,
+                "orgao": orgao,
+                "territorio_id": aliases[key].territorio_id,
+                "cargo": cargos.CARGOS_PUBLICADOS[orgao],
+                "nome": president.nome,
+                "sigla_chave": chave_sigla(president.sigla),
+                "sigla": president.sigla,
+                "denominacao": president.denominacao,
+                "fonte_id": fonte.fonte_id,
+                "fonte_local": president.fonte_local,
+            }
+        )
     for key, place in _lugares(fonte.parsed.candidatos).items():
         if key in of_results:  # the results of the same source already name it
             continue
@@ -1123,7 +1252,7 @@ def _papel(row: Linha) -> str:
 
 def _precedencia(row: Linha) -> tuple[int, int]:
     """Return the rank of a row among the sources of its organ and territory."""
-    return PRECEDENCIA[str(row["apuramento"])], int(_papel(row) in SUBSTITUI)
+    return PRECEDENCIA[str(row["apuramento"])], int(_papel(row) in (*SUBSTITUI, *PUBLICADO))
 
 
 def _canonico(resultados: list[Linha], opcoes: list[Linha]) -> tuple[list[Linha], list[Linha]]:
@@ -1177,7 +1306,8 @@ def _titulo(item: catalogue.SourceFile, ato: Ato) -> str:
 def _linha_fonte(fonte_id: str, parts: Ficheiros, notas: dict[str, str], titulo: str) -> Linha:
     """Describe a source; one made of several files gives its site and its folder."""
     item, entry = parts[0]
-    several = len(parts) > 1
+    # A map and its correction are two files, and the source is the map.
+    several = len(parts) > 1 and item.role == catalogue.CANDIDATOS
     return {
         "fonte_id": fonte_id,
         "entidade": item.source,
@@ -1277,9 +1407,24 @@ def _fontes_do_ato(
     catalogued = catalogue.files_for(ato_id)
     if not catalogued:
         raise BuildError(f"{ato_id}: no source files in the catalogue")
+    depois = (
+        "cne-quadro",
+        catalogue.MAPA_NACIONAL,
+        catalogue.MAPA_TRANSCRITO,
+        catalogue.QUADRO_EUROPEU,
+    )
     items = sorted(
-        (item for item in catalogued if item.role != catalogue.CANDIDATOS),
-        key=lambda item: item.role == "cne-quadro",
+        (
+            item
+            for item in catalogued
+            if item.role not in (catalogue.CANDIDATOS, catalogue.RETIFICACAO_NACIONAL)
+        ),
+        key=lambda item: depois.index(item.role) + 1 if item.role in depois else 0,
+    )
+    emendas: Ficheiros = tuple(
+        (item, _verified(item, data, entries))
+        for item in catalogued
+        if item.role == catalogue.RETIFICACAO_NACIONAL
     )
     parts: Ficheiros = tuple(
         (item, _verified(item, data, entries))
@@ -1294,32 +1439,135 @@ def _fontes_do_ato(
             _registar(tables, f"{ato_id}/{item.role}", ((item, entry),), {}, _titulo(item, ato))
             continue
         fonte_id = f"{ato_id}/{item.role}"
-        parsed = _ler(item, ato, data / "raw" / item.path, correcoes)
+        partes: Ficheiros = ()
+        if item.role == catalogue.MAPA_NACIONAL and emendas:
+            parsed = _ler_retificado(item, emendas, ato, data)
+            partes = ((item, entry), *emendas)
+        elif item.role == catalogue.MAPA_TRANSCRITO:
+            parsed = _ler_transcrito(item, entry, emendas, ato, data)
+            partes = ((item, entry), *emendas) if emendas else ()
+        else:
+            parsed = _ler(item, ato, data / "raw" / item.path, correcoes)
         nomeados = tuple(c for c in correcoes.territorios_de_eleitos if c.fonte == item.path)
         if nomeados and not parsed.lugares:
             raise BuildError(f"{fonte_id}: corrections of headings for a source that has none")
+        parsed = destrocar(
+            parsed, [c for c in correcoes.nomes_trocados if c.fonte == item.path], fonte_id
+        )
         parsed = _por_de_parte(parsed, nomeados, fonte_id)
         _blocos_por_ler(
             parsed, [b for b in correcoes.blocos_por_ler if b.fonte == item.path], fonte_id
         )
         named = tuple(place for place in nomeados if place.territorio)
         aside = tuple(place for place in nomeados if not place.territorio)
-        fontes.append(Fonte(fonte_id, item, entry, parsed, nomeados=named, de_parte=aside))
+        fontes.append(Fonte(fonte_id, item, entry, parsed, partes, named, aside))
     if parts:
         item, entry = parts[0]
         parsed = _ler_candidatos(parts, ato, data)
         fontes.append(Fonte(f"{ato_id}/{item.role}", item, entry, parsed, parts))
     _siglas_dos_eleitos(fontes)
+    _nomes_curtos(fontes)
     return fontes
 
 
-def _siglas_dos_eleitos(fontes: Sequence[Fonte]) -> None:
-    """Fail where a map of names alone has elected under a sigla no list of the act has.
+def _ler_transcrito(
+    item: catalogue.SourceFile, entry: manifest.Entry, emendas: Ficheiros, ato: Ato, data: Path
+) -> Parsed:
+    """Read the map of an act from the transcription of its image."""
+    path = data / "transcricoes" / f"{ato.ato_id}.yaml"
+    if not path.is_file():
+        raise BuildError(f"{ato.ato_id}: no transcription of {item.path}")
+    if len(emendas) > 1:
+        raise BuildError(f"{item.path}: {len(emendas)} declarations for one map")
+    if ato.tipo == "AR":
+        return transcricao_deputados.parse_deputados(
+            path.read_bytes(),
+            ato_id=ato.ato_id,
+            data_ato=ato.data,
+            mapa=transcricao_deputados.Documento(item.path, entry.sha256),
+            retificacao=next(
+                (transcricao_deputados.Documento(x.path, e.sha256) for x, e in emendas), None
+            ),
+            origem=f"data/transcricoes/{path.name}",
+        )
+    return transcricao.parse_transcricao(
+        path.read_bytes(),
+        ato_id=ato.ato_id,
+        data_ato=ato.data,
+        ficheiro=item.path,
+        sha256=entry.sha256,
+        origem=f"data/transcricoes/{path.name}",
+    )
 
-    Such a map ends each line with the sigla: a line cut before it would give
-    the last word of a name as one. The word is never quoted. A map printed in
+
+def _ler_retificado(item: catalogue.SourceFile, emendas: Ficheiros, ato: Ato, data: Path) -> Parsed:
+    """Read a national map with the declaration that corrects it."""
+    if len(emendas) != 1:
+        raise BuildError(f"{item.path}: {len(emendas)} declarations for one map")
+    ((emenda, _),) = emendas
+    for part in (item, emenda):
+        if (data / "raw" / part.path).stat().st_size > part.max_bytes:
+            raise BuildError(f"{part.path}: larger than the {part.max_bytes} bytes allowed")
+    return cne_mapa_nacional.parse_mapa(
+        (data / "raw" / item.path).read_bytes(),
+        ato_id=ato.ato_id,
+        data_ato=ato.data,
+        orgao=ato.orgaos[0],
+        origem=item.path,
+        retificacao=cne_mapa_nacional.Retificacao(
+            emenda.path, (data / "raw" / emenda.path).read_bytes()
+        ),
+    )
+
+
+def _palavras(name: str) -> list[str]:
+    return normalizar(name).split()
+
+
+def _e_curto(short: str, full: str) -> bool:
+    """Say whether every word of a name is in a longer one, in the same order."""
+    words = iter(_palavras(full))
+    return all(word in words for word in _palavras(short))
+
+
+def _nomes_curtos(fontes: Sequence[Fonte]) -> None:
+    """Give each candidate of the official map the name the provisional count calls them by.
+
+    The map prints the whole name, which stays as the ``denominacao`` of the option.
+    Each candidate must match one name of the other source and no other, and none may be left.
+    """
+    maps = [
+        f
+        for f in fontes
+        if f.item.role in (catalogue.MAPA_NACIONAL, catalogue.MAPA_TRANSCRITO)
+        and any(o.orgao == "PR" for o in f.parsed.opcoes)
+    ]
+    for fonte in maps:
+        short = {o.sigla for f in fontes if f is not fonte for o in f.parsed.opcoes}
+        names: dict[str, str] = {}
+        for option in fonte.parsed.opcoes:
+            found = [name for name in short if _e_curto(name, option.sigla)]
+            if len(found) != 1:
+                raise BuildError(
+                    f"{option.fonte_local}: a candidate with {len(found)} names in the other source"
+                )
+            names[option.sigla] = found[0]
+        if set(names.values()) != short:
+            raise BuildError(f"{fonte.fonte_id}: not the candidates of the other source")
+        fonte.parsed.opcoes[:] = [
+            replace(o, sigla=names[o.sigla], denominacao=o.sigla) for o in fonte.parsed.opcoes
+        ]
+        fonte.parsed.presidentes[:] = [
+            replace(p, sigla=names[p.sigla]) for p in fonte.parsed.presidentes
+        ]
+
+
+def _siglas_dos_eleitos(fontes: Sequence[Fonte]) -> None:
+    """Fail where a map that ends each name with its sigla has elected under a sigla no list of the act has.
+
+    A line cut before the sigla would give the last word of a name as one. The word is never quoted. A map printed in
     columns is left out: it gives each group of citizens its own sigla, which
-    the results of 2009 do not, and its reader guards its rows of siglas.
+    the provisional results do not, and its reader guards its rows of siglas.
     """
     known = {chave_sigla(row.sigla) for fonte in fontes for row in fonte.parsed.opcoes}
     for fonte in fontes:
@@ -1354,10 +1602,12 @@ def _suprimir(tables: dict[str, list[Linha]], ato_id: str, data: Path) -> None:
         supressao = pessoas.carregar_supressao(data / "overrides" / "supressao.yaml")
     except pessoas.PessoasError as error:
         raise BuildError(str(error)) from error
-    kept = [row for row in tables["candidatura"] if not supressao.abrange(ato_id, str(row["nome"]))]
-    removed = Counter(str(row["fonte_id"]) for row in tables["candidatura"])
-    removed.subtract(str(row["fonte_id"]) for row in kept)
-    tables["candidatura"] = kept
+    removed: Counter[str] = Counter()
+    for table in ("candidatura", cargos.PUBLICADO):
+        kept = [row for row in tables[table] if not supressao.abrange(ato_id, str(row["nome"]))]
+        removed.update(str(row["fonte_id"]) for row in tables[table])
+        removed.subtract(str(row["fonte_id"]) for row in kept)
+        tables[table] = kept
     tables["fonte_nota"].extend(
         {"fonte_id": fonte_id, "marcador": "supressao", "texto": NOTA_SUPRESSAO.format(n=n)}
         for fonte_id, n in sorted(removed.items())

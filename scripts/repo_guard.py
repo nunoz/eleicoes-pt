@@ -8,7 +8,7 @@ every tracked file:
 A file is refused when it
 
 * lives under ``data/`` and is not one of the tracked exceptions (the manifest,
-  the README and the hand-written overrides): raw and processed data stay local;
+  the README, the hand-written overrides and transcriptions): raw and processed data stay local;
 * is larger than 1 MB;
 * contains an absolute path inside somebody's home directory, which would leak
   a personal path;
@@ -26,7 +26,8 @@ MAX_BYTES = 1_000_000
 
 # Paths under data/ that are meant to be tracked.
 DATA_ALLOWED = re.compile(
-    r"^data/(README\.md|manifest\.yaml|overrides/[^/]+\.(yaml|md)|overrides/\.gitkeep)$"
+    r"^data/(README\.md|manifest\.yaml|overrides/[^/]+\.(yaml|md)|overrides/\.gitkeep"
+    r"|transcricoes/(?:ar|pr)-\d{4}-\d{2}-\d{2}\.yaml)$"
 )
 SUPPRESSION = re.compile(r"(^|/)supress[^/]*\.(ya?ml|json|csv|txt)$", re.IGNORECASE)
 
@@ -44,7 +45,9 @@ def problems_for(name: str, root: Path) -> list[str]:
     posix = PurePosixPath(name).as_posix()
     found: list[str] = []
     if posix.startswith("data/") and not DATA_ALLOWED.match(posix):
-        found.append("data files stay local; only the manifest and overrides are tracked")
+        found.append(
+            "data files stay local; only the manifest, overrides and transcriptions are tracked"
+        )
     if SUPPRESSION.search(posix):
         found.append("a suppression list holds personal data and is never committed")
     path = root / name

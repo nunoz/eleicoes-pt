@@ -1,4 +1,4 @@
-"""What each published sigla stands for (ADR 0026)."""
+"""What each published sigla stands for (ADR 0033)."""
 
 from __future__ import annotations
 
