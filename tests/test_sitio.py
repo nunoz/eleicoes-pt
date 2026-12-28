@@ -460,6 +460,13 @@ def test_lists_are_tied_by_the_identity_and_keep_the_sigla_of_the_source(
         ["A", None, "partido:A", "A."],
         ["B&B", "Partido <B>", "coligacao:A+C", "A + C"],
         ["<script>alert(1)</script>", None],  # nothing says what it is
+        # and in a concelho it is a list of that concelho alone
+        [
+            "<script>alert(1)</script>",
+            None,
+            f"sigla:{AR}:110600:<script>alert(1)</script>:",
+            "<script>alert(1)</script>",
+        ],
     ]
     lisboa = json.loads((out / "dados" / "historico" / "110600.json").read_text())
     ano = AL[3:7]

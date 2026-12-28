@@ -32,11 +32,18 @@ class Identidades:
         """Say in every row of votes of an act which list it is of."""
         for (_, territorio_id), options in ato.opcoes.items():
             for option in options:
-                option["lista"] = self.de(ato, territorio_id, str(option["sigla"]))
+                name = option["denominacao"]
+                option["lista"] = self.de(
+                    ato, territorio_id, str(option["sigla"]), None if name is None else str(name)
+                )
 
-    def de(self, ato: Ato, territorio_id: str, sigla: str) -> Lista | None:
+    def de(
+        self, ato: Ato, territorio_id: str, sigla: str, denominacao: str | None = None
+    ) -> Lista | None:
         """Return what a sigla stands for in a territory of an act.
 
+        Without an identity a list is still another one in each concelho, and
+        under each denomination there: a numeral is a different group in each.
         None where the options are people or answers, or the row has no sigla. A
         sigla the tables do not have means they are older than the act.
         """
@@ -51,6 +58,9 @@ class Identidades:
             raise SitioError(f"{ato.ato_id}: siglas not in _partidos; run `eleicoes-pt siglas`")
         tipo = None if row["tipo"] is None else str(row["tipo"])
         year = ATOS[ato.ato_id].data.year
+        if row["identidade_id"] is None and concelho is not None:
+            key = f"sigla:{ato.ato_id}:{concelho}:{sigla}:{denominacao or ''}"
+            return Lista(key, f"{sigla} ({year})", tipo, sigla)
         if row["identidade_id"] is None:
             return Lista(f"sigla:{ato.ato_id}:{sigla}", f"{sigla} ({year})", tipo)
         name = str(row["sigla_normalizada"])
