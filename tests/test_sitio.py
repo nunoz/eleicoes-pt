@@ -357,6 +357,25 @@ def test_markdown_gives_headings_the_anchors_links_expect() -> None:
 # --- Data ---------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("mensagem", "texto"),
+    [
+        (None, None),
+        ("Resultados Apurados", None),
+        ("Falta apurar 1 freguesia", "Falta apurar 1 freguesia"),
+        ("nota (1)", "Erro na ata."),
+        ("nota (1); nota II Beja (2)", "Erro na ata. Dois mandatos a mais."),
+        ("nota (1); nota (3)", "Erro na ata."),
+        ("nota (9)", "nota (9)"),  # a mark without a text is shown as it is
+    ],
+)
+def test_the_marks_of_a_row_become_the_notes_of_its_source(
+    mensagem: str | None, texto: str | None
+) -> None:
+    notas = {"(1)": "Erro na ata.", "(3)": "Erro na ata.", "II Beja (2)": "Dois mandatos a mais"}
+    assert dados._mensagem(mensagem, notas) == texto
+
+
 def test_documents_cut_an_act_by_the_territory_below_each_root(projeto: tuple[Path, Path]) -> None:
     data, _ = projeto
     assert dados.atos_construidos(data) == [AL, ACORES, AR]
