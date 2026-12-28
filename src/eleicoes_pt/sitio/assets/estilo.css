@@ -21,6 +21,19 @@
   --raio-grande: 0.875rem;
   --largura: 78rem;
   --topo: 3.75rem;
+  /* What covers the top of a page that scrolled: the header, then the line that says where
+     the reader is, then the sections of an act. Whatever stays in view goes under them. */
+  --preso: var(--topo);
+  --contexto: 0rem;
+  --seccoes: 0rem;
+}
+
+:root[data-contexto] {
+  --contexto: 2.25rem;
+}
+
+main:has(> .seccoes) {
+  --seccoes: 2.9rem;
 }
 
 :root[data-tema="claro"] {
@@ -46,8 +59,15 @@ body {
   color: var(--texto);
 }
 
-[id] {
-  scroll-margin-top: calc(var(--topo) + 4rem);
+[id],
+main :is(a, button, input, select, summary) {
+  scroll-margin-top: calc(var(--preso) + var(--contexto) + var(--seccoes) + 1rem);
+}
+
+/* a row is reached under the headings of its table */
+tr[id],
+tbody :is(a, button) {
+  scroll-margin-top: calc(var(--preso) + var(--contexto) + var(--seccoes) + 3.5rem);
 }
 
 [hidden] {
@@ -114,6 +134,48 @@ a:hover {
   height: var(--topo);
   margin: 0 auto;
   padding: 0 1.5rem;
+}
+
+.contexto {
+  position: fixed;
+  inset: var(--preso) 0 auto;
+  z-index: 6;
+  height: var(--contexto);
+  border-bottom: 1px solid var(--linha);
+  background: var(--elevado);
+}
+
+.contexto-dentro {
+  display: flex;
+  align-items: center;
+  max-width: var(--largura);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  color: var(--suave);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* where there is no room for all, the last part is the one that keeps its text */
+.contexto-dentro span {
+  flex: 0 4 auto;
+  min-width: 3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contexto-dentro span:last-child {
+  flex-shrink: 1;
+  color: var(--texto);
+  font-weight: 620;
+}
+
+.contexto-dentro span + span::before {
+  content: "›";
+  margin: 0 0.5rem;
+  color: var(--suave);
+  font-weight: 400;
 }
 
 .marca {
@@ -416,6 +478,56 @@ code {
   border-radius: var(--raio-grande);
 }
 
+/* A table that fits has its headings fixed to the page; a wider one scrolls in its box and
+   has a copy of them (fixos.js). */
+.rolar[data-cabe] {
+  overflow: clip;
+}
+
+.rolar[data-cabe] thead th {
+  position: sticky;
+  top: calc(var(--preso) + var(--contexto) + var(--seccoes));
+  z-index: 2;
+  box-shadow: inset 0 -1px var(--linha);
+}
+
+/* the copy of the headings of a wide table, over the ones it copies until they scroll away */
+.cabecalho-preso {
+  position: sticky;
+  top: calc(var(--preso) + var(--contexto) + var(--seccoes));
+  z-index: 2;
+  overflow: hidden;
+  border: solid var(--linha);
+  border-width: 1px 1px 0;
+  border-radius: var(--raio-grande) var(--raio-grande) 0 0;
+}
+
+.cabecalho-preso table {
+  table-layout: fixed;
+}
+
+/* sideways, what stays is the first column, which says what each row is of */
+.rolar:not([data-cabe]) :is(th, td):first-child,
+.cabecalho-preso th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  max-width: 45vw;
+  box-shadow: inset -1px 0 var(--linha);
+}
+
+.rolar:not([data-cabe]) tbody tr:not(:hover) > :first-child {
+  background: var(--fundo);
+}
+
+.moldura {
+  margin: 0.75rem 0 1rem;
+}
+
+.moldura > .rolar {
+  margin: 0;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -454,6 +566,10 @@ td.n,
 th.n {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+td.inteiro {
   white-space: nowrap;
 }
 
@@ -901,8 +1017,9 @@ button.ligacao {
 
 .seccoes {
   position: sticky;
-  top: var(--topo);
+  top: calc(var(--preso) + var(--contexto));
   z-index: 5;
+  height: var(--seccoes);
   margin: 1.5rem 0 0;
   border-bottom: 1px solid var(--linha);
   background: var(--fundo);
@@ -967,8 +1084,8 @@ button.ligacao {
 .lado,
 .indice {
   position: sticky;
-  top: calc(var(--topo) + 1.5rem);
-  max-height: calc(100vh - var(--topo) - 3rem);
+  top: calc(var(--preso) + 2.5rem); /* where the page puts them, and clear of the line above */
+  max-height: calc(100vh - var(--preso) - 4rem);
   overflow-y: auto;
   font-size: 0.875rem;
 }
@@ -1269,6 +1386,10 @@ main > .consulta {
   background: var(--faixa);
 }
 
+.achado {
+  scroll-margin: 0;
+}
+
 .achado[aria-selected="true"] {
   background: var(--marca-leve);
   box-shadow: inset 3px 0 0 var(--marca);
@@ -1404,6 +1525,7 @@ main > .consulta {
 
 @media (max-width: 40rem) {
   .topo-dentro,
+  .contexto-dentro,
   main,
   .rodape-dentro {
     padding-left: 1rem;
@@ -1451,6 +1573,26 @@ main > .consulta {
   th,
   td {
     padding: 0.5rem 0.65rem;
+  }
+}
+
+/* a phone on its side has no height to spare for the header nor for the sections */
+@media (max-height: 30rem) {
+  :root {
+    --preso: 0rem;
+  }
+
+  main:has(> .seccoes) {
+    --seccoes: 0rem;
+  }
+
+  .topo {
+    position: relative;
+  }
+
+  .seccoes {
+    position: static;
+    height: auto;
   }
 }
 

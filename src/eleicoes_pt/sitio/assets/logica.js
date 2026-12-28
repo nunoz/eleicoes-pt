@@ -499,3 +499,13 @@ export function caixaDeTodas(caixas, margem = 0.03) {
   const folga = Math.max(x1 - x0, y1 - y0, 1) * margem;
   return [x0 - folga, y0 - folga, x1 - x0 + 2 * folga, y1 - y0 + 2 * folga];
 }
+
+/** Of the headings already passed ([level, text], in the order of the page), those that hold the place reached. */
+export function trilho(passados) {
+  const partes = [];
+  for (const [nivel, texto] of passados) {
+    while (partes.length && partes[partes.length - 1][0] >= nivel) partes.pop();
+    partes.push([nivel, texto]);
+  }
+  return partes.map(([, texto]) => texto);
+}

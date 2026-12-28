@@ -781,7 +781,13 @@ export async function consulta(caixa) {
       el(
         // under the title of the page, unless the page puts the consultation in a section of its own
         caixa.dataset.nivel === "3" ? "h3" : "h2",
-        { class: "titulo-da-consulta" },
+        {
+          class: "titulo-da-consulta",
+          // out of view, the name of a territory alone does not say what the figures are of
+          "data-contexto": [linha[T.NOME], resumo.orgaos[estado.org] ?? estado.org, fixo ? null : resumo.atos[estado.ato][0]]
+            .filter(Boolean)
+            .join(" · "),
+        },
         linha[T.NOME],
       ),
       el("p", {

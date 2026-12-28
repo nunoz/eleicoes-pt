@@ -37,6 +37,11 @@ o aspeto e a organização, começar pela pesquisa, manter o verde e ter um bot�
    0017 continuam a valer.
 7. **Títulos com âncora** nos documentos, com as regras do GitHub: as ligações para uma secção passam
    a chegar a ela.
+8. **Saber sempre onde se está**: passado o título, uma linha sob o cabeçalho diz a página e a secção
+   que se está a ler, e os cabeçalhos das tabelas ficam à vista até ao fim da tabela. Uma tabela mais
+   larga do que a página desliza para os lados dentro da sua caixa, onde nada se pode fixar à página:
+   nessas, `fixos.js` põe uma cópia do cabeçalho, escondida de quem ouve a página, e a primeira coluna
+   fica presa à esquerda. Sem script, as tabelas leem-se como antes.
 
 Mantêm-se os endereços existentes, os documentos JSON, a política de conteúdo e a regra de não ter
 dependências nem passo de compilação.
