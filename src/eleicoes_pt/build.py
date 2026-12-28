@@ -52,6 +52,7 @@ from eleicoes_pt import (
     sgmai_referendo,
     sgmai_texto,
     transcricao,
+    transcricao_deputados,
 )
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
@@ -132,7 +133,12 @@ TITULOS = {
 # without rows, and the quality report says so.
 POR_LER = (catalogue.MAPA_REGIONAL_IMAGEM,)
 # Sources that may name who was elected and count no votes.
-SEM_CONTAGEM = (catalogue.PRESIDENTES, catalogue.MAPA_NACIONAL, catalogue.RELACAO_NACIONAL)
+SEM_CONTAGEM = (
+    catalogue.PRESIDENTES,
+    catalogue.MAPA_NACIONAL,
+    catalogue.MAPA_TRANSCRITO,
+    catalogue.RELACAO_NACIONAL,
+)
 # What is recorded when a source does not say which count it publishes (ADR 0004).
 APURAMENTO_OMISSO = {"SGMAI": "provisorio"}
 NOTA_SITIO = (
@@ -666,6 +672,16 @@ def _resolver_quadro(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     return aliases
 
 
+def _distrito_do_circulo(place: Lugar, ref: Referencia) -> Alias | None:
+    """Tie a constituency to its district.
+
+    The islands were districts in 1976, which the list of the INE no longer has: they are those
+    the sheet of the CNE defined.
+    """
+    defined = ref.ja_definido("distrito", place.nome, place.fonte_local)
+    return defined or ref.por_nome("distrito", place.nome, None, place.fonte_local)
+
+
 def _resolver_nacional(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     """Tie the national total, or the constituencies of the deputies, by their names.
 
@@ -675,7 +691,7 @@ def _resolver_nacional(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
     for place in fonte.parsed.lugares:
         alias = None
         if place.nivel == "distrito":
-            alias = ref.por_nome("distrito", place.nome, None, place.fonte_local)
+            alias = _distrito_do_circulo(place, ref)
         elif place.nivel == "continente":
             alias = ref.ja_definido("continente", place.nome, place.fonte_local)
         elif place.nivel in AGREGADOS:
@@ -1426,7 +1442,8 @@ def _fontes_do_ato(
             parsed = _ler_retificado(item, emendas, ato, data)
             partes = ((item, entry), *emendas)
         elif item.role == catalogue.MAPA_TRANSCRITO:
-            parsed = _ler_transcrito(item, entry, ato, data)
+            parsed = _ler_transcrito(item, entry, emendas, ato, data)
+            partes = ((item, entry), *emendas) if emendas else ()
         else:
             parsed = _ler(item, ato, data / "raw" / item.path, correcoes)
         nomeados = tuple(c for c in correcoes.territorios_de_eleitos if c.fonte == item.path)
@@ -1452,12 +1469,25 @@ def _fontes_do_ato(
 
 
 def _ler_transcrito(
-    item: catalogue.SourceFile, entry: manifest.Entry, ato: Ato, data: Path
+    item: catalogue.SourceFile, entry: manifest.Entry, emendas: Ficheiros, ato: Ato, data: Path
 ) -> Parsed:
     """Read the map of an act from the transcription of its image."""
     path = data / "transcricoes" / f"{ato.ato_id}.yaml"
     if not path.is_file():
         raise BuildError(f"{ato.ato_id}: no transcription of {item.path}")
+    if len(emendas) > 1:
+        raise BuildError(f"{item.path}: {len(emendas)} declarations for one map")
+    if ato.tipo == "AR":
+        return transcricao_deputados.parse_deputados(
+            path.read_bytes(),
+            ato_id=ato.ato_id,
+            data_ato=ato.data,
+            mapa=transcricao_deputados.Documento(item.path, entry.sha256),
+            retificacao=next(
+                (transcricao_deputados.Documento(x.path, e.sha256) for x, e in emendas), None
+            ),
+            origem=f"data/transcricoes/{path.name}",
+        )
     return transcricao.parse_transcricao(
         path.read_bytes(),
         ato_id=ato.ato_id,

@@ -386,6 +386,18 @@ _MAPAS_NACIONAIS = (
     ("pr-1986-01-26", MAPA_TRANSCRITO, "resultados_pr_1986_primeiravolta.pdf"),
     ("pr-1986-02-16", MAPA_TRANSCRITO, "resultados_pr_1986_segundavolta.pdf"),
     ("pr-1991-01-13", MAPA_TRANSCRITO, "resultados_pr_1991.pdf"),
+    # Those of the parliamentary elections until 1995 too: their deputies were typed from the
+    # page, with what two declarations corrected in 1976 and 1996 (ADR 0032).
+    ("ar-1976-04-25", MAPA_TRANSCRITO, "resultados_ar_1976.pdf"),
+    ("ar-1976-04-25", RETIFICACAO_NACIONAL, "resultados_ar_1976_rectificacao.pdf"),
+    ("ar-1979-12-02", MAPA_TRANSCRITO, "resultados_ar_1979.pdf"),
+    ("ar-1980-10-05", MAPA_TRANSCRITO, "resultados_ar_1980.pdf"),
+    ("ar-1983-04-25", MAPA_TRANSCRITO, "resultados_ar_1983.pdf"),
+    ("ar-1985-10-06", MAPA_TRANSCRITO, "resultados_ar_1985.pdf"),
+    ("ar-1987-07-19", MAPA_TRANSCRITO, "resultados_ar_1987.pdf"),
+    ("ar-1991-10-06", MAPA_TRANSCRITO, "resultados_ar_1991.pdf"),
+    ("ar-1995-10-01", MAPA_TRANSCRITO, "resultados_ar_1995.pdf"),
+    ("ar-1995-10-01", RETIFICACAO_NACIONAL, "resultados_ar_1995_rectificacao2.pdf"),
 )
 _NOMES_NACIONAIS[MAPA_TRANSCRITO] = "mapa_oficial.pdf"
 CATALOGUE = (

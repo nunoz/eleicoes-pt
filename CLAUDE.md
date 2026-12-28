@@ -46,7 +46,8 @@ file under `$TMPDIR` and read it.
    trades them (ADR 0026), or confirms a block the reader could not read (ADR 0023); it never
    supplies a value, and one the source no longer needs fails the build. Only a transcription supplies
    values: what an official image prints, in `data/transcricoes/`, tied to the file by its checksum,
-   for the documents an ADR names (ADR 0031).
+   for the documents an ADR names (ADR 0031, ADR 0032). A name in doubt stays out, with the
+   reason and without the name.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
    A map draws an act only where codes **and** names are those of the CAOP edition (ADR 0017).

@@ -37,7 +37,7 @@ Madeira de 1984, o caso pior, foram vistas na imagem nove linhas em dúvida. Num
 a mesma letra errada; nas outras, a leitura é o que o mapa imprime.
 
 **Deputados à Assembleia da República**, sem outro ficheiro com que comparar: os dois programas leem o
-mesmo nome em 1 891 linhas, para 1 953 lugares (cerca de 97 %; em cada ato entre 93 % e 98 %).
+mesmo nome em 1 891 linhas, para 1 973 lugares (cerca de 96 %; em cada ato entre 93 % e 98 %).
 
 **Números** (legislativas, valores a partir de 1 000, comparados com o quadro da CNE):
 
@@ -68,6 +68,7 @@ deitada e miúda só coincidem em 98 de 346.
    concordam em quase todas. A transcrição teria de ser revista por uma pessoa contra a imagem, com prioridade
    para as linhas em que discordam, e ficar guardada como fonte própria, marcada como transcrição. Isso
    precisa de outro ADR e da decisão do responsável do projeto: hoje uma correção manual nunca dá um valor.
+   Decidido e feito para os deputados no [ADR 0032](0032-deputados-transcritos-dos-mapas.md).
 3. **Os totais das presidenciais de 1976 a 1991 fazem-se à mão.** São cinco voltas com uma tabela cada, em que
    a soma dos votos confere a transcrição. Não precisam de programa nenhum; precisam da mesma decisão.
    Decidido e feito no [ADR 0031](0031-totais-transcritos-das-presidenciais.md).

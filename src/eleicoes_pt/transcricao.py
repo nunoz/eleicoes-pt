@@ -59,19 +59,22 @@ NOTA_TRANSCRICAO = (
 )
 
 
-def _inteiro(value: object, where: str) -> int:
+def inteiro(value: object, where: str) -> int:
+    """Return a number of electors, votes or seats, which is never zero."""
     if type(value) is not int or not 0 < value <= MAX_VOTOS:
         raise ParseError(f"{where}: not a number of electors or votes")
     return value
 
 
-def _texto(value: object, where: str) -> str:
+def texto(value: object, where: str) -> str:
+    """Return a short text, without quoting it where it is not one."""
     if not isinstance(value, str) or not value.strip() or len(value) > MAX_NOTA:
         raise ParseError(f"{where}: not a text, or too long")
     return value.strip()
 
 
-def _campos(value: object, expected: frozenset[str], where: str) -> dict[str, object]:
+def campos(value: object, expected: frozenset[str], where: str) -> dict[str, object]:
+    """Return an entry that has the fields expected of it and no other."""
     if not isinstance(value, dict) or set(cast("dict[object, object]", value)) != expected:
         raise ParseError(f"{where}: the fields must be {sorted(expected)}")
     return cast("dict[str, object]", value)
@@ -96,15 +99,18 @@ class _SemRepetidos(yaml.SafeLoader):
         return found
 
 
-def _ler_yaml(conteudo: bytes, origem: str) -> dict[str, object]:
-    if len(conteudo) > MAX_BYTES:
-        raise ParseError(f"{origem}: larger than the {MAX_BYTES} bytes allowed")
+def ler_yaml(
+    conteudo: bytes, expected: frozenset[str], max_bytes: int, origem: str
+) -> dict[str, object]:
+    """Return the fields of a transcription: none missing, unknown or written twice."""
+    if len(conteudo) > max_bytes:
+        raise ParseError(f"{origem}: larger than the {max_bytes} bytes allowed")
     try:
         loaded = cast("object", yaml.load(conteudo, Loader=_SemRepetidos))  # noqa: S506 - a safe loader
     except (yaml.YAMLError, ValueError, RecursionError) as error:
         # The text of the error quotes the line, which may be a name.
         raise ParseError(f"{origem}: not YAML ({type(error).__name__})") from None
-    return _campos(loaded, CAMPOS, origem)
+    return campos(loaded, expected, origem)
 
 
 def _ler_votos(value: object, origem: str) -> dict[str, tuple[int, object]]:
@@ -114,11 +120,11 @@ def _ler_votos(value: object, origem: str) -> dict[str, tuple[int, object]]:
     votes: dict[str, tuple[int, object]] = {}
     for number, entry in enumerate(cast("list[object]", value), start=1):
         where = f"{origem}: candidatos[{number}]"
-        row = _campos(entry, CAMPOS_DO_CANDIDATO, where)
-        name = validar_nome(_texto(row["nome"], where), where)
+        row = campos(entry, CAMPOS_DO_CANDIDATO, where)
+        name = validar_nome(texto(row["nome"], where), where)
         if name in votes:
             raise ParseError(f"{where}: a candidate for the second time")
-        votes[name] = (_inteiro(row["votos"], where), row["percentagem"])
+        votes[name] = (inteiro(row["votos"], where), row["percentagem"])
     return votes
 
 
@@ -134,7 +140,7 @@ def _conferir(
         raise ParseError(f"{origem}: more voters than electors")
     if turnout["brancos"] + turnout["nulos"] + valid != turnout["votantes"]:
         raise ParseError(f"{origem}: blank, null and candidates' votes that are not the voters")
-    if row["validos"] is not None and _inteiro(row["validos"], origem) != valid:
+    if row["validos"] is not None and inteiro(row["validos"], origem) != valid:
         raise ParseError(f"{origem}: candidates' votes that are not the valid votes printed")
     for number, (cast_votes, share) in enumerate(votes.values(), start=1):
         _conferir_percentagem(share, cast_votes, valid, f"{origem}: candidatos[{number}]")
@@ -153,7 +159,7 @@ def _conferir_eleito(
         if 2 * max(n for n, _ in votes.values()) > valid:
             raise ParseError(f"{origem}: nobody elected and a candidate with most of the votes")
         return None
-    name = _texto(value, origem)
+    name = texto(value, origem)
     if name not in votes or 2 * votes[name][0] <= valid:
         raise ParseError(f"{origem}: the candidate elected has not most of the votes")
     return name
@@ -163,21 +169,21 @@ def parse_transcricao(
     conteudo: bytes, *, ato_id: str, data_ato: date, ficheiro: str, sha256: str, origem: str
 ) -> Parsed:
     """Return the national totals of a presidential election typed from its map."""
-    row = _ler_yaml(conteudo, origem)
+    row = ler_yaml(conteudo, CAMPOS, MAX_BYTES, origem)
     if row["ficheiro"] != ficheiro or row["sha256"] != sha256:
         raise ParseError(f"{origem}: a transcription of another file than {ficheiro}")
     if row["data"] != data_ato:
         raise ParseError(f"{origem}: not of the election of {data_ato.isoformat()}")
-    where = f"{ficheiro}#p{_inteiro(row['pagina'], origem)}"
+    where = f"{ficheiro}#p{inteiro(row['pagina'], origem)}"
     turnout = {
-        name: _inteiro(row[name], f"{origem}: {name}")
+        name: inteiro(row[name], f"{origem}: {name}")
         for name in ("inscritos", "votantes", "brancos", "nulos")
     }
     votes = _ler_votos(row["candidatos"], origem)
     valid = _conferir(row, turnout, votes, origem)
     elected = _conferir_eleito(row["eleito"], votes, valid, origem)
 
-    texts = [_texto(row[name], origem) for name in ("publicacao", "observacao") if row[name]]
+    texts = [texto(row[name], origem) for name in ("publicacao", "observacao") if row[name]]
     if any(name in text for name in votes for text in texts):
         raise ParseError(f"{origem}: a remark that names a candidate")
 
@@ -185,10 +191,10 @@ def parse_transcricao(
     parsed.notas |= {
         "apuramento": "definitivo",
         "nota total": NOTA_TOTAL,
-        "nota transcrição": f"{NOTA_TRANSCRICAO} {_texto(row['publicacao'], origem)}",
+        "nota transcrição": f"{NOTA_TRANSCRICAO} {texto(row['publicacao'], origem)}",
     }
     if row["observacao"] is not None:
-        parsed.notas["nota observação"] = _texto(row["observacao"], origem)
+        parsed.notas["nota observação"] = texto(row["observacao"], origem)
     parsed.resultados.append(
         Resultado(
             ato_id=ato_id,

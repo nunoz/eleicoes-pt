@@ -49,11 +49,11 @@ atualizar corre-se `just validate <ato>`.
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 24 de setembro de 2023 | aprovado | 0 | 0 | [alram-2023-09-24](alram-2023-09-24.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 26 de maio de 2024 | aprovado | 0 | 0 | [alram-2024-05-26](alram-2024-05-26.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 23 de março de 2025 | aprovado | 0 | 0 | [alram-2025-03-23](alram-2025-03-23.md) |
-| Eleição da Assembleia da República de 25 de abril de 1976 | aprovado | 0 | 9 | [ar-1976-04-25](ar-1976-04-25.md) |
+| Eleição da Assembleia da República de 25 de abril de 1976 | aprovado | 0 | 11 | [ar-1976-04-25](ar-1976-04-25.md) |
 | Eleição da Assembleia da República de 2 de dezembro de 1979 | aprovado | 0 | 4 | [ar-1979-12-02](ar-1979-12-02.md) |
 | Eleição da Assembleia da República de 5 de outubro de 1980 | aprovado | 0 | 1 | [ar-1980-10-05](ar-1980-10-05.md) |
-| Eleição da Assembleia da República de 25 de abril de 1983 | aprovado | 0 | 8 | [ar-1983-04-25](ar-1983-04-25.md) |
-| Eleição da Assembleia da República de 6 de outubro de 1985 | aprovado | 0 | 13 | [ar-1985-10-06](ar-1985-10-06.md) |
+| Eleição da Assembleia da República de 25 de abril de 1983 | aprovado | 0 | 9 | [ar-1983-04-25](ar-1983-04-25.md) |
+| Eleição da Assembleia da República de 6 de outubro de 1985 | aprovado | 0 | 14 | [ar-1985-10-06](ar-1985-10-06.md) |
 | Eleição da Assembleia da República de 19 de julho de 1987 | aprovado | 0 | 1 | [ar-1987-07-19](ar-1987-07-19.md) |
 | Eleição da Assembleia da República de 6 de outubro de 1991 | aprovado | 0 | 2 | [ar-1991-10-06](ar-1991-10-06.md) |
 | Eleição da Assembleia da República de 1 de outubro de 1995 | aprovado | 0 | 38 | [ar-1995-10-01](ar-1995-10-01.md) |

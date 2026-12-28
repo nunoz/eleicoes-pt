@@ -924,6 +924,43 @@ def test_the_presidential_maps_give_the_definitive_total_and_the_elected(
     assert same
 
 
+# Deputies of the maps that are images, and the lists where the names loaded are not as many as
+# the seats of the sheet: (names, seats). All but the last are names in doubt (ADR 0032); the sheet
+# gives the PS a seat outside Europe in 1983 that the map does not have.
+DEPUTADOS_TRANSCRITOS: dict[str, tuple[int, dict[tuple[str, str], tuple[int, int]]]] = {
+    "ar-1976-04-25": (261, {("100000", "PPD"): (3, 4), ("110000", "PPD"): (9, 10)}),
+    "ar-1979-12-02": (250, {}),
+    "ar-1980-10-05": (250, {}),
+    "ar-1983-04-25": (249, {("130000", "PPD/PSD"): (9, 10), ("CN-E22", "PS"): (0, 1)}),
+    "ar-1985-10-06": (249, {("110000", "PPD/PSD"): (14, 15)}),
+    "ar-1987-07-19": (250, {}),
+    "ar-1991-10-06": (230, {}),
+    "ar-1995-10-01": (230, {}),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(DEPUTADOS_TRANSCRITOS))
+def test_the_transcribed_deputies_fill_the_seats_of_the_sheet(ato_id: str, data: Path) -> None:
+    deputados, expected = DEPUTADOS_TRANSCRITOS[ato_id]
+    checked(ato_id, data)
+    folder = data / "processed" / ato_id
+    people = pq.read_table(folder / "candidatura.parquet").to_pylist()
+    assert len(people) == deputados
+    assert {row["fonte_id"] for row in people} == {f"{ato_id}/cne-mapa-transcrito"}
+    printed = all("mapa_oficial.pdf#p" in row["fonte_local"] and row["eleito"] for row in people)
+    assert printed
+    named = Counter((row["territorio_id"], row["sigla_chave"]) for row in people)
+    seats = {
+        (row["territorio_id"], row["sigla_chave"]): row["mandatos"]
+        for row in pq.read_table(folder / "resultado_opcao_fonte.parquet").to_pylist()
+        if row["fonte_id"].endswith("/cne-quadro")
+        and row["mandatos"]
+        and row["territorio_id"] != "TOTAL"
+    }
+    both = {key: (named[key], seats.get(key, 0)) for key in named.keys() | seats.keys()}
+    assert {key: pair for key, pair in both.items() if pair[0] != pair[1]} == expected
+
+
 def test_the_european_maps_give_the_definitive_total(data: Path) -> None:
     voters = {
         "pe-1999-06-13": 3467085,

@@ -368,6 +368,12 @@ export function ordenarNomes(linhas, votos = new Map()) {
   );
 }
 
+/** What is said of a name typed from the image of a map: the page, and whether it was corrected. */
+export function marcaDaTranscricao(marca) {
+  if (!Array.isArray(marca) || !Number.isInteger(marca[0])) return null;
+  return `transcrito, p. ${marca[0]}${marca[1] === true ? "; retificado" : ""}`;
+}
+
 /** How many rows, lists and rows given as elected there are, and for how many the source does not say. */
 export function contagemDeNomes(linhas) {
   return {

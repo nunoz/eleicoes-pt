@@ -28,6 +28,7 @@ import {
   nomeCorresponde,
   nomeCurto,
   ordenar,
+  marcaDaTranscricao,
   ordenarNomes,
   parte,
   pesquisar,
@@ -343,4 +344,10 @@ test("a search puts the closest text first, and its group before the others", ()
   assert.equal(pesquisar("lisboa", [territorios], 2)[0][1].length, 2);
   assert.deepEqual(pesquisar("   ", [territorios]), []);
   assert.deepEqual(pesquisar("zzz", [territorios]), []);
+});
+
+test("a transcribed name says its page and whether it was corrected", () => {
+  assert.equal(marcaDaTranscricao([2, false]), "transcrito, p. 2");
+  assert.equal(marcaDaTranscricao([3, true]), "transcrito, p. 3; retificado");
+  for (const nada of [null, undefined, [], ["<b>", true]]) assert.equal(marcaDaTranscricao(nada), null);
 });

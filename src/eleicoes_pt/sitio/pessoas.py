@@ -29,6 +29,10 @@ derives an office for (ADR 0021): [row of the territory, office] by territory.
 That is the project's reading of the law and of the count, not what a source
 says, and the page shows it apart from the table of the source.
 
+Where the project typed the names from an official map that is an image, the
+document says so under ``transcritas``: by territory, for each of its rows, null
+or [page of the map, whether a declaration corrected the name] (ADR 0032).
+
 An office a source prints (ADR 0027) is the last column of the index: [name,
 list, name of the list, source], or null. It is tied to no candidacy and to no
 person, so it is not in the search; a territory whose only name is that one has
@@ -37,6 +41,7 @@ no rows, and no document to load.
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable
@@ -45,13 +50,14 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from eleicoes_pt import cargos
+from eleicoes_pt import cargos, catalogue
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.pessoas import PASTA, PessoasError, carregar_supressao
 from eleicoes_pt.sitio.dados import ORDEM_NIVEL, Ato, SitioError, escrever, nome_seguro
 
 OUTRAS = "0"  # the index file of names whose last word does not start with two letters
 TOPO = "topo"  # the lists document of the territories above every unit
+_PAGINA = re.compile(r"#p(\d+)(; .+)?")  # where a transcribed name is, and what corrects it
 INDICE = "indice"  # the index of the territories of an organ that have names
 
 
@@ -95,6 +101,7 @@ class Candidatura:
     eleito: bool | None
     fonte_id: str
     nome: str
+    transcrita: list[object] | None = None  # page of the image, and whether it was corrected
 
     def da_pessoa(self) -> list[object]:
         """Return the row of the candidacy among those of its person, with the name last."""
@@ -120,6 +127,16 @@ class Nomes:
     cargos: dict[str, str] = field(default_factory=dict)  # office derived, by candidacy
     # office a source prints, by act and by organ and territory: name, list, its name, source
     publicados: dict[str, dict[tuple[str, str], list[object]]] = field(default_factory=dict)
+
+
+def _transcrita(fonte_id: str, fonte_local: str) -> list[object] | None:
+    """Return the page a name was typed from and whether a declaration corrected it."""
+    if fonte_id.rpartition("/")[2] != catalogue.MAPA_TRANSCRITO:
+        return None
+    found = _PAGINA.search(fonte_local)
+    if found is None:
+        raise SitioError(f"{fonte_id}: a transcribed name without its page")
+    return [int(found[1]), found[2] is not None]
 
 
 def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
@@ -160,6 +177,7 @@ def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
                     eleito=row["eleito"],
                     fonte_id=str(row["fonte_id"]),
                     nome=str(row["nome"]),
+                    transcrita=_transcrita(str(row["fonte_id"]), str(row["fonte_local"])),
                 )
             )
     if stale:
@@ -265,6 +283,11 @@ def _listas_do_orgao(
         fontes: dict[str, int] = {}
         content: dict[str, list[list[object]]] = {}
         derived: dict[str, list[list[object]]] = {}
+        typed = {
+            tid: [row.transcrita for row in sorted(mine, key=_ordem)]
+            for tid, mine in sorted(territories.items())
+            if any(row.transcrita for row in mine)
+        }
         for tid, mine in sorted(territories.items()):
             offices = [
                 [place, nomes.cargos[row.candidatura_id]]
@@ -309,6 +332,7 @@ def _listas_do_orgao(
             "fontes": list(fontes),
             "territorios": content,
             **({"derivados": derived} if derived else {}),
+            **({"transcritas": typed} if typed else {}),
         }
     index += _so_publicados(ato, offices_printed)
     return documents, sorted(index, key=lambda entry: str(entry[0]))
@@ -355,7 +379,8 @@ def escrever_pessoas(nomes: Nomes, out: Path) -> int:
         for row in rows:
             link = nomes.ligacoes.get(row.candidatura_id)
             if link is not None:
-                people[link[0]].append([*row.da_pessoa(), link[1]])
+                typed = [] if row.transcrita is None else [row.transcrita]
+                people[link[0]].append([*row.da_pessoa(), link[1], *typed])
     index: dict[str, list[tuple[str, str, int, int, str, bool | None]]] = defaultdict(list)
     details: dict[str, dict[str, list[list[object]]]] = defaultdict(dict)
     for pessoa_id, candidacies in people.items():

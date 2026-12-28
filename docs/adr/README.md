@@ -37,3 +37,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0029](0029-mapas-nacionais-da-cne.md) | Mapas nacionais da CNE: deputados, total definitivo e Presidente eleito | aceite |
 | [0030](0030-estudo-das-digitalizacoes.md) | Estudo das digitalizações: o que o reconhecimento de texto consegue ler | aceite |
 | [0031](0031-totais-transcritos-das-presidenciais.md) | Totais das presidenciais de 1976 a 1991, transcritos do mapa oficial | aceite |
+| [0032](0032-deputados-transcritos-dos-mapas.md) | Deputados de 1976 a 1995, transcritos dos mapas oficiais | aceite |
