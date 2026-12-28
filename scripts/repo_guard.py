@@ -27,7 +27,7 @@ MAX_BYTES = 1_000_000
 # Paths under data/ that are meant to be tracked.
 DATA_ALLOWED = re.compile(
     r"^data/(README\.md|manifest\.yaml|overrides/[^/]+\.(yaml|md)|overrides/\.gitkeep"
-    r"|transcricoes/pr-\d{4}-\d{2}-\d{2}\.yaml)$"
+    r"|transcricoes/(?:ar|pr)-\d{4}-\d{2}-\d{2}\.yaml)$"
 )
 SUPPRESSION = re.compile(r"(^|/)supress[^/]*\.(ya?ml|json|csv|txt)$", re.IGNORECASE)
 
