@@ -6,9 +6,9 @@ this module follows the text operators of a page and the widths of its fonts,
 and returns the cells of each page with their place along the line and down
 the page, whichever way the page is turned.
 
-Only fonts of one byte per glyph with a standard encoding are read. Text in any
-other font comes out as replacement characters, for the reader that uses the
-cells to refuse if it meets them where it reads.
+Only fonts of one byte per glyph are read, with a standard encoding or one that
+names its glyphs. Any other text comes out as replacement characters, for the
+reader that uses the cells to refuse if it meets them where it reads.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
 from pypdf import PdfReader
+from pypdf._codecs.adobe_glyphs import adobe_glyphs
 
 from eleicoes_pt.cne_mapa_regional import ILEGIVEL
 from eleicoes_pt.model import ParseError
@@ -60,7 +61,7 @@ class Celula:
 class _Fonte:
     larguras: tuple[float, ...]
     primeiro: int
-    codec: str | None  # None: a font this module does not read
+    letras: str | None  # of each byte; None: a font this module does not read
 
     def largura(self, code: int) -> float:
         index = code - self.primeiro
@@ -193,7 +194,7 @@ class _Estado:
                 if code == 32:
                     advance += self.entre_palavras
                 advance *= self.escala
-                char = bytes((code,)).decode(font.codec, "replace") if font.codec else ILEGIVEL_CHAR
+                char = font.letras[code] if font.letras else ILEGIVEL_CHAR
                 if char.isspace():
                     self.espaco = True
                 else:
@@ -276,6 +277,31 @@ def _mostrar(estado: _Estado, name: str, operands: Sequence[Any]) -> None:
         estado.desenhar(operands[2:3])
 
 
+def _letras(font: Any) -> str | None:
+    """Return the letter of each byte of a font, if its encoding says them all.
+
+    An encoding may name glyphs one by one, over a standard one or over none.
+    """
+    encoding = font.get("/Encoding")
+    encoding = encoding.get_object() if encoding is not None else None
+    named = encoding if isinstance(encoding, dict) else None
+    codec = _CODECS.get(str(named.get("/BaseEncoding") if named is not None else encoding))
+    if codec is None and named is None:
+        return None
+    letters = [bytes((n,)).decode(codec, "replace") if codec else ILEGIVEL_CHAR for n in range(256)]
+    code = 0
+    for item in named.get("/Differences", ()) if named is not None else ():
+        if isinstance(item, int):
+            code = int(item)
+            continue
+        if not 0 <= code < len(letters):
+            raise ParseError("a font that names a glyph beyond its bytes")
+        # Longer than one letter only for ligatures, which stay in one glyph.
+        letters[code] = adobe_glyphs.get(str(item), ILEGIVEL_CHAR)[:1]
+        code += 1
+    return "".join(letters)
+
+
 def _fontes(page: Any) -> dict[str, _Fonte]:
     """Return the fonts of a page that give the width of each glyph by its byte."""
     resources = page.get("/Resources")
@@ -289,12 +315,10 @@ def _fontes(page: Any) -> dict[str, _Fonte]:
         widths = list(listed_widths.get_object()) if listed_widths is not None else None
         if widths is not None and len(widths) > MAX_LARGURAS:
             raise ParseError(f"a font with {len(widths)} widths")
-        encoding = font.get("/Encoding")
-        codec = _CODECS.get(str(encoding)) if widths is not None else None
         found[str(name)] = _Fonte(
             tuple(float(width) for width in widths) if widths is not None else (),
             int(font.get("/FirstChar", 0)),
-            codec,
+            _letras(font) if widths is not None else None,
         )
     return found
 

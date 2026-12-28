@@ -6,14 +6,15 @@ tables side by side, and then those elected: under ``CONCELHO:`` the assembleia
 municipal, the câmara municipal and each assembleia de freguesia, one name and
 the sigla of its list on each line, in the order the seats were allotted.
 
-Only those elected are read here: the tables of results are drawn side by side
-and are not read. The map names its territories and gives them no code, so each
+The names are read from the running text of the pages. The tables of results are
+drawn side by side and are read by their place on the page, by
+:mod:`eleicoes_pt.cne_mapa_al_tabelas`. The map names its territories and gives them no code, so each
 block carries the place of its heading in the file, and the names as printed;
 tying them to territories is left to the build.
 
-What the map prints besides the names is not kept: the denominations of
-coalitions and of groups of citizens that close a block, and the mark ``(IND)``
-after a name that stands as an independent on a party's list (ADR 0006).
+The denominations of coalitions and of groups of citizens that close a block go
+with the results of the same organ. The mark ``(IND)`` after a name that stands
+as an independent on a party's list is not kept (ADR 0006).
 """
 
 from __future__ import annotations
@@ -29,8 +30,10 @@ from typing import TYPE_CHECKING
 from pypdf import PdfReader
 
 from eleicoes_pt.cne_mapa_al import chave_sigla
+from eleicoes_pt.cne_mapa_al_tabelas import SALTO, juntar, ler_tabelas
 from eleicoes_pt.cne_mapa_regional import ILEGIVEL
 from eleicoes_pt.model import Eleito, Lugar, Parsed, ParseError, forma
+from eleicoes_pt.pdf_celulas import celulas_das_paginas
 from eleicoes_pt.sgmai_largo import MESES
 
 if TYPE_CHECKING:
@@ -56,7 +59,7 @@ _ORGAOS = {"ASSEMBLEIA MUNICIPAL": "AM", "CÂMARA MUNICIPAL": "CM"}
 _PLENARIO = "PLENÁRIO DE CIDADÃOS"
 _SIGLA = r"(?:[IVXL]+|[A-Z]{1,6}(?:[./-][A-Z]{1,6})*\.?)"
 _E_SIGLA = re.compile(rf"^{_SIGLA}$")
-_LEGENDA = re.compile(rf"^{_SIGLA} [-–—] ")
+_LEGENDA = re.compile(rf"^({_SIGLA}) [-–—] (.+)$")
 # A sigla printed against the name that precedes it.
 _COLADA = re.compile(r"^(.*[a-zà-ÿ)])([A-Z]{2,6}(?:[./-][A-Z]{1,6})*)$")
 _INDEPENDENTE = "(IND)"
@@ -96,7 +99,7 @@ class _Bloco:
     # Name, sigla and where the line is.
     nomes: list[tuple[str, str, str]] = field(default_factory=list[tuple[str, str, str]])
     plenario: bool = False
-    fechado: bool = False  # a legend closes the names of a block
+    legendas: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
     pendente: str = ""  # a line cut before its sigla
 
 
@@ -184,14 +187,18 @@ def _nome(estado: _Estado, line: str, where: str) -> None:
     block = estado.bloco
     if block is None:
         raise ParseError(f"{where}: a line under no heading: {forma(line)}")
-    if _LEGENDA.match(line) and not block.pendente:
-        block.fechado = True
+    legend = _LEGENDA.match(line)
+    if legend is not None and not block.pendente:
+        # A legend closes the names of a block.
+        block.legendas.append((legend.group(1), legend.group(2)))
         estado.legendas += 1
         return
-    if block.fechado:
+    if block.legendas:
         # What follows a legend is the rest of it, never a name.
         if _separar(line) is not None:
             raise ParseError(f"{where}: a name after the legend of its block")
+        sigla, text = block.legendas[-1]
+        block.legendas[-1] = sigla, f"{text} {line}"
         return
     if block.plenario:
         raise ParseError(f"{where}: a line under a plenary: {forma(line)}")
@@ -264,8 +271,27 @@ def _linhas(paginas: Sequence[str]) -> list[tuple[int, str]]:
     return found
 
 
-def parse_paginas(paginas: Sequence[str], *, ato_id: str, data_ato: date, origem: str) -> Parsed:
-    """Return those elected, block by block, from the text of each page of the map."""
+Legendas = dict[tuple[str, str], dict[str, str]]  # by organ and code of the heading
+
+
+def _legendas(blocos: Sequence[_Bloco]) -> Legendas:
+    """Return the denominations each block gives; none for a sigla it gives two for."""
+    found: Legendas = {}
+    for block in blocos:
+        count = Counter(sigla for sigla, _ in block.legendas)
+        found[block.orgao, block.codigo] = {
+            sigla: text for sigla, text in block.legendas if count[sigla] == 1
+        }
+    return found
+
+
+def parse_paginas(
+    paginas: Sequence[str], *, ato_id: str, data_ato: date, origem: str
+) -> tuple[Parsed, Legendas]:
+    """Return those elected, block by block, from the text of each page of the map.
+
+    With them go the denominations of the lists that a block gives under its names.
+    """
     verificar_data(paginas, data_ato, origem)
     estado = _Estado(origem, ato_id)
     lines = _linhas(paginas)
@@ -304,18 +330,17 @@ def parse_paginas(paginas: Sequence[str], *, ato_id: str, data_ato: date, origem
     parsed.notas["apuramento"] = "definitivo"
     parsed.notas["nota eleitos"] = (
         "O mapa dá os eleitos pela ordem de atribuição dos mandatos, com a sigla da lista; a "
-        "ordem de cada eleito é a que tem entre os da sua lista. Os quadros de resultados do "
-        "mapa não são lidos."
+        "ordem de cada eleito é a que tem entre os da sua lista."
     )
     parsed.notas["nota plenarios"] = (
         f"{plenaries} freguesias com plenário de cidadãos, sem eleitos."
     )
     parsed.notas["nota marcas"] = (
         f"O mapa assinala {estado.independentes} eleitos como independentes em listas de "
-        f"partidos e fecha {estado.legendas} vezes um bloco com a denominação de uma coligação "
-        "ou de um grupo de cidadãos; nem a marca nem as denominações são carregadas."
+        f"partidos e dá {estado.legendas} denominações de coligações e de grupos de cidadãos. A "
+        "marca não é carregada."
     )
-    return parsed
+    return parsed, _legendas(estado.blocos)
 
 
 def texto_das_paginas(conteudo: bytes, origem: str) -> list[str]:
@@ -340,8 +365,14 @@ def texto_das_paginas(conteudo: bytes, origem: str) -> list[str]:
 
 
 def parse_mapa(conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str) -> Parsed:
-    """Return those elected in the map; ``orgao`` is not used, the map has the three organs."""
+    """Return the results and those elected in the map.
+
+    ``orgao`` is not used: the map has the three organs.
+    """
     del orgao
-    return parse_paginas(
+    parsed, legendas = parse_paginas(
         texto_das_paginas(conteudo, origem), ato_id=ato_id, data_ato=data_ato, origem=origem
     )
+    tables = ler_tabelas(celulas_das_paginas(conteudo, origem, SALTO), origem)
+    juntar(parsed, tables, legendas, ato_id)
+    return parsed
