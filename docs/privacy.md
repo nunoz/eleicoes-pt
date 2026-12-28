@@ -67,7 +67,9 @@ que contenham o nome são substituídos.
 - Os ficheiros de origem não são redistribuídos.
 - O site não usa cookies, não tem analítica e não carrega conteúdo de terceiros. Se o leitor escolher
   um tema (claro ou escuro), essa escolha fica guardada só no seu navegador e nunca é enviada.
-- A lista dos nomes retirados a pedido é guardada fora do repositório público.
+- A lista dos nomes retirados a pedido é guardada fora do repositório público. A comparação é pelo nome
+  tal como foi lido: se a fonte o traz com palavras coladas ou partidas (há uma nota da fonte nesses
+  atos), a lista tem de ter também essa forma.
 
 ## Exercer direitos
 

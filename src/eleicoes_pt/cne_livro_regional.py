@@ -481,6 +481,10 @@ def juntar_eleitos(
 ) -> None:
     """Add to the results of an act those the book names as elected, for the whole region."""
     listas, total = ler_livro(pages, ORGAOS[orgao], data_ato, origem)
+    # The book uses one sigla for each list in all its pages; a word of a name
+    # taken for a sigla stops here, and is not quoted.
+    if not {lista.sigla for lista in listas} <= {row.sigla for row in parsed.opcoes}:
+        raise ParseError(f"{origem}: someone elected in a list the results do not have")
     parsed.eleitos.extend(
         Eleito(
             parsed.resultados[0].ato_id,

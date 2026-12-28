@@ -646,7 +646,10 @@ DEPUTADOS_REGIONAIS = {
 def test_regional_acts_name_as_many_deputies_as_the_region_elects(ato_id: str, data: Path) -> None:
     found = checked(ato_id, data)
     folder = data / "processed" / ato_id
-    people = pq.read_table(folder / "candidatura.parquet").to_pylist()
+    # Never the names: a failed test prints what it compares.
+    people = pq.read_table(
+        folder / "candidatura.parquet", columns=["territorio_id", "eleito"]
+    ).to_pylist()
     levels = {
         t["territorio_id"]: t["nivel"]
         for t in pq.read_table(folder / "territorio.parquet").to_pylist()

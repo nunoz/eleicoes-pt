@@ -16,16 +16,18 @@ from test_sgmai_ar import comparison
 from eleicoes_pt import cne_livro_regional
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import build
+from eleicoes_pt.cne_eleitos_regionais import ListaDeEleitos
 from eleicoes_pt.cne_livro_regional import (
     NOTA_CABECALHO,
     NOTA_LISTAS,
     NOTA_SIGLAS,
     Linha,
     Pagina,
+    juntar_eleitos,
     parse_livro,
     parse_paginas,
 )
-from eleicoes_pt.model import Parsed, ParseError
+from eleicoes_pt.model import Parsed, ParseError, Resultado
 from eleicoes_pt.validate import passou, validate
 
 A1980, D1980 = "alraa-1980-10-05", date(1980, 10, 5)
@@ -386,6 +388,19 @@ def test_cells_are_told_apart_by_the_gap_between_their_characters() -> None:
         ("md", "-", "-", "-", "-", "-", "1"),
         ("x",),
     )
+
+
+def test_someone_elected_under_a_sigla_without_results_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lista = ListaDeEleitos(None, "FICTÍCIA", 1, ITEM, ["Pessoa Um"])
+    monkeypatch.setattr(cne_livro_regional, "ler_livro", lambda *_: ([lista], 1))
+    row = Resultado(
+        A1980, "ALRAA", "total", "regiao", "Açores", None, None, None, None, None, None, None, ITEM
+    )
+    with pytest.raises(ParseError, match="a list the results do not have") as caught:
+        juntar_eleitos(Parsed(resultados=[row]), [], D1980, "ALRAA", ITEM)
+    assert "FICTÍCIA" not in str(caught.value)
 
 
 def test_the_lines_of_a_file_are_read() -> None:

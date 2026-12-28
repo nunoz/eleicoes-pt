@@ -29,6 +29,9 @@ from eleicoes_pt.sgmai_al import MESES
 MAX_ELEITOS = 150  # in one region; the fullest act has 68
 MAX_LINHAS_DE_UMA_PECA = 3  # a name, or the heading of a list, over several lines
 MAX_LINHAS_DO_TITULO = 40
+MAX_LISTAS = 150  # with someone elected, in one region
+MAX_CIRCULOS = 20
+MAX_CELULAS = 200  # in one line of the book
 NOTA_ORDEM = (
     "A ordem de cada eleito é a que tem entre os da sua lista, tal como a fonte os imprime. "
     "A fonte não diz que lugar ocupava na lista de candidatos."
@@ -149,6 +152,8 @@ class _Relacao:
         name = COMPENSACAO if match["compensacao"] else " ".join(match["nome"].split())
         if name in self.circulos:
             raise ParseError(f"{where}: a constituency for the second time")
+        if len(self.circulos) >= MAX_CIRCULOS:
+            raise ParseError(f"{where}: more constituencies than a region has")
         self.circulos[name] = int(match["n"]) if match["n"] else None
         self.circulo, self.aberta = name, True
 
@@ -159,6 +164,8 @@ class _Relacao:
             return
         if start is None or self.circulo is None:
             raise ParseError(f"{where}: a list without a sigla: {forma(text)}")
+        if len(self.listas) >= MAX_LISTAS:
+            raise ParseError(f"{where}: more lists than a region elects from")
         sigla = start["sigla"].strip()
         if any(x.circulo == self.circulo and x.sigla == sigla for x in self.listas):
             raise ParseError(f"{where}: a list for the second time in a constituency")
@@ -199,7 +206,7 @@ class _Relacao:
         for name, stated in self.circulos.items():
             found = sum(x.esperados for x in self.listas if x.circulo == name)
             if not found or (stated is not None and stated != found):
-                raise ParseError(f"{origem}: {found} elected, not {stated}, in {name!r}")
+                raise ParseError(f"{origem}: {found} elected, not {stated}, in {forma(name)}")
         if sum(x.esperados for x in self.listas) > MAX_ELEITOS:
             raise ParseError(f"{origem}: more elected than a region has")
 
@@ -282,6 +289,8 @@ class _PaginaDoLivro:
 
     def linha(self, cells: tuple[str, ...]) -> None:
         """Read one line: a heading, a number, or a name with what stands before it."""
+        if len(cells) > MAX_CELULAS:
+            raise ParseError(f"{self.where}: {len(cells)} cells in a line of the elected")
         rest = [cell for cell in cells if not self._titulo(cell)]
         text = " ".join(rest)
         if not rest or "".join(text.split()) in _CABECALHOS or text.isdigit():

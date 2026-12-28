@@ -26,6 +26,7 @@ estão carregados dos mapas oficiais e do livro da CNE. As mesmas fontes trazem 
 2. **O número impresso confere cada lista.** A construção falha se os nomes lidos não forem tantos
    quantos a fonte diz, se os do círculo não somarem o número que o mapa imprime ou se um círculo não
    estiver no quadro de resultados. A mensagem dá o lugar e a forma da linha, nunca o texto.
+   O `fonte_local` de cada nome é o do início da sua lista, que pode acabar na página seguinte.
 3. **Cada nome fica ligado ao território que a fonte lhe dá**: a ilha, o concelho ou o círculo de
    compensação nos mapas; **a região no livro**. Não se deduz o círculo a partir dos mandatos. O nível
    vem de cada linha (`Eleito.nivel`) e não do órgão, que na Madeira mudou de círculo em 2007.

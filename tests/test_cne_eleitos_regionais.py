@@ -132,6 +132,19 @@ def test_a_file_with_both_regions_gives_each_its_elected() -> None:
         ((*TITULO, *CORVO[:2], "Pessoa 1234.", *FIM), "not a name"),
         ((*TITULO, *CORVO[:2], "Pessoa-", "Fictícia.", *FIM), "a hyphen at the end of a line"),
         ((*TITULO, *CORVO[:2], "Pessoa", "Muito", "Muito", "Longa.", *FIM), "too many lines"),
+        (
+            (*TITULO, *(f"Círculo da Ilha {chr(65 + n)}" for n in range(21)), *FIM),
+            "more constituencies than a region has",
+        ),
+        (
+            (
+                *TITULO,
+                "Círculo do Corvo",
+                *(f"{chr(65 + n // 26)}{chr(65 + n % 26)} — Lista (0):" for n in range(151)),
+                *FIM,
+            ),
+            "more lists than a region elects from",
+        ),
     ],
 )
 def test_what_does_not_add_up_fails_and_quotes_no_name(linhas: Sequence[str], message: str) -> None:
@@ -192,6 +205,7 @@ def test_the_total_of_the_region_is_returned_as_printed() -> None:
         (trocada(("MADEIRA",), ("AÇORES",)), "0 pages of the elected"),
         (trocada(LIVRO[8], ("31 FEVEREIRO 1984", "CANDIDATOS ELEITOS")), "does not exist"),
         (trocada(LIVRO[8], ("14 OUTONO 1984", "CANDIDATOS ELEITOS")), "unknown month"),
+        (trocada(LIVRO[3], ("CDS-PP", *["Pessoa"] * 200)), "201 cells in a line"),
     ],
 )
 def test_a_page_of_the_book_that_does_not_add_up_fails(
