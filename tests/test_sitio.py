@@ -330,6 +330,22 @@ def test_markdown_escapes_text_and_drops_unsafe_links() -> None:
     assert markdown.para_html("") == ""
 
 
+def test_markdown_gives_headings_the_anchors_links_expect() -> None:
+    titulos: list[markdown.Titulo] = []
+    html = markdown.para_html(
+        "# Título\n\n## Avisos & `erros`: *já*\n\n## Avisos & `erros`: *já*\n\n> ## Dentro\n\n### !",
+        titulos=titulos,
+    )
+    assert titulos == [
+        (1, "título", "Título"),
+        (2, "avisos--erros-já", "Avisos & erros: já"),
+        (2, "avisos--erros-já-1", "Avisos & erros: já"),
+        (3, "seccao", "!"),
+    ]
+    assert '<h2 id="avisos--erros-já">Avisos &amp; <code>erros</code>: <em>já</em></h2>' in html
+    assert "<h2>Dentro</h2>" in html
+
+
 # --- Data ---------------------------------------------------------------------
 
 
@@ -541,7 +557,7 @@ def test_the_site_is_written_with_sources_next_to_every_result(
         "historicos": 7,
         "pessoas": 2,
         "limites": 0,
-        "paginas": 3 + 5 + 7,
+        "paginas": 3 + 5 + 8,
     }
     pages = sorted(out.rglob("*.html"))
     assert len(pages) == counts["paginas"]
@@ -560,7 +576,10 @@ def test_the_site_is_written_with_sources_next_to_every_result(
         for tag, attrs in page.atributos:
             assert not [name for name in attrs if name.startswith("on") or name == "style"], path
             if tag == "script":
-                assert attrs == {"type": "module", "src": f"{root}assets/app.js"}
+                assert attrs in (
+                    {"src": f"{root}assets/tema.js"},
+                    {"type": "module", "src": f"{root}assets/app.js"},
+                )
             assert tag not in {"style", "iframe", "object", "embed", "base"}
             if attrs.get("class") == "rolar":
                 # a table wider than the screen scrolls with the keyboard too, and has a name
@@ -595,19 +614,33 @@ def test_the_site_is_written_with_sources_next_to_every_result(
     assert "Relatório de qualidade" not in act
     local = (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
     assert 'href="../qualidade/al-2021-09-26.html"' in local and "3 candidaturas com nome" in local
-    assert '<a href="consulta.html">Consultar</a> escolhe-se' in (out / "sobre.html").read_text(
-        encoding="utf-8"
-    )
+    assert '<a href="consulta.html">Explorar resultados</a> escolhe-se' in (
+        out / "sobre.html"
+    ).read_text(encoding="utf-8")
     consult = (out / "consulta.html").read_text(encoding="utf-8")
     assert '<div id="consulta" class="consulta"><noscript>' in consult
-    assert '<a href="consulta.html" aria-current="page">Consultar</a>' in consult
+    assert 'href="consulta.html" aria-current="page">Explorar resultados</a>' in consult
+    # the widest result is open; the others of the same organ wait behind their names
+    assert act.count('<details class="mais"><summary>') == 3
+    assert "<summary>Portugal</summary>" in act and "<summary>Estrangeiro</summary>" in act
+    assert '<rect class="barra-valor" width="50.00%"' in act
 
     sources = (out / "fontes.html").read_text(encoding="utf-8")
     assert sources.count("<tr><td>") == 5 and 'class="selo">não oficial' in sources
     first = (out / "index.html").read_text(encoding="utf-8")
     assert '<a href="atos/ar-2024-03-10.html">10 de março de 2024</a>' in first
+    assert '<a href="atos/ar-2024-03-10.html">Legislativas de 2024</a>' in first
+    assert '<a href="atos.html?tipo=AR">Assembleia da República</a>' in first
     assert "3 atos eleitorais e 17 resultados" in first
-    assert '<a class="botao" href="consulta.html">' in first
+    assert '<a class="botao so-largo" href="consulta.html">' in first
+    every = (out / "atos.html").read_text(encoding="utf-8")
+    assert re.findall(r'data-tipo="(\w+)"><a href="atos/([\w-]+)\.html"', every) == [
+        ("AR", AR),
+        ("ALRAA", ACORES),
+        ("AL", AL),
+    ]
+    assert re.findall(r"<h2>(\d+)</h2>", every) == ["2024", "2021"]
+    assert '<strong>Legislativas</strong> <span class="menor">10 de março</span>' in every
     cover = (out / "cobertura.html").read_text(encoding="utf-8")
     assert 'href="privacidade.html"' in cover
     assert 'href="qualidade/al-2021-09-26.html#avisos"' in cover
@@ -742,7 +775,11 @@ def test_people_files_hold_only_the_published_fields(
     )
     page = _ler(out / "pessoas.html")
     # The search of names only works with the script: a typed name never goes to the address.
-    form = [attrs for tag, attrs in page.atributos if tag in {"input", "button"}]
+    form = [
+        attrs
+        for tag, attrs in page.atributos
+        if tag in {"input", "button"} and "aria-label" not in attrs  # those of the header have one
+    ]
     assert all("disabled" in attrs for attrs in form) and len(form) == 2
     assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) not in _ler(
         out / "index.html"
@@ -891,7 +928,6 @@ def test_the_script_and_the_style_sheet_stay_self_contained(
             "cssText",
             "http://",
             "https://",
-            "localStorage",
             "sessionStorage",
             "document.cookie",
             "import(",
@@ -903,8 +939,14 @@ def test_the_script_and_the_style_sheet_stay_self_contained(
             "from '",
         ):
             assert banned not in script, f"{path.name}: {banned}"
+        # only the theme is kept in the browser, and only its own script does it
+        assert ("localStorage" in script) == (path.name == "tema.js"), path.name
         for imported in re.findall(r'from "([^"]+)"', script):
             assert (path.parent / imported).is_file(), f"{path.name}: {imported}"
+    # the search of every page never reads the names of candidates nor writes to the address
+    search = (out / "assets" / "pesquisa.js").read_text(encoding="utf-8")
+    assert "pessoas/" not in search and "escreverProcura" not in search
+    assert "history." not in search and "location" not in search
     sheet = (out / "assets" / "estilo.css").read_text(encoding="utf-8")
     assert "url(" not in sheet and "@import" not in sheet
     assert "'unsafe-inline'" not in paginas.CSP and "default-src 'none'" in paginas.CSP
@@ -992,9 +1034,9 @@ def test_candidates_for_president_are_results_and_stay_without_the_lists(
     form = [
         attrs for tag, attrs in _ler(out / "pessoas.html").atributos if tag in {"input", "button"}
     ]
-    assert form == []  # without the lists there is nothing to search
+    assert len(form) == 3  # those of the header only: without the lists there is nothing to search
     open_form = [attrs for tag, attrs in _ler(out / "partidos.html").atributos if tag == "button"]
-    assert open_form == [{}]
+    assert open_form[-1] == {}  # the last one, after those of the header, sends the form
 
 
 # --- The full local data set (slow, never in CI) ------------------------------

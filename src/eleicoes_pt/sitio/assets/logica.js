@@ -18,6 +18,24 @@ export const ORDEM_NIVEL = [
   "freguesia",
 ];
 
+// The everyday name of each family of acts; the pages written by the package have the same ones.
+const CURTOS = {
+  AR: "Legislativas",
+  AC: "Constituinte",
+  PR: "Presidenciais",
+  PE: "Europeias",
+  AL: "Autárquicas",
+  ALRAA: "Regionais dos Açores",
+  ALRAM: "Regionais da Madeira",
+  REF: "Referendo",
+};
+
+/** The everyday name of an act, with the round where there were two. */
+export function nomeCurto(tipo, data, nome) {
+  const volta = /\((primeira|segunda) volta\)/.exec(nome);
+  return `${CURTOS[tipo] ?? tipo} de ${data.slice(0, 4)}${volta ? `, ${volta[1] === "primeira" ? "1.ª" : "2.ª"} volta` : ""}`;
+}
+
 // Positions in a row of a results document (see sitio/dados.py).
 export const T = {
   ID: 0,
@@ -67,6 +85,35 @@ export function contem(texto, procura) {
     .split(/\s+/)
     .filter(Boolean)
     .every((palavra) => onde.includes(palavra));
+}
+
+/**
+ * Search groups of items at once. A group is [title, items] and an item
+ * [text, more words to match, order, ...]. An item answers when its text and
+ * its other words have every word typed; the closer its text is to what was
+ * typed the sooner it comes, and the group with the closest item is first.
+ */
+export function pesquisar(procura, grupos, maximo = 6) {
+  const alvo = semAcentos(procura).trim().replace(/\s+/g, " ");
+  if (!alvo) return [];
+  const distancia = (texto) => {
+    const onde = semAcentos(texto);
+    if (onde === alvo) return 0;
+    if (onde.startsWith(alvo)) return 1;
+    if (onde.split(/[^\p{L}\p{N}]+/u).some((palavra) => palavra.startsWith(alvo))) return 2;
+    return contem(texto, procura) ? 3 : 4;
+  };
+  return grupos
+    .map(([titulo, itens]) => {
+      const achados = itens
+        .filter((item) => contem(`${item[0]} ${item[1]}`, procura))
+        .map((item) => [distancia(item[0]), item])
+        .sort(([a, x], [b, y]) => a - b || x[2] - y[2] || x[0].localeCompare(y[0], "pt"));
+      return { titulo, perto: achados[0]?.[0], itens: achados.slice(0, maximo).map(([, item]) => item) };
+    })
+    .filter((grupo) => grupo.itens.length)
+    .sort((a, b) => a.perto - b.perto)
+    .map((grupo) => [grupo.titulo, grupo.itens]);
 }
 
 /** A share in percent, or null where it cannot be taken. */

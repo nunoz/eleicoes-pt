@@ -26,6 +26,7 @@ import { abstencao, contem, lugarNoAto, nomeCorresponde, ordemDoNivel, parte, ro
 import { tabela } from "./tabela.js";
 
 const TODOS = "";
+const ANOS_DE_HOJE = 10;
 
 function naConsulta(escolhas) {
   const params = new URLSearchParams(Object.entries(escolhas).filter(([, valor]) => valor));
@@ -53,6 +54,12 @@ export async function territorios(caixa) {
   const unidades = [...new Set(indice.map((entrada) => entrada[5]).filter((tid) => nomes.has(tid)))].sort((a, b) =>
     nomes.get(a).localeCompare(nomes.get(b), "pt"),
   );
+  // The page starts with the districts and regions of today: those with results in the last years.
+  const anoDe = (entrada) => Number((resumo.atos[entrada[4]]?.[1] ?? "0").slice(0, 4));
+  const ultimo = Math.max(0, ...indice.map(anoDe));
+  const deInicio = indice
+    .filter((entrada) => ["distrito", "regiao"].includes(entrada[2]) && entrada[6] && ultimo - anoDe(entrada) < ANOS_DE_HOJE)
+    .sort((a, b) => ordemDoNivel(b[2]) - ordemDoNivel(a[2]) || a[1].localeCompare(b[1], "pt"));
   const inicio = procura();
   const estado = {
     q: inicio.get("q") ?? "",
@@ -79,7 +86,9 @@ export async function territorios(caixa) {
     if (guardar) escreverProcura(estado, { substituir: true });
     if (!estado.q.trim() && !estado.niv && !estado.em) {
       por(caixa, 
-        el("p", { class: "menor", text: `${numero(indice.length)} territórios com resultados. Escreva um nome ou escolha um filtro.` }),
+        el("h2", { text: "Distritos e regiões autónomas" }),
+        el("ul", { class: "cartoes" }, deInicio.map((entrada) => el("li", {}, el("a", { href: `#t=${encodeURIComponent(entrada[6])}`, text: entrada[1] })))),
+        el("p", { class: "menor", text: `${numero(indice.length)} territórios com resultados. Para os outros, escreva um nome ou escolha um filtro.` }),
       );
       return;
     }
@@ -124,7 +133,7 @@ export async function territorios(caixa) {
     if (location.hash !== `#t=${encodeURIComponent(tid)}` && descodificar(location.hash.slice(3)) !== tid) return;
     const entrada = indice.find((outra) => outra[6] === tid);
     const partes = [
-      el("p", {}, el("a", { href: `${raiz}territorios.html${location.search}`, text: "‹ Voltar à pesquisa" })),
+      el("p", { class: "voltar" }, el("a", { href: `${raiz}territorios.html${location.search}`, text: "Voltar à pesquisa" })),
       el("h2", {}, dados.nome, " ", el("span", { class: "menor", text: NIVEIS[dados.nivel] ?? dados.nivel })),
       entrada
         ? el(
@@ -295,7 +304,7 @@ export async function partidos(caixa) {
     }
     desenhar();
     por(caixa, 
-      el("p", {}, el("a", { href: `${raiz}partidos.html${location.search}`, text: "‹ Voltar à lista" })),
+      el("p", { class: "voltar" }, el("a", { href: `${raiz}partidos.html${location.search}`, text: "Voltar à lista" })),
       el("h2", { text: sigla || "(sem sigla)" }),
       el("p", { class: "menor", text: "Resultado mais abrangente de cada ato, tal como a fonte o publica. A fonte está na página do ato." }),
       orgaos.length > 1
@@ -441,7 +450,7 @@ export async function pessoas(caixa) {
     }
     const simNao = (valor, sim, nao) => (valor === true ? sim : valor === false ? nao : null);
     por(caixa, 
-      el("p", {}, el("a", { href: `${raiz}pessoas.html`, text: "‹ Voltar à pesquisa" })),
+      el("p", { class: "voltar" }, el("a", { href: `${raiz}pessoas.html`, text: "Voltar à pesquisa" })),
       el("h2", { text: suas[suas.length - 1][8] }),
       tabela({
         legenda: "Candidaturas",

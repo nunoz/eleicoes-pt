@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from html import escape
+from html import escape, unescape
 
 Ligacao = Callable[[str], str]
+Titulo = tuple[int, str, str]  # level, anchor, text
 
 _INLINE = re.compile(
     r"`(?P<code>[^`]+)`"
@@ -135,13 +136,32 @@ def _ate(lines: list[str], start: int, dentro: Callable[[str], bool]) -> int:
     return end
 
 
-def _um_bloco(lines: list[str], index: int, ligar: Ligacao, nivel: int) -> tuple[str, int]:
+def _identificador(text: str, usados: list[Titulo]) -> str:
+    """Return the anchor GitHub gives a heading, numbered where the document repeats it."""
+    base = re.sub(r"[^\w\- ]", "", text.lower()).replace(" ", "-") or "seccao"
+    taken = {anchor for _, anchor, _ in usados}
+    anchor, number = base, 0
+    while anchor in taken:
+        number += 1
+        anchor = f"{base}-{number}"
+    return anchor
+
+
+def _um_bloco(
+    lines: list[str], index: int, ligar: Ligacao, nivel: int, titulos: list[Titulo] | None
+) -> tuple[str, int]:
     """Convert the block that starts at a line; return it and the line after it."""
     line, after = lines[index], index + 1
     heading = _HEADING.fullmatch(line.strip())
     if heading is not None:
         level = min(6, len(heading.group(1)) + nivel)
-        return f"<h{level}>{em_linha(heading.group(2), ligar)}</h{level}>", after
+        inner = em_linha(heading.group(2), ligar)
+        if titulos is None:
+            return f"<h{level}>{inner}</h{level}>", after
+        text = unescape(re.sub(r"<[^>]*>", "", inner)).strip()
+        anchor = _identificador(text, titulos)
+        titulos.append((level, anchor, text))
+        return f'<h{level} id="{escape(anchor)}">{inner}</h{level}>', after
     ruled = after < len(lines) and _RULE.fullmatch(lines[after].strip())
     if line.lstrip().startswith("|") and ruled:
         end = _ate(lines, after, lambda text: text.lstrip().startswith("|"))
@@ -162,8 +182,18 @@ def _um_bloco(lines: list[str], index: int, ligar: Ligacao, nivel: int) -> tuple
     return f"<p>{em_linha(text, ligar)}</p>", end
 
 
-def para_html(source: str, ligar: Ligacao = lambda url: url, *, nivel: int = 0) -> str:
-    """Convert a document; ``nivel`` is added to the level of every heading."""
+def para_html(
+    source: str,
+    ligar: Ligacao = lambda url: url,
+    *,
+    nivel: int = 0,
+    titulos: list[Titulo] | None = None,
+) -> str:
+    """Convert a document; ``nivel`` is added to the level of every heading.
+
+    With ``titulos`` each heading outside a quote gets an anchor, and the list
+    is filled with them in order.
+    """
     lines = source.splitlines()
     out: list[str] = []
     index = 0
@@ -171,7 +201,7 @@ def para_html(source: str, ligar: Ligacao = lambda url: url, *, nivel: int = 0) 
         if not lines[index].strip():
             index += 1
             continue
-        block, index = _um_bloco(lines, index, ligar, nivel)
+        block, index = _um_bloco(lines, index, ligar, nivel, titulos)
         out.append(block)
     return "\n".join(out)
 
