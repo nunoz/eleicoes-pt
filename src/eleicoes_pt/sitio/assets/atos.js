@@ -5,7 +5,12 @@ import { carregar, el, escreverProcura, por, procura } from "./base.js";
 export async function atos(caixa) {
   const barra = document.getElementById("filtros-atos");
   const itens = [...caixa.querySelectorAll("li[data-tipo]")];
-  const { tipos } = await carregar("atos.json");
+  let tipos;
+  try {
+    ({ tipos } = await carregar("atos.json"));
+  } catch {
+    return; // the list stays whole, only without its filter
+  }
   const presentes = tipos.filter(([codigo]) => itens.some((item) => item.dataset.tipo === codigo));
 
   function mostrar(escolhido) {

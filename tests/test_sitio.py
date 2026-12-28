@@ -943,6 +943,8 @@ def test_the_script_and_the_style_sheet_stay_self_contained(
         assert ("localStorage" in script) == (path.name == "tema.js"), path.name
         for imported in re.findall(r'from "([^"]+)"', script):
             assert (path.parent / imported).is_file(), f"{path.name}: {imported}"
+    # a heading of a document with the name of a page's box is never taken for the box
+    assert "querySelector(`div#${id}`)" in (out / "assets" / "app.js").read_text(encoding="utf-8")
     # the search of every page never reads the names of candidates nor writes to the address
     search = (out / "assets" / "pesquisa.js").read_text(encoding="utf-8")
     assert "pessoas/" not in search and "escreverProcura" not in search

@@ -12,6 +12,7 @@ import { partidos, pessoas, territorios } from "./pesquisas.js";
 iniciarPesquisa();
 const PAGINAS = { atos, consulta, territorios, partidos, pessoas };
 for (const [id, iniciar] of Object.entries(PAGINAS)) {
-  const caixa = document.getElementById(id);
+  // only a box is filled: a heading of a document may have the same name as anchor
+  const caixa = document.querySelector(`div#${id}`);
   if (caixa) Promise.resolve(iniciar(caixa)).catch((erro) => falha(caixa, erro));
 }
