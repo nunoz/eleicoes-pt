@@ -1,0 +1,96 @@
+# Correções manuais às fontes das autárquicas de 12 de dezembro de 1982.
+#
+# Uma correção não fornece valores. A relação da CNE com os presidentes de câmara dá os
+# concelhos só pelo nome; onde o nome impresso não é o da lista de territórios do ato, a
+# correção diz de que concelho é a linha, com o motivo e a evidência.
+territorios_de_eleitos:
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Aveiro
+  nome: Feira
+  territorio: Santa Maria da Feira
+  motivo: A relação escreve «Feira»; a lista de concelhos do ato tem «Santa Maria da Feira».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Aveiro
+  nome: S. João da Madeira
+  territorio: São João da Madeira
+  motivo: A relação escreve «S. João da Madeira»; a lista de concelhos do ato tem «São João da Madeira».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Coimbra
+  nome: V. Nova de Poiares
+  territorio: Vila Nova de Poiares
+  motivo: A relação escreve «V. Nova de Poiares»; a lista de concelhos do ato tem «Vila Nova de Poiares».
+  evidencia: 'É o concelho que falta no distrito de Coimbra: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Évora
+  nome: Reguengos Monsaraz
+  territorio: Reguengos de Monsaraz
+  motivo: A relação escreve «Reguengos Monsaraz»; a lista de concelhos do ato tem «Reguengos de Monsaraz».
+  evidencia: 'É o concelho que falta no distrito de Évora: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Faro
+  nome: S. Brás de Alportel
+  territorio: São Brás de Alportel
+  motivo: A relação escreve «S. Brás de Alportel»; a lista de concelhos do ato tem «São Brás de Alportel».
+  evidencia: 'É o concelho que falta no distrito de Faro: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Porto
+  nome: Marco Canavezes
+  territorio: Marco de Canaveses
+  motivo: A relação escreve «Marco Canavezes»; a lista de concelhos do ato tem «Marco de Canaveses».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Porto
+  nome: Póvoa Varzim
+  territorio: Póvoa de Varzim
+  motivo: A relação escreve «Póvoa Varzim»; a lista de concelhos do ato tem «Póvoa de Varzim».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Porto
+  nome: V. Nova Gaia
+  territorio: Vila Nova de Gaia
+  motivo: A relação escreve «V. Nova Gaia»; a lista de concelhos do ato tem «Vila Nova de Gaia».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Santarém
+  nome: Vila Nova de Ourém
+  territorio: Ourém
+  motivo: A relação escreve «Vila Nova de Ourém»; a lista de concelhos do ato tem «Ourém».
+  evidencia: 'É o concelho que falta no distrito de Santarém: com as correções deste ficheiro, a relação
+    dá cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Açores
+  nome: Vila Praia da Vitória
+  territorio: Vila da Praia da Vitória
+  motivo: A relação escreve «Vila Praia da Vitória»; a lista de concelhos do ato tem «Vila da Praia
+    da Vitória».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'
+- fonte: cne/al/1982/presidentes.pdf
+  nivel: concelho
+  acima: Açores
+  nome: Vila Franca de Campo
+  territorio: Vila Franca do Campo
+  motivo: A relação escreve «Vila Franca de Campo»; a lista de concelhos do ato tem «Vila Franca do
+    Campo».
+  evidencia: 'É a forma abreviada ou antiga do nome: com as correções deste ficheiro, a relação dá
+    cada concelho uma só vez e nenhum fica por nomear.'

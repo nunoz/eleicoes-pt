@@ -45,6 +45,19 @@ CAMPOS_CANDIDATURA = {
     "fonte_id",
     "fonte_local",
 }
+# And an office a source prints (docs/adr/0027).
+CAMPOS_CARGO = {
+    "ato_id",
+    "orgao",
+    "territorio_id",
+    "cargo",
+    "nome",
+    "sigla_chave",
+    "sigla",
+    "denominacao",
+    "fonte_id",
+    "fonte_local",
+}
 
 _FACTOS = (
     "resultado_fonte",
@@ -53,6 +66,7 @@ _FACTOS = (
     "resultado_opcao",
     "candidatura",
     "territorio_alias",
+    "cargo_publicado",
 )
 
 
@@ -67,6 +81,9 @@ def _niveis(attribute: str) -> str:
 
 # The levels at which seats are allotted, and those whose territories are counted.
 _DA_FONTE = ", ".join(f"'{nivel}'" for nivel in (*NIVEIS_ESTRANGEIRO, NIVEL_CIRCULO))
+# A sigla without its signs, and that of the PSD as it signed before and after 1976: enough
+# to say whether two sources mean one list, never to change what either prints.
+_LISTA = "replace(regexp_replace(upper({}), '[^A-Z0-9]', '', 'g'), 'PPDPSD', 'PSD')"
 _ELEGE = _niveis("elege")
 _COBRE = _niveis("cobre")
 
@@ -116,6 +133,9 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         SELECT 'territorio', territorio_id, count(*) FROM territorio GROUP BY ALL HAVING count(*) > 1
         UNION ALL
         SELECT 'fonte', fonte_id, count(*) FROM fonte GROUP BY ALL HAVING count(*) > 1
+        UNION ALL
+        SELECT 'cargo_publicado', concat_ws(' ', orgao, territorio_id, cargo, fonte_id), count(*)
+        FROM cargo_publicado GROUP BY ALL HAVING count(*) > 1
         UNION ALL
         SELECT 'fonte_ficheiro', concat_ws(' ', fonte_id, ficheiro), count(*)
         FROM fonte_ficheiro GROUP BY ALL HAVING count(*) > 1
@@ -212,6 +232,7 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         WHERE f.entidade <> 'INE'
           AND NOT EXISTS (SELECT 1 FROM resultado_fonte r WHERE r.fonte_id = f.fonte_id)
           AND NOT EXISTS (SELECT 1 FROM candidatura c WHERE c.fonte_id = f.fonte_id)
+          AND NOT EXISTS (SELECT 1 FROM cargo_publicado p WHERE p.fonte_id = f.fonte_id)
         ORDER BY ALL
         """,
     ),
@@ -487,6 +508,100 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
            OR len(list_intersect(
                   list_filter(string_split(strip_accents(lower(c.nome)), ' '), lambda x: length(x) > 3),
                   list_filter(string_split(strip_accents(lower(s.nome)), ' '), lambda x: length(x) > 3)
+              )) < 2
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "cargo-publicado",
+        "erro",
+        "Cargos publicados de outro órgão, ou de um território que não o elege",
+        """
+        SELECT p.fonte_id, p.orgao, p.territorio_id, p.cargo
+        FROM cargo_publicado p LEFT JOIN territorio t USING (territorio_id)
+        WHERE (p.orgao, p.cargo) <> ('CM', 'presidente-da-camara')
+           OR t.nivel IS DISTINCT FROM 'concelho'
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "presidente-por-publicar",
+        "info",
+        (
+            "Concelhos sem presidente na relação que a fonte publica. Numa fonte com nomes "
+            "retirados a pedido são só contados, sem os nomear"
+        ),
+        """
+        WITH f AS (
+            SELECT fonte_id, fonte_id IN (
+                       SELECT fonte_id FROM fonte_nota WHERE marcador = 'supressao') AS reservado
+            FROM (SELECT DISTINCT fonte_id FROM cargo_publicado)
+        ), falta AS (
+            SELECT f.fonte_id, f.reservado, t.territorio_id, t.nome
+            FROM f CROSS JOIN territorio t
+            WHERE t.nivel = 'concelho' AND NOT EXISTS (
+                SELECT 1 FROM cargo_publicado p
+                WHERE p.fonte_id = f.fonte_id AND p.territorio_id = t.territorio_id)
+        )
+        SELECT fonte_id, territorio_id, nome, 1 AS concelhos FROM falta WHERE NOT reservado
+        UNION ALL
+        SELECT fonte_id, NULL, NULL, count(*) FROM falta WHERE reservado GROUP BY fonte_id
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "presidente-publicado-repetido",
+        "aviso",
+        "Concelhos a que a mesma fonte dá um presidente com o mesmo nome, sem o mostrar",
+        """
+        SELECT fonte_id, count(*) AS concelhos,
+               string_agg(territorio_id, ' ' ORDER BY territorio_id) AS territorios
+        FROM cargo_publicado
+        GROUP BY fonte_id, nome HAVING count(*) > 1
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "presidente-publicado-lista",
+        "aviso",
+        (
+            "Presidente publicado por uma lista que não é a mais votada para a câmara municipal, "
+            "pela sigla que cada fonte escreve («Independente» vale por qualquer grupo de cidadãos)"
+        ),
+        f"""
+        WITH v AS (
+            SELECT territorio_id, sigla, fonte_id,
+                   rank() OVER (PARTITION BY territorio_id ORDER BY votos DESC) AS lugar
+            FROM resultado_opcao WHERE orgao = 'CM' AND votos IS NOT NULL
+        )
+        SELECT p.territorio_id, t.nome, p.sigla AS lista_publicada,
+               string_agg(v.sigla, ' = ' ORDER BY v.sigla) AS mais_votada,
+               any_value(v.fonte_id) AS fonte_dos_votos
+        FROM cargo_publicado p
+        JOIN territorio t USING (territorio_id)
+        JOIN v ON v.territorio_id = p.territorio_id AND v.lugar = 1
+        GROUP BY p.fonte_id, p.territorio_id, t.nome, p.sigla
+        HAVING NOT bool_or({_LISTA.format("v.sigla")} = {_LISTA.format("p.sigla")}
+                           OR (p.sigla = 'Independente' AND regexp_full_match(v.sigla, '[IVXL]+')))
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "presidente-publicado-derivado",
+        "aviso",
+        (
+            "Presidente publicado diferente do que o projeto deriva do mapa oficial (nome com "
+            "menos de duas palavras de quatro ou mais letras em comum)"
+        ),
+        """
+        SELECT p.territorio_id, t.nome, p.sigla AS lista_publicada, d.sigla AS lista_derivada
+        FROM cargo_publicado p
+        JOIN cargo_derivado d USING (orgao, territorio_id)
+        JOIN candidatura c USING (candidatura_id)
+        JOIN territorio t USING (territorio_id)
+        WHERE len(list_intersect(
+                  list_filter(string_split(strip_accents(lower(p.nome)), ' '), lambda x: length(x) > 3),
+                  list_filter(string_split(strip_accents(lower(c.nome)), ' '), lambda x: length(x) > 3)
               )) < 2
         ORDER BY ALL
         """,
@@ -790,12 +905,17 @@ def _dhondt(connection: duckdb.DuckDBPyConnection, ato: Ato) -> list[Verificacao
 
 
 def _dados_pessoais(connection: duckdb.DuckDBPyConnection) -> Verificacao:
-    columns = [row[0] for row in connection.execute("DESCRIBE candidatura").fetchall()]
-    extra = sorted(set(columns) - CAMPOS_CANDIDATURA)
+    extra: list[str] = []
+    for table, allowed in (
+        ("candidatura", CAMPOS_CANDIDATURA),
+        ("cargo_publicado", CAMPOS_CARGO),
+    ):
+        columns = {row[0] for row in connection.execute(f"DESCRIBE {table}").fetchall()}
+        extra += sorted(columns - allowed)
     return Verificacao(
         "dados-pessoais",
         "erro",
-        "Colunas de candidatura fora das permitidas pelo ADR 0006",
+        "Colunas com dados pessoais fora das permitidas pelos ADR 0006 e 0027",
         ("coluna",),
         [(column,) for column in extra],
     )
@@ -945,7 +1065,7 @@ def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: in
         lines += [
             "## Notas das fontes",
             "",
-            "Notas de rodapé publicadas pela própria fonte, transcritas.",
+            "Notas que a própria fonte publica e notas do projeto sobre o que a fonte dá.",
             "",
             *_tabela(("fonte", "marcador", "texto"), notas),
             "",

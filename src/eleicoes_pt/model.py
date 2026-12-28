@@ -139,6 +139,18 @@ class Candidato:
 
 
 @dataclass(frozen=True, slots=True)
+class Presidente:
+    """Who a source gives as elected president of a câmara: an office, not a place on a list."""
+
+    ato_id: str
+    codigo: str  # that of the ``Lugar`` of the concelho
+    sigla: str
+    denominacao: str | None  # of a group of citizens, where the source prints it
+    nome: str
+    fonte_local: str
+
+
+@dataclass(frozen=True, slots=True)
 class BlocoPorLer:
     """A block of elected that its reader could not take apart: none of its names is kept.
 
@@ -162,6 +174,7 @@ class Parsed:
     candidatos: list[Candidato] = field(default_factory=list)
     lugares: list[Lugar] = field(default_factory=list)
     por_ler: list[BlocoPorLer] = field(default_factory=list)
+    presidentes: list[Presidente] = field(default_factory=list)
     notas: dict[str, str] = field(default_factory=dict)
 
     def extend(self, other: Parsed) -> None:
@@ -172,6 +185,7 @@ class Parsed:
         self.candidatos.extend(other.candidatos)
         self.lugares.extend(other.lugares)
         self.por_ler.extend(other.por_ler)
+        self.presidentes.extend(other.presidentes)
         for key, value in other.notas.items():
             if self.notas.setdefault(key, value) != value:
                 raise ParseError(f"conflicting {key}: {self.notas[key]!r} and {value!r}")

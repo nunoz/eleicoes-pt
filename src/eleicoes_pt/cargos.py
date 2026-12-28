@@ -49,6 +49,24 @@ ESQUEMA = pa.schema(
     ]
 )
 
+# The office a source prints, with the name as it prints it (ADR 0027): a row of a
+# source, tied to no candidacy, and never mixed with those the project derives.
+PUBLICADO = "cargo_publicado"
+ESQUEMA_PUBLICADO = pa.schema(
+    [
+        ("ato_id", pa.string()),
+        ("orgao", pa.string()),
+        ("territorio_id", pa.string()),
+        ("cargo", pa.string()),
+        ("nome", pa.string()),
+        ("sigla_chave", pa.string()),
+        ("sigla", pa.string()),
+        ("denominacao", pa.string()),
+        ("fonte_id", pa.string()),
+        ("fonte_local", pa.string()),
+    ]
+)
+
 Linha = Mapping[str, object]
 _Lugar = tuple[str, str, str]  # source, organ, territory
 

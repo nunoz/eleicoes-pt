@@ -38,6 +38,7 @@ from eleicoes_pt import (
     cne_mapa_al_eleitos,
     cne_mapa_referendo,
     cne_mapa_regional,
+    cne_presidentes,
     cne_quadro_ar,
     manifest,
     overrides,
@@ -100,6 +101,7 @@ TITULOS = {
         "Mapa oficial dos resultados da eleição da assembleia legislativa da região autónoma "
         "— digitalização sem texto"
     ),
+    catalogue.PRESIDENTES: "Relação dos eleitos para presidente da câmara municipal",
     catalogue.LIVRO_REGIONAL: (
         "Resultados eleitorais das assembleias legislativas regionais, 1976–1996 — livro da CNE"
     ),
@@ -232,6 +234,7 @@ SCHEMAS: dict[str, pa.Schema] = {
         ]
     ),
     cargos.TABELA: cargos.ESQUEMA,
+    cargos.PUBLICADO: cargos.ESQUEMA_PUBLICADO,
 }
 
 
@@ -270,7 +273,8 @@ class Fonte:
     @property
     def notas(self) -> dict[str, str]:
         """Return the notes of the source, with what the build assumed about it."""
-        if "apuramento" in self.parsed.notas:
+        # A list of presidents counts no votes: it is of neither count.
+        if "apuramento" in self.parsed.notas or self.item.role == catalogue.PRESIDENTES:
             return self.parsed.notas
         return {
             **self.parsed.notas,
@@ -361,6 +365,8 @@ def _leitor_de_bytes(
             }
             return partial(cne_mapa_al_colunas.parse_mapa, trocas=trocas)
         return cne_mapa_al_eleitos.parse_mapa
+    if item.role == catalogue.PRESIDENTES:
+        return cne_presidentes.parse_lista
     if item.role == catalogue.MAPA_REFERENDO:
         return cne_mapa_referendo.parse_mapa
     if item.role == catalogue.MAPA_REGIONAL:
@@ -877,6 +883,7 @@ def _por_de_parte(
         eleitos=[person for person in parsed.eleitos if person.codigo not in out],
         lugares=[place for place in parsed.lugares if place.codigo not in out],
         por_ler=[block for block in parsed.por_ler if block.codigo not in out],
+        presidentes=list(parsed.presidentes),  # each of a concelho, which is never set aside
         notas=notas,
     )
 
@@ -980,7 +987,7 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             aliases = _resolver_candidatos(fonte, ref)
         elif fonte.item.role == "cne-mapa":
             aliases = _resolver_cne(fonte, ref)
-        elif fonte.item.role == catalogue.MAPA_ELEITOS:
+        elif fonte.item.role in (catalogue.MAPA_ELEITOS, catalogue.PRESIDENTES):
             aliases = _resolver_nomeados(fonte, ref)
             _corrigido_sem_precisar(fonte, ref, aliases)
         elif fonte.item.role == "cne-quadro":
@@ -1027,6 +1034,7 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
         "resultado_fonte": [],
         "resultado_opcao_fonte": [],
         "candidatura": [],
+        cargos.PUBLICADO: [],
     }
     for row in fonte.parsed.resultados:
         alias = aliases[_chave(row)]
@@ -1086,6 +1094,21 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
         tables["candidatura"].append(
             _linha_candidatura(fonte, person.orgao, territorio_id, person.sigla, None, person.ordem)
             | {"nome": person.nome, "eleito": True, "fonte_local": person.fonte_local}
+        )
+    for president in fonte.parsed.presidentes:
+        tables[cargos.PUBLICADO].append(
+            {
+                "ato_id": president.ato_id,
+                "orgao": "CM",
+                "territorio_id": aliases[("CM", "concelho", president.codigo)].territorio_id,
+                "cargo": cargos.CARGOS["CM"],
+                "nome": president.nome,
+                "sigla_chave": chave_sigla(president.sigla),
+                "sigla": president.sigla,
+                "denominacao": president.denominacao,
+                "fonte_id": fonte.fonte_id,
+                "fonte_local": president.fonte_local,
+            }
         )
     for key, place in _lugares(fonte.parsed.candidatos).items():
         if key in of_results:  # the results of the same source already name it
@@ -1381,10 +1404,12 @@ def _suprimir(tables: dict[str, list[Linha]], ato_id: str, data: Path) -> None:
         supressao = pessoas.carregar_supressao(data / "overrides" / "supressao.yaml")
     except pessoas.PessoasError as error:
         raise BuildError(str(error)) from error
-    kept = [row for row in tables["candidatura"] if not supressao.abrange(ato_id, str(row["nome"]))]
-    removed = Counter(str(row["fonte_id"]) for row in tables["candidatura"])
-    removed.subtract(str(row["fonte_id"]) for row in kept)
-    tables["candidatura"] = kept
+    removed: Counter[str] = Counter()
+    for table in ("candidatura", cargos.PUBLICADO):
+        kept = [row for row in tables[table] if not supressao.abrange(ato_id, str(row["nome"]))]
+        removed.update(str(row["fonte_id"]) for row in tables[table])
+        removed.subtract(str(row["fonte_id"]) for row in kept)
+        tables[table] = kept
     tables["fonte_nota"].extend(
         {"fonte_id": fonte_id, "marcador": "supressao", "texto": NOTA_SUPRESSAO.format(n=n)}
         for fonte_id, n in sorted(removed.items())

@@ -106,6 +106,7 @@ class Ato:
     resultados: list[Linha]
     opcoes: dict[tuple[str, str], list[Linha]] = field(default_factory=dict)
     candidaturas: int = 0
+    presidentes: int = 0  # offices a source prints with a name (ADR 0027)
 
     def raizes(self, orgao: str) -> list[Linha]:
         """Return the rows of an organ nearest the top of the tree, the widest first."""
@@ -233,6 +234,7 @@ def ler_ato(ato_id: str, data: Path) -> Ato:
         resultados=resultados,
         opcoes=dict(opcoes),
         candidaturas=len(_tabela(folder, "candidatura")),
+        presidentes=len(_tabela(folder, "cargo_publicado")),
     )
 
 

@@ -27,7 +27,7 @@ import pyarrow.parquet as pq
 
 from eleicoes_pt import cargos, correspondencia
 from eleicoes_pt.atos import ATOS
-from eleicoes_pt.pessoas import PASTA
+from eleicoes_pt.pessoas import PASTA, PessoasError, carregar_supressao
 from eleicoes_pt.pessoas import SCHEMAS as PESSOAS
 
 # Tables without the name of any candidate.
@@ -90,6 +90,9 @@ FICHEIROS_DAS_CANDIDATURAS = """- `<ato>/candidatura.parquet`: as candidaturas d
 - `<ato>/cargo_derivado.parquet`: os cargos que o projeto deriva (presidente da câmara e
   presidente da junta): a candidatura do primeiro eleito da lista mais votada, com a regra usada.
   Não é dado de nenhuma fonte e não diz quem tomou posse (ADR 0021).
+- `<ato>/cargo_publicado.parquet`: os presidentes de câmara eleitos de 1976 a 2005, com o nome e a
+  sigla que a relação da CNE imprime (ADR 0027). Não estão ligados a nenhuma candidatura nem a
+  nenhuma pessoa de `_pessoas`.
 - `_pessoas/pessoa_ligacao.parquet` e `_pessoas/pessoa.parquet`: que candidaturas o projeto atribui
   à mesma pessoa, com o método e a confiança de cada ligação.
 
@@ -216,19 +219,43 @@ def _resultados(data: Path, atos: list[str], versao: str, completo: bool) -> dic
     return members
 
 
+def _sem_suprimidos(data: Path, atos: list[str]) -> None:
+    """Fail if a table still has a name on the suppression list: its act was not rebuilt."""
+    try:
+        supressao = carregar_supressao(data / "overrides" / "supressao.yaml")
+    except PessoasError as error:
+        raise ExportError(str(error)) from error
+    if not supressao.nomes:
+        return
+    stale: set[str] = set()
+    for ato_id in atos:
+        for table in (CANDIDATURAS, cargos.PUBLICADO):
+            path = data / "processed" / ato_id / f"{table}.parquet"
+            names = pq.read_table(path, columns=["nome"]).column("nome").to_pylist()
+            if any(supressao.abrange(ato_id, str(name)) for name in names):
+                stale.add(ato_id)
+    if stale:
+        raise ExportError(
+            f"names on the suppression list are still in {len(stale)} acts; "
+            f"build them again: {', '.join(sorted(stale))}"
+        )
+
+
 def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
     if not (data / "overrides" / "supressao.yaml").is_file():
         raise ExportError(
             "the suppression list (data/overrides/supressao.yaml) is missing; a version with names "
             "needs it, even if empty"
         )
-    com = [
-        a for a in atos if pq.read_metadata(data / "processed" / a / "candidatura.parquet").num_rows
-    ]
-    members = _tabelas(data, com, (CANDIDATURAS, cargos.TABELA))
-    rows = 0
-    for ato_id in com:
-        rows += pq.read_metadata(data / "processed" / ato_id / "candidatura.parquet").num_rows
+
+    def linhas(ato_id: str, table: str) -> int:
+        return pq.read_metadata(data / "processed" / ato_id / f"{table}.parquet").num_rows
+
+    com = [a for a in atos if linhas(a, CANDIDATURAS) or linhas(a, cargos.PUBLICADO)]
+    _sem_suprimidos(data, com)
+    members = _tabelas(data, com, (CANDIDATURAS, cargos.TABELA, cargos.PUBLICADO))
+    rows = sum(linhas(ato_id, CANDIDATURAS) for ato_id in com)
+    offices = sum(linhas(ato_id, cargos.PUBLICADO) for ato_id in com)
     for name in PESSOAS:
         path = data / "processed" / PASTA / f"{name}.parquet"
         if not path.is_file():
@@ -237,7 +264,10 @@ def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
     members["LEIA-ME.md"] = LEIA_ME.format(
         versao=versao,
         titulo="candidaturas",
-        conteudo=f"{rows} candidaturas com nome, de {len(com)} atos, e a sua ligação entre atos.",
+        conteudo=(
+            f"{rows} candidaturas com nome e {offices} presidentes de câmara publicados pela CNE, "
+            f"de {len(com)} atos, e a ligação das candidaturas entre atos."
+        ),
         ficheiros=FICHEIROS_DAS_CANDIDATURAS,
         fontes=_fontes(data, com),
         pessoal=COM_NOMES,
