@@ -75,10 +75,10 @@ def test_each_line_gives_a_concelho_a_name_and_a_sigla() -> None:
     assert "apuramento" not in parsed.notas
 
 
-def test_a_name_that_runs_into_its_sigla_and_a_concelho_of_two_lines_are_read() -> None:
+def test_a_long_name_and_a_concelho_of_two_lines_are_read() -> None:
     parsed = ler(
         *LISTA[:3],
-        [(85, "Águeda"), (261, "Pessoa Fictícia de Nome Muito Comprido PS")],
+        linha("Águeda", "Pessoa Fictícia de Nome Muito Comprido", "PS"),
         [(31, "Santa"), (85, "Marta"), (138, "de")],
         [(31, "Penaguião"), (152, "Pessoa Fictícia Dois"), (437, "PS")],
     )
@@ -108,6 +108,8 @@ def test_a_name_that_runs_into_its_sigla_and_a_concelho_of_two_lines_are_read() 
         ([*LISTA[:4], linha("Ovar", "Pessoa Dois", "nenhuma")], "not a sigla"),
         ([*LISTA[:4], linha("Ovar", "Pessoa \ufffd", "PS")], "cannot be read"),
         ([*LISTA[:4], linha("Ovar", "Pessoa " * 20, "PS")], "cannot be read"),
+        ([*LISTA[:4], [(85, "Ovar"), (261, "Pessoa Dois PCP / PEV")]], "not a sigla"),
+        ([*LISTA[:8], [(85, "Horta")]], "for the second time"),
         (LISTA[:-1], "sends to no note"),
         ([*LISTA, LISTA[-1]], "printed twice"),
         ([*LISTA, [(85, "* II – “Outro”")]], "no sigla sends to"),

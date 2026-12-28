@@ -28,7 +28,7 @@ que não dizem de que lista é cada nome ficam de fora
 | Ato | Concelhos | Freguesias | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
 | Autárquicas 1976-12-12 | 304 | 4 035 | carregado | não existe | só os presidentes de câmara | 74 | [al-1976-12-12](quality/al-1976-12-12.md) |
-| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | só os presidentes de câmara | 32 | [al-1979-12-16](quality/al-1979-12-16.md) |
+| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | só os presidentes de câmara | 33 | [al-1979-12-16](quality/al-1979-12-16.md) |
 | Autárquicas 1982-12-12 | 305 | 4 050 | carregado | não existe | só os presidentes de câmara | 32 | [al-1982-12-12](quality/al-1982-12-12.md) |
 | Autárquicas 1985-12-15 | 305 | 4 138 | carregado | não existe | só os presidentes de câmara | 36 | [al-1985-12-15](quality/al-1985-12-15.md) |
 | Autárquicas 1989-12-17 | 305 | 4 208 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 42 | [al-1989-12-17](quality/al-1989-12-17.md) |
@@ -292,7 +292,8 @@ Notas:
   concelho (tabela `cargo_publicado`, 2 750 linhas,
   [ADR 0027](adr/0027-presidentes-de-camara-publicados-pela-cne.md)): nome e sigla, muitas vezes com o
   nome abreviado, sem votos nem posição na lista. Em 1979 a lista publicada difere da mais votada em
-  dez concelhos; em 2005 o nome difere do derivado em dois.
+  dez concelhos, e a relação dá o mesmo nome a dois (Alfândega da Fé e Vila Nova de Foz Côa); em 2005
+  o nome difere do derivado em dois.
 
 ## Assembleias Legislativas das Regiões Autónomas
 

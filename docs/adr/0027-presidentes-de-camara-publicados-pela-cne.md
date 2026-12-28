@@ -36,7 +36,8 @@ códigos de concelho. De 1976 a 2001 é a única fonte carregada com nomes de el
    o nome tal como a relação o escreve, que pode estar abreviado.
 7. **Verificações.** `cargo-publicado` (erro) exige um cargo de câmara municipal num concelho, e
    `chaves-unicas` um só por concelho e fonte. `presidente-por-publicar` (info) lista os concelhos em
-   falta. `presidente-publicado-lista` (aviso) compara a lista publicada com a mais votada, e
+   falta. `presidente-publicado-repetido` (aviso)
+   lista os concelhos a que a mesma relação dá o mesmo nome. `presidente-publicado-lista` (aviso) compara a lista publicada com a mais votada, e
    `presidente-publicado-derivado` (aviso) compara, em 2005, o nome publicado com o derivado. Nenhuma
    mostra nomes de pessoas nem altera um valor.
 
@@ -45,6 +46,8 @@ códigos de concelho. De 1976 a 2001 é a única fonte carregada com nomes de el
 - Há 2 750 presidentes de câmara publicados, um por cada concelho de cada um dos nove atos.
 - Em 1976, de 1982 a 2001, a lista publicada é sempre a mais votada nas folhas do SGMAI, contadas em separado. Em 1979
   difere em dez concelhos: nada é corrigido e os casos estão no relatório do ato.
+- Em 1979 a relação imprime o mesmo nome em dois concelhos, Alfândega da Fé e Vila Nova de Foz Côa. Fica
+  como está, com aviso no relatório.
 - Em 2005 o nome publicado concorda com o derivado em 306 dos 308 concelhos; os outros dois têm menos
   de duas palavras em comum e a mesma lista.
 - A correção de um nome de concelho que a CNE venha a escrever como a lista passa a falhar a

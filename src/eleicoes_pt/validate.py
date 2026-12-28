@@ -550,6 +550,18 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         """,
     ),
     (
+        "presidente-publicado-repetido",
+        "aviso",
+        "Concelhos a que a mesma fonte dá um presidente com o mesmo nome, sem o mostrar",
+        """
+        SELECT fonte_id, count(*) AS concelhos,
+               string_agg(territorio_id, ' ' ORDER BY territorio_id) AS territorios
+        FROM cargo_publicado
+        GROUP BY fonte_id, nome HAVING count(*) > 1
+        ORDER BY ALL
+        """,
+    ),
+    (
         "presidente-publicado-lista",
         "aviso",
         (

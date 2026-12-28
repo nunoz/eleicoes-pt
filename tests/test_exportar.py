@@ -148,7 +148,7 @@ def test_names_are_written_only_on_request_and_with_the_suppression_list(
         exportar(data, out, "0.1.0", com_pessoas=True, completo=False)
     assert not out.exists()
     (data / "overrides").mkdir()
-    (data / "overrides" / "supressao.yaml").write_text("", encoding="utf-8")
+    (data / "overrides" / "supressao.yaml").write_text("nomes: []\n", encoding="utf-8")
     sizes = exportar(data, out, "0.1.0", com_pessoas=True, completo=False)
     name = "eleicoes-pt-0.1.0-candidaturas.zip"
     assert sorted(sizes) == ["SHA256SUMS", name, "eleicoes-pt-0.1.0-resultados.zip"]
@@ -173,6 +173,25 @@ def test_names_are_written_only_on_request_and_with_the_suppression_list(
     (data / "processed" / pessoas.PASTA / "pessoa.parquet").unlink()
     with pytest.raises(ExportError, match="eleicoes-pt link"):
         exportar(data, out, "0.1.0", com_pessoas=True, completo=False)
+
+
+@pytest.mark.parametrize("table", ["candidatura", "cargo_publicado"])
+def test_a_name_on_the_suppression_list_stops_the_archive_of_an_act_not_rebuilt(
+    data: Path, tmp_path: Path, table: str
+) -> None:
+    nome = "Pessoa Fictícia Suprimida"
+    folder = data / "processed" / AR
+    row = {"ato_id": AR, "nome": nome}
+    pq.write_table(
+        pa.Table.from_pylist([row], schema=build.SCHEMAS[table]), folder / f"{table}.parquet"
+    )
+    (data / "overrides").mkdir()
+    listed = data / "overrides" / "supressao.yaml"
+    listed.write_text(f"nomes:\n  - nome: {nome}\n    atos: [{AR}]\n", encoding="utf-8")
+    with pytest.raises(ExportError, match=f"still in 1 acts.*{AR}") as error:
+        exportar(data, tmp_path / "dist", "0.1.0", com_pessoas=True, completo=False)
+    assert "Suprimida" not in str(error.value)
+    assert not (tmp_path / "dist").exists()
 
 
 def test_a_version_needs_every_act_and_every_table(data: Path, tmp_path: Path) -> None:

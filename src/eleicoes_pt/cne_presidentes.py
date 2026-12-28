@@ -50,8 +50,6 @@ def _colunas(row: Sequence[Celula], where: str) -> tuple[str, str, str]:
     concelho, nome, sigla = (" ".join(cells) for cells in texts)
     if any(len(part) > MAX_TEXTO or ILEGIVEL_CHAR in part for part in (concelho, nome, sigla)):
         raise ParseError(f"{where}: a line that cannot be read")
-    if nome and not sigla:  # a long name leaves the sigla in its own cell
-        nome, _, sigla = nome.rpartition(" ")
     return concelho, nome, sigla
 
 
@@ -109,6 +107,7 @@ class _Estado:
     cortado: str = ""  # a concelho whose name goes on in the next line
     paginas: dict[str, int] = field(default_factory=dict)  # of each president, by code
     notas: dict[tuple[int, str], str] = field(default_factory=dict)  # by page and number
+    grupos: set[str] = field(default_factory=set)  # former districts already headed
     independentes: int = 0
 
 
@@ -136,6 +135,10 @@ def _outra_linha(estado: _Estado, whole: str, page: int, ano: int, where: str) -
     heading, note = _ACIMA.match(whole), _NOTA.match(whole)
     if heading is None and note is None and not _e_cabecalho(whole, ano, estado.acima, where):
         return False
+    if whole in _GRUPOS:
+        if whole in estado.grupos:  # the concelho of that name, with its other cells lost
+            raise ParseError(f"{where}: a former district for the second time")
+        estado.grupos.add(whole)
     if estado.cortado:
         raise ParseError(f"{where}: a concelho without a president")
     if heading is not None:

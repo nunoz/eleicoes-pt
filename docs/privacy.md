@@ -57,11 +57,13 @@ O projeto pode indicar que duas candidaturas pertencem à mesma pessoa. Essa lig
 ## Como um pedido de remoção é aplicado
 
 O nome passa a constar de uma lista de supressão, guardada fora do repositório público. Todas as
-construções dos dados retiram as candidaturas com esse nome, nos atos indicados ou em todos, e
-registam apenas quantas linhas foram retiradas por fonte. Os ficheiros das versões já publicadas
+construções dos dados retiram as candidaturas e os cargos publicados com esse nome, nos atos
+indicados ou em todos, e registam apenas quantas linhas foram retiradas por fonte. Os ficheiros das versões já publicadas
 que contenham o nome são substituídos.
 
-A lista de supressão atua sobre as candidaturas. A denominação oficial de algumas listas de cidadãos
+A lista de supressão atua sobre as candidaturas e sobre os presidentes de câmara publicados pela CNE.
+Em 2005 as duas fontes escrevem de forma diferente o nome de alguns presidentes: o pedido leva as
+duas grafias. O arquivo com nomes não se escreve enquanto uma tabela tiver um nome da lista. A denominação oficial de algumas listas de cidadãos
 inclui o nome de quem as encabeça; faz parte do resultado publicado pela CNE e não é retirada por
 essa via.
 

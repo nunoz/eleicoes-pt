@@ -27,7 +27,7 @@ import pyarrow.parquet as pq
 
 from eleicoes_pt import cargos, correspondencia
 from eleicoes_pt.atos import ATOS
-from eleicoes_pt.pessoas import PASTA
+from eleicoes_pt.pessoas import PASTA, PessoasError, carregar_supressao
 from eleicoes_pt.pessoas import SCHEMAS as PESSOAS
 
 # Tables without the name of any candidate.
@@ -219,6 +219,28 @@ def _resultados(data: Path, atos: list[str], versao: str, completo: bool) -> dic
     return members
 
 
+def _sem_suprimidos(data: Path, atos: list[str]) -> None:
+    """Fail if a table still has a name on the suppression list: its act was not rebuilt."""
+    try:
+        supressao = carregar_supressao(data / "overrides" / "supressao.yaml")
+    except PessoasError as error:
+        raise ExportError(str(error)) from error
+    if not supressao.nomes:
+        return
+    stale: set[str] = set()
+    for ato_id in atos:
+        for table in (CANDIDATURAS, cargos.PUBLICADO):
+            path = data / "processed" / ato_id / f"{table}.parquet"
+            names = pq.read_table(path, columns=["nome"]).column("nome").to_pylist()
+            if any(supressao.abrange(ato_id, str(name)) for name in names):
+                stale.add(ato_id)
+    if stale:
+        raise ExportError(
+            f"names on the suppression list are still in {len(stale)} acts; "
+            f"build them again: {', '.join(sorted(stale))}"
+        )
+
+
 def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
     if not (data / "overrides" / "supressao.yaml").is_file():
         raise ExportError(
@@ -230,6 +252,7 @@ def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
         return pq.read_metadata(data / "processed" / ato_id / f"{table}.parquet").num_rows
 
     com = [a for a in atos if linhas(a, CANDIDATURAS) or linhas(a, cargos.PUBLICADO)]
+    _sem_suprimidos(data, com)
     members = _tabelas(data, com, (CANDIDATURAS, cargos.TABELA, cargos.PUBLICADO))
     rows = sum(linhas(ato_id, CANDIDATURAS) for ato_id in com)
     offices = sum(linhas(ato_id, cargos.PUBLICADO) for ato_id in com)

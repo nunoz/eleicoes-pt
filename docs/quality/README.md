@@ -8,7 +8,7 @@ atualizar corre-se `just validate <ato>`.
 |---|---|---|---|---|
 | Eleição da Assembleia Constituinte de 25 de abril de 1975 | aprovado | 0 | 2 | [ac-1975-04-25](ac-1975-04-25.md) |
 | Eleições autárquicas de 12 de dezembro de 1976 | aprovado | 0 | 74 | [al-1976-12-12](al-1976-12-12.md) |
-| Eleições autárquicas de 16 de dezembro de 1979 | aprovado | 0 | 32 | [al-1979-12-16](al-1979-12-16.md) |
+| Eleições autárquicas de 16 de dezembro de 1979 | aprovado | 0 | 33 | [al-1979-12-16](al-1979-12-16.md) |
 | Eleições autárquicas de 12 de dezembro de 1982 | aprovado | 0 | 32 | [al-1982-12-12](al-1982-12-12.md) |
 | Eleições autárquicas de 15 de dezembro de 1985 | aprovado | 0 | 36 | [al-1985-12-15](al-1985-12-15.md) |
 | Eleições autárquicas de 17 de dezembro de 1989 | aprovado | 0 | 42 | [al-1989-12-17](al-1989-12-17.md) |
