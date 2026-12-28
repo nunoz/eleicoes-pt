@@ -297,11 +297,11 @@ CATALOGUE = (
     ),
 )
 
-# The official map of local elections as one file of the journal, with those
-# elected as text: only they are read (the results come from the workbooks).
+# The official map of local elections as one file of the journal. Of the map of
+# 2005 only those elected are read (its results come from the workbooks).
 MAPA_ELEITOS = "cne-mapa-eleitos"
-# Those of these maps that print the elected of each list in a column, read by
-# where the file draws each name (ADR 0023).
+# Those of these maps that print their tables and the elected of each list in
+# columns, read by where the file draws each figure and name (ADR 0023, ADR 0026).
 MAPAS_EM_COLUNAS = frozenset({"cne/al/2009/mapa_oficial.pdf"})
 CATALOGUE = (
     *CATALOGUE,

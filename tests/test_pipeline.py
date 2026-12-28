@@ -394,6 +394,14 @@ def test_corrections_are_checked_against_the_act(
     file.write_text(entry.format(fonte="cne/al/2017/mapa_oficial.zip"), encoding="utf-8")
     with pytest.raises(BuildError, match="corrections for files the act does not use"):
         build(A2021, data)
+    swapped = entry.format(fonte="cne/al/2021/mapa_oficial.zip").replace(
+        "linhas_sem_votos", "colunas_trocadas"
+    )
+    file.write_text(
+        f"{swapped}    distrito: Aveiro\n    coluna: PS\n    lista: PND\n", encoding="utf-8"
+    )
+    with pytest.raises(BuildError, match="corrections of columns for files not read by them"):
+        build(A2021, data)
     # The row reads as printed: a correction that sets it aside is stale.
     file.write_text(entry.format(fonte="cne/al/2021/mapa_oficial.zip"), encoding="utf-8")
     with pytest.raises(ParseError, match="reads as printed; its correction is stale"):
