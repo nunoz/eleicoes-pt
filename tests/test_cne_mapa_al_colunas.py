@@ -26,9 +26,10 @@ from eleicoes_pt.cne_mapa_al_colunas import (
     SIGLAS,
     parse_celulas,
     parse_mapa,
+    parse_retificacao,
 )
 from eleicoes_pt.model import Parsed, ParseError
-from eleicoes_pt.pdf_celulas import ILEGIVEL_CHAR, Celula
+from eleicoes_pt.pdf_celulas import ILEGIVEL_CHAR, Celula, celulas_das_paginas
 from eleicoes_pt.validate import passou, validate
 
 ATO, DIA = "al-2009-10-11", date(2009, 10, 11)
@@ -639,6 +640,130 @@ def test_the_file_is_read_by_where_it_draws_each_name_and_figure() -> None:
         ("AF", "001-0001", "PS", 100, 1),
     ]
     assert [p.codigo for p in parsed.lugares] == [p.codigo for p in ler(mapa(*AGUEDA)).lugares]
+
+
+# A name of 198 points, nine short of where the next list starts: the wide gap runs them together.
+COMPRIDO = "PESSOA FICTICIA DE NOME COMPRIDO QUE CHEGA QUASE A UMA"
+JUNTOS: tuple[Linha, ...] = (
+    cm("010100", "ÁGUEDA"),
+    [(C1, "PPD/PSD"), (C2, "PS")],
+    [(C1, COMPRIDO), (C2, "PESSOA FICTICIA DOIS")],
+    cm("010100", "ÁGUEDA", "AM"),
+    [(C1, "PS")],
+    [(C1, "PESSOA FICTICIA TRES")],
+    af("010101", "ÁGUEDA", "AGADÃO"),
+    [(C1, "PS")],
+    [(C1, "PESSOA FICTICIA QUATRO")],
+)
+
+
+def _curtos(rows: Sequence[Linha]) -> tuple[Linha, ...]:
+    """Return the same rows with a name that is nowhere near the next one."""
+    return tuple(
+        [(x, "PESSOA FICTICIA UM" if text == COMPRIDO else text) for x, text in row] for row in rows
+    )
+
+
+def ler_juntos(dos_quadros: Sequence[Linha]) -> Parsed:
+    """Read a map with two names set close, and the seats that other rows would give."""
+    titles = pagina(TITULO, TITULO_2)
+    drawn = pagina(JORNAL, ELEITOS, AVEIRO, COLUNAS, *JUNTOS)
+    others = pagina(JORNAL, ELEITOS, AVEIRO, COLUNAS, *dos_quadros)
+    pages = [*com_quadros([titles, others], DIA)[:-1], drawn]
+    return parse_mapa(desenhar(pages), ato_id=ATO, data_ato=DIA, orgao="CM", origem=ITEM)
+
+
+def test_names_set_close_are_parted_when_the_seats_bear_them_out() -> None:
+    (page,) = celulas_das_paginas(desenhar([pagina(JUNTOS[2])]), ITEM)
+    assert len(page) == 1  # the first reading finds one cell
+
+    parsed = ler_juntos(_curtos(JUNTOS))
+
+    assert parsed.por_ler == []
+    assert [e[1:] for e in eleitos(parsed) if e[0] == "CM"] == [
+        ("001", "PPD/PSD", 1, COMPRIDO),
+        ("001", "PS", 1, "PESSOA FICTICIA DOIS"),
+    ]
+    assert "Outros 1 blocos têm nomes" in parsed.notas["nota blocos"]
+
+
+def test_names_set_close_stay_unread_when_the_seats_are_others() -> None:
+    short = _curtos(JUNTOS)
+    more = (*short[:3], [(C1, "PESSOA FICTICIA CINCO")], *short[3:])
+
+    parsed = ler_juntos(more)
+
+    assert [(b.orgao, b.codigo, b.motivo) for b in parsed.por_ler] == [("CM", "001", NOMES_JUNTOS)]
+    assert {e.orgao for e in parsed.eleitos} == {"AM", "AF"}
+    assert parsed.notas["nota blocos"].startswith("1 blocos do mapa")
+
+
+# The declaration that published what the map left out: no district is printed.
+DECLARACAO: tuple[Linha, ...] = (
+    [(50.0, "Declaração de outro assunto"), (420.0, "Declaração de Rectificação")],
+    [(420.0, "dos órgãos das autarquias locais realizadas em 11")],
+    [(50.0, "autarquias locais realizadas em 5 de Maio de 1999"), (420.0, "de Outubro de 2009")],
+)
+OMITIDOS: tuple[Linha, ...] = (
+    cm("111000", "OEIRAS"),
+    [(C1, "PS"), (C2, "msp")],
+    [(C1, "PESSOA FICTICIA UM"), (C2, "PESSOA FICTICIA DOIS")],
+    # The heading of an assembleia municipal that names a freguesia by mistake.
+    [(142.0, "111000"), (347.0, "OEIRAS"), (545.0, "BARCARENA"), (702.0, "AM")],
+    [(C1, "PS")],
+    [(C1, "PESSOA FICTICIA TRES")],
+)
+LISBOA = "110000 — Lisboa"
+
+
+def retificacao(*capa: Linha) -> list[list[Celula]]:
+    straight = (*OMITIDOS[:3], cm("111000", "OEIRAS", "AM"), *OMITIDOS[4:])
+    lisboa: Linha = [(372.0, LISBOA)]
+    whole = [pagina(TITULO, TITULO_2), pagina(JORNAL, ELEITOS, lisboa, COLUNAS, *straight)]
+    tables = com_quadros(whole, DIA)[1:-1]
+    bare = [[cell for cell in page if "0000 — " not in cell.texto] for page in tables]
+    return [pagina(*capa), *bare, pagina(JORNAL, ELEITOS, COLUNAS, *OMITIDOS)]
+
+
+def ler_retificacao(paginas: Sequence[Sequence[Celula]]) -> Parsed:
+    return parse_retificacao(
+        desenhar(paginas), ato_id=ATO, data_ato=DIA, orgao="CM", origem=ITEM, distrito=LISBOA
+    )
+
+
+def test_a_declaration_gives_the_organs_the_map_left_out() -> None:
+    parsed = ler_retificacao(retificacao(*DECLARACAO))
+
+    assert [(p.orgao, p.nivel, p.nome, p.pai, p.acima) for p in parsed.lugares] == [
+        ("CM", "concelho", "OEIRAS", None, "Lisboa"),
+        ("AM", "concelho", "OEIRAS", None, "Lisboa"),
+    ]
+    assert eleitos(parsed) == [
+        ("CM", "001", "PS", 1, "PESSOA FICTICIA UM"),
+        ("CM", "001", "msp", 1, "PESSOA FICTICIA DOIS"),
+        ("AM", "001", "PS", 1, "PESSOA FICTICIA TRES"),
+    ]
+    assert [(o.orgao, o.sigla, o.votos, o.mandatos) for o in parsed.opcoes] == [
+        ("CM", "PS", 100, 1),
+        ("CM", "msp", 100, 1),
+        ("AM", "PS", 100, 1),
+    ]
+    assert parsed.eleitos[0].fonte_local.startswith(f"{ITEM}: page {len(retificacao())}, ")
+    assert "13-B/2010" in parsed.notas["nota retificacao"]
+
+
+@pytest.mark.parametrize(
+    ("paginas", "message"),
+    [
+        (retificacao(*DECLARACAO[:2]), "no declaration on the elections of 2009-10-11"),
+        (retificacao(DECLARACAO[2]), "no declaration on the elections"),
+        (retificacao(*DECLARACAO)[1:], "no declaration before the tables"),
+        ([pagina(*DECLARACAO)], "no declaration before the tables"),
+    ],
+)
+def test_a_declaration_of_another_thing_fails(paginas: list[list[Celula]], message: str) -> None:
+    with pytest.raises(ParseError, match=message):
+        ler_retificacao(paginas)
 
 
 def test_what_is_not_a_pdf_fails() -> None:

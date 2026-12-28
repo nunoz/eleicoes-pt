@@ -29,6 +29,7 @@ from eleicoes_pt.sgmai_al import MESES
 MAX_ELEITOS = 150  # in one region; the fullest act has 68
 MAX_LINHAS_DE_UMA_PECA = 3  # a name, or the heading of a list, over several lines
 MAX_LINHAS_DO_TITULO = 40
+MAX_LINHA = 1000  # characters: a line of the journal has a tenth of that
 MAX_LISTAS = 150  # with someone elected, in one region
 MAX_CIRCULOS = 20
 MAX_CELULAS = 200  # in one line of the book
@@ -57,9 +58,11 @@ _CIRCULO = re.compile(
     r"\s*(?:\((?P<n>\d{1,2})\))?$",
     re.IGNORECASE,
 )
-# A list: its sigla, a dash (the map of 1996 lacks one) and its name, with the number of elected.
+# A list: its sigla, a dash (the map of 1996 lacks one) and its name, with the number of elected;
+# one list of 2019 has its sigla and its number alone.
 _INICIO_DE_LISTA = re.compile(
-    r"^(?P<sigla>[A-Z](?:[A-Z./ -]*[A-Z.])?)(?:\s*[—–]|(?=\s[A-ZÀ-Ý][a-zà-ÿ]+\s.*\(\d))"
+    r"^(?P<sigla>[A-Z](?:[A-Z./ -]*[A-Z.])?)"
+    r"(?:\s*[—–]|(?=\s[A-ZÀ-Ý][a-zà-ÿ]+\s.*\(\d)|(?=\s\(\d{1,2}\)\s*:$))"
 )
 _FIM_DE_LISTA = re.compile(r"\((?P<n>\d{1,2})\)\s*:$")
 # The text of the journal puts a space before some hyphens ("PPD -PSD").
@@ -87,7 +90,7 @@ class ListaDeEleitos:
 COMPENSACAO = "Círculo Regional de Compensação"
 
 
-def _nome(text: str, where: str) -> str:
+def validar_nome(text: str, where: str) -> str:
     """Return a name as printed, or fail where the text does not have the form of one."""
     name = " ".join(text.split()).removesuffix(".").rstrip()
     if not _NOME.fullmatch(name):
@@ -104,10 +107,12 @@ def notas_dos_eleitos(listas: Sequence[ListaDeEleitos]) -> dict[str, str]:
     return notes
 
 
-def _colar(before: str, line: str, where: str) -> str:
+def colar(before: str, line: str, where: str) -> str:
     """Join a line to the one before it: a word cut by a hyphen loses it."""
     if not before.endswith("-"):
         return f"{before} {line}".strip()
+    if line.startswith("-") and line[1:2].isupper():
+        return before + line[1:]  # the hyphen of two joined surnames, printed on both lines
     if not line[:1].islower():
         # The hyphen may be of the word itself: the text does not say.
         raise ParseError(f"{where}: a hyphen at the end of a line: {forma(line)}")
@@ -115,7 +120,7 @@ def _colar(before: str, line: str, where: str) -> str:
 
 
 @dataclass(slots=True)
-class _Relacao:
+class Relacao:
     """The list of those elected of one region while it is read."""
 
     listas: list[ListaDeEleitos] = field(default_factory=list[ListaDeEleitos])
@@ -125,9 +130,18 @@ class _Relacao:
     pendente: str = ""  # a name, or the heading of a list, that goes on
     em_lista: bool = False  # whether what goes on is the heading of a list
     linhas: int = 0  # lines it has so far
+    max_eleitos: int = MAX_ELEITOS
+    max_circulos: int = MAX_CIRCULOS
 
     def _completa(self) -> bool:
         return not self.listas or len(self.listas[-1].nomes) == self.listas[-1].esperados
+
+    def circulo_completo(self) -> bool:
+        """Say whether the last constituency has everyone it says it elected."""
+        if not self.circulo or not self._completa() or self.pendente or self.em_lista:
+            return False
+        elected = sum(x.esperados for x in self.listas if x.circulo == self.circulo)
+        return elected == self.circulos[self.circulo]
 
     def fechar(self, where: str) -> None:
         """End what is open: the last name of a list may lack its full stop."""
@@ -141,10 +155,19 @@ class _Relacao:
                 f"{last.where}: {len(last.nomes)} names for the {last.esperados} the list elected"
             )
 
+    def _continua_inicial(self, line: str) -> bool:
+        """Say whether a line is the rest of a name whose own line ended in an initial.
+
+        The full stop of the initial looks like that of the name; a word alone is no name.
+        """
+        if self.pendente or not self.listas or not self.listas[-1].nomes:
+            return False
+        return " " not in line and _LETRA.search(self.listas[-1].nomes[-1]) is not None
+
     def _juntar_nome(self, text: str, where: str) -> None:
         if self._completa():
             raise ParseError(f"{where}: a name more than the list elected: {forma(text)}")
-        self.listas[-1].nomes.append(_nome(text, where))
+        self.listas[-1].nomes.append(validar_nome(text, where))
         self.pendente, self.linhas = "", 0
 
     def _abrir_circulo(self, match: re.Match[str], where: str) -> None:
@@ -152,7 +175,7 @@ class _Relacao:
         name = COMPENSACAO if match["compensacao"] else " ".join(match["nome"].split())
         if name in self.circulos:
             raise ParseError(f"{where}: a constituency for the second time")
-        if len(self.circulos) >= MAX_CIRCULOS:
+        if len(self.circulos) >= self.max_circulos:
             raise ParseError(f"{where}: more constituencies than a region has")
         self.circulos[name] = int(match["n"]) if match["n"] else None
         self.circulo, self.aberta = name, True
@@ -188,13 +211,16 @@ class _Relacao:
         if self.linhas > MAX_LINHAS_DE_UMA_PECA:
             raise ParseError(f"{where}: too many lines for a name: {forma(line)}")
         if self.em_lista:
-            self._lista(_colar(self.pendente, line, where), where)
+            self._lista(colar(self.pendente, line, where), where)
         elif _INICIO_DE_LISTA.match(line):
             self.fechar(where)
             self.linhas = 1
             self._lista(line, where)
         else:
-            text = _colar(self.pendente, line, where)
+            if self._continua_inicial(line):
+                before = self.listas[-1].nomes.pop()
+                self.pendente = f"{before}."
+            text = colar(self.pendente, line, where)
             if text.endswith("."):
                 self._juntar_nome(text, where)
             else:
@@ -207,14 +233,16 @@ class _Relacao:
             found = sum(x.esperados for x in self.listas if x.circulo == name)
             if not found or (stated is not None and stated != found):
                 raise ParseError(f"{origem}: {found} elected, not {stated}, in {forma(name)}")
-        if sum(x.esperados for x in self.listas) > MAX_ELEITOS:
-            raise ParseError(f"{origem}: more elected than a region has")
+        if sum(x.esperados for x in self.listas) > self.max_eleitos:
+            raise ParseError(f"{origem}: more elected than the organ has")
 
 
-def _linhas(textos: Sequence[str], origem: str) -> Iterator[tuple[str, str]]:
+def linhas_do_texto(textos: Sequence[str], origem: str) -> Iterator[tuple[str, str]]:
     """Yield every line with text of the pages of a map, with the place where it is."""
     for page, text in enumerate(textos, start=1):
         for number, raw in enumerate(text.splitlines(), start=1):
+            if len(raw) > MAX_LINHA:
+                raise ParseError(f"{origem}#p{page}l{number}: a line of {len(raw)} characters")
             line = _HIFEN.sub("-", " ".join(raw.split()))
             if line:
                 yield line, f"{origem}#p{page}l{number}"
@@ -235,10 +263,10 @@ def ler_mapa(textos: Sequence[str], regiao: str, origem: str) -> list[ListaDeEle
     A file may have the lists of both regions: a list is of the region its
     title names last before the first constituency.
     """
-    relacao = _Relacao()
+    relacao = Relacao()
     above: list[str] = []
     outra = False  # inside the list of the other region
-    for line, where in _linhas(textos, origem):
+    for line, where in linhas_do_texto(textos, origem):
         if not relacao.aberta:
             above = [*above[1 - MAX_LINHAS_DO_TITULO :], line]
             outra = outra and not _FIM.match(line)
@@ -313,7 +341,7 @@ class _PaginaDoLivro:
             return
         if not self.listas:
             raise ParseError(f"{self.where}: a name under no list: {forma(text)}")
-        self.listas[-1].nomes.append(_nome(_celulas(rest), self.where))
+        self.listas[-1].nomes.append(validar_nome(_celulas(rest), self.where))
 
     def conferir(self) -> None:
         """Check every number the page prints against the names read."""

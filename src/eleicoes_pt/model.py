@@ -140,14 +140,15 @@ class Candidato:
 
 @dataclass(frozen=True, slots=True)
 class Presidente:
-    """Who a source gives as elected president of a câmara: an office, not a place on a list."""
+    """Who a source gives as elected to an office: president of a câmara, or of the Republic."""
 
     ato_id: str
-    codigo: str  # that of the ``Lugar`` of the concelho
+    codigo: str  # that of the ``Lugar`` of the concelho, or of the row of results
     sigla: str
     denominacao: str | None  # of a group of citizens, where the source prints it
     nome: str
     fonte_local: str
+    orgao: str = "CM"
 
 
 @dataclass(frozen=True, slots=True)

@@ -8,6 +8,7 @@ import { tabela } from "./tabela.js";
 
 const TODAS = "";
 const TOPO = "topo";
+const TOTAL = "TOTAL"; // everything voted in the country and abroad
 const PESSOA = /^p-[0-9a-f]{16}$/;
 // An entry of the index of territories with names.
 const I = { ID: 0, NOME: 1, NIVEL: 2, PAI: 3, DOC: 4, LISTAS: 5, NOMES: 6, ELEITOS: 7, CARGO: 8 };
@@ -58,18 +59,44 @@ function notasDosCargos(derivados, linhas) {
 /** The list a published office is of: the sigla and, where the source gives it, the name of the list. */
 const listaDoCargo = (cargo) => (cargo.denominacao ? `${cargo.sigla} (${cargo.denominacao})` : cargo.sigla);
 
-/** The president a source prints for a territory, with the source. */
+// The offices a source prints, by organ: what is chosen, and what the lists view says of them.
+const PUBLICADOS = {
+  CM: {
+    titulo: "Presidente da câmara",
+    por: (cargo) => `pela lista ${listaDoCargo(cargo)}`,
+    so: "Deste ato só se conhece, por concelho, quem foi eleito presidente da câmara: as fontes carregadas não dão as listas de candidatos nem os restantes eleitos.",
+  },
+  PR: {
+    titulo: "Candidato eleito Presidente da República",
+    // the candidate is the list, by the name the provisional count uses
+    por: () => null,
+    so: "Os candidatos deste ato são as opções de voto, no resultado. Aqui mostra-se só quem o mapa oficial dá como eleito.",
+  },
+};
+
+/** The one elected whom a source prints for a territory, with the source. */
 function notaDoPublicado({ resumo, estado, cargo }) {
-  if (!cargo) return null;
+  const publicado = Object.hasOwn(PUBLICADOS, estado.org) ? PUBLICADOS[estado.org] : null;
+  if (!cargo || !publicado) return null;
   return el(
     "p",
     { class: "nota" },
-    el("strong", { text: "Presidente da câmara: " }),
-    `${cargo.nome}, pela lista ${listaDoCargo(cargo)}, como a CNE o publica. ` +
-      "A relação diz quem foi eleito, e não quem exerceu o cargo depois. Fonte: ",
+    el("strong", { text: `${publicado.titulo}: ` }),
+    `${[cargo.nome, publicado.por(cargo)].filter(Boolean).join(", ")}, como a CNE o publica. ` +
+      "A fonte diz quem foi eleito, e não quem exerceu o cargo depois. Fonte: ",
     fonte(resumo, estado.ato, cargo.fonte),
     ".",
   );
+}
+
+/** A row for the national total of an act that has names for it and no results. */
+function linhaDoTotal(entrada) {
+  const linha = [];
+  linha[T.ID] = entrada[I.ID];
+  linha[T.NOME] = entrada[I.NOME];
+  linha[T.NIVEL] = entrada[I.NIVEL];
+  linha[T.VOTOS] = [];
+  return linha;
 }
 
 /** The names of one territory: filters, table and sources. */
@@ -234,7 +261,7 @@ function territoriosComNomes({ resumo, estado, entradas, niveis, linha, ir }) {
       class: "nota",
       text: comLinhas
         ? `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}. Escolha um território, aqui ou nos filtros. As linhas contam um nome por fonte.`
-        : "Deste ato só se conhece, por concelho, quem foi eleito presidente da câmara: as fontes carregadas não dão as listas de candidatos nem os restantes eleitos.",
+        : PUBLICADOS[estado.org]?.so,
     }),
     el(
       "div",
@@ -272,8 +299,12 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
   const porId = new Map(indice.map((entrada) => [entrada[I.ID], entrada]));
   const { caminho, linha, doc, topo, u } = arvore;
 
-  // The territory chosen, or the nearest one above it, that has names.
-  const no = [...caminho].reverse().find((outro) => porId.has(outro[T.ID]));
+  // The territory chosen, or the nearest one above it, that has names: the national
+  // total is above every other, whether or not the act has results for it.
+  const no =
+    [...caminho].reverse().find((outro) => porId.has(outro[T.ID])) ??
+    topo.linhas.find((outro) => outro[T.ID] === TOTAL && porId.has(TOTAL)) ??
+    (porId.has(TOTAL) ? linhaDoTotal(porId.get(TOTAL)) : null);
   if (no) {
     const entrada = porId.get(no[T.ID]);
     const nome = entrada[I.DOC];
@@ -283,10 +314,13 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
         ? null
         : el("p", {
             class: "nota",
-            text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}: mostram-se os de ${no[T.NOME]}.`,
+            text:
+              no[T.ID] === TOTAL
+                ? "Neste ato há um só círculo, com todo o país e o voto no estrangeiro: mostra-se quem foi eleito por ele."
+                : `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}: mostram-se os de ${no[T.NOME]}.`,
           });
     if (!entrada[I.NOMES]) {
-      const falta = "As fontes carregadas não dão, para este ato e órgão, as listas de candidatos nem os restantes eleitos.";
+      const falta = estado.org === "PR" ? PUBLICADOS.PR.so : "As fontes carregadas não dão, para este ato e órgão, as listas de candidatos nem os restantes eleitos.";
       por(painel, acima, publicado, el("p", { class: "menor", text: falta }), outrosAtos(resumo, estado));
       return;
     }

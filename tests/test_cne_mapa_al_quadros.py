@@ -492,8 +492,8 @@ def _com(pages: list[list[Celula]], page: int, *cells: Celula) -> list[list[Celu
             "1 rows of the annex that are of no row of results",
         ),
         (quadros(*BASE, JUNTA), "a row for the second time"),
-        (quadros(CAMARA), "no results of the three organs in the map"),
-        ([[]], "no results of the three organs in the map"),
+        (quadros(CAMARA), "not the results of CM, AM, AF in the map"),
+        ([[]], "not the results of CM, AM, AF in the map"),
     ],
 )
 def test_an_unexpected_layout_fails(pages: list[list[Celula]], message: str) -> None:

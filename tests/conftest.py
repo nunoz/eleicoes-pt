@@ -18,14 +18,21 @@ def _results_only(request: pytest.FixtureRequest) -> Iterator[None]:
     """Leave each act with the sources of its results.
 
     The lists of candidates are many small files per act and have tests of
-    their own, in modules marked ``candidatos``, which see the whole catalogue.
+    their own, in modules marked ``candidatos``, which see the whole catalogue. The
+    national maps of the CNE have their own tests too, and those with the data.
     """
     from eleicoes_pt import catalogue
 
     if request.node.get_closest_marker("candidatos") is not None:
         yield
         return
-    kept = tuple(item for item in catalogue.CATALOGUE if item.role != catalogue.CANDIDATOS)
+    apart = {
+        catalogue.CANDIDATOS,
+        catalogue.MAPA_NACIONAL,
+        catalogue.RETIFICACAO_NACIONAL,
+        catalogue.RELACAO_NACIONAL,
+    }
+    kept = tuple(item for item in catalogue.CATALOGUE if item.role not in apart)
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(catalogue, "CATALOGUE", kept)
         yield
