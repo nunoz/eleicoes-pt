@@ -584,6 +584,12 @@ td:has(> a[href*="#f-"]) {
   min-width: 15rem;
 }
 
+/* a link inside the text of a cell is told apart by more than its colour */
+.documento td:not(.inteiro) a,
+#fontes td a {
+  text-decoration: underline;
+}
+
 td a:hover,
 tbody th a:hover {
   text-decoration: underline;
@@ -608,6 +614,7 @@ button.ordenar {
   border-radius: 0.2rem;
   background: none;
   color: inherit;
+  font-size: inherit;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -955,6 +962,76 @@ button.ligacao {
   text-decoration: none;
 }
 
+/* the latest act of each organ in a territory */
+.ultimas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+.ultimas > li {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  background: var(--elevado);
+}
+
+.ultimas h4 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.ultimas p {
+  margin: 0;
+}
+
+.ultimas .vencedor {
+  margin: 0.6rem 0 0;
+  font-size: 1.375rem;
+  font-weight: 680;
+  line-height: 1.25;
+}
+
+.ultimas dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 0.75rem;
+  margin: 0.75rem 0;
+  font-size: 0.9375rem;
+}
+
+.ultimas dt {
+  overflow-wrap: anywhere;
+}
+
+.ultimas dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ultimas .faixa {
+  grid-column: 1 / -1;
+  margin: 0 0 0.35rem;
+}
+
+.ultimas .barra {
+  width: 100%;
+  height: 0.4rem;
+  margin: 0;
+}
+
+.ultimas .fonte {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-size: 0.8125rem;
+}
+
 .promessa {
   max-width: 48rem;
   margin: 3rem auto 0;
@@ -1005,6 +1082,11 @@ button.ligacao {
 .ano strong {
   display: block;
   font-weight: 620;
+}
+
+/* what the script writes fills the first screen from the start: the footer does not jump */
+:root[data-script] main > :is(#territorios, #partidos, #pessoas) {
+  min-height: 100vh;
 }
 
 /* --- Page of an act ------------------------------------------------------------ */
@@ -1552,8 +1634,13 @@ main > .consulta {
     background: none;
   }
 
-  .abrir-pesquisa span {
-    display: none;
+  /* only the icon is seen, and the button keeps its name */
+  .abrir-pesquisa > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   main {

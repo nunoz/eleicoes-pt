@@ -40,10 +40,17 @@ export function medir(caixa) {
   else copiar(caixa, tabela);
 }
 
+const porMedir = new Set();
 const medidas = new ResizeObserver((entradas) => {
-  for (const caixa of new Set(entradas.map((entrada) => entrada.target.closest(".rolar")))) {
-    if (caixa) medir(caixa);
+  // in the next frame: what is changed here would ask for another round of the observer
+  if (!porMedir.size) {
+    requestAnimationFrame(() => {
+      const caixas = [...porMedir];
+      porMedir.clear();
+      caixas.forEach(medir);
+    });
   }
+  for (const entrada of entradas) porMedir.add(entrada.target.closest(".rolar"));
 });
 
 /** Keep the headings of the table of this box, already in its place, in view. */

@@ -42,6 +42,12 @@ o aspeto e a organização, começar pela pesquisa, manter o verde e ter um bot�
    larga do que a página desliza para os lados dentro da sua caixa, onde nada se pode fixar à página:
    nessas, `fixos.js` põe uma cópia do cabeçalho, escondida de quem ouve a página, e a primeira coluna
    fica presa à esquerda. Sem script, as tabelas leem-se como antes.
+9. **Página de um território** (`territorios.html#t=…`): abre com um cartão por órgão, com o ato mais
+   recente, as três opções mais votadas, a abstenção e a fonte; depois, um órgão de cada vez, a evolução
+   em gráfico e a tabela de todos os atos. Diz «mais votada», nunca «eleita» nem «vencedora», e mostra
+   o empate onde o há. Não aparece nos cartões um órgão cujo último ato seja dez anos ou mais anterior
+   ao mais recente do território; continua na escolha de órgão. O órgão escolhido fica no endereço
+   (`&org=CM`), e os endereços antigos continuam a abrir.
 
 Mantêm-se os endereços existentes, os documentos JSON, a política de conteúdo e a regra de não ter
 dependências nem passo de compilação.
@@ -52,7 +58,8 @@ dependências nem passo de compilação.
   ou sem o menu estreito.
 - Os nomes correntes dos atos («Legislativas de 2025») estão escritos em `paginas.py` e em
   `logica.js`, e têm de mudar nos dois. O nome completo continua a ser o do conjunto de dados.
-- As medições de acessibilidade e desempenho feitas com o desenho anterior deixam de valer para este.
+- As medições de acessibilidade e desempenho feitas com o desenho anterior deixaram de valer; as deste
+  estão em [`objectives.md`](../quality/objectives.md).
 
 ## Alternativas consideradas
 

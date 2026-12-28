@@ -138,8 +138,8 @@ def _cabecalho(raiz: str, atual: str, seccao: str) -> str:
 {_ligacoes(NAVEGACAO, raiz, atual, seccao)}
 <li class="so-estreito"><a href="{raiz}consulta.html"{here}>Explorar resultados</a></li></ul></nav>
 <div class="topo-acoes">
-<button type="button" id="abrir-pesquisa" class="abrir-pesquisa so-com-script" aria-haspopup="dialog" \
-aria-label="Procurar no sítio">{_icone("lupa")}<span>Procurar</span><kbd>Ctrl K</kbd></button>
+<button type="button" id="abrir-pesquisa" class="abrir-pesquisa so-com-script" aria-haspopup="dialog">\
+{_icone("lupa")}<span>Procurar<span class="oculto"> no sítio</span></span> <kbd>Ctrl K</kbd></button>
 <button type="button" id="mudar-tema" class="so-icone so-com-script" aria-label="Mudar o tema">\
 {_icone("sistema")}{_icone("claro")}{_icone("escuro")}</button>
 <a class="botao so-largo" href="{raiz}consulta.html"{here}>Explorar resultados</a>
