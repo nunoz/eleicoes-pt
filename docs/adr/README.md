@@ -19,7 +19,7 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0011](0011-candidaturas-e-pessoas.md) | Listas de candidatos e ligação de pessoas entre atos | aceite |
 | [0012](0012-paginas-pdf-e-referendos.md) | Fontes em árvore de páginas, mapas em PDF e referendos | aceite |
 | [0013](0013-sitio-estatico-em-python.md) | Sítio estático gerado pelo pacote Python | aceite |
-| [0014](0014-regionais-dos-mapas-e-do-livro-da-cne.md) | Regionais de 1976 a 2020: mapas oficiais e livro da CNE | aceite |
+| [0014](0014-regionais-dos-mapas-e-do-livro-da-cne.md) | Regionais de 1976 a 2020: mapas oficiais e livro da CNE | aceite; ponto 7 substituído pelo 0025 |
 | [0015](0015-consulta-com-filtros-no-navegador.md) | Consulta com filtros, indicadores e gráficos no navegador | aceite |
 | [0016](0016-listas-e-eleitos-por-territorio.md) | Listas e eleitos por ato, órgão e território | aceite |
 | [0017](0017-mapas-com-a-caop.md) | Mapas com os limites da CAOP | aceite |
@@ -30,3 +30,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0022](0022-eleitos-de-um-mapa-que-so-da-nomes.md) | Eleitos de um mapa que só dá nomes de territórios | aceite |
 | [0023](0023-eleitos-de-um-mapa-impresso-em-colunas.md) | Eleitos de um mapa impresso em colunas | aceite |
 | [0024](0024-organizacao-pesquisa-e-tema-do-sitio.md) | Organização do sítio, pesquisa global e tema | aceite |
+| [0025](0025-deputados-regionais-dos-mapas-e-do-livro.md) | Deputados regionais dos mapas oficiais e do livro da CNE | aceite |
