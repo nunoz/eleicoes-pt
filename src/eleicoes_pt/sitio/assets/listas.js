@@ -3,7 +3,7 @@
 // typed or picked here stays in the page: nothing of it goes to the address.
 
 import { NIVEIS, NIVEIS_PLURAL, NOME_SEGURO, caixaDeTexto, carregar, el, escolha, fonte, numero, por, raiz, visto } from "./base.js";
-import { C, T, abaixo, cargoPublicado, cargosDerivados, contagemDeNomes, contem, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
+import { C, T, abaixo, cargoPublicado, cargosDerivados, contagemDeNomes, contem, marcaDaTranscricao, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
 import { tabela } from "./tabela.js";
 
 const TODAS = "";
@@ -100,7 +100,9 @@ function linhaDoTotal(entrada) {
 }
 
 /** The names of one territory: filters, table and sources. */
-function nomesDoTerritorio({ resumo, estado, documento, linhas, votos }) {
+function nomesDoTerritorio({ resumo, estado, documento, linhas, transcritas, votos }) {
+  const marcas = new Map(linhas.map((linha, i) => [linha, marcaDaTranscricao(transcritas[i])]));
+  const comMarca = [...marcas.values()].some(Boolean);
   const ordenadas = ordenarNomes(linhas, votos);
   const siglas = [...new Set(ordenadas.map((linha) => linha[C.SIGLA]))];
   const fontes = [...new Set(ordenadas.map((linha) => documento.fontes[linha[C.FONTE]]))];
@@ -137,6 +139,7 @@ function nomesDoTerritorio({ resumo, estado, documento, linhas, votos }) {
       },
       // empty where the source does not say who was elected
       { titulo: "Eleito", valor: (linha) => (linha[C.ELEITO] === true ? "sim" : linha[C.ELEITO] === false ? "não" : null) },
+      ...(comMarca ? [{ titulo: "Origem do nome", valor: (linha) => marcas.get(linha) }] : []),
       ...(fontes.length > 1
         ? [{ titulo: "Fonte", celula: (linha) => fonte(resumo, estado.ato, documento.fontes[linha[C.FONTE]]) }]
         : []),
@@ -171,6 +174,9 @@ function nomesDoTerritorio({ resumo, estado, documento, linhas, votos }) {
   ];
   desenhar();
   const avisos = [
+    comMarca
+      ? "O mapa oficial é uma imagem: estes nomes são uma transcrição feita pelo projeto, com a página do mapa, e estão escritos como ele os imprime. Um nome que ficou em dúvida não aparece."
+      : null,
     total.semDizer === total.nomes ? "A fonte deste ato não diz quem foi eleito." : null,
     total.semDizer && total.semDizer < total.nomes
       ? `Para ${numero(total.semDizer)} ${total.semDizer === 1 ? "nome" : "nomes"} a fonte não diz se foram eleitos.`
@@ -329,6 +335,7 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
     if (!atual()) return;
     const linhas = Object.hasOwn(documento.territorios, no[T.ID]) ? documento.territorios[no[T.ID]] : [];
     const derivados = Object.hasOwn(documento.derivados ?? {}, no[T.ID]) ? documento.derivados[no[T.ID]] : [];
+    const transcritas = Object.hasOwn(documento.transcritas ?? {}, no[T.ID]) ? documento.transcritas[no[T.ID]] : [];
     // the votes of the lists there, to show the most voted first
     const origem = doc.linhas.includes(no) ? doc : topo;
     const votos = new Map(no[T.VOTOS].map((voto) => [origem.opcoes[voto[0]]?.[0], voto[1]]));
@@ -337,7 +344,7 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
       acima,
       publicado,
       ...notasDosCargos(derivados, linhas),
-      ...nomesDoTerritorio({ resumo, estado, documento, linhas, votos }),
+      ...nomesDoTerritorio({ resumo, estado, documento, linhas, transcritas, votos }),
     );
     return;
   }

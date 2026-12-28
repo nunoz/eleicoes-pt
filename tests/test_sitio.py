@@ -863,6 +863,17 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
     assert [row[2] for row in top["territorios"]["PT"]] == [1, 2]
     assert top["derivados"] == {"PT": [[0, "presidente-da-camara"]]}
 
+    # A name typed from an image is said to be so, with its page, beside the others.
+    typed = [
+        sitio_pessoas.Candidatura(
+            f"t{n}", AL, "CM", "PT", "x", "B", n, None, True, "f", "N", transcrita=mark
+        )
+        for n, mark in ((2, [3, True]), (1, [2, False]))
+    ]
+    sitio_pessoas.escrever_listas(ato, sitio_pessoas.Nomes(por_ato={AL: typed}), tmp_path)
+    top = json.loads((tmp_path / AL / "CM" / "topo.json").read_text())
+    assert top["transcritas"] == {"PT": [[2, False], [3, True]]}
+
     # A list the source does not name stays without a name, and where no source says who was
     # elected the index has no count of elected.
     rows = [
@@ -1283,3 +1294,12 @@ def test_the_offices_derived_are_read_with_the_names(projeto: tuple[Path, Path])
     path.unlink()
     with pytest.raises(sitio.SitioError, match="built before the derived offices"):
         sitio_pessoas.ler(data)
+
+
+def test_the_page_of_a_transcribed_name() -> None:
+    mark = sitio_pessoas._transcrita
+    assert mark("a/cne-quadro", "x.pdf#p2") is None
+    assert mark("a/cne-mapa-transcrito", "x.pdf#p2") == [2, False]
+    assert mark("a/cne-mapa-transcrito", "x.pdf#p2; y.pdf#p1") == [2, True]
+    with pytest.raises(sitio_pessoas.SitioError, match="without its page"):
+        mark("a/cne-mapa-transcrito", "x.pdf")
