@@ -1,7 +1,7 @@
 """Manual corrections (``data/overrides/<ato_id>.yaml``).
 
 A correction never changes processed data and never supplies a value. It says
-one of four things about a source, with the reason and the evidence:
+one of six things about a source, with the reason and the evidence:
 
 - ``linhas_sem_votos``: a row cannot be read as printed, so its votes per list
   are not loaded;
@@ -12,7 +12,11 @@ one of four things about a source, with the reason and the evidence:
   territories of the act does not have; the block is of the territory named
   here, or is not loaded where ``territorio`` is left empty;
 - ``blocos_por_ler``: a block of elected names is printed in a way that does
-  not say which list each name is of, and none of its names is loaded.
+  not say which list each name is of, and none of its names is loaded;
+- ``colunas_trocadas``: the figures of a list are printed in the column of
+  another list of the same row, and the source itself says so elsewhere;
+- ``nomes_trocados``: a table is printed under the name of another freguesia
+  of the same concelho, whose own table is under a third name or under its.
 
 Every entry is checked against the source when the act is built: a correction
 for something the source does not have, or no longer needs, is an error.
@@ -40,6 +44,11 @@ _BLOCOS = (
 )
 _TERRITORIOS = ("fonte", "nivel", "acima", "nome", "territorio", "motivo", "evidencia")
 _POR_LER = ("fonte", "orgao", "distrito", "concelho", "freguesia", "motivo", "evidencia")
+_NOMES = ("fonte", "concelho", "freguesia", "territorio", "parte", "motivo", "evidencia")
+# What a table under the name of another freguesia may be of.
+COM_ELEITOS = "resultados e eleitos"
+SO_RESULTADOS = "resultados"
+PARTES = frozenset({COM_ELEITOS, SO_RESULTADOS})
 _TROCAS = (
     "fonte",
     "orgao",
@@ -161,6 +170,19 @@ class ColunaTrocada:
 
 
 @dataclass(frozen=True, slots=True)
+class NomeTrocado:
+    """A table printed under the name of another freguesia of the same concelho."""
+
+    fonte: str
+    concelho: str  # as printed
+    freguesia: str  # the name it is printed under
+    territorio: str  # the name, as printed elsewhere in the source, of the freguesia it is of
+    parte: str  # what is under the wrong name: the results, or the elected as well
+    motivo: str  # published with the rows
+    evidencia: str
+
+
+@dataclass(frozen=True, slots=True)
 class Correcoes:
     """The corrections of one act."""
 
@@ -169,6 +191,7 @@ class Correcoes:
     territorios_de_eleitos: tuple[TerritorioDeEleitos, ...] = ()
     blocos_por_ler: tuple[BlocoPorLer, ...] = ()
     colunas_trocadas: tuple[ColunaTrocada, ...] = ()
+    nomes_trocados: tuple[NomeTrocado, ...] = ()
     fontes: frozenset[str] = field(default_factory=frozenset[str])
 
 
@@ -206,6 +229,7 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         "territorios_de_eleitos",
         "blocos_por_ler",
         "colunas_trocadas",
+        "nomes_trocados",
     }
     if not isinstance(loaded, dict) or set(cast("dict[object, object]", loaded)) - groups:
         raise OverrideError(f"{where}: expected a mapping with the keys {sorted(groups)}")
@@ -232,6 +256,14 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         ColunaTrocada(**_campos(entry, _TROCAS, f"{where}: colunas_trocadas[{index}]"))
         for index, entry in enumerate(_grupo(content, "colunas_trocadas", where))
     )
+    names = tuple(
+        NomeTrocado(**_campos(entry, _NOMES, f"{where}: nomes_trocados[{index}]"))
+        for index, entry in enumerate(_grupo(content, "nomes_trocados", where))
+    )
+    if any(name.parte not in PARTES for name in names):
+        raise OverrideError(
+            f"{where}: nomes_trocados of a part that is not one of {sorted(PARTES)}"
+        )
     if any(row.coluna == row.lista for row in swapped):
         raise OverrideError(f"{where}: colunas_trocadas with a column swapped with itself")
     odd = sorted({place.nivel for place in places} - {"concelho", "freguesia"})
@@ -246,6 +278,10 @@ def load(directory: Path, ato_id: str) -> Correcoes:
     ]
     keys += [(block.fonte, *block.chave()) for block in unread]
     keys += [(row.fonte, "coluna", *row.chave()) for row in swapped]
+    keys += [
+        (name.fonte, "nome", normalizar(name.concelho), normalizar(name.freguesia))
+        for name in names
+    ]
     if len(set(keys)) != len(keys):
         raise OverrideError(f"{where}: the same row or block is named twice")
     fontes = frozenset(
@@ -254,5 +290,6 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         | {place.fonte for place in places}
         | {block.fonte for block in unread}
         | {row.fonte for row in swapped}
+        | {name.fonte for name in names}
     )
-    return Correcoes(rows, blocks, places, unread, swapped, fontes)
+    return Correcoes(rows, blocks, places, unread, swapped, names, fontes)

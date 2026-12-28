@@ -52,6 +52,7 @@ from eleicoes_pt import (
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Candidato, Lugar, Parsed, Resultado
+from eleicoes_pt.nomes_trocados import destrocar
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
     ESTRANGEIRO,
@@ -89,8 +90,7 @@ TITULOS = {
     "cne-mapa": "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais",
     "cne-quadro": "Quadro de resultados por círculo eleitoral — Assembleia da República",
     catalogue.MAPA_ELEITOS: (
-        "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais "
-        "— relação dos eleitos"
+        "Mapa oficial dos resultados das eleições gerais dos órgãos das autarquias locais"
     ),
     catalogue.MAPA_REFERENDO: "Mapa oficial dos resultados do referendo nacional",
     catalogue.MAPA_REGIONAL: (
@@ -1179,8 +1179,6 @@ def _canonico(resultados: list[Linha], opcoes: list[Linha]) -> tuple[list[Linha]
 
 def _titulo(item: catalogue.SourceFile, ato: Ato) -> str:
     """Return the title of a source, as shown to readers of the data (Portuguese)."""
-    if item.path in catalogue.MAPAS_EM_COLUNAS:  # its results are read as well
-        return TITULOS["cne-mapa"]
     if item.role in TITULOS:
         return TITULOS[item.role]
     organs = " e ".join(ORGAOS[o].nome for o in ato.orgaos)
@@ -1317,6 +1315,9 @@ def _fontes_do_ato(
         nomeados = tuple(c for c in correcoes.territorios_de_eleitos if c.fonte == item.path)
         if nomeados and not parsed.lugares:
             raise BuildError(f"{fonte_id}: corrections of headings for a source that has none")
+        parsed = destrocar(
+            parsed, [c for c in correcoes.nomes_trocados if c.fonte == item.path], fonte_id
+        )
         parsed = _por_de_parte(parsed, nomeados, fonte_id)
         _blocos_por_ler(
             parsed, [b for b in correcoes.blocos_por_ler if b.fonte == item.path], fonte_id
@@ -1333,10 +1334,9 @@ def _fontes_do_ato(
 
 
 def _siglas_dos_eleitos(fontes: Sequence[Fonte]) -> None:
-    """Fail where a map of names alone has elected under a sigla no list of the act has.
+    """Fail where a map that ends each name with its sigla has elected under a sigla no list of the act has.
 
-    Such a map ends each line with the sigla: a line cut before it would give
-    the last word of a name as one. The word is never quoted. A map printed in
+    A line cut before the sigla would give the last word of a name as one. The word is never quoted. A map printed in
     columns is left out: it gives each group of citizens its own sigla, which
     the provisional results do not, and its reader guards its rows of siglas.
     """
