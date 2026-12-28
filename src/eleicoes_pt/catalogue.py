@@ -376,6 +376,18 @@ _NOMES_NACIONAIS = {
     RETIFICACAO_NACIONAL: "mapa_retificacao.pdf",
     RELACAO_NACIONAL: "relacao_deputados.pdf",
 }
+# The maps of the presidential elections until 1991 are images without text. Their one row of
+# national totals was typed from the page, into data/transcricoes (ADR 0031).
+MAPA_TRANSCRITO = "cne-mapa-transcrito"
+_MAPAS_NACIONAIS = (
+    *_MAPAS_NACIONAIS,
+    ("pr-1976-06-27", MAPA_TRANSCRITO, "resultados_pr_1976.pdf"),
+    ("pr-1980-12-07", MAPA_TRANSCRITO, "resultados_pr_1980.pdf"),
+    ("pr-1986-01-26", MAPA_TRANSCRITO, "resultados_pr_1986_primeiravolta.pdf"),
+    ("pr-1986-02-16", MAPA_TRANSCRITO, "resultados_pr_1986_segundavolta.pdf"),
+    ("pr-1991-01-13", MAPA_TRANSCRITO, "resultados_pr_1991.pdf"),
+)
+_NOMES_NACIONAIS[MAPA_TRANSCRITO] = "mapa_oficial.pdf"
 CATALOGUE = (
     *CATALOGUE,
     *(

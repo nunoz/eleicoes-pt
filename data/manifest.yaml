@@ -484,6 +484,36 @@ files:
   bytes: 277010
   sha256: a505f52cb47828e90688870f5c140a9693113398a8f9846e75a08b91a3ee52f5
   source: CNE
+- path: cne/pr/1976-06-27/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1976.pdf
+  fetched: '2026-12-28'
+  bytes: 50891
+  sha256: 7d5368908b71599215e5ae88d0bee5c5b93e983c3a8fdbc6fb336108880ab11b
+  source: CNE
+- path: cne/pr/1980-12-07/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1980.pdf
+  fetched: '2026-12-28'
+  bytes: 1342188
+  sha256: 7b458d4f1312142da5e11ca1825fea5e0fc6fb3e93b1b8226077097a1d8ada44
+  source: CNE
+- path: cne/pr/1986-01-26/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1986_primeiravolta.pdf
+  fetched: '2026-12-28'
+  bytes: 472121
+  sha256: 8cecb1933c4cbd86f0e7a070e2b128d47877d3461cf4879c1dcc058f9b41176c
+  source: CNE
+- path: cne/pr/1986-02-16/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1986_segundavolta.pdf
+  fetched: '2026-12-28'
+  bytes: 507494
+  sha256: 61e16fe7ae411b6830751e3813d1c99f39ae4cef536c16924cc3a68e4fbf8cab
+  source: CNE
+- path: cne/pr/1991-01-13/mapa_oficial.pdf
+  url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1991.pdf
+  fetched: '2026-12-28'
+  bytes: 390367
+  sha256: 9490e13dc65b6855869dfde49598ed8a27e38393f6f017f4396b035603a5a238
+  source: CNE
 - path: cne/pr/1996-01-14/mapa_oficial.pdf
   url: https://www.cne.pt/sites/default/files/dl/resultados_pr_1996.pdf
   fetched: '2026-12-28'

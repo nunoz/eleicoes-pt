@@ -1,0 +1,27 @@
+# Typed from the image of the official map (ADR 0031). What the page does not print is null.
+ficheiro: cne/pr/1986-01-26/mapa_oficial.pdf
+sha256: 8cecb1933c4cbd86f0e7a070e2b128d47877d3461cf4879c1dcc058f9b41176c
+pagina: 1
+publicacao: "Diário da República, I Série, n.º 37, 14 de fevereiro de 1986."
+data: 1986-01-26
+inscritos: 7617257
+votantes: 5742151
+participacao: null
+brancos: 17709
+nulos: 46334
+validos: 5678108
+candidatos:
+  - nome: "Francisco de Almeida Salgado Zenha"
+    votos: 1185867
+    percentagem: 20.88
+  - nome: "Maria de Lurdes Ruivo da Silva Matos Pintasilgo"
+    votos: 418961
+    percentagem: 7.38
+  - nome: "Diogo Pinto de Freitas do Amaral"
+    votos: 2629597
+    percentagem: 46.31
+  - nome: "Mário Alberto Nobre Lopes Soares"
+    votos: 1443683
+    percentagem: 25.43
+eleito: null
+observacao: null

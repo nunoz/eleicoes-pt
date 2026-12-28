@@ -29,6 +29,7 @@ def _results_only(request: pytest.FixtureRequest) -> Iterator[None]:
     apart = {
         catalogue.CANDIDATOS,
         catalogue.MAPA_NACIONAL,
+        catalogue.MAPA_TRANSCRITO,
         catalogue.RETIFICACAO_NACIONAL,
         catalogue.RELACAO_NACIONAL,
     }
