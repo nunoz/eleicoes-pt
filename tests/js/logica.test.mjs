@@ -30,6 +30,7 @@ import {
   ordenarNomes,
   parte,
   pesquisar,
+  trilho,
   rotulosDeAtos,
 } from "./logica.mjs";
 
@@ -285,6 +286,12 @@ test("an act has its everyday name, with the round where there were two", () => 
   assert.equal(nomeCurto("AR", "2025-05-18", "Eleição da Assembleia da República"), "Legislativas de 2025");
   assert.equal(nomeCurto("PR", "2026-02-08", "Eleição (segunda volta)"), "Presidenciais de 2026, 2.ª volta");
   assert.equal(nomeCurto("X", "2026-02-08", ""), "X de 2026");
+});
+
+test("the place reached is the last heading passed and those above it", () => {
+  assert.deepEqual(trilho([]), []);
+  assert.deepEqual(trilho([[2, "Câmara"], [3, "Total"], [3, "País"]]), ["Câmara", "País"]);
+  assert.deepEqual(trilho([[2, "Câmara"], [3, "Total"], [2, "Fontes"]]), ["Fontes"]);
 });
 
 test("a search puts the closest text first, and its group before the others", () => {

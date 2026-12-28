@@ -90,11 +90,16 @@ def rolar(rotulo: str) -> str:
     return f'<div class="rolar" tabindex="0" role="group" aria-label="{escape(rotulo)}">'
 
 
+def _celula(text: str, ligar: Ligacao) -> str:
+    """Return a cell; a link that is one short code is not broken at its hyphens."""
+    whole = ' class="inteiro"' if re.fullmatch(r"\[[^\]\s]{1,20}\]\([^)\s]+\)", text) else ""
+    return f"<td{whole}>{em_linha(text, ligar)}</td>"
+
+
 def _tabela(lines: list[str], ligar: Ligacao) -> str:
     head = "".join(f'<th scope="col">{em_linha(c, ligar)}</th>' for c in _celulas(lines[0]))
     rows = [
-        "<tr>" + "".join(f"<td>{em_linha(c, ligar)}</td>" for c in _celulas(line)) + "</tr>"
-        for line in lines[2:]
+        "<tr>" + "".join(_celula(c, ligar) for c in _celulas(line)) + "</tr>" for line in lines[2:]
     ]
     return (
         rolar("Tabela")

@@ -330,6 +330,14 @@ def test_markdown_escapes_text_and_drops_unsafe_links() -> None:
     assert markdown.para_html("") == ""
 
 
+def test_markdown_keeps_a_cell_that_is_one_code_in_one_line() -> None:
+    html = markdown.para_html(
+        "| Ato | Relatório |\n|---|---|\n| Um ato | [al-1976-12-12](al-1976-12-12.md) |\n"
+    )
+    assert "<td>Um ato</td>" in html
+    assert '<td class="inteiro"><a ' in html
+
+
 def test_markdown_gives_headings_the_anchors_links_expect() -> None:
     titulos: list[markdown.Titulo] = []
     html = markdown.para_html(
@@ -951,6 +959,11 @@ def test_the_script_and_the_style_sheet_stay_self_contained(
     assert "history." not in search and "location" not in search
     sheet = (out / "assets" / "estilo.css").read_text(encoding="utf-8")
     assert "url(" not in sheet and "@import" not in sheet
+    # every table goes through what keeps its headings in view: those written here and those drawn
+    assert 'querySelectorAll(".rolar").forEach(fixarCabecalho)' in (
+        out / "assets" / "app.js"
+    ).read_text(encoding="utf-8")
+    assert "fixarCabecalho(caixa)" in (out / "assets" / "tabela.js").read_text(encoding="utf-8")
     assert "'unsafe-inline'" not in paginas.CSP and "default-src 'none'" in paginas.CSP
 
 

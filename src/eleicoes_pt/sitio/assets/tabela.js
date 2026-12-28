@@ -1,6 +1,7 @@
 // A table whose columns order the rows and that shows a long list in parts.
 
 import { el, numero } from "./base.js";
+import { fixarCabecalho, medir } from "./fixos.js";
 import { ordenar } from "./logica.js";
 
 const PASSO = 100;
@@ -85,24 +86,22 @@ export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem re
     } else {
       pe.replaceChildren();
     }
+    medir(caixa); // the copy of the headings says the order too
   }
 
-  desenhar();
-  const no = el(
+  const caixa = el(
     "div",
-    {},
+    { class: "rolar", tabindex: 0, role: "group", "aria-label": legenda ?? "Tabela" },
     el(
-      "div",
-      { class: "rolar" },
-      el(
-        "table",
-        {},
-        legenda ? el("caption", { class: "oculto", text: legenda }) : null,
-        el("thead", {}, el("tr", {}, cabecas)),
-        corpo,
-      ),
+      "table",
+      {},
+      legenda ? el("caption", { class: "oculto", text: legenda }) : null,
+      el("thead", {}, el("tr", {}, cabecas)),
+      corpo,
     ),
-    pe,
   );
+  desenhar();
+  const no = el("div", {}, caixa, pe);
+  fixarCabecalho(caixa);
   return { no, linhas: ordenadas };
 }
