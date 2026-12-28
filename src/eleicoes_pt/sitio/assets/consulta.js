@@ -33,6 +33,8 @@ import {
   abaixo,
   abstencao,
   atribuirCores,
+  chaveDaOpcao,
+  nomeDaLista,
   chaveDoHistorico,
   contem,
   csv,
@@ -59,8 +61,8 @@ const SERIES_DE_INICIO = 6;
 const SIGLAS_A_VISTA = 14;
 const TODOS = "";
 
-const nomeDaOpcao = ([sigla, denominacao]) => `${sigla || "(sem sigla)"}${denominacao ? ` — ${denominacao}` : ""}`;
-const chaveDaOpcao = (opcao) => JSON.stringify(opcao);
+const EMPATE = "(empate)";
+const nomeDaOpcao = (opcao) => `${nomeDaLista(opcao)}${opcao[1] ? ` — ${opcao[1]}` : ""}`;
 
 // A control is found again after the view is redrawn by its label and its place among those with it.
 function guardarFoco(caixa) {
@@ -286,14 +288,15 @@ export async function consulta(caixa) {
         linhaDaFonte(estado, doc, linha),
         botaoCsv(
           `${estado.ato}-${estado.org}-${linha[T.ID]}.csv`,
-          ["ato", "orgao", "territorio", "nome", "sigla", "denominacao", "votos", "mandatos", "fonte"],
+          ["ato", "orgao", "territorio", "nome", "sigla", "denominacao", "sigla_normalizada", "votos", "mandatos", "fonte"],
           () =>
             linhas().map((voto) => [
               estado.ato,
               estado.org,
               linha[T.ID],
               linha[T.NOME],
-              ...opcao(voto),
+              ...opcao(voto).slice(0, 2),
+              opcao(voto)[3] ?? null,
               voto[1],
               voto[2],
               doc.fontes[linha[T.FONTE]],
@@ -369,7 +372,13 @@ export async function consulta(caixa) {
     const primeira = ({ linha: l, doc: d }) => {
       const mais = maisVotada(l);
       if (!mais) return null;
-      return mais.empate ? "(empate)" : d.opcoes[mais.opcao][0] || "(sem sigla)";
+      return mais.empate ? EMPATE : chaveDaOpcao(d.opcoes[mais.opcao]);
+    };
+    const nomeDe = (chave) => (chave === EMPATE ? EMPATE : nomeDaLista(opcoes.get(chave)));
+    // The table shows what the source prints; the filters go by the list.
+    const impressa = ({ linha: l, doc: d }) => {
+      const mais = maisVotada(l);
+      return !mais ? null : mais.empate ? EMPATE : d.opcoes[mais.opcao][0] || "(sem sigla)";
     };
     const fontes = new Set(linhas.map(({ linha: l, doc: d }) => d.fontes[l[T.FONTE]]));
     const rotulo = OPCAO[estado.tipo] ?? "Lista";
@@ -421,7 +430,7 @@ export async function consulta(caixa) {
               { titulo: "Mandatos", n: true, valor: (item) => votoDe(item)?.[2] ?? null },
             ]
           : [
-              { titulo: "Mais votada", valor: primeira },
+              { titulo: "Mais votada", valor: impressa },
               { titulo: "Votos", n: true, valor: ({ linha: l }) => maisVotada(l)?.votos ?? null },
               {
                 titulo: "% dos votantes",
@@ -450,7 +459,7 @@ export async function consulta(caixa) {
       por(painel, el("p", { class: "menor", text: "A fonte não dá resultados abaixo deste território, neste ato e órgão." }));
       return;
     }
-    const ganhadoras = [...new Set(linhas.map(primeira).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+    const ganhadoras = [...new Set(linhas.map(primeira).filter(Boolean))].sort((a, b) => nomeDe(a).localeCompare(nomeDe(b), "pt"));
     const controlos = [
       niveis.length > 1 || (niveis.length === 1 && (tudo || diretos.some((l) => l[T.NIVEL] !== niveis[0])))
         ? escolha(
@@ -468,7 +477,7 @@ export async function consulta(caixa) {
       ),
       lista || ganhadoras.length < 2
         ? null
-        : escolha("Ganha por", [[TODOS, "— qualquer —"], ...ganhadoras.map((g) => [g, g])], vencedora, (v) => {
+        : escolha("Ganha por", [[TODOS, "— qualquer —"], ...ganhadoras.map((g) => [g, nomeDe(g)])], vencedora, (v) => {
             vencedora = v;
             desenhar();
           }),
@@ -493,7 +502,7 @@ export async function consulta(caixa) {
         ),
         botaoCsv(
           `${estado.ato}-${estado.org}-${linha[T.ID]}-territorios.csv`,
-          ["ato", "orgao", "territorio", "nome", "nivel", "inscritos", "votantes", "brancos", "nulos", "mandatos", "sigla", "votos", "mandatos_da_lista", "fonte"],
+          ["ato", "orgao", "territorio", "nome", "nivel", "inscritos", "votantes", "brancos", "nulos", "mandatos", "sigla", "sigla_normalizada", "votos", "mandatos_da_lista", "fonte"],
           () =>
             dar().map((item) => {
               const { linha: l, doc: d } = item;
@@ -510,6 +519,7 @@ export async function consulta(caixa) {
                 l[T.NULOS],
                 l[T.MANDATOS],
                 voto ? d.opcoes[voto[0]][0] : null,
+                voto ? (d.opcoes[voto[0]][3] ?? null) : null,
                 voto?.[1],
                 voto?.[2],
                 d.fontes[l[T.FONTE]],
@@ -555,7 +565,7 @@ export async function consulta(caixa) {
     const rotulos = rotulosDeAtos(datas);
     const detalhes = seus.map((l) => resumo.atos[l[0]][0]);
     const comListas = !(estado.tipo in OPCAO);
-    const serie = evolucao(seus);
+    const serie = evolucao(seus, dados.listas);
     const chave = `${estado.org}|${linha[T.ID]}`;
     if (!escolhidas.has(chave)) {
       escolhidas.set(chave, { siglas: new Set(serie.siglas.slice(0, SERIES_DE_INICIO)), cores: new Map(), abstencao: true });
@@ -566,7 +576,7 @@ export async function consulta(caixa) {
     function desenhar() {
       const siglas = comListas ? serie.siglas.filter((sigla) => marcadas.siglas.has(sigla)) : [];
       marcadas.cores = atribuirCores(siglas, marcadas.cores);
-      const series = siglas.map((sigla) => ({ nome: sigla || "(sem sigla)", cor: marcadas.cores.get(sigla), valores: serie.valores.get(sigla) }));
+      const series = siglas.map((sigla) => ({ nome: serie.nomes.get(sigla), cor: marcadas.cores.get(sigla), valores: serie.valores.get(sigla) }));
       if (marcadas.abstencao || !series.length) {
         series.push({ nome: "Abstenção (dos inscritos)", cor: 1, valores: serie.abstencao, tracejada: series.length > 0 });
       }
@@ -577,7 +587,7 @@ export async function consulta(caixa) {
             serie.siglas.filter((sigla, i) => marcadas.todas || i < SIGLAS_A_VISTA || marcadas.siglas.has(sigla)).map((sigla) => {
               const ligada = marcadas.siglas.has(sigla);
               const cheio = !ligada && marcadas.siglas.size >= MAXIMO_DE_SERIES;
-              const botao = el("button", { type: "button", "aria-pressed": String(ligada), disabled: cheio, text: sigla || "(sem sigla)" });
+              const botao = el("button", { type: "button", "aria-pressed": String(ligada), disabled: cheio, text: serie.nomes.get(sigla) });
               botao.addEventListener("click", () => {
                 if (ligada) marcadas.siglas.delete(sigla);
                 else marcadas.siglas.add(sigla);
@@ -640,7 +650,7 @@ export async function consulta(caixa) {
         ...siglas.map((sigla) => {
           const valores = serie.valores.get(sigla);
           return {
-            titulo: sigla || "(sem sigla)",
+            titulo: serie.nomes.get(sigla),
             n: true,
             valor: (l) => valores[seus.indexOf(l)],
             celula: (l) => porCento(valores[seus.indexOf(l)]),
@@ -664,7 +674,7 @@ export async function consulta(caixa) {
           "p",
           { class: "menor" },
           comListas
-            ? "Percentagem dos votantes de cada lista, com a sigla tal como cada fonte a escreve: uma coligação ou uma mudança de nome é outra série. Onde várias listas do mesmo ato têm a mesma sigla, conta a mais votada. A linha tracejada é a abstenção, em percentagem dos inscritos."
+            ? "Percentagem dos votantes de cada lista, com as várias grafias de uma sigla juntas: uma coligação ou uma mudança de nome é outra série, e um grupo de cidadãos é outro em cada ato. A linha tracejada é a abstenção, em percentagem dos inscritos."
             : "Abstenção em percentagem dos inscritos.",
         ),
         tabela({ legenda: `Atos em ${linha[T.NOME]}`, colunas, linhas: seus, ordem: { coluna: 0, sentido: -1 } }).no,

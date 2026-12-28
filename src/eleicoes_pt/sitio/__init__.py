@@ -18,7 +18,7 @@ from pathlib import Path
 
 from eleicoes_pt import correspondencia
 from eleicoes_pt.atos import ATOS, ORGAOS
-from eleicoes_pt.sitio import dados, mapas, markdown, paginas, pessoas
+from eleicoes_pt.sitio import dados, identidades, mapas, markdown, paginas, pessoas
 from eleicoes_pt.sitio.dados import SitioError
 from eleicoes_pt.sitio.dados import nome_seguro as _nome
 
@@ -189,8 +189,9 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
         out / "partidos.html",
         paginas.pagina_dinamica(
             "Partidos e listas",
-            '<p class="lead">Votos e mandatos de cada partido, coligação, candidato ou resposta no resultado '
-            "mais abrangente de cada ato, com a sigla tal como a fonte a escreve.</p>",
+            '<p class="lead">Votos e mandatos de cada partido, coligação ou grupo de cidadãos no resultado '
+            "mais abrangente de cada ato. As várias grafias de uma sigla estão juntas; os votos são os "
+            "que cada fonte publica, e nenhum é somado.</p>",
             "partidos",
             atual="partidos.html",
         ),
@@ -274,9 +275,12 @@ def _escrever_sitio(
     counts = {"atos": 0, "documentos": 0, "resultados": 0}
     gente = pessoas.ler(data) if com_pessoas else None
     limites = mapas.ler(data)
+    siglas = identidades.ler(data)
     listas = out / "dados" / "pessoas" / "listas"
     for ato_id in ids:
         ato = dados.ler_ato(ato_id, data)
+        if siglas is not None:
+            siglas.juntar(ato)
         for name, document in dados.documentos(ato).items():
             orgao, _, part = name.partition("/")
             dados.escrever(
@@ -309,7 +313,18 @@ def _escrever_sitio(
     tipos = [list(tipo) for tipo in paginas.TIPOS]
     dados.escrever(out / "dados" / "atos.json", {"atos": resumo, "orgaos": nomes, "tipos": tipos})
     dados.escrever(out / "dados" / "territorios.json", [*acumulado.territorios.values()])
-    dados.escrever(out / "dados" / "partidos.json", acumulado.partidos)
+    dados.escrever(
+        out / "dados" / "partidos.json",
+        {
+            "listas": [
+                {"id": lista.chave, "nome": lista.nome}
+                | ({"tipo": lista.tipo} if lista.tipo else {})
+                | (siglas.descrever(lista.chave) if siglas is not None else {})
+                for lista in acumulado.listas.values()
+            ],
+            "linhas": acumulado.partidos,
+        },
+    )
     acumulado.fechar()
     dados.escrever(out / "dados" / "linhagens.json", acumulado.guia())
     for tid, history in acumulado.historico.items():

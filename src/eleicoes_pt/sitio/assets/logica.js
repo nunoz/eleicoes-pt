@@ -89,9 +89,9 @@ export function contem(texto, procura) {
 
 /**
  * Search groups of items at once. A group is [title, items] and an item
- * [text, more words to match, order, ...]. An item answers when its text and
- * its other words have every word typed; the closer its text is to what was
- * typed the sooner it comes, and the group with the closest item is first.
+ * [text, more words to match, order, address, detail, other names]. An item answers when its text and
+ * its other words have every word typed; the closer its text, or another of its
+ * names, is to what was typed the sooner it comes, and the group with the closest item is first.
  */
 export function pesquisar(procura, grupos, maximo = 6) {
   const alvo = semAcentos(procura).trim().replace(/\s+/g, " ");
@@ -107,7 +107,7 @@ export function pesquisar(procura, grupos, maximo = 6) {
     .map(([titulo, itens]) => {
       const achados = itens
         .filter((item) => contem(`${item[0]} ${item[1]}`, procura))
-        .map((item) => [distancia(item[0]), item])
+        .map((item) => [Math.min(...[item[0], ...(item[5] ?? [])].map(distancia)), item])
         .sort(([a, x], [b, y]) => a - b || x[2] - y[2] || x[0].localeCompare(y[0], "pt"));
       return { titulo, perto: achados[0]?.[0], itens: achados.slice(0, maximo).map(([, item]) => item) };
     })
@@ -229,14 +229,20 @@ export function rotulosDeAtos(datas) {
 /**
  * The series of a territory across acts, from the rows of its history that
  * belong to one organ, oldest first. A row is [act, organ, electors, voters,
- * blank, null, seats, count, source, [[sigla, votes, seats], ...]].
- * Where several lists of an act share a sigla, the most voted one counts.
+ * blank, null, seats, count, source, [[sigla, votes, seats, list], ...]],
+ * where the list is a position in `listas`, the [key, name] of the history. A
+ * series is one list by its key, whatever sigla each source prints; without a
+ * list it goes by the sigla. `nomes` has the name of each series, the first it went by. Where a list
+ * is twice in an act, its most voted row counts.
  */
-export function evolucao(linhas) {
+export function evolucao(linhas, listas = []) {
   const valores = new Map();
   const pico = new Map();
+  const nomes = new Map();
   linhas.forEach((linha, i) => {
-    for (const [sigla, votos] of linha[9]) {
+    for (const [impressa, votos, , posicao] of linha[9]) {
+      const [sigla, nome] = listas[posicao] ?? [impressa, impressa];
+      if (!nomes.has(sigla)) nomes.set(sigla, nome || "(sem sigla)");
       const share = parte(votos, linha[3]);
       if (share === null) continue;
       if (!valores.has(sigla)) valores.set(sigla, new Array(linhas.length).fill(null));
@@ -250,6 +256,7 @@ export function evolucao(linhas) {
     abstencao: linhas.map((linha) => parte(abstencao(linha[2], linha[3]), linha[2])),
     siglas: [...valores.keys()].sort((a, b) => pico.get(b) - pico.get(a) || a.localeCompare(b, "pt")),
     valores,
+    nomes,
   };
 }
 
@@ -276,12 +283,28 @@ const PREFERIDA = new Map([
 
 const ORDEM_PREFERIDA = [...PREFERIDA.keys()];
 
+/**
+ * The list an option of a results document is, [sigla, denomination, key, name]:
+ * its identity, where it has one, or what the source prints. Two spellings of
+ * a party are one list, and one sigla in two concelhos may be two.
+ */
+export const chaveDaOpcao = (opcao) => opcao[2] ?? JSON.stringify(opcao.slice(0, 2));
+
+/** The name of that list, the same in every territory. */
+export const nomeDaLista = (opcao) => opcao[3] || opcao[0] || "(sem sigla)";
+
 // The usual hue of a list and how strong its claim to it is: a list by its
-// own name before an alliance it leads, and the names in the order above.
-function preferida(sigla) {
-  const nome = semAcentos(sigla).trim();
-  const [chave, aliada] = PREFERIDA.has(nome) ? [nome, 0] : [nome.split(".")[0], 1];
-  if (!PREFERIDA.has(chave)) return { cor: 0, vez: Infinity };
+// own name before an alliance, and the names in the order above. A list comes
+// by its sigla or by its key: the parties of a coalition are in the order they
+// were registered, so its hue is that of the one that comes first above. A
+// group, or a sigla nothing explains, has none, even one that reads "PS".
+function preferida(lista) {
+  const [, tipo, resto] = /^(partido|coligacao|grupo|sigla):(.*)$/s.exec(lista) ?? [null, "", lista];
+  if (tipo === "grupo" || tipo === "sigla") return { cor: 0, vez: Infinity };
+  const nome = semAcentos(resto).trim();
+  const partes = tipo ? nome.split("+") : nome.split(".").slice(0, 1);
+  const [chave, aliada] = PREFERIDA.has(nome) ? [nome, 0] : [ORDEM_PREFERIDA.find((outra) => partes.includes(outra)), 1];
+  if (!chave) return { cor: 0, vez: Infinity };
   return { cor: PREFERIDA.get(chave), vez: aliada * ORDEM_PREFERIDA.length + ORDEM_PREFERIDA.indexOf(chave) };
 }
 

@@ -26,7 +26,10 @@ e uma coligação lê-se partindo a sigla pelos nomes dos partidos.
    `just siglas`.
 2. **O tipo que a fonte dá é guardado.** O mapa oficial da CNE (autárquicas de 2013 a 2025) separa em
    colunas as coligações e os grupos de cidadãos. `resultado_opcao_fonte` e `resultado_opcao` ganham
-   `tipo_lista` (`coligacao` ou `grupo`), vazio onde a fonte não o diz.
+   `tipo_lista` (`coligacao` ou `grupo`), vazio onde a fonte não o diz. Os mapas de 2005 e de 2009
+   não têm essas colunas, mas só dão denominação às coligações e aos grupos de cidadãos: uma lista
+   com denominação é uma coligação, se a sigla se lê como partidos, ou um grupo, se não. Essa leitura
+   é feita só nas tabelas derivadas.
 3. **Registo de partidos** em `src/eleicoes_pt/partidos.yaml`, escrito à mão e com a fonte de cada
    entrada. A forma canónica é a do registo do Tribunal Constitucional (`B.E.`, `R.I.R.`, `PPD/PSD`);
    para um partido extinto, a da CNE ou a dos próprios atos. As outras grafias são listadas uma a uma
@@ -40,7 +43,7 @@ e uma coligação lê-se partindo a sigla pelos nomes dos partidos.
 6. **Um grupo de cidadãos só tem identidade dentro de um ato e de um concelho.** Nunca é ligado a
    outro ato ou concelho pela sigla. Se a mesma sigla tiver mais do que uma denominação no concelho,
    sabe-se que é um grupo e não qual. Os rótulos das folhas antigas (`G.CID.`, `I`, `II`…) dizem o
-   tipo e nenhuma identidade: em 2013, onde há as duas fontes, os numerais correspondem, pelos votos,
+   tipo e nenhuma identidade, porque cada fonte os atribui à sua maneira: em 2013, onde há as duas fontes, os numerais correspondem, pelos votos,
    a listas a que o mapa da CNE dá sigla própria.
 7. **Consulta.** `lista_identidade` tem uma linha por ato e sigla (`concelho_id` vazio) e outra por
    concelho onde a sigla é de um grupo ou de outra lista. Lê-se primeiro a do concelho. `base` diz de
@@ -49,6 +52,12 @@ e uma coligação lê-se partindo a sigla pelos nomes dos partidos.
    sem tipo, nunca «grupo» por omissão. Fora das autárquicas só concorrem partidos e coligações: aí,
    uma sigla fora do registo faz falhar a construção.
 9. **Nada é somado.** As linhas de resultados continuam separadas como na fonte.
+10. **O sítio agrupa por identidade e mostra a sigla publicada.** As séries, as cores, a escolha de
+    lista e a página dos partidos usam a identidade; as tabelas de resultados de um território mostram
+    o que a fonte escreveu, e os CSV levam as duas (`sigla` e `sigla_normalizada`). Uma sucessão é
+    outra série, com ligação entre as duas páginas. Um grupo, ou uma sigla por classificar, é outra
+    lista em cada ato: o nome leva o ano, e não tem a cor de um partido. Um endereço antigo com a
+    sigla publicada continua a abrir a página da lista.
 
 ## Consequências
 
@@ -58,7 +67,10 @@ e uma coligação lê-se partindo a sigla pelos nomes dos partidos.
 - Um partido novo pede uma entrada no registo antes de o ato ser carregado.
 - O relatório ([`quality/siglas.md`](../quality/siglas.md)) conta os grupos sem escrever as siglas,
   porque algumas são o nome de uma pessoa.
-- O sítio ainda usa a sigla publicada nas séries, nas cores e nos filtros; muda num lote próprio.
+- Sem as tabelas, o sítio constrói-se com a sigla publicada; com tabelas mais antigas do que um ato,
+  a construção falha.
+- A linha nacional de uma fonte junta, por vezes, grupos de concelhos diferentes com a mesma sigla. O
+  sítio di-lo na página dessa sigla e não a reparte.
 - A ligação de pessoas ([ADR 0011](0011-candidaturas-e-pessoas.md)) continua a usar `sigla_chave`.
 
 ## Alternativas consideradas

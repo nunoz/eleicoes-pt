@@ -12,7 +12,9 @@ import {
   abstencao,
   caixaDeTodas,
   classesDoMapa,
+  chaveDaOpcao,
   coresDoMapa,
+  nomeDaLista,
   lugarNoMapa,
   maisVotada,
   parte,
@@ -28,8 +30,7 @@ const FORA_DO_CONTINENTE = /^(?:[34]|PT-[23])/;
 const amostra = (classe) =>
   svg("svg", { class: "amostra", viewBox: "0 0 14 14", width: 14, height: 14, "aria-hidden": "true" }, svg("rect", { class: `limite ${classe}`, x: 1, y: 1, width: 12, height: 12, rx: 2 }));
 
-const chaveDaOpcao = (opcao) => JSON.stringify(opcao);
-const nomeDaOpcao = ([sigla, denominacao]) => `${sigla || "(sem sigla)"}${denominacao ? ` — ${denominacao}` : ""}`;
+const nomeDaOpcao = (opcao) => `${nomeDaLista(opcao)}${opcao[1] ? ` — ${opcao[1]}` : ""}`;
 
 /**
  * Draw the map of `reunidas.linhas` (rows with the document each came from)
@@ -99,8 +100,9 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
   const primeira = ({ linha: l, doc: d }) => {
     const mais = maisVotada(l);
     if (!mais) return null;
-    return mais.empate ? EMPATE : d.opcoes[mais.opcao][0] || "(sem sigla)";
+    return mais.empate ? EMPATE : chaveDaOpcao(d.opcoes[mais.opcao]);
   };
+  const nomeDe = (chave) => (chave === EMPATE ? EMPATE : nomeDaLista(opcoes.get(chave)));
   const valor = (item) => (medida === ABSTENCAO ? abst(item) : parte(votoDe(item)?.[1], item.linha[T.VOTANTES]));
 
   let classeDe;
@@ -113,7 +115,7 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
     }
     const ordem = [...vitorias.keys()]
       .filter((sigla) => sigla !== EMPATE)
-      .sort((a, b) => vitorias.get(b) - vitorias.get(a) || a.localeCompare(b, "pt"));
+      .sort((a, b) => vitorias.get(b) - vitorias.get(a) || nomeDe(a).localeCompare(nomeDe(b), "pt"));
     const cores = coresDoMapa(ordem);
     classeDe = (item) => {
       const sigla = primeira(item);
@@ -123,9 +125,9 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
     const outras = ordem.slice(MAXIMO_NO_MAPA);
     const semVotos = desenhadas.filter((item) => !primeira(item)).length;
     legenda = [
-      ...ordem.slice(0, MAXIMO_NO_MAPA).map((sigla) => [`c${cores.get(sigla)}`, `${sigla} (${numero(vitorias.get(sigla))})`]),
+      ...ordem.slice(0, MAXIMO_NO_MAPA).map((sigla) => [`c${cores.get(sigla)}`, `${nomeDe(sigla)} (${numero(vitorias.get(sigla))})`]),
       outras.length
-        ? ["outra", `${outras.length === 1 ? outras[0] : `Outras ${outras.length} ${rotulo === "Lista" ? "listas" : "opções"}`} (${numero(outras.reduce((soma, sigla) => soma + vitorias.get(sigla), 0))})`]
+        ? ["outra", `${outras.length === 1 ? nomeDe(outras[0]) : `Outras ${outras.length} ${rotulo === "Lista" ? "listas" : "opções"}`} (${numero(outras.reduce((soma, sigla) => soma + vitorias.get(sigla), 0))})`]
         : null,
       vitorias.has(EMPATE) ? ["outra", `Empate (${numero(vitorias.get(EMPATE))})`] : null,
       semVotos ? ["vazio", `Sem votos na fonte (${numero(semVotos)})`] : null,
@@ -151,7 +153,7 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
     medida === ABSTENCAO
       ? "abstenção, em percentagem dos inscritos"
       : medida === "lista"
-        ? `${opcoes.get(lista)[0] || "(sem sigla)"}, em percentagem dos votantes`
+        ? `${nomeDaLista(opcoes.get(lista))}, em percentagem dos votantes`
         : rotulo === "Lista"
           ? "lista mais votada"
           : "opção mais votada";
@@ -176,8 +178,8 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
     const voto = lista ? votoDe(item) : null;
     return [
       [NIVEIS[l[T.NIVEL]] ?? l[T.NIVEL], pais.has(l[T.PAI]) && nivel ? (linhas.find((o) => o.linha[T.ID] === l[T.PAI])?.linha[T.NOME] ?? null) : null],
-      sigla ? [rotulo === "Lista" ? "Mais votada" : "Mais votado", `${sigla}${mais && !mais.empate ? ` · ${porCento(parte(mais.votos, l[T.VOTANTES]), 1)}` : ""}`] : null,
-      lista ? [opcoes.get(lista)[0] || "(sem sigla)", voto ? `${numero(voto[1])} votos · ${porCento(parte(voto[1], l[T.VOTANTES]), 1)}` : "sem votos na fonte"] : null,
+      sigla ? [rotulo === "Lista" ? "Mais votada" : "Mais votado", `${nomeDe(sigla)}${mais && !mais.empate ? ` · ${porCento(parte(mais.votos, l[T.VOTANTES]), 1)}` : ""}`] : null,
+      lista ? [nomeDaLista(opcoes.get(lista)), voto ? `${numero(voto[1])} votos · ${porCento(parte(voto[1], l[T.VOTANTES]), 1)}` : "sem votos na fonte"] : null,
       ["Abstenção", abst(item) === null ? "sem valor" : porCento(abst(item), 1)],
       ["Votantes", numero(l[T.VOTANTES])],
     ].filter(Boolean);

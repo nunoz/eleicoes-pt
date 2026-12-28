@@ -22,6 +22,7 @@ from eleicoes_pt import (
     geografia,
     manifest,
     pessoas,
+    siglas,
     sitio,
 )
 from eleicoes_pt.sitio import dados, markdown, paginas
@@ -418,6 +419,82 @@ def test_documents_cut_an_act_by_the_territory_below_each_root(projeto: tuple[Pa
         dados.ler_ato("pe-2024-06-09", data)
 
 
+def _identidades(data: Path) -> None:
+    """Write the derived tables for the acts of the project: "A" is a group in Lisboa."""
+    known = {"A": "partido:A", "B&B": "coligacao:A+C"}
+    linhas = [
+        {
+            "ato_id": ato_id,
+            "concelho_id": None,
+            "sigla": sigla,
+            "tipo": known[sigla].partition(":")[0] if sigla in known else None,
+            "base": None,
+            "identidade_id": known.get(sigla),
+            "sigla_normalizada": {"A": "A.", "B&B": "A + C"}.get(sigla),
+        }
+        for ato_id in dados.atos_construidos(data)
+        for sigla in ("A", "B&B", "<script>alert(1)</script>")
+    ]
+    grupo = {"tipo": "grupo", "identidade_id": f"grupo:{AL}:110600:A", "sigla_normalizada": "A"}
+    linhas.append(linhas[0] | {"ato_id": AL, "concelho_id": "110600"} | grupo)
+    _escrever(
+        data / "processed" / siglas.PASTA,
+        siglas.SCHEMAS,
+        lista_identidade=linhas,
+        partido=[{"partido_id": "partido:A", "nome": "Partido A", "sucede_a": "partido:Z"}],
+        coligacao_partido=[
+            {"identidade_id": "coligacao:A+C", "partido_id": f"partido:{sigla}"} for sigla in "AC"
+        ],
+    )
+
+
+def test_lists_are_tied_by_the_identity_and_keep_the_sigla_of_the_source(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    _identidades(data)
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out, com_pessoas=False)
+    unit = json.loads((out / "dados" / "atos" / AR / "AR" / "110000.json").read_text())
+    assert unit["opcoes"] == [
+        ["A", None, "partido:A", "A."],
+        ["B&B", "Partido <B>", "coligacao:A+C", "A + C"],
+        ["<script>alert(1)</script>", None],  # nothing says what it is
+    ]
+    lisboa = json.loads((out / "dados" / "historico" / "110600.json").read_text())
+    ano = AL[3:7]
+    grupo = [f"grupo:{AL}:110600:A", f"A ({ano})"]
+    assert grupo in lisboa["listas"] and ["partido:A", "A."] in lisboa["listas"]
+    votos = {row[0]: row[9][0] for row in lisboa["atos"]}
+    assert votos[AL][0] == votos[AR][0] == "A"
+    assert lisboa["listas"][votos[AL][3]] == grupo
+    assert lisboa["listas"][votos[AR][3]] == ["partido:A", "A."]
+    found = json.loads((out / "dados" / "partidos.json").read_text())
+    por_id = {lista["id"]: lista for lista in found["listas"]}
+    assert por_id["partido:A"] == {
+        "id": "partido:A",
+        "nome": "A.",
+        "tipo": "partido",
+        "denominacao": "Partido A",
+        "sucede": "partido:Z",
+    }
+    assert por_id["coligacao:A+C"]["partidos"] == ["A", "C"]
+    assert all(0 <= row[6] < len(found["listas"]) for row in found["linhas"])
+
+
+def test_tables_older_than_an_act_stop_the_site(projeto: tuple[Path, Path], tmp_path: Path) -> None:
+    data, docs = projeto
+    _identidades(data)
+    folder = data / "processed" / siglas.PASTA
+    empty = pa.Table.from_pylist([], schema=siglas.SCHEMAS["lista_identidade"])
+    pq.write_table(empty, folder / "lista_identidade.parquet")
+    with pytest.raises(dados.SitioError, match="run `eleicoes-pt siglas`"):
+        sitio.construir(data, docs, tmp_path / "site", com_pessoas=False)
+    (folder / "partido.parquet").unlink()
+    with pytest.raises(dados.SitioError, match="partido is missing"):
+        sitio.construir(data, docs, tmp_path / "site", com_pessoas=False)
+
+
 def test_the_acts_are_gathered_into_histories_an_index_and_parties(
     projeto: tuple[Path, Path],
 ) -> None:
@@ -450,8 +527,8 @@ def test_the_acts_are_gathered_into_histories_an_index_and_parties(
         None,  # below the concelho there is no history without the lineages of the INE
     ]
     assert acumulado.territorios["PT"][3:] == [None, AR, None, "PT"]
-    assert [AR, "AR", "A", 60, 2, 300] in acumulado.partidos  # with the voters of the row
-    assert [AL, "CM", "B&B", 30, 1, 100] in acumulado.partidos
+    assert [AR, "AR", "A", 60, 2, 300, 0] in acumulado.partidos  # with the voters of the row
+    assert [AL, "CM", "B&B", 30, 1, 100, 1] in acumulado.partidos
 
 
 ANTIGO = "ar-2011-06-05"
