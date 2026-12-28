@@ -585,7 +585,7 @@ def test_the_map_of_2005_gives_the_definitive_results(data: Path) -> None:
     # elected the map does not print whole.
     odd = {r[2] for r in found["eleitos-mandatos"].linhas if r[0] == fonte_id}
     assert odd
-    assert {codigo[:4] for codigo in odd} == {"0307"}
+    assert {str(codigo)[:4] for codigo in odd} == {"0307"}
     # A list without seats whose number nothing tells keeps every reading.
     assert sum(" ou " in str(o["sigla"]) for o in lists) == 33
     # The map prints four freguesias of Évora under the names of one another.

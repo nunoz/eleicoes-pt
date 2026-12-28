@@ -44,7 +44,16 @@ _BLOCOS = (
 )
 _TERRITORIOS = ("fonte", "nivel", "acima", "nome", "territorio", "motivo", "evidencia")
 _POR_LER = ("fonte", "orgao", "distrito", "concelho", "freguesia", "motivo", "evidencia")
-_NOMES = ("fonte", "concelho", "freguesia", "territorio", "parte", "motivo", "evidencia")
+_NOMES = (
+    "fonte",
+    "concelho",
+    "freguesia",
+    "territorio",
+    "inscritos",
+    "parte",
+    "motivo",
+    "evidencia",
+)
 # What a table under the name of another freguesia may be of.
 COM_ELEITOS = "resultados e eleitos"
 SO_RESULTADOS = "resultados"
@@ -177,6 +186,7 @@ class NomeTrocado:
     concelho: str  # as printed
     freguesia: str  # the name it is printed under
     territorio: str  # the name, as printed elsewhere in the source, of the freguesia it is of
+    inscritos: str  # printed in the table: another figure there means another table
     parte: str  # what is under the wrong name: the results, or the elected as well
     motivo: str  # published with the rows
     evidencia: str

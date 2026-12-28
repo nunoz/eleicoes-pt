@@ -331,6 +331,14 @@ def _correcoes_do_ato(
     )
     if unread:
         raise BuildError(f"{ato_id}: corrections of columns for files not read by them: {unread}")
+    # The other reader takes the numbers of the groups of citizens from the elected under the
+    # same name: there the results cannot trade places without them.
+    alone = sorted(
+        {row.fonte for row in correcoes.nomes_trocados if row.parte == overrides.SO_RESULTADOS}
+        - set(catalogue.MAPAS_EM_COLUNAS)
+    )
+    if alone:
+        raise BuildError(f"{ato_id}: results that trade names without their elected: {alone}")
     return correcoes
 
 

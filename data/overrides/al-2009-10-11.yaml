@@ -1486,19 +1486,21 @@ nomes_trocados:
   concelho: VILA VERDE
   freguesia: CARREIRAS (SANTIAGO)
   territorio: CARREIRAS (S MIGUEL)
+  inscritos: '589'
   parte: resultados
   motivo: O mapa troca os resultados das duas freguesias de Carreiras.
   evidencia: 'As folhas do escrutínio provisório dão os mesmos números com os nomes ao contrário,
     e a série confirma-as: Carreiras (São Miguel) teve sempre mais inscritos (521 contra 410 em 2001,
-    531 contra 403 em 2005). A relação dos eleitos tem os nomes certos: neles se repetem eleitos de
-    2005 da mesma freguesia.'
+    531 contra 403 em 2005). As duas têm uma só lista com sete mandatos: os eleitos ficam sob o nome
+    impresso.'
 - fonte: cne/al/2009/mapa_oficial.pdf
   concelho: VILA VERDE
   freguesia: CARREIRAS (S MIGUEL)
   territorio: CARREIRAS (SANTIAGO)
+  inscritos: '454'
   parte: resultados
   motivo: O mapa troca os resultados das duas freguesias de Carreiras.
   evidencia: 'As folhas do escrutínio provisório dão os mesmos números com os nomes ao contrário,
     e a série confirma-as: Carreiras (São Miguel) teve sempre mais inscritos (521 contra 410 em 2001,
-    531 contra 403 em 2005). A relação dos eleitos tem os nomes certos: neles se repetem eleitos de
-    2005 da mesma freguesia.'
+    531 contra 403 em 2005). As duas têm uma só lista com sete mandatos: os eleitos ficam sob o nome
+    impresso.'

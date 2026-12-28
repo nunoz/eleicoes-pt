@@ -63,6 +63,7 @@ _LEGENDA = re.compile(rf"^({_SIGLA}) [-–—] (.+)$")
 # A sigla printed against the name that precedes it.
 _COLADA = re.compile(r"^(.*[a-zà-ÿ)])([A-Z]{2,6}(?:[./-][A-Z]{1,6})*)$")
 _INDEPENDENTE = "(IND)"
+MAX_DENOMINACAO = 120  # characters of a legend, which is of a line or two
 # Where a line may be cut inside a sigla.
 _CORTES = ("/", "-", ".")
 
@@ -100,6 +101,7 @@ class _Bloco:
     nomes: list[tuple[str, str, str]] = field(default_factory=list[tuple[str, str, str]])
     plenario: bool = False
     legendas: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
+    continuada: bool = False  # the last legend already goes on in a second line
     pendente: str = ""  # a line cut before its sigla
 
 
@@ -182,23 +184,35 @@ def _concelho(estado: _Estado, nome: str, seguinte: str, where: str) -> None:
         raise ParseError(f"{where}: unexpected line after a concelho: {forma(seguinte)}")
 
 
+def _legenda(estado: _Estado, block: _Bloco, line: str, where: str) -> bool:
+    """Read a line of the legend that closes a block; say whether it is one."""
+    legend = _LEGENDA.match(line)
+    if (legend is None or block.pendente) and not block.legendas:
+        return False
+    text = line if legend is None else legend.group(2)
+    if legend is not None:
+        block.legendas.append((legend.group(1), text))
+        block.continuada = False
+        estado.legendas += 1
+    elif _separar(line) is not None:
+        # What follows a legend is the rest of it, never a name.
+        raise ParseError(f"{where}: a name after the legend of its block")
+    else:
+        sigla, start = block.legendas[-1]
+        text = f"{start} {line}"
+        block.legendas[-1] = sigla, text
+    if len(text) > MAX_DENOMINACAO or (legend is None and block.continuada):
+        raise ParseError(f"{where}: a legend longer than one is: {forma(line)}")
+    block.continuada = legend is None
+    return True
+
+
 def _nome(estado: _Estado, line: str, where: str) -> None:
     """Read a line of a block: a name and its sigla, whole or cut in two."""
     block = estado.bloco
     if block is None:
         raise ParseError(f"{where}: a line under no heading: {forma(line)}")
-    legend = _LEGENDA.match(line)
-    if legend is not None and not block.pendente:
-        # A legend closes the names of a block.
-        block.legendas.append((legend.group(1), legend.group(2)))
-        estado.legendas += 1
-        return
-    if block.legendas:
-        # What follows a legend is the rest of it, never a name.
-        if _separar(line) is not None:
-            raise ParseError(f"{where}: a name after the legend of its block")
-        sigla, text = block.legendas[-1]
-        block.legendas[-1] = sigla, f"{text} {line}"
+    if _legenda(estado, block, line, where):
         return
     if block.plenario:
         raise ParseError(f"{where}: a line under a plenary: {forma(line)}")

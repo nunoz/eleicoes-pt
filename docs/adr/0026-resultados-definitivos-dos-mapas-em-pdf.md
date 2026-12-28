@@ -108,8 +108,9 @@ lista, a sigla, os votos, a percentagem e os mandatos.
 5. **As notas do mapa acompanham a linha** (votantes acima ou abaixo da soma, atribuição de mandatos,
    número de mandatos fora da lei, inscritos diferentes entre os órgãos municipais).
 6. **Uma correção diz de que freguesia é um quadro impresso sob o nome de outra** (`nomes_trocados`): o
-   concelho, o nome impresso, o nome certo, se troca só os resultados ou também os eleitos, o motivo e
-   a evidência. Só se faz entre freguesias do mesmo concelho que trocam de lugar entre si, onde o
+   concelho, o nome impresso, o nome certo, os inscritos impressos no quadro, se troca só os
+   resultados ou também os eleitos, o motivo e a evidência. Os inscritos servem só para reconhecer o
+   quadro: se a fonte for corrigida, a correção deixa de servir e a construção falha. Só se faz entre freguesias do mesmo concelho que trocam de lugar entre si, onde o
    provisório dá os mesmos votos por lista ao outro nome **e** os inscritos dos outros atos o
    confirmam. Os números não mudam, e a linha traz uma nota. São seis: quatro freguesias de Évora em
    2005 (Bacelo, Malagueira, Sé e São Pedro, Senhora da Saúde), com os eleitos, e as duas de Carreiras

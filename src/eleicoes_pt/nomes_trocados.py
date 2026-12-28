@@ -36,32 +36,40 @@ def _lugar(parsed: Parsed, concelho: str, freguesia: str, origem: str) -> Lugar:
     return found[0]
 
 
-def destrocar(parsed: Parsed, trocas: Sequence[NomeTrocado], origem: str) -> Parsed:
-    """Return what was parsed with each table under the freguesia it is of, and say so."""
-    if not trocas:
-        return parsed
+def _destinos(
+    parsed: Parsed, trocas: Sequence[NomeTrocado], origem: str
+) -> dict[str, tuple[NomeTrocado, Lugar]]:
+    """Return where each table goes, by the code of the heading it is printed under."""
     groups: dict[tuple[str, str], list[NomeTrocado]] = defaultdict(list)
     for troca in trocas:
         groups[normalizar(troca.concelho), troca.parte].append(troca)
-    results: dict[str, Lugar] = {}  # by the code of the heading it is printed under
-    elected: dict[str, str] = {}
+    found: dict[str, tuple[NomeTrocado, Lugar]] = {}
     for group in groups.values():
-        printed = Counter(normalizar(troca.freguesia) for troca in group)
-        if printed != Counter(normalizar(troca.territorio) for troca in group):
+        names = Counter(normalizar(troca.freguesia) for troca in group)
+        if names != Counter(normalizar(troca.territorio) for troca in group):
             raise ParseError(f"{origem}: names of {group[0].concelho!r} that do not trade places")
         for troca in group:
             source = _lugar(parsed, troca.concelho, troca.freguesia, origem)
             target = _lugar(parsed, troca.concelho, troca.territorio, origem)
-            if source.codigo in results or source.codigo == target.codigo:
+            if source.codigo in found or source.codigo == target.codigo:
                 raise ParseError(f"{origem}: {troca.freguesia!r} trades places twice or with none")
-            results[source.codigo] = target
-            if troca.parte == COM_ELEITOS:
-                elected[source.codigo] = target.codigo
-    rows = Counter(row.codigo for row in parsed.resultados if row.codigo in results)
-    if any(rows[code] != 1 for code in results):
-        raise ParseError(f"{origem}: names that trade places without a row of results each")
-    unread = {block.codigo for block in parsed.por_ler}
-    if unread & set(elected):
+            found[source.codigo] = troca, target
+    return found
+
+
+def destrocar(parsed: Parsed, trocas: Sequence[NomeTrocado], origem: str) -> Parsed:
+    """Return what was parsed with each table under the freguesia it is of, and say so."""
+    if not trocas:
+        return parsed
+    found = _destinos(parsed, trocas, origem)
+    printed = Counter((row.codigo, str(row.inscritos)) for row in parsed.resultados)
+    if any(printed[code, troca.inscritos] != 1 for code, (troca, _) in found.items()):
+        raise ParseError(f"{origem}: a table that is no longer the one its correction is about")
+    results = {code: place for code, (_, place) in found.items()}
+    elected = {
+        code: place.codigo for code, (troca, place) in found.items() if troca.parte == COM_ELEITOS
+    }
+    if any(block.codigo in elected for block in parsed.por_ler):
         raise ParseError(f"{origem}: names that trade places over a block that is not read")
     notes = dict(parsed.notas)
     notes[MARCA] = " ".join(

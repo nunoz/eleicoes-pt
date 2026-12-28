@@ -187,6 +187,7 @@ RENAMED = """  - fonte: cne/al/2005/mapa_oficial.pdf
     concelho: ÉVORA
     freguesia: Bacelo
     territorio: Malagueira
+    inscritos: "2317"
     parte: resultados
     motivo: O mapa imprime aqui o quadro da Malagueira.
     evidencia: A série confirma-o.

@@ -275,6 +275,9 @@ def trocar(old: str, new: Sequence[str]) -> list[str]:
             [*MAPA, "III - Lista de Cidadãos", "Pessoa Ficticia Dez PS"],
             "a name after the legend of its block",
         ),
+        ([*MAPA, "III - Lista", "de Cidadãos", "Ficticia"], "a legend longer than one is"),
+        ([*MAPA, "III - " + "Lista " * 25], "a legend longer than one is"),
+        ([*MAPA, "III - Lista", "Lista " * 25], "a legend longer than one is"),
         ([*MAPA, "CONCELHO: ANADIA", "Pessoa Ficticia Dez PS"], "unexpected line after a concelho"),
         ([*MAPA, *AGUEDA], "are printed twice"),
         ([*MAPA, *resultados("AVEIRO", "ÁGUEDA")], "are printed twice"),
@@ -609,6 +612,28 @@ def test_headings_that_cannot_be_tied_fail_the_build(
 
     assert "OITO" not in str(error.value)
     assert "Ficticia" not in str(error.value)
+
+
+def test_results_alone_do_not_trade_names_in_a_map_that_needs_its_elected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = preparar(tmp_path, monkeypatch)
+    swap = {
+        "fonte": ITEM_2017,
+        "concelho": "VILA DE REI",
+        "freguesia": "Fundada",
+        "territorio": "S. João do Pezo",
+        "inscritos": "9000",
+        "parte": "resultados",
+        "motivo": "Motivo.",
+        "evidencia": "Evidência.",
+    }
+    (data / "overrides" / f"{A2017}.yaml").write_text(
+        yaml.safe_dump({"nomes_trocados": [swap]}), encoding="utf-8"
+    )
+
+    with pytest.raises(BuildError, match="trade names without their elected"):
+        build(A2017, data)
 
 
 def test_corrections_of_headings_need_a_source_that_names_its_territories(

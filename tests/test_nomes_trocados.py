@@ -13,6 +13,8 @@ from eleicoes_pt.overrides import COM_ELEITOS, SO_RESULTADOS, NomeTrocado
 ATO, ORIGEM = "al-2005-10-09", "mapa.pdf"
 NOMES = {"001-0001": "Bacelo", "001-0002": "Malagueira", "001-0003": "Canaviais"}
 
+INSCRITOS = {"Bacelo": "10", "Malagueira": "20", "Canaviais": "30"}
+
 
 def mapa() -> Parsed:
     """Return three freguesias of a concelho, whose votes and elected tell them apart."""
@@ -22,7 +24,7 @@ def mapa() -> Parsed:
             for code, name in NOMES.items()
         ],
         resultados=[
-            Resultado(ATO, "AF", code, "freguesia", name, "ÉVORA", 9, n, 0, 0, 1, None, ORIGEM)
+            Resultado(ATO, "AF", code, "freguesia", name, "ÉVORA", 10 * n, n, 0, 0, 1, None, ORIGEM)
             for n, (code, name) in enumerate(NOMES.items(), start=1)
         ],
         opcoes=[
@@ -38,7 +40,9 @@ def mapa() -> Parsed:
 
 
 def troca(de: str, para: str, parte: str = COM_ELEITOS) -> NomeTrocado:
-    return NomeTrocado(ORIGEM, "Évora", de, para, parte, f"É de {para}.", "A série confirma-o.")
+    return NomeTrocado(
+        ORIGEM, "Évora", de, para, INSCRITOS.get(de, "0"), parte, f"É de {para}.", "A série."
+    )
 
 
 def lido(parsed: Parsed) -> tuple[dict[str, int | None], dict[str, int], dict[str, int]]:
@@ -59,6 +63,13 @@ def test_each_table_goes_whole_to_the_freguesia_it_is_of() -> None:
     assert [row.mensagem for row in parsed.resultados] == [MARCA, MARCA, None]
     assert "É de Malagueira. É de Bacelo." in parsed.notas[MARCA]
     assert parsed.notas["nota eleitos"] == "Nota."
+
+
+def test_a_correction_the_source_no_longer_needs_fails() -> None:
+    trades = [troca("Bacelo", "Malagueira"), troca("Malagueira", "Bacelo")]
+
+    with pytest.raises(ParseError, match="no longer the one its correction is about"):
+        destrocar(destrocar(mapa(), trades, "f"), trades, "f")
 
 
 def test_the_elected_stay_where_only_the_results_trade_places() -> None:
@@ -95,5 +106,5 @@ def test_a_correction_that_does_not_fit_fails(trades: list[tuple[str, str]], mes
 def test_names_without_a_row_of_results_do_not_trade_places() -> None:
     parsed = dataclasses.replace(mapa(), resultados=[])
 
-    with pytest.raises(ParseError, match="without a row of results"):
+    with pytest.raises(ParseError, match="no longer the one"):
         destrocar(parsed, [troca("Bacelo", "Malagueira"), troca("Malagueira", "Bacelo")], "f")
