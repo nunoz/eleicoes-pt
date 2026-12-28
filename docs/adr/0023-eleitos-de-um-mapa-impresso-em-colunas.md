@@ -1,6 +1,7 @@
 # 0023 — Eleitos de um mapa impresso em colunas
 
-Estado: aceite (2026-12-26). Acrescenta um leitor por posição na página e um quarto tipo de correção
+Estado: aceite (2026-12-26); o ponto 8 e os quadros por ler são revistos pelo
+[ADR 0026](0026-resultados-definitivos-dos-mapas-em-pdf.md). Acrescenta um leitor por posição na página e um quarto tipo de correção
 manual aos do [ADR 0007](0007-territorio-e-validacao.md) e do
 [ADR 0022](0022-eleitos-de-um-mapa-que-so-da-nomes.md), e um modo de ligar uma freguesia ao seu
 território aos do ADR 0022. Fecha o ponto «Autárquicas de 2009» do que o ADR 0022 deixou por ler. Não

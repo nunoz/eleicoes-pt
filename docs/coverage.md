@@ -6,7 +6,7 @@ a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **tre
 presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024**, as **quinze regionais da Madeira (1976 a
 2025) e as treze dos Açores (1976 a 2024)** e os **três referendos nacionais de 1998 e 2007** — os 86 atos
 gerais. Todos, exceto os referendos de 1998 e as regionais anteriores às folhas do SGMAI, têm o
-apuramento provisório do SGMAI; as autárquicas de 2013, 2017, 2021 e 2025
+apuramento provisório do SGMAI; as autárquicas de 2009, 2013, 2017, 2021 e 2025
 têm também o mapa oficial da CNE, as dezoito legislativas o quadro definitivo da CNE por círculo
 eleitoral e os três referendos o mapa oficial nacional. As regionais dos Açores de 1976 a 2020 e da Madeira de 1976 a 2004 vêm dos
 mapas oficiais e de um livro da CNE, só até ao círculo, e as de 1976 a 1992 só com as listas que
@@ -19,9 +19,10 @@ Carregadas e validadas as **catorze eleições autárquicas, de 1976 a 2025**, n
 AF), a partir das folhas de cálculo do SGMAI: país, distritos, regiões, concelhos e freguesias. Em
 2013, 2017, 2021 e 2025 está também o mapa oficial da CNE, com os eleitos. Em 2005 estão os eleitos
 do mapa oficial, que só dá nomes de territórios; os seus quadros de resultados não são lidos
-([ADR 0022](adr/0022-eleitos-de-um-mapa-que-so-da-nomes.md)). Em 2009 estão os eleitos do mapa
-oficial, impresso em colunas e lido pela posição na página; 86 blocos que não dizem de que lista é
-cada nome ficam de fora ([ADR 0023](adr/0023-eleitos-de-um-mapa-impresso-em-colunas.md)).
+([ADR 0022](adr/0022-eleitos-de-um-mapa-que-so-da-nomes.md)). Em 2009 estão os resultados
+e os eleitos do mapa oficial, impresso em colunas e lido pela posição na página; 85 blocos de eleitos
+que não dizem de que lista é cada nome ficam de fora
+([ADR 0023](adr/0023-eleitos-de-um-mapa-impresso-em-colunas.md), [ADR 0026](adr/0026-resultados-definitivos-dos-mapas-em-pdf.md)).
 
 | Ato | Concelhos | Freguesias | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
@@ -34,7 +35,7 @@ cada nome ficam de fora ([ADR 0023](adr/0023-eleitos-de-um-mapa-impresso-em-colu
 | Autárquicas 1997-12-14 | 305 | 4 241 | carregado | não carregado (mapa oficial por ler) | não carregado | 101 | [al-1997-12-14](quality/al-1997-12-14.md) |
 | Autárquicas 2001-12-16 | 308 | 4 252 | carregado | não carregado (mapa oficial por ler) | não carregado | 40 | [al-2001-12-16](quality/al-2001-12-16.md) |
 | Autárquicas 2005-10-09 | 308 | 4 260 | carregado | não carregado (quadros do mapa por ler) | carregado: 43 302, três órgãos, do mapa oficial; 1 bloco por ligar | 249 | [al-2005-10-09](quality/al-2005-10-09.md) |
-| Autárquicas 2009-10-11 | 308 | 4 260 | carregado | não carregado (quadros do mapa por ler) | carregado: 42 210, três órgãos, do mapa oficial; 86 blocos por ler e 2 concelhos sem bloco municipal | 902 | [al-2009-10-11](quality/al-2009-10-11.md) |
+| Autárquicas 2009-10-11 | 308 | 4 260 | carregado | 306 CM, 306 AM, 4 259 AF | carregado: 42 217, três órgãos, do mapa oficial; 85 blocos por ler e 2 concelhos sem linhas municipais | 344 | [al-2009-10-11](quality/al-2009-10-11.md) |
 | Autárquicas 2013-09-29 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 726 nomes (CNE) | 51 | [al-2013-09-29](quality/al-2013-09-29.md) |
 | Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
 | Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 284 | [al-2021-09-26](quality/al-2021-09-26.md) |
@@ -94,7 +95,7 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 | Autárquicas 2025-10-12 | 1 583: idem | os 308 presidentes | 308 no sítio; três órgãos no mapa da CNE |
 | Autárquicas 2013-09-29 | sem ficheiros no sítio | — | três órgãos no mapa da CNE |
 | Autárquicas 2005-10-09 | sem ficheiros no sítio | — | três órgãos no mapa da CNE: 43 302 eleitos, sem as listas completas |
-| Autárquicas 2009-10-11 | sem ficheiros no sítio | — | três órgãos no mapa da CNE: 42 210 eleitos, sem as listas completas; faltam 86 blocos |
+| Autárquicas 2009-10-11 | sem ficheiros no sítio | — | três órgãos no mapa da CNE: 42 217 eleitos, sem as listas completas; faltam 85 blocos |
 
 Onde o sítio nomeia os eleitos, o número por lista é igual aos mandatos do resultado em todos os
 territórios. A ligação entre atos (`eleicoes-pt link`) junta 49 990 pessoas com mais de uma
@@ -265,7 +266,7 @@ ficheiros, **todos abertos e carregados**).
 | 1997-12-14 | mapa só imagem, 37 MB (V) | presidentes de câmara (L) | sem fonte | fácil em SG; OCR para o mapa |
 | 2001-12-16 | mapa em PDF, 722 páginas (V): o texto sai em códigos de glifo e cada linha cola o nome à guia que o separa da sigla — **por ler** (ADR 0022) | presidentes de câmara (L); três órgãos no mapa | sem fonte | fácil em SG; o mapa pede leitura por desenho |
 | 2005-10-09 | mapa em PDF com texto, 732 páginas (V); os quadros de resultados, lado a lado, não são lidos | **todos os órgãos**, no mapa (V) — **carregado** (ADR 0022) | sem fonte | fácil em SG; territórios ligados pelo nome |
-| 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | mapa em PDF, 1 064 páginas (V): **eleitos dos três órgãos carregados**, lidos pela posição na página (ADR 0023); 86 blocos por ler, sem os blocos municipais de 2 concelhos; quadros de resultados por ler | sem ficheiros no sítio (404 no endereço de 2017) | fácil em SG; territórios ligados pelo nome e, dentro do concelho, pelo código impresso |
+| 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | mapa em PDF, 1 064 páginas (V): **resultados e eleitos dos três órgãos carregados**, lidos pela posição na página (ADR 0023, ADR 0026); 85 blocos de eleitos por ler; sem linhas municipais de Oeiras e de Sintra | sem ficheiros no sítio (404 no endereço de 2017) | fácil em SG; territórios ligados pelo nome e, dentro do concelho, pelo código impresso |
 | 2013-09-29 | ZIP com folhas de cálculo (V) — **carregado**; PDF de 553 páginas (V) | três órgãos (V) — **carregado** | sem ficheiros no sítio (404 no endereço de 2017) | fácil |
 | 2017-10-01 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON: primeiro de cada lista à câmara — **carregado**; AM e AF sem ficheiros | fácil |
 | 2021-09-26 | ZIP com folhas de cálculo (V) — **carregado** | três órgãos (V) — **carregado** | MAI JSON: primeiro de cada lista à câmara — **carregado**; AM e AF sem ficheiros | fácil |
@@ -282,10 +283,11 @@ Notas:
 - O presidente da câmara e o presidente da junta são um **campo derivado pelo projeto**
   ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md)): o primeiro eleito da lista mais votada,
   a partir do mapa oficial da CNE, que dá os votos e os eleitos de cada lista. Só existe nas
-  autárquicas de 2013, 2017, 2021 e 2025 (tabela `cargo_derivado`: 1 224 presidentes de câmara e
-  12 402 de junta). Não se deriva onde há empate, onde a fonte não nomeia o primeiro eleito da lista
-  mais votada ou não dá os votos (46 territórios, contados em cada relatório) nem nas freguesias
-  com plenário. Não diz quem tomou posse. De 1976 a 2001 não há fonte carregada com os eleitos pela ordem da lista; os mapas de 2005 e de 2009 dão os eleitos, mas os seus votos não são lidos.
+  autárquicas de 2009, 2013, 2017, 2021 e 2025 (tabela `cargo_derivado`: 1 523 presidentes de câmara
+  e 16 466 de junta). Não se deriva onde há empate, onde a fonte não nomeia o primeiro eleito da lista
+  mais votada ou não dá os votos (49 territórios, contados em cada relatório) nem nas freguesias
+  com plenário. Não diz quem tomou posse. De 1976 a 2001 não há fonte carregada com os eleitos pela ordem da lista; o
+  mapa de 2005 dá os eleitos, mas os seus votos não são lidos.
 
 ## Assembleias Legislativas das Regiões Autónomas
 
@@ -443,7 +445,10 @@ sem mandatos.
 | Mandatos diferentes do método de Hondt sem nota | Uma linha em 2013 (assembleia municipal de Castelo Branco) e cinco em 2025 (freguesias de Seia, em que o mapa II dá zero mandatos a uma lista que tem eleitos no mapa III); listadas, sem correção |
 | Mais votantes do que inscritos no mapa de 2013 | Covelas (030906): 420 inscritos e 422 votantes; publicado como está |
 | Assembleia de freguesia do Corvo no mapa de 2025 | O mapa de 2025 tem uma linha para o Corvo, que não tem órgãos de freguesia; os mapas anteriores não a têm |
-| Autárquicas de 2009: mapa oficial | A folha de cálculo da CNE (`resultados_al2009.xls`) só tem o mapa I: sem mandatos, sem eleitos e sem o anexo que diz que coligações e grupos são as colunas `[A]` a `[D]`. Não foi carregada; o definitivo de 2009 fica para o mapa em PDF |
+| Autárquicas de 2009: mapa oficial | A folha de cálculo da CNE (`resultados_al2009.xls`) só tem o mapa I: sem mandatos, sem eleitos e sem o anexo que diz que coligações e grupos são as colunas `[A]` a `[D]`. Não foi carregada; o definitivo de 2009 vem do mapa em PDF |
+| Oeiras e Sintra em 2009 | O mapa oficial não tem linhas da câmara nem da assembleia municipal; fica o escrutínio provisório |
+| Colunas trocadas no mapa de 2009 | Em 58 linhas o mapa imprime os votos de uma lista na coluna de outra e o seu anexo ou os seus eleitos desmentem-no; uma correção em `data/overrides/` diz de que lista são. Em mais 12 só o provisório tem as colunas ao contrário: ficam como o mapa as imprime |
+| Mandatos e eleitos no mapa de 2009 | Em 6 órgãos os mandatos do quadro II não são os dos eleitos da relação (Vinhais, Linda-a-Velha, Algés, Alfena, Deão e Tabuaço), quase sempre pela sigla; listados, sem correção |
 | Definitivo das legislativas abaixo do círculo | O quadro da CNE não desce ao concelho nem à freguesia; aí só existe o provisório |
 | Quadros das legislativas que não fecham | Votos que não somam aos votantes em 26 linhas (1979, 1983, 1985, 1995, 1999, 2002, 2005, 2011); totais diferentes da soma dos círculos (inscritos em 1976 e 1979; votos de uma ou mais listas em 1976, 1979, 1983, 1985 e 1995); em 1983 o círculo de Fora da Europa tem três mandatos nas listas e dois no total. Publicados como estão |
 | Brancos e nulos das legislativas de 1976 | O quadro da CNE dá-os juntos; as linhas definitivas ficam sem brancos e sem nulos, e o valor conjunto fica em nota da fonte |
