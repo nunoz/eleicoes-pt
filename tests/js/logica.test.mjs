@@ -31,6 +31,9 @@ import {
   parte,
   pesquisar,
   trilho,
+  lerTerritorio,
+  maisVotadas,
+  ultimasPorOrgao,
   rotulosDeAtos,
 } from "./logica.mjs";
 
@@ -286,6 +289,33 @@ test("an act has its everyday name, with the round where there were two", () => 
   assert.equal(nomeCurto("AR", "2025-05-18", "Eleição da Assembleia da República"), "Legislativas de 2025");
   assert.equal(nomeCurto("PR", "2026-02-08", "Eleição (segunda volta)"), "Presidenciais de 2026, 2.ª volta");
   assert.equal(nomeCurto("X", "2026-02-08", ""), "X de 2026");
+});
+
+test("a territory shows the latest act of each organ, not the organs it left long ago", () => {
+  const datas = { a: "1975-04-25", b: "2021-09-26", c: "2025-10-12", d: "2025-05-18" };
+  const linhas = [["a", "AC"], ["c", "CM"], ["b", "CM"], ["b", "AF"], ["d", "AR"]];
+  const vistas = (de, anos) => ultimasPorOrgao(de, (ato) => datas[ato], anos).map((linha) => linha.join(" "));
+  assert.deepEqual(vistas(linhas, 10), ["c CM", "d AR", "b AF"]);
+  assert.deepEqual(vistas(linhas.slice(0, 1), 10), ["a AC"]); // a territory that is no more has its own last act
+  assert.deepEqual(vistas([], 10), []);
+  const doDia = ultimasPorOrgao([["c", "AF"], ["c", "CM"]], (ato) => datas[ato], 10, ["CM", "AF"]);
+  assert.deepEqual(doDia.map((linha) => linha[1]), ["CM", "AF"]);
+});
+
+test("the most voted of a row says a tie and says nothing without votes", () => {
+  const linha = (...votos) => [0, 0, 0, 0, 0, 0, 0, 0, 0, votos];
+  assert.deepEqual(maisVotadas(linha(["A", 5, null], ["B", 3, null])), [["A", 5, null]]);
+  assert.deepEqual(maisVotadas(linha(["A", 5], ["B", 5], ["C", 1])).map((o) => o[0]), ["A", "B"]);
+  assert.deepEqual(maisVotadas(linha(["A", null], ["B", null])), []);
+  assert.deepEqual(maisVotadas(linha(["A", 0], ["B", 0])), []);
+  assert.deepEqual(maisVotadas(linha()), []);
+});
+
+test("the address of a territory may say the organ, and an old one still opens", () => {
+  assert.deepEqual(lerTerritorio("#t=010100"), { tid: "010100", orgao: "" });
+  assert.deepEqual(lerTerritorio("#t=010100&org=CM"), { tid: "010100", orgao: "CM" });
+  assert.equal(lerTerritorio("#t="), null);
+  assert.equal(lerTerritorio("#q=x"), null);
 });
 
 test("the place reached is the last heading passed and those above it", () => {

@@ -6,6 +6,7 @@ import {
   APURAMENTO,
   NIVEIS,
   NOME_SEGURO,
+  OPCAO,
   carregar,
   descodificar,
   el,
@@ -21,12 +22,30 @@ import {
   raiz,
   visto,
 } from "./base.js";
-import { linhas as graficoDeLinhas } from "./grafico.js";
-import { abstencao, contem, lugarNoAto, nomeCorresponde, ordemDoNivel, parte, rotulosDeAtos, semAcentos } from "./logica.js";
+import { barra, linhas as graficoDeLinhas } from "./grafico.js";
+import {
+  abstencao,
+  atribuirCores,
+  contem,
+  evolucao,
+  lerTerritorio,
+  lugarNoAto,
+  maisVotadas,
+  nomeCorresponde,
+  nomeCurto,
+  ordemDoNivel,
+  parte,
+  rotulosDeAtos,
+  semAcentos,
+  ultimasPorOrgao,
+} from "./logica.js";
 import { tabela } from "./tabela.js";
 
 const TODOS = "";
 const ANOS_DE_HOJE = 10;
+const SERIES_DO_TERRITORIO = 6;
+const ORGAOS_DE_INICIO = ["AR", "CM", "AF"]; // the first of these a territory has is the one in view
+const MAIS_VOTADO = { PR: "candidato mais votado", REF: "resposta mais votada" };
 
 function naConsulta(escolhas) {
   const params = new URLSearchParams(Object.entries(escolhas).filter(([, valor]) => valor));
@@ -47,7 +66,7 @@ function ligarCaixa(campo, aoMudar) {
 // An entry of the index is [territory, name, level, name of the parent, latest act, its unit there].
 export async function territorios(caixa) {
   const campo = document.getElementById("q");
-  const barra = document.getElementById("filtros-territorios");
+  const caixaDosFiltros = document.getElementById("filtros-territorios");
   const [indice, resumo] = await Promise.all([carregar("territorios.json"), carregar("atos.json")]);
   const nomes = new Map(indice.map((entrada) => [entrada[0], entrada[1]]));
   const niveis = [...new Set(indice.map((entrada) => entrada[2]))].sort((a, b) => ordemDoNivel(a) - ordemDoNivel(b));
@@ -69,7 +88,7 @@ export async function territorios(caixa) {
   campo.value = estado.q;
 
   function filtros() {
-    por(barra, 
+    por(caixaDosFiltros,
       escolha("Nível", [[TODOS, "— todos —"], ...niveis.map((nivel) => [nivel, NIVEIS[nivel] ?? nivel])], estado.niv, (niv) => {
         estado.niv = niv;
         procurar(true);
@@ -127,79 +146,179 @@ export async function territorios(caixa) {
     por(caixa, el("p", { class: "menor", text: `${numero(achados.length)} territórios.` }), no);
   }
 
+  // --- One territory: what it last voted for, how that changed, and every act ---
+
+  const nomeDoAto = (ato) => {
+    const [nome, data, tipo] = resumo.atos[ato];
+    return nomeCurto(tipo, data, nome);
+  };
+  const nomeDoOrgao = (orgao) => resumo.orgaos[orgao] ?? orgao;
+  const sigla = (texto) => texto || "(sem sigla)";
+  const verNaConsulta = (dados, linha, sep = "") => naConsulta({ ato: linha[0], org: linha[1], ...lugarNoAto(dados, linha), sep });
+
   // A row of a history is [act, organ, electors, voters, blank, null, seats, count, source, [[sigla, votes, seats], ...]].
-  async function historico(tid) {
+  function cartao(dados, linha) {
+    const [ato, orgao, inscritos, votantes, , , , , fonteId, votos] = linha;
+    const primeiras = maisVotadas(linha);
+    const maior = primeiras[0]?.[1] ?? 0;
+    const varios = new Set(resumo.atos[ato][3]).size > 1; // local elections have three organs
+    const falta = parte(abstencao(inscritos, votantes), inscritos);
+    return el(
+      "li",
+      {},
+      el("h4", {}, el("a", { href: verNaConsulta(dados, linha), text: nomeDoAto(ato) })),
+      varios ? el("p", { class: "menor", text: nomeDoOrgao(orgao) }) : null,
+      primeiras.length
+        ? el("p", { class: "vencedor", text: primeiras.map((opcao) => sigla(opcao[0])).join(" e ") })
+        : el("p", { class: "menor", text: "Sem votos por lista nesta fonte." }),
+      primeiras.length
+        ? el("p", { class: "menor", text: primeiras.length > 1 ? "com o mesmo número de votos" : (MAIS_VOTADO[resumo.atos[ato][2]] ?? "lista mais votada") })
+        : null,
+      el(
+        "dl",
+        {},
+        votos.slice(0, 3).map(([nome, quantos]) => [
+          el("dt", { text: sigla(nome) }),
+          el("dd", { text: porCento(parte(quantos, votantes), 1) }),
+          Number.isInteger(quantos) && maior ? el("dd", { class: "faixa" }, barra(quantos / maior)) : null,
+        ]),
+        falta === null ? null : [el("dt", { class: "menor", text: "Abstenção" }), el("dd", { class: "menor", text: porCento(falta, 1) })],
+      ),
+      el("p", { class: "fonte" }, "Fonte: ", fonte(resumo, ato, fonteId), linha[7] in APURAMENTO ? ` (${APURAMENTO[linha[7]]})` : null),
+    );
+  }
+
+  function evolucaoDe(dados, orgao, linhas) {
+    const seus = [...linhas].sort((a, b) => resumo.atos[a[0]][1].localeCompare(resumo.atos[b[0]][1]));
+    if (seus.length < 2) return el("p", { class: "menor", text: "Só há um ato com este órgão neste território." });
+    const serie = evolucao(seus);
+    // candidates and answers are others in each act: only the turnout runs through them
+    const siglas = resumo.atos[seus[0][0]][2] in OPCAO ? [] : serie.siglas.slice(0, SERIES_DO_TERRITORIO);
+    const cores = atribuirCores(siglas);
+    const series = siglas.map((nome) => ({ nome: sigla(nome), cor: cores.get(nome), valores: serie.valores.get(nome) }));
+    series.push({ nome: "Abstenção (dos inscritos)", cor: 1, valores: serie.abstencao, tracejada: siglas.length > 0 });
+    return [
+      graficoDeLinhas({
+        rotulos: rotulosDeAtos(seus.map((l) => resumo.atos[l[0]][1])),
+        detalhes: seus.map((l) => nomeDoAto(l[0])),
+        series,
+        descricao: `${nomeDoOrgao(orgao)} em ${dados.nome}: ${siglas.length ? "percentagem dos votantes por lista" : "abstenção"} em cada ato`,
+      }),
+      el("p", {
+        class: "menor",
+        text: siglas.length
+          ? "As seis siglas que chegaram a maior percentagem dos votantes, tal como cada fonte as escreve: uma coligação ou uma mudança de nome é outra linha. A linha tracejada é a abstenção, em percentagem dos inscritos."
+          : "Abstenção em percentagem dos inscritos.",
+      }),
+      siglas.length
+        ? el("p", {}, el("a", { href: verNaConsulta(dados, seus[seus.length - 1], "evolucao"), text: "Escolher outras listas para o gráfico" }))
+        : null,
+    ];
+  }
+
+  function todosOsAtos(dados, orgao, linhas) {
+    return tabela({
+      legenda: `${nomeDoOrgao(orgao)} em ${dados.nome}`,
+      linhas,
+      ordem: { coluna: 0, sentido: -1 },
+      colunas: [
+        {
+          titulo: "Ato",
+          cabecalho: true,
+          valor: (linha) => resumo.atos[linha[0]][1],
+          celula: (linha) => el("a", { href: verNaConsulta(dados, linha), text: nomeDoAto(linha[0]) }),
+        },
+        { titulo: "Inscritos", n: true, valor: (linha) => linha[2] },
+        { titulo: "Votantes", n: true, valor: (linha) => linha[3] },
+        {
+          titulo: "Abstenção",
+          n: true,
+          valor: (linha) => parte(abstencao(linha[2], linha[3]), linha[2]),
+          celula: (linha) => porCento(parte(abstencao(linha[2], linha[3]), linha[2])),
+        },
+        { titulo: "Brancos", n: true, valor: (linha) => linha[4] },
+        { titulo: "Nulos", n: true, valor: (linha) => linha[5] },
+        {
+          titulo: "Mais votadas",
+          celula: (linha) =>
+            linha[9]
+              .slice(0, 3)
+              .map(([nome, quantos]) => `${sigla(nome)} ${numero(quantos)}`)
+              .join(" · ") || null,
+        },
+        { titulo: "Apuramento", valor: (linha) => APURAMENTO[linha[7]] ?? null },
+        { titulo: "Fonte", celula: (linha) => fonte(resumo, linha[0], linha[8]) },
+      ],
+    }).no;
+  }
+
+  async function historico(tid, pedido) {
     const dados = await carregar(`historico/${tid}.json`);
-    if (location.hash !== `#t=${encodeURIComponent(tid)}` && descodificar(location.hash.slice(3)) !== tid) return;
+    if (descodificar(lerTerritorio(location.hash)?.tid ?? "") !== tid) return;
     const entrada = indice.find((outra) => outra[6] === tid);
-    const partes = [
+    const porOrgao = new Map();
+    for (const linha of dados.atos.filter((outra) => resumo.atos[outra[0]])) {
+      if (!porOrgao.has(linha[1])) porOrgao.set(linha[1], []);
+      porOrgao.get(linha[1]).push(linha);
+    }
+    const ultimas = ultimasPorOrgao([...porOrgao.values()].flat(), (ato) => resumo.atos[ato][1], ANOS_DE_HOJE, Object.keys(resumo.orgaos));
+    let orgao = [pedido, ...ORGAOS_DE_INICIO, ...porOrgao.keys()].find((codigo) => porOrgao.has(codigo));
+    const zona = el("div");
+    const desenhar = () => por(zona, evolucaoDe(dados, orgao, porOrgao.get(orgao)), todosOsAtos(dados, orgao, porOrgao.get(orgao)));
+    const temAbaixo = entrada && dados.nivel !== "freguesia";
+    document.title = `${dados.nome} — ${tituloDaPagina}`;
+    por(
+      caixa,
       el("p", { class: "voltar" }, el("a", { href: `${raiz}territorios.html${location.search}`, text: "Voltar à pesquisa" })),
       el("h2", {}, dados.nome, " ", el("span", { class: "menor", text: NIVEIS[dados.nivel] ?? dados.nivel })),
-      entrada
+      notasDoHistorico(dados, (outra) => `#t=${encodeURIComponent(outra)}`),
+      temAbaixo
         ? el(
             "p",
             {},
             el("a", {
               class: "botao",
-              href: naConsulta({ ato: entrada[4], u: entrada[5], t: entrada[0], sep: "evolucao" }),
-              text: "Ver a evolução e os territórios abaixo",
+              href: naConsulta({ ato: entrada[4], u: entrada[5], t: entrada[0], sep: "territorios" }),
+              text: "Ver os territórios abaixo",
             }),
           )
         : null,
-      ...notasDoHistorico(dados, (outra) => `#t=${encodeURIComponent(outra)}`),
-    ];
-    const porOrgao = new Map();
-    for (const linha of dados.atos) {
-      if (!porOrgao.has(linha[1])) porOrgao.set(linha[1], []);
-      porOrgao.get(linha[1]).push(linha);
-    }
-    for (const [orgao, linhas] of porOrgao) {
-      partes.push(el("h3", { text: resumo.orgaos[orgao] ?? orgao }));
-      partes.push(
-        tabela({
-          legenda: `${resumo.orgaos[orgao] ?? orgao} em ${dados.nome}`,
-          linhas,
-          ordem: { coluna: 0, sentido: -1 },
-          colunas: [
-            {
-              titulo: "Ato",
-              cabecalho: true,
-              valor: (linha) => resumo.atos[linha[0]]?.[1] ?? linha[0],
-              celula: (linha) =>
-                el("a", { href: naConsulta({ ato: linha[0], org: orgao, ...lugarNoAto(dados, linha) }), text: resumo.atos[linha[0]]?.[0] ?? linha[0] }),
-            },
-            { titulo: "Inscritos", n: true, valor: (linha) => linha[2] },
-            { titulo: "Votantes", n: true, valor: (linha) => linha[3] },
-            {
-              titulo: "Abstenção",
-              n: true,
-              valor: (linha) => parte(abstencao(linha[2], linha[3]), linha[2]),
-              celula: (linha) => porCento(parte(abstencao(linha[2], linha[3]), linha[2])),
-            },
-            { titulo: "Brancos", n: true, valor: (linha) => linha[4] },
-            { titulo: "Nulos", n: true, valor: (linha) => linha[5] },
-            {
-              titulo: "Mais votadas",
-              celula: (linha) =>
-                linha[9]
-                  .slice(0, 3)
-                  .map(([sigla, quantos]) => `${sigla || "(sem sigla)"} ${numero(quantos)}`)
-                  .join(" · ") || null,
-            },
-            { titulo: "Apuramento", valor: (linha) => APURAMENTO[linha[7]] ?? null },
-            { titulo: "Fonte", celula: (linha) => fonte(resumo, linha[0], linha[8]) },
-          ],
-        }).no,
-      );
-    }
-    por(caixa, ...partes.filter(Boolean));
+      ultimas.length
+        ? [
+            el("h3", { text: "Últimas eleições" }),
+            el("p", { class: "menor", text: "O ato mais recente de cada órgão. Percentagens dos votantes; a abstenção, dos inscritos." }),
+            el("ul", { class: "ultimas" }, ultimas.map((linha) => cartao(dados, linha))),
+          ]
+        : null,
+      porOrgao.size
+        ? [
+            el("h3", { text: "Todas as eleições" }),
+            el(
+              "div",
+              { class: "filtros" },
+              escolha("Órgão", [...porOrgao.keys()].map((codigo) => [codigo, nomeDoOrgao(codigo)]), orgao, (escolhido) => {
+                orgao = escolhido;
+                // the address keeps the choice, without another step to go back through
+                history.replaceState(null, "", `#t=${encodeURIComponent(tid)}&org=${orgao}`);
+                desenhar();
+              }),
+            ),
+            zona,
+          ]
+        : null,
+    );
+    if (porOrgao.size) desenhar();
   }
 
+  const introducao = document.querySelector("main .lead");
+  const tituloDaPagina = document.title;
   const atualizar = () => {
-    const partes = /^#t=(.+)$/.exec(location.hash);
-    const tid = partes ? descodificar(partes[1]) : "";
-    barra.hidden = campo.form.hidden = Boolean(tid);
-    if (tid && NOME_SEGURO.test(tid)) historico(tid).catch((erro) => falha(caixa, erro));
+    const pedido = lerTerritorio(location.hash);
+    const tid = descodificar(pedido?.tid ?? "");
+    caixaDosFiltros.hidden = campo.form.hidden = Boolean(tid);
+    if (introducao) introducao.hidden = Boolean(tid);
+    document.title = tituloDaPagina;
+    if (tid && NOME_SEGURO.test(tid)) historico(tid, pedido.orgao).catch((erro) => falha(caixa, erro));
     else procurar(false);
   };
   ligarCaixa(campo, (enviado) => {
