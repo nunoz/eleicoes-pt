@@ -437,7 +437,19 @@ def test_an_act_of_the_book_is_built_and_validated(
     )
     monkeypatch.setitem(ATOS, A1980, dataclasses.replace(ATOS[A1980]))
     # The text of the book is given as its lines: the file itself is read above.
-    monkeypatch.setattr(cne_livro_regional, "paginas", lambda _conteudo, _origem: acores())
+    elected = (
+        ("AÇORES",),
+        ("PPD/PSD", "Pessoa Fictícia Um"),
+        ("(3)", "Pessoa Fictícia Dois"),
+        ("Pessoa Fictícia Três",),
+        ("PS", "Pessoa Fictícia Quatro"),
+        ("(2)", "Pessoa Fictícia Cinco"),
+        ("(6)",),
+        ("05 OUTUBRO 1980", "CANDIDATOS ELEITOS"),
+    )
+    monkeypatch.setattr(
+        cne_livro_regional, "paginas", lambda _conteudo, _origem: [*acores(), elected]
+    )
 
     build(A1980, tmp_path)
 
@@ -462,6 +474,13 @@ def test_an_act_of_the_book_is_built_and_validated(
         f"{A1980}/cne-mapa-regional-imagem"
     ]
     assert len(found["soma-votos"].linhas) == 2
+    # The book ties its names to the region alone, and its seats are compared there.
+    assert {p["territorio_id"] for p in table("candidatura")} == {"PT-20"}
+    assert found["eleitos-mandatos"].linhas == []
+    # It prints a total that its own lists do not add up to: said, and not corrected.
+    notes = {n["marcador"]: str(n["texto"]) for n in table("fonte_nota")}
+    assert "imprime 6 no total" in notes["total de eleitos"]
+    assert "somam 5" in notes["total de eleitos"]
 
 
 def test_a_page_with_too_much_drawing_fails_before_it_is_read(

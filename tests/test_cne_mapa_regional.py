@@ -367,9 +367,31 @@ def test_unexpected_tables_by_list_fail(old: str, new: str, message: str) -> Non
         ler(por_lista(*rows), dia=D2020, ato_id="alraa-2020-10-25")
 
 
-def ficheiro() -> bytes:
-    """Return a file with the table of ``simples`` as its text."""
-    return pdf([ACORES, f"{ROTULOS} PS PPD/PSD", TOTAL, CABECA + LISTA * 2, *LINHAS, *LEGENDA])
+def relacao(regiao: str, primeiro: str, segundo: str) -> list[str]:
+    """Return the page of the elected of the table of ``simples``: two and one, then two."""
+    return [
+        "Relação dos deputados eleitos para a Assembleia Legislativa Regional",
+        f"{regiao}.",
+        f"1 — Círculo eleitoral de {primeiro} (3)",
+        "PS — Partido Socialista (2):",
+        "Pessoa Fictícia Um.",
+        "Pessoa Fictícia Dois.",
+        "PPD/PSD — Partido Social-Democrata (1):",
+        "Pessoa Fictícia Três.",
+        f"2 — Círculo eleitoral da {segundo} (2)",
+        "PPD/PSD — Partido Social-Democrata (2):",
+        "Pessoa Fictícia Quatro.",
+        "Pessoa Fictícia Cinco.",
+        "Comissão Nacional de Eleições, 23 de Outubro de 1996.",
+    ]
+
+
+def ficheiro(segundo: str = "Terceira") -> bytes:
+    """Return a file with the elected and the table of ``simples`` as its text."""
+    return pdf(
+        relacao("dos Açores", "São Miguel", segundo),
+        [ACORES, f"{ROTULOS} PS PPD/PSD", TOTAL, CABECA + LISTA * 2, *LINHAS, *LEGENDA],
+    )
 
 
 def test_the_text_of_a_file_is_read_as_lines_and_as_drawn() -> None:
@@ -377,6 +399,13 @@ def test_the_text_of_a_file_is_read_as_lines_and_as_drawn() -> None:
 
     assert [r.nome for r in parsed.resultados] == ["São Miguel", "Terceira", "Totais"]
     assert votos(parsed, "TOTAL") == {"PS": (475, 2), "PPD/PSD": (400, 3)}
+    assert [(e.codigo, e.nivel, e.sigla, e.ordem) for e in parsed.eleitos] == [
+        ("1", "ilha", "PS", 1),
+        ("1", "ilha", "PS", 2),
+        ("1", "ilha", "PPD/PSD", 1),
+        ("2", "ilha", "PPD/PSD", 1),
+        ("2", "ilha", "PPD/PSD", 2),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -385,6 +414,7 @@ def test_the_text_of_a_file_is_read_as_lines_and_as_drawn() -> None:
         (b"not a PDF", "not a PDF this reader takes"),
         (pdf([]), "no map of the elections of Açores"),
         (pdf(*([["x"]] * 9)), "pages"),
+        (ficheiro("Graciosa"), "elected in a constituency the table does not have"),
     ],
 )
 def test_what_cannot_be_read_fails(content: bytes, message: str) -> None:
@@ -425,6 +455,17 @@ def test_an_act_of_islands_is_built_and_validated(
     assert found["cobertura"].linhas == []
     assert found["soma-votos"].linhas == []
     assert found["dhondt"].linhas == []
+    assert {
+        (p["territorio_id"], p["sigla"], p["ordem"], p["eleito"]) for p in table("candidatura")
+    } == {
+        ("290000", "PS", 1, True),
+        ("290000", "PS", 2, True),
+        ("290000", "PPD/PSD", 1, True),
+        ("230000", "PPD/PSD", 1, True),
+        ("230000", "PPD/PSD", 2, True),
+    }
+    # The region has seats and no names of its own: they are those of its islands.
+    assert found["eleitos-mandatos"].linhas == []
 
 
 def test_an_act_of_madeira_allots_its_seats_by_concelho(
@@ -434,7 +475,10 @@ def test_an_act_of_madeira_allots_its_seats_by_concelho(
     lines = [
         line.replace("São Miguel", "Funchal").replace("Terceira", "Calheta") for line in LINHAS
     ]
-    content = pdf([MADEIRA, f"{ROTULOS} PS PPD/PSD", TOTAL, CABECA + LISTA * 2, *lines, *LEGENDA])
+    elected = relacao("da Madeira", "Funchal", "Calheta")
+    content = pdf(
+        elected, [MADEIRA, f"{ROTULOS} PS PPD/PSD", TOTAL, CABECA + LISTA * 2, *lines, *LEGENDA]
+    )
     (tmp_path / "raw" / item).parent.mkdir(parents=True)
     (tmp_path / "raw" / item).write_bytes(content)
     # Another Calheta, in the Açores: the name alone does not say which is meant.
@@ -480,14 +524,21 @@ def test_an_act_of_madeira_allots_its_seats_by_concelho(
     )
     assert wrong != lines
     (tmp_path / "raw" / item).write_bytes(
-        pdf([MADEIRA, f"{ROTULOS} PS PPD/PSD", TOTAL, CABECA + LISTA * 2, *wrong, *LEGENDA])
+        pdf(
+            elected, [MADEIRA, f"{ROTULOS} PS PPD/PSD", TOTAL, CABECA + LISTA * 2, *wrong, *LEGENDA]
+        )
     )
     write_manifest(
         tmp_path, {item: tmp_path / "raw" / item, "ine/codigos_1960_2021.xlsx": list_path}
     )
     build(ato_id, tmp_path)
-    reported = {r.id: r for r in validate(ato_id, tmp_path)}["dhondt"].linhas
-    assert [row[2] for row in reported] == ["310100"]
+    found = {r.id: r for r in validate(ato_id, tmp_path)}
+    assert [row[2] for row in found["dhondt"].linhas] == ["310100"]
+    # Nor do the names agree with the seats any longer, in that concelho alone.
+    assert [row[2:] for row in found["eleitos-mandatos"].linhas] == [
+        ("310100", "PPD/PSD", 1, 2),
+        ("310100", "PS", 1, 0),
+    ]
 
 
 def test_a_row_with_too_many_readings_fails_before_they_are_tried() -> None:

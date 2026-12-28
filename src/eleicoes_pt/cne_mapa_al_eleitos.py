@@ -30,7 +30,7 @@ from pypdf import PdfReader
 
 from eleicoes_pt.cne_mapa_al import chave_sigla
 from eleicoes_pt.cne_mapa_regional import ILEGIVEL
-from eleicoes_pt.model import Eleito, Lugar, Parsed, ParseError
+from eleicoes_pt.model import Eleito, Lugar, Parsed, ParseError, forma
 from eleicoes_pt.sgmai_largo import MESES
 
 if TYPE_CHECKING:
@@ -62,12 +62,6 @@ _COLADA = re.compile(r"^(.*[a-zà-ÿ)])([A-Z]{2,6}(?:[./-][A-Z]{1,6})*)$")
 _INDEPENDENTE = "(IND)"
 # Where a line may be cut inside a sigla.
 _CORTES = ("/", "-", ".")
-
-
-def forma(line: str) -> str:
-    """Return the shape of a line, for an error message: no letter of it is quoted."""
-    shape = "".join(char if not char.isalpha() else "X" if char.isupper() else "x" for char in line)
-    return repr(shape if len(shape) <= 40 else shape[:40] + "…")
 
 
 def _e_sigla(token: str) -> bool:
