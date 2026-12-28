@@ -387,6 +387,9 @@ sem mandatos.
 | Listas sem mandatos nas regionais de 1976 a 1992 | O livro da CNE só dá as listas que elegeram em algum ato e círculo; os votos das outras só constam dos mapas oficiais, que são digitalizações só em imagem e não foram lidas. A soma dos votos fica abaixo dos votantes em 2 a 12 linhas por ato |
 | Brancos e nulos das regionais de 1976 | O livro dá-os juntos; as linhas ficam sem brancos e sem nulos, e o valor conjunto fica em nota da fonte |
 | Siglas das regionais de 1976 a 1992 | O livro usa uma sigla por força política para os seis atos, que pode não ser a do ato; fica como está impressa, com nota |
+| Siglas por classificar | 55 siglas de autárquicas (uma em 2001, 40 em 2017, oito em 2021, seis em 2025) que só as folhas do SGMAI escrevem assim: nenhuma fonte diz o tipo da lista e não são de partidos registados. Ficam sem tipo ([ADR 0026](adr/0026-siglas-normalizadas.md)) |
+| Partidos da União Democrática (UD), autárquicas de 1982 | A CNE só diz que apresentou contas com a AD; a composição fica vazia |
+| Composição da AD nas autárquicas de 1979 e 1982 | A CNE dá os três partidos da coligação (PPD/PSD, CDS e PPM) e a duração até 1983, sem separar as eleições locais; aplica-se essa composição |
 | Total de mandatos por círculo nas regionais de 1976 a 1992 e de 2020 | O livro e o mapa de 2020 não o imprimem; ficam os mandatos por lista |
 | Mandatos do CDS-PP em São Vicente (Madeira, 1976 a 1992) | A linha de mandatos do livro tem menos células do que atos e não diz a que ato pertence cada uma; ficam por preencher |
 | Totais do livro que não fecham | Açores 1980 (votos de uma lista: 68 960 no total, 68 980 nas ilhas), Açores 1984 (votantes e brancos), Madeira 1980 (nulos), Madeira 1992 (inscritos); listados nos relatórios onde a regra os compara, sem correção |

@@ -21,6 +21,7 @@ Open dataset and static site of every Portuguese election since 25 April 1974. P
 | `uv run just validate <ato_id>` | re-check the processed tables and rewrite `docs/quality/<ato_id>.md` |
 | `uv run just link` | link the candidacies of every built act into people (`data/processed/_pessoas`) |
 | `uv run just territorios` | build the table that ties the territories of one INE list to the next (`data/processed/_territorio`) and `docs/quality/correspondencia.md` |
+| `uv run just siglas` | derive which party, coalition or group each published sigla stands for (`data/processed/_partidos`) and `docs/quality/siglas.md`; run it again after a build |
 | `uv run just geo` | fetch the CAOP boundaries (284 MB) and build the map shapes (`data/processed/_geografia`) and `docs/quality/mapas.md` |
 | `uv run just test-data` | slow tests on the full local data set (not run in CI) |
 | `uv run just site` | write the static site into `site/dist` (add `--sem-pessoas` to leave candidate lists out) |
@@ -57,12 +58,15 @@ file under `$TMPDIR` and read it.
    The one derived field is the office of president of câmara or of junta (ADR 0021): it lives in
    `cargo_derivado`, never in a row of a source, and comes from one source that gives both the
    votes and the elected. Never deduce that someone was elected.
-8. **Downloads are untrusted input**: verify the checksum, cap the size, extract archives safely,
+8. **A published sigla is never rewritten** (ADR 0026). What it stands for is derived in
+   `_partidos`, from `src/eleicoes_pt/partidos.yaml`, where each entry names its source. A citizens'
+   group has an identity only within one act and concelho: never tie two by their sigla.
+9. **Downloads are untrusted input**: verify the checksum, cap the size, extract archives safely,
    parse XML with `defusedxml`, no `pickle`, no `eval`. HTTP goes through the project's client
    (allowlisted hosts, honest User-Agent, robots.txt and per-host rate limit respected).
-9. **No personal path, secret or large file** in the repository. `scripts/repo_guard.py` and
+10. **No personal path, secret or large file** in the repository. `scripts/repo_guard.py` and
    gitleaks enforce it; do not work around them.
-10. **A network failure fails the fetch.** It never turns into a missing territory.
+11. **A network failure fails the fetch.** It never turns into a missing territory.
 
 ## Workflow
 
@@ -82,7 +86,7 @@ file under `$TMPDIR` and read it.
 
 | Path | Content |
 |---|---|
-| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015, ADR 0024) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `cargos.py` the offices derived (ADR 0021); `exportar.py` the release archives |
+| `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015, ADR 0024) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `cargos.py` the offices derived (ADR 0021); `siglas.py` and `partidos.yaml` what each sigla stands for (ADR 0026); `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each); `tests/js/` tests the site's script logic, run by pytest through `node --test` when node is installed |
 | `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |

@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from eleicoes_pt import cargos, correspondencia
+from eleicoes_pt import cargos, correspondencia, siglas
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.pessoas import PASTA
 from eleicoes_pt.pessoas import SCHEMAS as PESSOAS
@@ -75,6 +75,10 @@ FICHEIROS_DOS_RESULTADOS = """- `<ato>/<tabela>.parquet`: as tabelas de cada ato
 - `_territorio/territorio_correspondencia.parquet`: que território de uma lista do INE é que
   território da lista seguinte (igual, renomeado, recodificado, agregado, desagregado, reposto), tal
   como os documentos do INE o dizem. Um código sozinho não liga dois atos: liga-os esta tabela.
+- `_partidos/lista_identidade.parquet`, `partido.parquet` e `coligacao_partido.parquet`: a que
+  partido, coligação ou grupo de cidadãos corresponde cada sigla publicada. É derivado pelo projeto:
+  procura-se primeiro a linha do ato, da sigla e do concelho e, se não houver, a do ato sem
+  concelho. Um grupo de cidadãos só tem identidade dentro de um ato e de um concelho (ADR 0026).
 - `manifest.yaml`: de onde veio cada ficheiro de origem (endereço, data de consulta, `sha256`). Os
   ficheiros de origem não são redistribuídos.
 
@@ -195,6 +199,12 @@ def _resultados(data: Path, atos: list[str], versao: str, completo: bool) -> dic
         raise ExportError(
             "the table of the territories across lists is missing; run `eleicoes-pt territorios`"
         )
+    for name in siglas.SCHEMAS:
+        path = data / "processed" / siglas.PASTA / f"{name}.parquet"
+        if path.is_file():
+            members[f"{siglas.PASTA}/{name}.parquet"] = path.read_bytes()
+        elif completo:
+            raise ExportError("the tables of the siglas are missing; run `eleicoes-pt siglas`")
     rows = sum(
         pq.read_metadata(data / "processed" / ato_id / "resultado.parquet").num_rows
         for ato_id in atos

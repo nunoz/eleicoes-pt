@@ -58,6 +58,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 18 Redesenho do sítio | publicado em 2026-12-28, à ordem do responsável: menu de cinco entradas, página inicial com pesquisa, lista de atos por ano, páginas de ato mais curtas, documentos com índice, pesquisa global e escolha de tema ([ADR 0024](adr/0024-organizacao-pesquisa-e-tema-do-sitio.md)) |
 | 19 Deputados regionais | concluída em 2026-12-28: 1 049 eleitos dos vinte atos regionais lidos dos mapas oficiais (por círculo, 1996 a 2020) e do livro da CNE (por região, 1976 a 1992) ([ADR 0025](adr/0025-deputados-regionais-dos-mapas-e-do-livro.md)); por publicar, na próxima versão dos dados |
 | 20 Página de território | construída em 2026-12-28, por publicar: resumo da última eleição de cada órgão, evolução em gráfico e todos os atos, um órgão de cada vez; acessibilidade e desempenho medidos de novo, em três motores ([ADR 0024](adr/0024-organizacao-pesquisa-e-tema-do-sitio.md), ponto 9) |
+| 21 Siglas normalizadas | lote 1 construído em 2026-12-28: registo de partidos e coligações com fonte, tipo de lista lido do mapa da CNE e tabelas `lista_identidade`, `partido` e `coligacao_partido` ([ADR 0026](adr/0026-siglas-normalizadas.md), [relatório](quality/siglas.md)). Falta o lote 2: séries, cores e filtros do sítio por identidade |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013

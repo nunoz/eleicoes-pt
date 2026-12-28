@@ -5,6 +5,7 @@
     eleicoes-pt build <act>               build the processed tables of an act
     eleicoes-pt validate <act> [--report] check the tables and write the quality report
     eleicoes-pt link                      link the candidacies of every built act into people
+    eleicoes-pt siglas [--report]         derive what each published sigla stands for
     eleicoes-pt geo                       build the boundaries of the maps from the CAOP files
     eleicoes-pt site [--out]              write the static site from the processed tables
     eleicoes-pt export [--versao]         write the archives of a version of the data set
@@ -27,6 +28,7 @@ from eleicoes_pt import (
     geografia,
     manifest,
     sgmai_referendo,
+    siglas,
     sitio,
 )
 from eleicoes_pt.atos import ATOS
@@ -38,6 +40,7 @@ from eleicoes_pt.geografia import GeografiaError
 from eleicoes_pt.manifest import ManifestError
 from eleicoes_pt.model import ParseError
 from eleicoes_pt.pessoas import PessoasError, construir, resumo
+from eleicoes_pt.siglas import SiglasError
 from eleicoes_pt.territorio import TerritorioError
 from eleicoes_pt.validate import ValidationError, indice, passou, relatorio, validate
 
@@ -66,6 +69,10 @@ def build_parser() -> argparse.ArgumentParser:
         "territorios", help="build the table that ties the territories of one list to the next"
     )
     places.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
+    lists = commands.add_parser(
+        "siglas", help="derive which party, coalition or group each published sigla stands for"
+    )
+    lists.add_argument("--report", type=Path, help="write the quality report (Markdown) here")
     geo = commands.add_parser(
         "geo", help="build the boundaries of the maps from the fetched CAOP files"
     )
@@ -195,6 +202,21 @@ def run_territorios(data: Path, report: Path | None = None) -> int:
     return 0
 
 
+def run_siglas(data: Path, report: Path | None = None) -> int:
+    """Derive the identity of the lists of every built act."""
+    try:
+        tables = siglas.construir(data)
+    except SiglasError as error:
+        log.error("siglas failed: %s", error)
+        return 1
+    if report is not None:
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(siglas.relatorio(tables), encoding="utf-8")
+    for name, rows in tables.items():
+        log.info("%-32s %8d", name, len(rows))
+    return 0
+
+
 def run_geo(data: Path, report: Path | None = None) -> int:
     """Build the boundaries the maps of the site are drawn from."""
     try:
@@ -258,10 +280,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_validate(args.act, args.data, args.report)
     if args.command == "link":
         return run_link(args.data)
-    if args.command == "territorios":
-        return run_territorios(args.data, args.report)
-    if args.command == "geo":
-        return run_geo(args.data, args.report)
+    across_acts = {"territorios": run_territorios, "siglas": run_siglas, "geo": run_geo}
+    if args.command in across_acts:
+        return across_acts[args.command](args.data, args.report)
     if args.command == "export":
         return run_export(
             args.data,

@@ -31,3 +31,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0023](0023-eleitos-de-um-mapa-impresso-em-colunas.md) | Eleitos de um mapa impresso em colunas | aceite |
 | [0024](0024-organizacao-pesquisa-e-tema-do-sitio.md) | Organização do sítio, pesquisa global e tema | aceite |
 | [0025](0025-deputados-regionais-dos-mapas-e-do-livro.md) | Deputados regionais dos mapas oficiais e do livro da CNE | aceite |
+| [0026](0026-siglas-normalizadas.md) | Siglas normalizadas de partidos, coligações e grupos de cidadãos | aceite |

@@ -77,6 +77,10 @@ territorios:
     uv run eleicoes-pt fetch territorio
     uv run eleicoes-pt territorios --report docs/quality/correspondencia.md
 
+# Derive which party, coalition or group each published sigla stands for (data/processed/_partidos).
+siglas:
+    uv run eleicoes-pt siglas --report docs/quality/siglas.md
+
 # Fetch the official boundaries (CAOP) and build the shapes of the maps (data/processed/_geografia).
 geo:
     uv run eleicoes-pt fetch geografia
