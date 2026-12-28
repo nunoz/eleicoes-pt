@@ -482,6 +482,7 @@ sem mandatos.
 | Bretanha (Ponta Delgada) em 2005 | O mapa tem um quadro e um bloco sob um nome que não identifica uma freguesia da lista do ato: não estão carregados |
 | Definitivo das legislativas abaixo do círculo | O quadro da CNE não desce ao concelho nem à freguesia; aí só existe o provisório |
 | Quadros das legislativas que não fecham | Votos que não somam aos votantes em 26 linhas (1979, 1983, 1985, 1995, 1999, 2002, 2005, 2011); totais diferentes da soma dos círculos (inscritos em 1976 e 1979; votos de uma ou mais listas em 1976, 1979, 1983, 1985 e 1995); em 1983 o círculo de Fora da Europa tem três mandatos nas listas e dois no total. Publicados como estão |
+| Inscritos dos concelhos nas legislativas de 1985, 1991 e 1995 | Em 14 concelhos das folhas do SGMAI (2, 2 e 10) os inscritos das freguesias somam mais do que os do concelho; votantes, brancos e nulos coincidem. Listados no aviso `soma-filhos` do relatório de cada ato e publicados como estão |
 | Brancos e nulos das legislativas de 1976 | O quadro da CNE dá-os juntos; as linhas definitivas ficam sem brancos e sem nulos, e o valor conjunto fica em nota da fonte |
 | Total de mandatos no quadro das legislativas | Só os quadros de 1979 a 1995 o imprimem por círculo; nos outros fica vazio e há só os mandatos por lista |
 | Constituinte de 1975: definitivo | A CNE não publica quadro em folha de cálculo e o mapa oficial é uma digitalização com reconhecimento de texto fraco, que não foi lida; fica só o apuramento provisório |
