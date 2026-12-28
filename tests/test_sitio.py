@@ -805,7 +805,7 @@ def test_people_files_hold_only_the_published_fields(
     form = [
         attrs
         for tag, attrs in page.atributos
-        if tag in {"input", "button"} and "aria-label" not in attrs  # those of the header have one
+        if tag in {"input", "button"} and attrs.get("type") != "button"  # those send nothing
     ]
     assert all("disabled" in attrs for attrs in form) and len(form) == 2
     assert ("meta", {"name": "robots", "content": "noindex, nofollow"}) not in _ler(

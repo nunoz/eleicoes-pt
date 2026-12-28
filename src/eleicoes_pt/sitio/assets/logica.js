@@ -509,3 +509,34 @@ export function trilho(passados) {
   }
   return partes.map(([, texto]) => texto);
 }
+
+/**
+ * The latest act of each organ in a history, newest first, leaving out the organs whose latest act
+ * is `anos` years or more before the newest of all: what a territory last voted for, not what it
+ * once did. `dataDe` gives the date of an act, and `ordem` the organs as those of one day are shown.
+ */
+export function ultimasPorOrgao(linhas, dataDe, anos, ordem = []) {
+  const ultimas = new Map();
+  for (const linha of linhas) {
+    const outra = ultimas.get(linha[1]);
+    if (!outra || dataDe(linha[0]) > dataDe(outra[0])) ultimas.set(linha[1], linha);
+  }
+  const ano = (linha) => Number(dataDe(linha[0]).slice(0, 4));
+  const maior = Math.max(0, ...[...ultimas.values()].map(ano));
+  return [...ultimas.values()]
+    .filter((linha) => maior - ano(linha) < anos)
+    .sort((a, b) => dataDe(b[0]).localeCompare(dataDe(a[0])) || ordem.indexOf(a[1]) - ordem.indexOf(b[1]));
+}
+
+/** The option or options with most votes in a row of a history; none where no votes are known. */
+export function maisVotadas(linha) {
+  const votos = linha[9].filter((opcao) => Number.isInteger(opcao[1]) && opcao[1] > 0);
+  const maximo = Math.max(0, ...votos.map((opcao) => opcao[1]));
+  return votos.filter((opcao) => opcao[1] === maximo);
+}
+
+/** What the address says of a territory: its key and, where one was chosen, the organ in view. */
+export function lerTerritorio(ancora) {
+  const partes = /^#t=([^&]+)(?:&org=([A-Z]+))?$/.exec(ancora);
+  return partes ? { tid: partes[1], orgao: partes[2] ?? "" } : null;
+}
