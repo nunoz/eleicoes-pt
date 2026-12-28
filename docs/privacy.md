@@ -25,7 +25,10 @@ Diário da República), acompanhados de:
   ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md));
 - nas autárquicas de 1976 a 2005, o nome, o concelho e a lista de quem a CNE publica como presidente
   da câmara eleito ([ADR 0027](adr/0027-presidentes-de-camara-publicados-pela-cne.md)). Estes nomes não
-  são ligados a outras candidaturas; um pedido de remoção indica o nome tal como a CNE o escreve.
+  são ligados a outras candidaturas; um pedido de remoção indica o nome tal como a CNE o escreve;
+- nas presidenciais de 1996 a 2026, o candidato que o mapa oficial dá como eleito
+  ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)). Os candidatos a Presidente da República são as
+  próprias opções de voto e fazem parte dos resultados.
 
 O projeto **não** publica número de identificação, morada, filiação, idade, naturalidade, profissão,
 fotografia nem contactos, mesmo quando constem do documento de origem. Não acrescenta dados de
@@ -61,11 +64,12 @@ construções dos dados retiram as candidaturas e os cargos publicados com esse 
 indicados ou em todos, e registam apenas quantas linhas foram retiradas por fonte. Os ficheiros das versões já publicadas
 que contenham o nome são substituídos.
 
-A lista de supressão atua sobre as candidaturas e sobre os presidentes de câmara publicados pela CNE.
-Em 2005 as duas fontes escrevem de forma diferente o nome de alguns presidentes: o pedido leva as
-duas grafias. O arquivo com nomes não se escreve enquanto uma tabela tiver um nome da lista. A denominação oficial de algumas listas de cidadãos
+A lista de supressão atua sobre as candidaturas e sobre os cargos publicados pela CNE (presidentes
+de câmara e Presidente da República). Duas fontes podem escrever de forma diferente o nome da mesma
+pessoa, como acontece com alguns presidentes de câmara de 2005 e alguns deputados de 2005, 2015 e
+2019: o pedido leva todas as grafias. O arquivo com nomes não se escreve enquanto uma tabela tiver um nome da lista. A denominação oficial de algumas listas de cidadãos
 inclui o nome de quem as encabeça; faz parte do resultado publicado pela CNE e não é retirada por
-essa via.
+essa via. O mesmo vale para os candidatos a Presidente da República, cujos nomes são as opções de voto.
 
 ## Medidas de contenção
 

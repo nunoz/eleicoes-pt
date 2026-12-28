@@ -14,7 +14,7 @@ import pytest
 from conftest import write_manifest, write_xlsx
 from test_sgmai_ar import comparison
 
-from eleicoes_pt import catalogue, sgmai_texto
+from eleicoes_pt import catalogue, cne_mapa_nacional, sgmai_texto
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.build import BuildError, build
 from eleicoes_pt.model import Parsed, ParseError
@@ -325,6 +325,54 @@ def test_the_members_together_are_capped(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(sgmai_texto, "MAX_TOTAL", 100)
     with pytest.raises(ParseError, match="the archive unpacks to more than 100 bytes"):
         ler(de_1987())
+
+
+def test_the_deputies_only_a_list_names_are_tied_to_the_whole_vote(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    item, lista = "sgmai/pe/1987/pe-1987-07-19_sgmai.zip", "cne/pe/1987-07-19/relacao_deputados.pdf"
+    source = catalogue.SourceFile(
+        P1987, catalogue.RELACAO_NACIONAL, "https://www.cne.pt/x.pdf", lista, "CNE"
+    )
+    monkeypatch.setattr(catalogue, "CATALOGUE", (*catalogue.CATALOGUE, source))
+    names = [f"Pessoa {chr(65 + n)}fictícia" for n in range(24)]
+    text = [
+        "Eleição realizada em 19 de Julho de 1987",
+        "Partido Fictício (AAA)",
+        *names[:21],
+        "Outro Partido Fictício (PCTP/MRPP)",
+        *names[21:],
+    ]
+    monkeypatch.setattr(
+        cne_mapa_nacional, "texto_das_paginas", lambda _conteudo, _origem: ["\n".join(text)]
+    )
+    index = "ine/codigos_1960_2021.xlsx"
+    raw = tmp_path / "raw"
+    for path in (item, lista, index):
+        (raw / path).parent.mkdir(parents=True, exist_ok=True)
+    (raw / item).write_bytes(de_1987())
+    (raw / lista).write_bytes(b"%PDF-")
+    write_xlsx(raw / index, {"Compara": comparison()})
+    write_manifest(tmp_path, {path: raw / path for path in (item, lista, index)})
+    changed = dataclasses.replace(
+        ATOS[P1987], concelhos=3, freguesias=3, territorio_data=date(1981, 12, 31)
+    )
+    monkeypatch.setitem(ATOS, P1987, changed)
+
+    build(P1987, tmp_path)
+
+    rows = pq.read_table(tmp_path / "processed" / P1987 / "candidatura.parquet").to_pylist()
+    assert len(rows) == 24
+    assert {(row["territorio_id"], row["eleito"], row["efetivo"]) for row in rows} == {
+        ("TOTAL", True, None)
+    }
+    results = validate(P1987, tmp_path)
+    assert passou(results)
+    found = {r.id: r for r in results}
+    # The country gives two seats to one list and one to the other: both are said.
+    assert found["deputados-mandatos"].linhas == [("PE", "AAA", 2, 21), ("PE", "PCTP/MRPP", 1, 3)]
+    assert found["candidatos-sem-lista"].linhas == []
+    assert found["listas-sem-candidatos"].linhas == []
 
 
 def test_an_act_is_built_and_validated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

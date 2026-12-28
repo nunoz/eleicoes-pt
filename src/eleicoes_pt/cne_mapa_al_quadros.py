@@ -143,6 +143,8 @@ class Quadros:
     percentagens: list[LinhaDoMapa] = field(default_factory=list[LinhaDoMapa])
     trocadas: int = 0  # lists the annex names in another column
     pelos_eleitos: int = 0  # lists whose sigla only the elected give
+    # The organs and places of those lists.
+    nomeados: set[tuple[str, str]] = field(default_factory=set[tuple[str, str]])
     sem_sigla: int = 0  # lists the map gives a name and no sigla
     notas: dict[str, str] = field(default_factory=dict[str, str])  # by district and mark
 
@@ -832,7 +834,10 @@ def juntar(parsed: Parsed, quadros: Quadros, ato_id: str) -> None:
         elected[(person.orgao, person.codigo)][person.sigla or ""] += 1
     for line, place in _lugares(parsed, quadros):
         here = elected.get((line.orgao, place.codigo), {})
+        before = quadros.pelos_eleitos
         _pelos_eleitos(quadros, line, here)
+        if quadros.pelos_eleitos > before:
+            quadros.nomeados.add((line.orgao, place.codigo))
         _conferir_troca(line, here)
         marks = [
             f"nota {section} {line.distrito} ({mark})"
@@ -912,15 +917,19 @@ def ler_quadros(
     paginas: Sequence[Sequence[Celula]],
     origem: str,
     trocas: Mapping[Chave, tuple[str, str]] | None = None,
+    orgaos: Sequence[str] = ORGAOS_LOCAIS,
 ) -> Quadros:
-    """Read the tables of results of the map from the cells of its pages."""
+    """Read the tables of results of the map from the cells of its pages.
+
+    ``orgaos`` are the organs the tables must have, no more and no fewer.
+    """
     leitura = _Leitura(origem)
     for number, page in enumerate(paginas, start=1):
         _ler_pagina(leitura, page, number)
     quadros = Quadros(notas=leitura.notas)
     quadros.linhas = [_linha(row) for row in leitura.tabelas[RESULTADOS].values()]
-    if not quadros.linhas or {line.orgao for line in quadros.linhas} != set(ORGAOS_LOCAIS):
-        raise ParseError(f"{origem}: no results of the three organs in the map")
+    if not quadros.linhas or {line.orgao for line in quadros.linhas} != set(orgaos):
+        raise ParseError(f"{origem}: not the results of {', '.join(orgaos)} in the map")
     _juntar_mandatos(quadros, leitura.tabelas[MANDATOS])
     _trocar(quadros, trocas or {})
     _nomear(quadros, leitura.entradas)

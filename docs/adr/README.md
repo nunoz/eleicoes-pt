@@ -33,3 +33,5 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0025](0025-deputados-regionais-dos-mapas-e-do-livro.md) | Deputados regionais dos mapas oficiais e do livro da CNE | aceite |
 | [0026](0026-resultados-definitivos-dos-mapas-em-pdf.md) | Resultados definitivos dos mapas oficiais em PDF | aceite |
 | [0027](0027-presidentes-de-camara-publicados-pela-cne.md) | Presidentes de câmara publicados pela CNE, de 1976 a 2005 | aceite |
+| [0028](0028-retificacoes-e-blocos-recuperados-de-2009.md) | Retificação do mapa de 2009 e blocos de eleitos recuperados | aceite |
+| [0029](0029-mapas-nacionais-da-cne.md) | Mapas nacionais da CNE: deputados, total definitivo e Presidente eleito | aceite |

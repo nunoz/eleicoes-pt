@@ -400,9 +400,13 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool, com_pessoas: bool = True) ->
             '<a href="../pessoas.html">procurar por nome</a>'
         )
     if ato.presidentes and com_pessoas:
+        organ, label = (
+            ("PR", "Candidato eleito")
+            if ato.tipo == "PR"
+            else ("CM", f"Presidentes eleitos de {numero(ato.presidentes)} câmaras")
+        )
         extra.append(
-            f'<a href="../listas.html?ato={escape(ato.ato_id)}&amp;org=CM">'
-            f"Presidentes eleitos de {numero(ato.presidentes)} câmaras</a>"
+            f'<a href="../listas.html?ato={escape(ato.ato_id)}&amp;org={organ}">{label}</a>'
         )
     if extra:
         parts.append('<p class="apontadores">' + " · ".join(extra) + "</p>")

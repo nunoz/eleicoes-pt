@@ -90,8 +90,9 @@ FICHEIROS_DAS_CANDIDATURAS = """- `<ato>/candidatura.parquet`: as candidaturas d
 - `<ato>/cargo_derivado.parquet`: os cargos que o projeto deriva (presidente da câmara e
   presidente da junta): a candidatura do primeiro eleito da lista mais votada, com a regra usada.
   Não é dado de nenhuma fonte e não diz quem tomou posse (ADR 0021).
-- `<ato>/cargo_publicado.parquet`: os presidentes de câmara eleitos de 1976 a 2005, com o nome e a
-  sigla que a relação da CNE imprime (ADR 0027). Não estão ligados a nenhuma candidatura nem a
+- `<ato>/cargo_publicado.parquet`: os presidentes de câmara eleitos de 1976 a 2005 e o candidato
+  eleito Presidente da República de 1996 a 2026, com o nome que a CNE imprime (ADR 0027 e
+  ADR 0029). Não estão ligados a nenhuma candidatura nem a
   nenhuma pessoa de `_pessoas`.
 - `_pessoas/pessoa_ligacao.parquet` e `_pessoas/pessoa.parquet`: que candidaturas o projeto atribui
   à mesma pessoa, com o método e a confiança de cada ligação.
@@ -265,7 +266,7 @@ def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
         versao=versao,
         titulo="candidaturas",
         conteudo=(
-            f"{rows} candidaturas com nome e {offices} presidentes de câmara publicados pela CNE, "
+            f"{rows} candidaturas com nome e {offices} cargos publicados pela CNE, "
             f"de {len(com)} atos, e a ligação das candidaturas entre atos."
         ),
         ficheiros=FICHEIROS_DAS_CANDIDATURAS,

@@ -17,7 +17,7 @@ The report is a document of the project, so its text is in Portuguese.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -357,6 +357,35 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         """,
     ),
     (
+        "deputados-mandatos",
+        "aviso",
+        (
+            "Deputados nomeados para o total nacional em número diferente dos mandatos que outra "
+            "fonte dá à lista no total do país (só nos atos sem resultados para o total nacional)"
+        ),
+        f"""
+        WITH e AS (
+            SELECT fonte_id, orgao, {_LISTA.format("sigla")} AS lista, any_value(sigla) AS sigla,
+                   count(*) AS eleitos
+            FROM candidatura c
+            WHERE eleito AND territorio_id = 'TOTAL' AND NOT EXISTS (
+                SELECT 1 FROM resultado_fonte r
+                WHERE r.orgao = c.orgao AND r.territorio_id = 'TOTAL')
+            GROUP BY fonte_id, orgao, lista
+        ), m AS (
+            SELECT o.orgao, {_LISTA.format("o.sigla")} AS lista, o.sigla, o.mandatos
+            FROM resultado_opcao o JOIN territorio t USING (territorio_id)
+            WHERE t.nivel = 'pais' AND o.mandatos > 0 AND o.orgao IN (SELECT orgao FROM e)
+        )
+        SELECT orgao, coalesce(m.sigla, e.sigla) AS sigla, coalesce(m.mandatos, 0) AS mandatos,
+               coalesce(e.eleitos, 0) AS eleitos
+        FROM m FULL JOIN e USING (orgao, lista)
+        -- A source that publishes no seats has nothing to compare.
+        WHERE EXISTS (SELECT 1 FROM m) AND coalesce(m.mandatos, 0) <> coalesce(e.eleitos, 0)
+        ORDER BY ALL
+        """,
+    ),
+    (
         "candidatos-sem-lista",
         "aviso",
         "Listas com candidatos nomeados e sem resultados no mesmo território",
@@ -371,6 +400,11 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
               SELECT 1 FROM resultado_opcao_fonte o
               WHERE o.orgao = c.orgao AND o.territorio_id = c.territorio_id
                 AND o.sigla_chave = c.sigla_chave)
+          -- The deputies elected by the whole vote, when only that of the country is known:
+          -- `deputados-mandatos` compares the two.
+          AND (c.territorio_id <> 'TOTAL' OR EXISTS (
+              SELECT 1 FROM resultado_fonte r
+              WHERE r.orgao = c.orgao AND r.territorio_id = c.territorio_id))
         GROUP BY ALL ORDER BY ALL
         """,
     ),
@@ -380,8 +414,10 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         "Listas com resultados e sem candidatos nomeados, nos territórios com listas de candidatos",
         """
         WITH t AS (
-            SELECT DISTINCT fonte_id, orgao, territorio_id FROM candidatura
+            -- A source that names only those elected prints no list of candidates.
+            SELECT fonte_id, orgao, territorio_id FROM candidatura
             WHERE fonte_id NOT IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
+            GROUP BY ALL HAVING bool_or(efetivo IS NOT NULL)
         )
         SELECT t.fonte_id, o.orgao, o.territorio_id, o.sigla, o.votos
         FROM t JOIN resultado_opcao o USING (orgao, territorio_id)
@@ -519,8 +555,9 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         """
         SELECT p.fonte_id, p.orgao, p.territorio_id, p.cargo
         FROM cargo_publicado p LEFT JOIN territorio t USING (territorio_id)
-        WHERE (p.orgao, p.cargo) <> ('CM', 'presidente-da-camara')
-           OR t.nivel IS DISTINCT FROM 'concelho'
+        WHERE (p.orgao, p.cargo, coalesce(t.nivel, '')) NOT IN (
+            ('CM', 'presidente-da-camara', 'concelho'),
+            ('PR', 'presidente-da-republica', 'total'))
         ORDER BY ALL
         """,
     ),
@@ -535,7 +572,7 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         WITH f AS (
             SELECT fonte_id, fonte_id IN (
                        SELECT fonte_id FROM fonte_nota WHERE marcador = 'supressao') AS reservado
-            FROM (SELECT DISTINCT fonte_id FROM cargo_publicado)
+            FROM (SELECT DISTINCT fonte_id FROM cargo_publicado WHERE orgao = 'CM')
         ), falta AS (
             SELECT f.fonte_id, f.reservado, t.territorio_id, t.nome
             FROM f CROSS JOIN territorio t
@@ -639,7 +676,10 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
             SELECT o.* FROM resultado_opcao_fonte o
             JOIN pares x ON (o.orgao, o.territorio_id, o.fonte_id) = (x.orgao, x.territorio_id, x.fonte_prov)
         )
-        SELECT orgao, territorio_id, coalesce(d.sigla, p.sigla) AS sigla,
+        SELECT orgao, territorio_id,
+               -- the option of a presidential election is a name, which no report repeats
+               CASE WHEN orgao = 'PR' THEN '(candidato)' ELSE coalesce(d.sigla, p.sigla) END
+                   AS sigla,
                p.votos AS votos_prov, d.votos AS votos_def,
                p.mandatos AS mandatos_prov, d.mandatos AS mandatos_def
         FROM d FULL JOIN p USING (orgao, territorio_id, sigla_chave)
@@ -968,6 +1008,14 @@ def _tabela(colunas: Sequence[str], linhas: Sequence[Sequence[object]]) -> list[
     ]
 
 
+def _sem_nomes(texto: str, candidatos: Iterable[tuple[str | None]]) -> str:
+    """Return a remark without the names of the candidates, which no report repeats."""
+    for (nome,) in candidatos:
+        if nome:
+            texto = texto.replace(nome, "(candidato)")
+    return texto
+
+
 def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: int = 15) -> str:
     """Return the quality report of one act, in Markdown."""
     connection = abrir(ato.ato_id, data)
@@ -979,6 +1027,12 @@ def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: in
         notas = connection.execute(
             "SELECT fonte_id, marcador, texto FROM fonte_nota ORDER BY ALL"
         ).fetchall()
+        # A remark of the map of a presidential election may name the candidates.
+        candidatos = connection.execute(
+            "SELECT DISTINCT unnest([sigla, denominacao]) AS nome FROM resultado_opcao_fonte "
+            "WHERE orgao = 'PR' ORDER BY length(nome) DESC, nome"
+        ).fetchall()
+        notas = [(fonte, mark, _sem_nomes(text, candidatos)) for fonte, mark, text in notas]
         contagens = [
             (name, connection.execute(f"SELECT count(*) FROM {name}").fetchall()[0][0])
             for name in SCHEMAS

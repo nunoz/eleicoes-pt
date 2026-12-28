@@ -16,7 +16,7 @@ atualizar corre-se `just validate <ato>`.
 | Eleições autárquicas de 14 de dezembro de 1997 | aprovado | 0 | 101 | [al-1997-12-14](al-1997-12-14.md) |
 | Eleições autárquicas de 16 de dezembro de 2001 | aprovado | 0 | 40 | [al-2001-12-16](al-2001-12-16.md) |
 | Eleições autárquicas de 9 de outubro de 2005 | aprovado | 0 | 301 | [al-2005-10-09](al-2005-10-09.md) |
-| Eleições autárquicas de 11 de outubro de 2009 | aprovado | 0 | 344 | [al-2009-10-11](al-2009-10-11.md) |
+| Eleições autárquicas de 11 de outubro de 2009 | aprovado | 0 | 67 | [al-2009-10-11](al-2009-10-11.md) |
 | Eleições autárquicas de 29 de setembro de 2013 | aprovado | 0 | 51 | [al-2013-09-29](al-2013-09-29.md) |
 | Eleições autárquicas de 1 de outubro de 2017 | aprovado | 0 | 43 | [al-2017-10-01](al-2017-10-01.md) |
 | Eleições autárquicas de 26 de setembro de 2021 | aprovado | 0 | 287 | [al-2021-09-26](al-2021-09-26.md) |
@@ -61,7 +61,7 @@ atualizar corre-se `just validate <ato>`.
 | Eleição da Assembleia da República de 17 de março de 2002 | aprovado | 0 | 8 | [ar-2002-03-17](ar-2002-03-17.md) |
 | Eleição da Assembleia da República de 20 de fevereiro de 2005 | aprovado | 0 | 10 | [ar-2005-02-20](ar-2005-02-20.md) |
 | Eleição da Assembleia da República de 27 de setembro de 2009 | aprovado | 0 | 0 | [ar-2009-09-27](ar-2009-09-27.md) |
-| Eleição da Assembleia da República de 5 de junho de 2011 | aprovado | 0 | 2 | [ar-2011-06-05](ar-2011-06-05.md) |
+| Eleição da Assembleia da República de 5 de junho de 2011 | aprovado | 0 | 7 | [ar-2011-06-05](ar-2011-06-05.md) |
 | Eleição da Assembleia da República de 4 de outubro de 2015 | aprovado | 0 | 0 | [ar-2015-10-04](ar-2015-10-04.md) |
 | Eleição da Assembleia da República de 6 de outubro de 2019 | aprovado | 0 | 1 | [ar-2019-10-06](ar-2019-10-06.md) |
 | Eleição da Assembleia da República de 30 de janeiro de 2022 | aprovado | 0 | 0 | [ar-2022-01-30](ar-2022-01-30.md) |
@@ -70,7 +70,7 @@ atualizar corre-se `just validate <ato>`.
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 19 de julho de 1987 | aprovado | 0 | 1 | [pe-1987-07-19](pe-1987-07-19.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 18 de junho de 1989 | aprovado | 0 | 2 | [pe-1989-06-18](pe-1989-06-18.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 12 de junho de 1994 | aprovado | 0 | 27 | [pe-1994-06-12](pe-1994-06-12.md) |
-| Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 13 de junho de 1999 | aprovado | 0 | 3 | [pe-1999-06-13](pe-1999-06-13.md) |
+| Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 13 de junho de 1999 | aprovado | 0 | 4 | [pe-1999-06-13](pe-1999-06-13.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 13 de junho de 2004 | aprovado | 0 | 3 | [pe-2004-06-13](pe-2004-06-13.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 7 de junho de 2009 | aprovado | 0 | 0 | [pe-2009-06-07](pe-2009-06-07.md) |
 | Eleição dos deputados ao Parlamento Europeu eleitos em Portugal de 25 de maio de 2014 | aprovado | 0 | 0 | [pe-2014-05-25](pe-2014-05-25.md) |
@@ -85,7 +85,7 @@ atualizar corre-se `just validate <ato>`.
 | Eleição do Presidente da República de 14 de janeiro de 2001 | aprovado | 0 | 3 | [pr-2001-01-14](pr-2001-01-14.md) |
 | Eleição do Presidente da República de 22 de janeiro de 2006 | aprovado | 0 | 3 | [pr-2006-01-22](pr-2006-01-22.md) |
 | Eleição do Presidente da República de 23 de janeiro de 2011 | aprovado | 0 | 0 | [pr-2011-01-23](pr-2011-01-23.md) |
-| Eleição do Presidente da República de 24 de janeiro de 2016 | aprovado | 0 | 0 | [pr-2016-01-24](pr-2016-01-24.md) |
+| Eleição do Presidente da República de 24 de janeiro de 2016 | aprovado | 0 | 1 | [pr-2016-01-24](pr-2016-01-24.md) |
 | Eleição do Presidente da República de 24 de janeiro de 2021 | aprovado | 0 | 0 | [pr-2021-01-24](pr-2021-01-24.md) |
 | Eleição do Presidente da República de 18 de janeiro de 2026 (primeira volta) | aprovado | 0 | 0 | [pr-2026-01-18](pr-2026-01-18.md) |
 | Eleição do Presidente da República de 8 de fevereiro de 2026 (segunda volta) | aprovado | 0 | 0 | [pr-2026-02-08](pr-2026-02-08.md) |
