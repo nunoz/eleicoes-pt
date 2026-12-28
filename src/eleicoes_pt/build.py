@@ -23,6 +23,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
+from functools import partial
 from pathlib import Path
 from typing import Protocol
 
@@ -325,6 +326,11 @@ def _correcoes_do_ato(
     unknown = sorted(correcoes.fontes - {item.path for item in items})
     if unknown:
         raise BuildError(f"{ato_id}: corrections for files the act does not use: {unknown}")
+    unread = sorted(
+        {row.fonte for row in correcoes.colunas_trocadas} - set(catalogue.MAPAS_EM_COLUNAS)
+    )
+    if unread:
+        raise BuildError(f"{ato_id}: corrections of columns for files not read by them: {unread}")
     return correcoes
 
 
@@ -334,11 +340,18 @@ class _LeitorDeBytes(Protocol):
     ) -> Parsed: ...
 
 
-def _leitor_de_bytes(item: catalogue.SourceFile, ato: Ato) -> _LeitorDeBytes | None:
+def _leitor_de_bytes(
+    item: catalogue.SourceFile, ato: Ato, correcoes: overrides.Correcoes
+) -> _LeitorDeBytes | None:
     """Return the parser of a source that is read whole, from its bytes, if it is one."""
     if item.role == catalogue.MAPA_ELEITOS:
         if item.path in catalogue.MAPAS_EM_COLUNAS:
-            return cne_mapa_al_colunas.parse_mapa
+            trocas = {
+                row.chave(): (row.coluna, row.lista)
+                for row in correcoes.colunas_trocadas
+                if row.fonte == item.path
+            }
+            return partial(cne_mapa_al_colunas.parse_mapa, trocas=trocas)
         return cne_mapa_al_eleitos.parse_mapa
     if item.role == catalogue.MAPA_REFERENDO:
         return cne_mapa_referendo.parse_mapa
@@ -359,7 +372,8 @@ def _ler(
     path: Path,
     correcoes: overrides.Correcoes | None = None,
 ) -> Parsed:
-    inteiro = _leitor_de_bytes(item, ato)
+    correcoes = correcoes or overrides.Correcoes()
+    inteiro = _leitor_de_bytes(item, ato, correcoes)
     if inteiro is not None:
         if path.stat().st_size > item.max_bytes:
             raise BuildError(f"{item.path}: larger than the {item.max_bytes} bytes allowed")
@@ -406,7 +420,7 @@ def _ler(
                 ato_id=ato.ato_id,
                 origem=item.path,
                 workdir=Path(workdir),
-                correcoes=_correcoes_do_mapa(item, correcoes or overrides.Correcoes()),
+                correcoes=_correcoes_do_mapa(item, correcoes),
             )
     if item.role == "cne-quadro":
         with tempfile.TemporaryDirectory() as workdir:
@@ -850,6 +864,8 @@ def _por_de_parte(
         )
     )
     return Parsed(
+        resultados=[row for row in parsed.resultados if row.codigo not in out],
+        opcoes=[option for option in parsed.opcoes if option.codigo not in out],
         eleitos=[person for person in parsed.eleitos if person.codigo not in out],
         lugares=[place for place in parsed.lugares if place.codigo not in out],
         por_ler=[block for block in parsed.por_ler if block.codigo not in out],
@@ -1035,8 +1051,12 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
                 "fonte_local": option.fonte_local,
             }
         )
+    of_results = {_chave(row) for row in fonte.parsed.resultados}
     for place in fonte.parsed.lugares:
-        alias = aliases[(place.orgao, place.nivel, place.codigo)]
+        key = (place.orgao, place.nivel, place.codigo)
+        if key in of_results:  # the results of the same source already name it
+            continue
+        alias = aliases[key]
         tables["territorio_alias"].append(
             {
                 "ato_id": fonte.fonte_id.partition("/")[0],
@@ -1059,7 +1079,6 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             _linha_candidatura(fonte, person.orgao, territorio_id, person.sigla, None, person.ordem)
             | {"nome": person.nome, "eleito": True, "fonte_local": person.fonte_local}
         )
-    of_results = {_chave(row) for row in fonte.parsed.resultados}
     for key, place in _lugares(fonte.parsed.candidatos).items():
         if key in of_results:  # the results of the same source already name it
             continue
@@ -1160,6 +1179,8 @@ def _canonico(resultados: list[Linha], opcoes: list[Linha]) -> tuple[list[Linha]
 
 def _titulo(item: catalogue.SourceFile, ato: Ato) -> str:
     """Return the title of a source, as shown to readers of the data (Portuguese)."""
+    if item.path in catalogue.MAPAS_EM_COLUNAS:  # its results are read as well
+        return TITULOS["cne-mapa"]
     if item.role in TITULOS:
         return TITULOS[item.role]
     organs = " e ".join(ORGAOS[o].nome for o in ato.orgaos)
@@ -1317,7 +1338,7 @@ def _siglas_dos_eleitos(fontes: Sequence[Fonte]) -> None:
     Such a map ends each line with the sigla: a line cut before it would give
     the last word of a name as one. The word is never quoted. A map printed in
     columns is left out: it gives each group of citizens its own sigla, which
-    the results of 2009 do not, and its reader guards its rows of siglas.
+    the provisional results do not, and its reader guards its rows of siglas.
     """
     known = {chave_sigla(row.sigla) for fonte in fontes for row in fonte.parsed.opcoes}
     for fonte in fontes:

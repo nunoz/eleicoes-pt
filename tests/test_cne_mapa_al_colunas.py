@@ -11,6 +11,7 @@ import pyarrow.parquet as pq
 import pytest
 import yaml
 from conftest import pilot_data, write_manifest
+from test_cne_mapa_al_quadros import dos_eleitos, quadros
 from test_pdf_celulas import pdf
 
 from eleicoes_pt import catalogue
@@ -593,11 +594,11 @@ def test_the_map_must_be_of_the_act() -> None:
 
 
 def desenhar(paginas: Sequence[Sequence[Celula]]) -> bytes:
-    """Return a PDF that draws each cell where it is, in a font of glyphs 4 points wide."""
+    """Return a PDF that draws each cell where it is, in a font of glyphs 4 points wide, 2 at a space."""
     streams: list[bytes] = []
     for page in paginas:
         ops = [
-            b"BT /F1 8 Tf 0 1 -1 0 %.1f %.1f Tm (%b) Tj ET"
+            b"BT /F1 8 Tf -2 Tw 0 1 -1 0 %.1f %.1f Tm (%b) Tj ET"
             % (
                 cell.linha,
                 cell.inicio,
@@ -609,11 +610,35 @@ def desenhar(paginas: Sequence[Sequence[Celula]]) -> bytes:
     return pdf(*streams)
 
 
-def test_the_file_is_read_by_where_it_draws_each_name() -> None:
-    parsed = parse_mapa(desenhar(mapa(*AGUEDA)), ato_id=ATO, data_ato=DIA, orgao="CM", origem=ITEM)
+def com_quadros(paginas: list[list[Celula]], dia: date) -> list[list[Celula]]:
+    """Return a map with the tables of results its elected would come from, by district."""
+    title, *others = paginas
+    rows = parse_celulas(paginas, ato_id=ATO, data_ato=dia, origem=ITEM)
+    tables: list[list[Celula]] = []
+    for district in dict.fromkeys(place.acima for place in rows.lugares):
+        here = Parsed(
+            eleitos=rows.eleitos,
+            lugares=[place for place in rows.lugares if place.acima == district],
+        )
+        tables += quadros(*dos_eleitos(here), distrito=f"010000 — {district}")
+    return [title, *tables, *others]
+
+
+def test_the_file_is_read_by_where_it_draws_each_name_and_figure() -> None:
+    whole = [pagina(TITULO, TITULO_2), pagina(JORNAL, ELEITOS, AVEIRO, COLUNAS, *AGUEDA)]
+    pages = com_quadros(whole, DIA)
+    parsed = parse_mapa(desenhar(pages), ato_id=ATO, data_ato=DIA, orgao="CM", origem=ITEM)
 
     assert eleitos(parsed) == eleitos(ler(mapa(*AGUEDA)))
-    assert parsed.lugares == ler(mapa(*AGUEDA)).lugares
+    assert [(o.orgao, o.codigo, o.sigla, o.votos, o.mandatos) for o in parsed.opcoes] == [
+        ("CM", "001", "PPD/PSD", 300, 3),
+        ("CM", "001", "PS", 200, 2),
+        ("CM", "001", "PPD/PSD . CDS-PP", 100, 1),
+        ("AM", "001", "PS", 100, 1),
+        ("AM", "001", "msp", 100, 1),
+        ("AF", "001-0001", "PS", 100, 1),
+    ]
+    assert [p.codigo for p in parsed.lugares] == [p.codigo for p in ler(mapa(*AGUEDA)).lugares]
 
 
 def test_what_is_not_a_pdf_fails() -> None:
@@ -676,12 +701,16 @@ def preparar(
     item = catalogue.SourceFile(
         A2017, catalogue.MAPA_ELEITOS, "https://www.cne.pt/eleitos.pdf", ITEM_2017, "CNE"
     )
-    monkeypatch.setattr(catalogue, "CATALOGUE", (*catalogue.CATALOGUE, item))
+    # Two maps of one act would both be the definitive count: this one takes the place of the other.
+    others = (i for i in catalogue.CATALOGUE if (i.group, i.role) != (A2017, "cne-mapa"))
+    monkeypatch.setattr(catalogue, "CATALOGUE", (*others, item))
     monkeypatch.setattr(catalogue, "MAPAS_EM_COLUNAS", catalogue.MAPAS_EM_COLUNAS | {ITEM_2017})
     monkeypatch.setitem(
         ATOS, A2017, dataclasses.replace(ATOS[A2017], concelhos=concelhos, freguesias=freguesias)
     )
-    pages = [pagina(TITULO_2017), pagina(JORNAL, ELEITOS, BEJA, COLUNAS, *blocos, *FIM)]
+    pages = [pagina(TITULO_2017), pagina(JORNAL, ELEITOS, BEJA, COLUNAS, *blocos)]
+    pages = com_quadros(pages, date(2017, 10, 1))
+    (data / "raw" / "cne/al/2017/mapa_oficial.zip").unlink()
     (data / "raw" / ITEM_2017).write_bytes(desenhar(pages))
     written = {
         str(path.relative_to(data / "raw")): path
@@ -755,7 +784,7 @@ def test_two_headings_cannot_be_of_one_freguesia(
     blocos = [*ALJUSTREL[:9], af("020102", "ALJUSTREL", "ALJ E RIO DE MOINHOS"), *ALJUSTREL[10:]]
     data = preparar(tmp_path, monkeypatch, blocos)
 
-    with pytest.raises(BuildError, match="page 2, 020102 AF: a second heading of AF for one place"):
+    with pytest.raises(BuildError, match="020102 AF: a second heading of AF for one place"):
         build(A2017, data)
 
 
@@ -771,6 +800,7 @@ def test_a_block_that_is_not_read_needs_a_correction_that_names_it(
     assert "1 blocks of elected could not be read and no correction names them" in str(error.value)
     assert "PESSOA" not in str(error.value)
 
+    monkeypatch.undo()
     data = preparar(tmp_path / "confirmado", monkeypatch, blocos, {"blocos_por_ler": [CONFIRMADO]})
     build(A2017, data)
 

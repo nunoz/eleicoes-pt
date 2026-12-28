@@ -47,7 +47,8 @@ ORDEM_NIVEL = (
     "concelho",
     "freguesia",
 )
-
+# What the sheet of 2025 says of every row it has counted.
+TUDO_APURADO = "Resultados Apurados"
 
 _NOME_SEGURO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 
@@ -173,6 +174,26 @@ def _fontes(folder: Path) -> tuple[Fonte, ...]:
     )
 
 
+def _mensagem(mensagem: object, notas: Mapping[str, str]) -> str | None:
+    """Return what a row says of itself, with each note of the source in words.
+
+    A row of an official map only carries the marks of its notes ("nota (1)"),
+    which mean nothing away from the map. A sheet that says that the results
+    are in says nothing a reader of the results needs.
+    """
+    if mensagem is None or mensagem == TUDO_APURADO:
+        return None
+    parts = [
+        notas.get(part.removeprefix("nota "), part) if part.startswith("nota ") else part
+        for part in str(mensagem).split("; ")
+    ]
+    # Two marks of one row may stand for the same text.
+    return " ".join(
+        part if len(parts) == 1 or part.endswith((".", ";")) else f"{part}."
+        for part in dict.fromkeys(parts)
+    )
+
+
 def ler_ato(ato_id: str, data: Path) -> Ato:
     """Read the processed tables of one act."""
     folder = data / "processed" / ato_id
@@ -195,6 +216,10 @@ def ler_ato(ato_id: str, data: Path) -> Ato:
     for option in _tabela(folder, "resultado_opcao"):
         opcoes[str(option["orgao"]), str(option["territorio_id"])].append(option)
     resultados = _tabela(folder, "resultado")
+    fontes = _fontes(folder)
+    notas = {fonte.fonte_id: dict(fonte.notas) for fonte in fontes}
+    for result in resultados:
+        result["mensagem"] = _mensagem(result["mensagem"], notas.get(str(result["fonte_id"]), {}))
     present = {str(r["orgao"]) for r in resultados}
     return Ato(
         ato_id=ato_id,
@@ -203,7 +228,7 @@ def ler_ato(ato_id: str, data: Path) -> Ato:
         designacao=str(row["designacao"]),
         ambito=str(row["ambito"]),
         orgaos=tuple(orgao for orgao in ORGAOS if orgao in present),
-        fontes=_fontes(folder),
+        fontes=fontes,
         territorios=territorios,
         resultados=resultados,
         opcoes=dict(opcoes),

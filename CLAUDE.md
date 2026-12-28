@@ -42,8 +42,9 @@ file under `$TMPDIR` and read it.
    date, size, sha256). Processed data is not committed either; it ships as a GitHub Release.
 5. **Manual corrections go in `data/overrides/*.yaml`** with source and reason, never into
    processed data. A correction sets a row or a block aside, says which row or territory a
-   block belongs to, or confirms a block the reader could not read (ADR 0023); it never supplies
-   a value, and one the source no longer needs fails the build.
+   block belongs to, which list a column is of where the map contradicts itself (ADR 0026), or
+   confirms a block the reader could not read (ADR 0023); it never supplies a value, and one the
+   source no longer needs fails the build.
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
    A map draws an act only where codes **and** names are those of the CAOP edition (ADR 0017).

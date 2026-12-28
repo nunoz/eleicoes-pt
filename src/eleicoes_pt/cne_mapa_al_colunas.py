@@ -13,7 +13,8 @@ the file draws them (``pdf_celulas``): a cell belongs to the list whose sigla
 starts where it starts. A name too long for its column goes on in the line
 below, set in from the start of the column.
 
-Only those elected are read. The codes of the headings are not trusted (the
+This module reads the elected; the tables of results are those of
+``cne_mapa_al_quadros``, and ``parse_mapa`` puts the two together. The codes of the headings are not trusted (the
 map prints some of them wrong): each block carries the place of its heading in
 the file, the names as printed and the code printed with them, and tying them
 to territories is left to the build, as for the map of 2005. The marks that send a name or a heading to
@@ -35,16 +36,15 @@ from typing import TYPE_CHECKING
 
 from eleicoes_pt.cne_mapa_al import chave_sigla
 from eleicoes_pt.cne_mapa_al_eleitos import verificar_data
+from eleicoes_pt.cne_mapa_al_quadros import SALTO, Chave, juntar, ler_quadros, linhas
 from eleicoes_pt.model import BlocoPorLer, Eleito, Lugar, Parsed, ParseError, forma
 from eleicoes_pt.pdf_celulas import ILEGIVEL_CHAR, Celula, celulas_das_paginas
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Mapping, Sequence
     from datetime import date
 
-# Points. Cells of one row are drawn within this of each other down the page.
-MESMA_LINHA = 2.5
-# A cell starts a column when it starts within this of the sigla of the column.
+# Points. A cell starts a column when it starts within this of the sigla of the column.
 ALINHADO = 1.5
 # The rest of a name too long for its column is set in by this much.
 RECUO = (4.0, 12.0)
@@ -132,18 +132,6 @@ class _Estado:
     marcas: int = 0
     translineados: int = 0  # names cut at a hyphen where their line ends
     estranhos: int = 0  # headings whose code is not that of their organ
-
-
-def _linhas(cells: Sequence[Celula]) -> Iterator[list[Celula]]:
-    """Yield the cells of a page row by row, each row from left to right."""
-    row: list[Celula] = []
-    for cell in sorted(cells, key=lambda cell: (cell.linha, cell.inicio)):
-        if row and cell.linha - row[0].linha > MESMA_LINHA:
-            yield sorted(row, key=lambda cell: cell.inicio)
-            row = []
-        row.append(cell)
-    if row:
-        yield sorted(row, key=lambda cell: cell.inicio)
 
 
 def _formas(cells: Sequence[Celula]) -> str:
@@ -394,8 +382,7 @@ def _notas(estado: _Estado) -> dict[str, str]:
         "apuramento": "definitivo",
         "nota eleitos": (
             "O mapa dá os eleitos de cada lista numa coluna, pela ordem em que os imprime, sob "
-            "a sigla da lista; os nomes são lidos pela posição na página. Os quadros de "
-            "resultados do mapa não são lidos."
+            "a sigla da lista; os nomes são lidos pela posição na página."
         ),
         "nota blocos": (
             f"{sum(faults.values())} blocos do mapa não se deixam separar por listas (um nome "
@@ -412,7 +399,7 @@ def _notas(estado: _Estado) -> dict[str, str]:
         ),
         "nota marcas": (
             f"O mapa assinala {estado.marcas} nomes ou cabeçalhos com uma chamada para as "
-            "observações do fim do distrito; nem a chamada nem as observações são carregadas. "
+            "observações do fim do distrito; nem a chamada nem essas observações são carregadas. "
             f"{estado.translineados} nomes vêm com uma palavra dividida por hífen no fim da "
             "linha, que se junta sem o hífen."
         ),
@@ -430,7 +417,7 @@ def parse_celulas(
         if estado.bloco is not None:
             # A name does not go on from one page to the next.
             estado.bloco.ultimo, estado.bloco.topo = {}, True
-        for cells in _linhas(page):
+        for cells in linhas(page):
             _linha(estado, cells, f"{origem}: page {number}")
     _fechar(estado)
     _verificar(estado)
@@ -444,9 +431,25 @@ def parse_celulas(
     return parsed
 
 
-def parse_mapa(conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str) -> Parsed:
-    """Return those elected in the map; ``orgao`` is not used, the map has the three organs."""
+def parse_mapa(
+    conteudo: bytes,
+    *,
+    ato_id: str,
+    data_ato: date,
+    orgao: str,
+    origem: str,
+    trocas: Mapping[Chave, tuple[str, str]] | None = None,
+) -> Parsed:
+    """Return the map, its results and its elected; ``orgao`` is not used, it has the three.
+
+    ``trocas`` are the versioned corrections that say, for a row, which two columns
+    the map swapped (ADR 0026).
+    """
     del orgao
-    return parse_celulas(
+    parsed = parse_celulas(
         celulas_das_paginas(conteudo, origem), ato_id=ato_id, data_ato=data_ato, origem=origem
     )
+    # The figures of the tables are set closer together than the names of the elected.
+    quadros = ler_quadros(celulas_das_paginas(conteudo, origem, SALTO), origem, trocas)
+    juntar(parsed, quadros, ato_id)
+    return parsed
