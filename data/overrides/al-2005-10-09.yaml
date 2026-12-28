@@ -340,7 +340,8 @@ territorios_de_eleitos:
     tem.
   evidencia: A lista tem «Ajuda da Bretanha» e «Pilar da Bretanha», cada uma com o seu bloco
     no mapa, e nenhuma freguesia do concelho fica sem bloco; o escrutínio provisório não tem
-    linha para «Bretanha». O bloco não é carregado.
+    linha para «Bretanha». O quadro e os eleitos são os de «Pilar da Bretanha», impressos duas
+    vezes. O bloco não é carregado.
 nomes_trocados:
 - fonte: cne/al/2005/mapa_oficial.pdf
   concelho: ÉVORA
