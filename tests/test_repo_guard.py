@@ -39,6 +39,7 @@ def _write(root: Path, name: str, content: bytes = b"ok\n") -> str:
         "data/manifest.yaml",
         "data/overrides/autarquicas-2017.yaml",
         "data/overrides/.gitkeep",
+        "data/transcricoes/pr-1976-06-27.yaml",
         "src/eleicoes_pt/cli.py",
         "docs/coverage.md",
     ],
@@ -54,6 +55,8 @@ def test_tracked_files_are_accepted(tmp_path: Path, name: str) -> None:
         "data/processed/resultado.parquet",
         "data/overrides/nested/file.yaml",
         "data/notes.txt",
+        "data/transcricoes/notas.yaml",
+        "data/transcricoes/pr-1976-06-27.csv",
     ],
 )
 def test_data_files_are_refused(tmp_path: Path, name: str) -> None:

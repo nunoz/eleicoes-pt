@@ -1,10 +1,11 @@
 # Raw source files and pipeline outputs never enter the repository
 # (docs/adr/0005-armazenamento-e-distribuicao.md). Only the manifest, the
-# hand-written overrides and the data README are tracked.
+# hand-written overrides and transcriptions and the data README are tracked.
 /data/*
 !/data/README.md
 !/data/manifest.yaml
 !/data/overrides/
+!/data/transcricoes/
 *.duckdb
 *.duckdb.wal
 *.duckdb.tmp/
