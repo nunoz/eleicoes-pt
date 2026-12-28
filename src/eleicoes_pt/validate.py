@@ -292,11 +292,17 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
             WHERE eleito AND sigla_chave IS NOT NULL
               AND fonte_id IN (SELECT DISTINCT fonte_id FROM resultado_opcao_fonte)
             GROUP BY ALL
+        ), n AS (
+            -- The levels at which the source names people: the seats of the others are
+            -- sums of these, or are divided further than the names are. A source that
+            -- prints its lists without saying who was elected names no one.
+            SELECT DISTINCT c.fonte_id, c.orgao, t.nivel
+            FROM candidatura c JOIN territorio t USING (territorio_id)
+            WHERE c.eleito IS NOT NULL
         ), m AS (
-            SELECT fonte_id, orgao, territorio_id, sigla_chave, sigla, mandatos
-            FROM resultado_opcao_fonte
-            -- A source that prints its lists without saying who was elected names no one.
-            WHERE fonte_id IN (SELECT DISTINCT fonte_id FROM candidatura WHERE eleito IS NOT NULL)
+            SELECT o.fonte_id, o.orgao, o.territorio_id, o.sigla_chave, o.sigla, o.mandatos
+            FROM resultado_opcao_fonte o JOIN territorio t USING (territorio_id)
+            JOIN n ON n.fonte_id = o.fonte_id AND n.orgao = o.orgao AND n.nivel = t.nivel
         )
         SELECT fonte_id, orgao, territorio_id, coalesce(m.sigla, e.sigla) AS sigla,
                coalesce(m.mandatos, 0) AS mandatos, coalesce(e.eleitos, 0) AS eleitos

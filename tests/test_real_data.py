@@ -616,6 +616,58 @@ def test_acts_have_the_names_on_their_lists(ato_id: str, data: Path) -> None:
     assert sum(f["fonte_id"] == fonte_id for f in files) >= 1
 
 
+# Names of the elected in the maps and in the book of the CNE, by act: the numbers
+# the files print beside each list. The book names people by region only.
+DEPUTADOS_REGIONAIS = {
+    "alraa-1976-06-27": {"regiao": 43},
+    "alraa-1980-10-05": {"regiao": 43},
+    "alraa-1984-10-14": {"regiao": 44},
+    "alraa-1988-10-09": {"regiao": 51},
+    "alraa-1992-10-11": {"regiao": 51},
+    "alraa-1996-10-13": {"ilha": 52},
+    "alraa-2000-10-15": {"ilha": 52},
+    "alraa-2004-10-17": {"ilha": 52},
+    "alraa-2008-10-19": {"ilha": 52, "circulo": 5},
+    "alraa-2012-10-14": {"ilha": 52, "circulo": 5},
+    "alraa-2016-10-16": {"ilha": 52, "circulo": 5},
+    "alraa-2020-10-25": {"ilha": 52, "circulo": 5},
+    "alram-1976-06-27": {"regiao": 41},
+    "alram-1980-10-05": {"regiao": 44},
+    "alram-1984-10-14": {"regiao": 50},
+    "alram-1988-10-09": {"regiao": 53},
+    "alram-1992-10-11": {"regiao": 57},
+    "alram-1996-10-13": {"concelho": 59},
+    "alram-2000-10-15": {"concelho": 61},
+    "alram-2004-10-17": {"concelho": 68},
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(DEPUTADOS_REGIONAIS))
+def test_regional_acts_name_as_many_deputies_as_the_region_elects(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)
+    folder = data / "processed" / ato_id
+    # Never the names: a failed test prints what it compares.
+    people = pq.read_table(
+        folder / "candidatura.parquet", columns=["territorio_id", "eleito"]
+    ).to_pylist()
+    levels = {
+        t["territorio_id"]: t["nivel"]
+        for t in pq.read_table(folder / "territorio.parquet").to_pylist()
+    }
+    expected = DEPUTADOS_REGIONAIS[ato_id]
+    assert Counter(levels[p["territorio_id"]] for p in people) == expected
+    assert all(p["eleito"] is True for p in people)
+    options = pq.read_table(folder / "resultado_opcao.parquet").to_pylist()
+    seats = sum(o["mandatos"] or 0 for o in options if levels[o["territorio_id"]] == "regiao")
+    assert seats == len(people)
+    assert found["dados-pessoais"].linhas == []
+    # What is left are lists whose sigla the map spells in two ways: as many
+    # seats without a name as names without a seat.
+    missing = found["eleitos-mandatos"].linhas
+    assert sum(int(str(row[4])) for row in missing) == sum(int(str(row[5])) for row in missing)
+    assert not missing or "regiao" not in expected
+
+
 def test_people_are_linked_by_name_and_context_never_by_name_alone(data: Path) -> None:
     acts = ("al-2017-10-01", "al-2021-09-26", "ar-2022-01-30", "ar-2024-03-10", "alraa-2024-02-04")
     for ato_id in acts:

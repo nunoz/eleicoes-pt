@@ -26,9 +26,9 @@ atualizar corre-se `just validate <ato>`.
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 14 de outubro de 1984 | aprovado | 0 | 11 | [alraa-1984-10-14](alraa-1984-10-14.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 9 de outubro de 1988 | aprovado | 0 | 6 | [alraa-1988-10-09](alraa-1988-10-09.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 11 de outubro de 1992 | aprovado | 0 | 11 | [alraa-1992-10-11](alraa-1992-10-11.md) |
-| Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 13 de outubro de 1996 | aprovado | 0 | 0 | [alraa-1996-10-13](alraa-1996-10-13.md) |
-| Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 15 de outubro de 2000 | aprovado | 0 | 0 | [alraa-2000-10-15](alraa-2000-10-15.md) |
-| Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 17 de outubro de 2004 | aprovado | 0 | 0 | [alraa-2004-10-17](alraa-2004-10-17.md) |
+| Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 13 de outubro de 1996 | aprovado | 0 | 6 | [alraa-1996-10-13](alraa-1996-10-13.md) |
+| Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 15 de outubro de 2000 | aprovado | 0 | 4 | [alraa-2000-10-15](alraa-2000-10-15.md) |
+| Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 17 de outubro de 2004 | aprovado | 0 | 18 | [alraa-2004-10-17](alraa-2004-10-17.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 19 de outubro de 2008 | aprovado | 0 | 2 | [alraa-2008-10-19](alraa-2008-10-19.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 14 de outubro de 2012 | aprovado | 0 | 0 | [alraa-2012-10-14](alraa-2012-10-14.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma dos Açores de 16 de outubro de 2016 | aprovado | 0 | 0 | [alraa-2016-10-16](alraa-2016-10-16.md) |
@@ -39,9 +39,9 @@ atualizar corre-se `just validate <ato>`.
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 14 de outubro de 1984 | aprovado | 0 | 13 | [alram-1984-10-14](alram-1984-10-14.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 9 de outubro de 1988 | aprovado | 0 | 4 | [alram-1988-10-09](alram-1988-10-09.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 11 de outubro de 1992 | aprovado | 0 | 3 | [alram-1992-10-11](alram-1992-10-11.md) |
-| Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 13 de outubro de 1996 | aprovado | 0 | 0 | [alram-1996-10-13](alram-1996-10-13.md) |
+| Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 13 de outubro de 1996 | aprovado | 0 | 2 | [alram-1996-10-13](alram-1996-10-13.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 15 de outubro de 2000 | aprovado | 0 | 1 | [alram-2000-10-15](alram-2000-10-15.md) |
-| Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 17 de outubro de 2004 | aprovado | 0 | 0 | [alram-2004-10-17](alram-2004-10-17.md) |
+| Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 17 de outubro de 2004 | aprovado | 0 | 2 | [alram-2004-10-17](alram-2004-10-17.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 6 de maio de 2007 | aprovado | 0 | 0 | [alram-2007-05-06](alram-2007-05-06.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 9 de outubro de 2011 | aprovado | 0 | 0 | [alram-2011-10-09](alram-2011-10-09.md) |
 | Eleição da Assembleia Legislativa da Região Autónoma da Madeira de 29 de março de 2015 | aprovado | 0 | 0 | [alram-2015-03-29](alram-2015-03-29.md) |

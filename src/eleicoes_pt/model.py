@@ -46,6 +46,12 @@ def curto(value: object, limite: int = 40) -> str:
     return repr(text if len(text) <= limite else text[:limite] + "…")
 
 
+def forma(line: str) -> str:
+    """Return the shape of a line, for an error message: no letter of it is quoted."""
+    shape = "".join(char if not char.isalpha() else "X" if char.isupper() else "x" for char in line)
+    return repr(shape if len(shape) <= 40 else shape[:40] + "…")
+
+
 @dataclass(frozen=True, slots=True)
 class Resultado:
     """Turnout figures of one organ in one territory, as one source prints them."""
@@ -91,6 +97,8 @@ class Eleito:
     ordem: int
     nome: str
     fonte_local: str
+    # The level of ``codigo``, where it is not the one at which the organ is elected.
+    nivel: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

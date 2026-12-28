@@ -34,8 +34,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from eleicoes_pt.cne_mapa_al import chave_sigla
-from eleicoes_pt.cne_mapa_al_eleitos import forma, verificar_data
-from eleicoes_pt.model import BlocoPorLer, Eleito, Lugar, Parsed, ParseError
+from eleicoes_pt.cne_mapa_al_eleitos import verificar_data
+from eleicoes_pt.model import BlocoPorLer, Eleito, Lugar, Parsed, ParseError, forma
 from eleicoes_pt.pdf_celulas import ILEGIVEL_CHAR, Celula, celulas_das_paginas
 
 if TYPE_CHECKING:

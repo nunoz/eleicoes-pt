@@ -1,7 +1,7 @@
 # Cobertura
 
 Matriz dos atos eleitorais desde 25 de abril de 1974 e da melhor fonte oficial conhecida para cada um.
-Estado em **2026-12-25**: estão carregadas as **catorze eleições autárquicas (1976–2025)**,
+Estado em **2026-12-28**: estão carregadas as **catorze eleições autárquicas (1976–2025)**,
 a **Constituinte de 1975**, as **dezoito legislativas de 1976 a 2025**, as **treze voltas das
 presidenciais de 1976 a 2026**, as **europeias de 1987 a 2024**, as **quinze regionais da Madeira (1976 a
 2025) e as treze dos Açores (1976 a 2024)** e os **três referendos nacionais de 1998 e 2007** — os 86 atos
@@ -98,7 +98,7 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 
 Onde o sítio nomeia os eleitos, o número por lista é igual aos mandatos do resultado em todos os
 territórios. A ligação entre atos (`eleicoes-pt link`) junta 49 990 pessoas com mais de uma
-candidatura, em 180 522; 130 532 das 265 590 candidaturas ficam sem ligação.
+candidatura, em 181 165; 130 940 das 266 639 candidaturas ficam sem ligação.
 
 Carregadas também, das folhas do SGMAI com **uma coluna por candidato ou lista**, as presidenciais,
 as legislativas desde 2002, as europeias desde 2004 e as regionais ([ADR 0009](adr/0009-estrangeiro-circulos-e-opcoes.md)):
@@ -291,11 +291,11 @@ Notas:
 
 | Região | Atos | Resultados (grão mais fino) | Eleitos | Viabilidade |
 |---|---|---|---|---|
-| Açores | 1976, 1980, 1984, 1988, 1992 | CNE `res_alr.pdf`, por círculo (ilha), só listas com mandatos — **carregado** | nomes em `res_alr.pdf` (V), por ler | mapas digitalizados só em imagem, por ler; **freguesia: sem fonte** |
-| Açores | 1996, 2000, 2004, 2008, 2012, 2016, 2020 | CNE, mapa oficial por círculo (ilha e, desde 2008, compensação) — **carregado** | no mapa (V), por ler | **freguesia: sem fonte encontrada** |
+| Açores | 1976, 1980, 1984, 1988, 1992 | CNE `res_alr.pdf`, por círculo (ilha), só listas com mandatos — **carregado** | nomes em `res_alr.pdf`, por região — **carregado** | mapas digitalizados só em imagem, por ler; **freguesia: sem fonte** |
+| Açores | 1996, 2000, 2004, 2008, 2012, 2016, 2020 | CNE, mapa oficial por círculo (ilha e, desde 2008, compensação) — **carregado** | no mapa, por círculo — **carregado** | **freguesia: sem fonte encontrada** |
 | Açores | 2024-02-04 | SG, freguesia, ilhas e círculo de compensação — **carregado**; MAI JSON | MAI JSON, listas completas e eleitos — **carregado**; mapa com texto (V) | fácil |
-| Madeira | 1976, 1980, 1984, 1988, 1992 | CNE `res_alr.pdf`, por concelho, que era o círculo, só listas com mandatos — **carregado** | nomes em `res_alr.pdf` (V), por ler | mapas digitalizados só em imagem, por ler; **freguesia: sem fonte** |
-| Madeira | 1996, 2000, 2004 | CNE, mapa oficial por concelho — **carregado** | no mapa (V), por ler | **freguesia: sem fonte encontrada** |
+| Madeira | 1976, 1980, 1984, 1988, 1992 | CNE `res_alr.pdf`, por concelho, que era o círculo, só listas com mandatos — **carregado** | nomes em `res_alr.pdf`, por região — **carregado** | mapas digitalizados só em imagem, por ler; **freguesia: sem fonte** |
+| Madeira | 1996, 2000, 2004 | CNE, mapa oficial por concelho — **carregado** | no mapa, por concelho — **carregado** | **freguesia: sem fonte encontrada** |
 | Madeira | 2007-05-06 | SG, freguesia — **carregado** | mapas (L) | analisador |
 | Madeira | 2011, 2015, 2019, 2023, 2024, 2025 | SG, freguesia — **carregado**; MAI | MAI JSON: listas completas de 2019 a 2025 e eleitos de 2023 a 2025 — **carregado**; 2011 e 2015 sem ficheiros (404); mapas (L) | fácil |
 
@@ -309,9 +309,9 @@ definitivo, sem provisório, e só até ao círculo:
 | Regionais dos Açores 1984-10-14 | livro da CNE | 9 ilhas | 11 | [alraa-1984-10-14](quality/alraa-1984-10-14.md) |
 | Regionais dos Açores 1988-10-09 | livro da CNE | 9 ilhas | 6 | [alraa-1988-10-09](quality/alraa-1988-10-09.md) |
 | Regionais dos Açores 1992-10-11 | livro da CNE | 9 ilhas | 11 | [alraa-1992-10-11](quality/alraa-1992-10-11.md) |
-| Regionais dos Açores 1996-10-13 | mapa oficial | 9 ilhas | 0 | [alraa-1996-10-13](quality/alraa-1996-10-13.md) |
-| Regionais dos Açores 2000-10-15 | mapa oficial | 9 ilhas | 0 | [alraa-2000-10-15](quality/alraa-2000-10-15.md) |
-| Regionais dos Açores 2004-10-17 | mapa oficial | 9 ilhas | 0 | [alraa-2004-10-17](quality/alraa-2004-10-17.md) |
+| Regionais dos Açores 1996-10-13 | mapa oficial | 9 ilhas | 6 | [alraa-1996-10-13](quality/alraa-1996-10-13.md) |
+| Regionais dos Açores 2000-10-15 | mapa oficial | 9 ilhas | 4 | [alraa-2000-10-15](quality/alraa-2000-10-15.md) |
+| Regionais dos Açores 2004-10-17 | mapa oficial | 9 ilhas | 18 | [alraa-2004-10-17](quality/alraa-2004-10-17.md) |
 | Regionais dos Açores 2008-10-19 | mapa oficial | 9 ilhas e círculo de compensação | 2 | [alraa-2008-10-19](quality/alraa-2008-10-19.md) |
 | Regionais dos Açores 2012-10-14 | mapa oficial | 9 ilhas e círculo de compensação | 0 | [alraa-2012-10-14](quality/alraa-2012-10-14.md) |
 | Regionais dos Açores 2016-10-16 | mapa oficial | 9 ilhas e círculo de compensação | 0 | [alraa-2016-10-16](quality/alraa-2016-10-16.md) |
@@ -321,9 +321,9 @@ definitivo, sem provisório, e só até ao círculo:
 | Regionais da Madeira 1984-10-14 | livro da CNE | 11 concelhos | 13 | [alram-1984-10-14](quality/alram-1984-10-14.md) |
 | Regionais da Madeira 1988-10-09 | livro da CNE | 11 concelhos | 4 | [alram-1988-10-09](quality/alram-1988-10-09.md) |
 | Regionais da Madeira 1992-10-11 | livro da CNE | 11 concelhos | 3 | [alram-1992-10-11](quality/alram-1992-10-11.md) |
-| Regionais da Madeira 1996-10-13 | mapa oficial | 11 concelhos | 0 | [alram-1996-10-13](quality/alram-1996-10-13.md) |
+| Regionais da Madeira 1996-10-13 | mapa oficial | 11 concelhos | 2 | [alram-1996-10-13](quality/alram-1996-10-13.md) |
 | Regionais da Madeira 2000-10-15 | mapa oficial | 11 concelhos | 1 | [alram-2000-10-15](quality/alram-2000-10-15.md) |
-| Regionais da Madeira 2004-10-17 | mapa oficial | 11 concelhos | 0 | [alram-2004-10-17](quality/alram-2004-10-17.md) |
+| Regionais da Madeira 2004-10-17 | mapa oficial | 11 concelhos | 2 | [alram-2004-10-17](quality/alram-2004-10-17.md) |
 
 Nestes vinte atos:
 
@@ -338,7 +338,10 @@ Nestes vinte atos:
   `fonte-por-ler`);
 - a coluna de 1996 do livro é igual aos mapas oficiais de 1996 nas duas regiões (41 de 41 células
   de listas nos Açores, 64 de 64 na Madeira); não é carregada;
-- os nomes dos deputados eleitos, que o livro e os mapas listam, não foram lidos.
+- os nomes dos 1 049 deputados eleitos foram carregados em 2026-12-28 ([ADR 0025](adr/0025-deputados-regionais-dos-mapas-e-do-livro.md)): por ilha, concelho e
+  círculo de compensação de 1996 em diante, e só por região de 1976 a 1992, porque o livro não diz o
+  círculo de cada eleito. Em todas as listas há tantos nomes como eleitos impressos. Os avisos
+  `eleitos-mandatos` são de listas cuja sigla o mapa escreve de duas formas.
 
 Datas completas: Açores 1976-06-27, 1980-10-05, 1984-10-14, 1988-10-09, 1992-10-11, 1996-10-13,
 2000-10-15, 2004-10-17, 2008-10-19, 2012-10-14, 2016-10-16, 2020-10-25, 2024-02-04. Madeira nas
@@ -391,7 +394,8 @@ sem mandatos.
 | Mapa dos Açores de 2008 | A linha de São Miguel e o total somam um voto a mais do que os votantes; publicado como está |
 | Mapa da Madeira de 2000 | Na Ribeira Brava o mapa imprime 3 votos numa lista com 2,74 %; a soma dos concelhos dessa lista (6 023) difere do total (6 210); publicado como está |
 | Cabeçalho das páginas da Madeira no livro | As páginas dos concelhos dizem «AÇORES»; pertencem à Madeira pela ordem do livro, com nota da fonte |
-| Deputados eleitos nas regionais de 1976 a 2020 (Açores) e de 1976 a 2004 (Madeira) | O livro e os mapas oficiais listam-nos; não foram lidos |
+| Círculo de cada deputado regional de 1976 a 1992 | O livro da CNE dá os eleitos por lista e para toda a região; ficam ligados à região |
+| Total de eleitos dos Açores em 1980 | O livro imprime 44; os números das listas e os nomes somam 43. Fica o que está nas listas, com nota da fonte |
 | Votos da emigração por país antes de 1995 | Só totais por círculo nos quadros da CNE |
 | Intercalares locais antes de 2002 | Sem fonte encontrada |
 | Câmara e assembleia municipal por freguesia | Só no apuramento provisório do SGMAI; o mapa da CNE dá estes órgãos ao concelho |
