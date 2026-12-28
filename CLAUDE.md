@@ -44,7 +44,9 @@ file under `$TMPDIR` and read it.
    processed data. A correction sets a row or a block aside, says which row or territory a
    block belongs to, which list a column is of or which freguesia a table is of where the map
    trades them (ADR 0026), or confirms a block the reader could not read (ADR 0023); it never
-   supplies a value, and one the source no longer needs fails the build.
+   supplies a value, and one the source no longer needs fails the build. Only a transcription supplies
+   values: what an official image prints, in `data/transcricoes/`, tied to the file by its checksum,
+   for the documents an ADR names (ADR 0031).
 6. **Territory codes are text**, may contain letters, and change over time. Never filter with
    `isdigit()`, never cast to an integer, never assume a code means the same place in another year.
    A map draws an act only where codes **and** names are those of the CAOP edition (ADR 0017).
@@ -87,7 +89,7 @@ file under `$TMPDIR` and read it.
 | `src/eleicoes_pt/` | pipeline package; `sitio/` writes the static site (ADR 0013, ADR 0015, ADR 0024) and `sitio/assets/` holds its style sheet and script modules (no dependencies, no build step); `geografia.py` the map boundaries (ADR 0017); `correspondencia.py` the territories across lists (ADR 0019); `cargos.py` the offices derived (ADR 0021); `exportar.py` the release archives |
 | `scripts/` | repository checks (`repo_guard.py`, `check_licences.py`) |
 | `tests/`, `tests/fixtures/` | tests and small source samples (under 1 MB each); `tests/js/` tests the site's script logic, run by pytest through `node --test` when node is installed |
-| `data/manifest.yaml`, `data/overrides/` | the only tracked files under `data/` |
+| `data/manifest.yaml`, `data/overrides/`, `data/transcricoes/` | the only tracked files under `data/` |
 | `docs/adr/` | decisions; `docs/sources.md`, `docs/coverage.md`, `docs/roadmap.md` |
 | `docs/quality/` | one generated report per loaded act, and `mapas.md` for the maps; never edited by hand |
 | `.claude/` | hooks, agents and skills for Claude Code |

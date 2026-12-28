@@ -70,6 +70,7 @@ deitada e miúda só coincidem em 98 de 346.
    precisa de outro ADR e da decisão do responsável do projeto: hoje uma correção manual nunca dá um valor.
 3. **Os totais das presidenciais de 1976 a 1991 fazem-se à mão.** São cinco voltas com uma tabela cada, em que
    a soma dos votos confere a transcrição. Não precisam de programa nenhum; precisam da mesma decisão.
+   Decidido e feito no [ADR 0031](0031-totais-transcritos-das-presidenciais.md).
 4. **Não vale a pena o resto.** Os resultados das legislativas já vêm do quadro da CNE. Os mapas das
    autárquicas de 1989 a 1997 e o de 1975 leem-se mal demais, e são milhares de linhas para rever.
 5. **O mapa de 2001 fica para uma tentativa à parte.** Não é uma digitalização: as mesmas letras têm sempre

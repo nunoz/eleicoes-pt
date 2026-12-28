@@ -14,7 +14,7 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > CNE, só até ao círculo;
 > as autárquicas de 2005 a 2025 têm também o mapa oficial da CNE, com os eleitos, as
 > dezoito legislativas o quadro definitivo da CNE por círculo eleitoral e os referendos o mapa
-> oficial nacional. As europeias desde 1999 e as presidenciais desde 1996 têm o total nacional
+> oficial nacional. As europeias desde 1999 e todas as presidenciais têm o total nacional
 > definitivo, e os deputados eleitos estão carregados desde 1999 (Assembleia da República), 1987
 > (Parlamento Europeu) e 1976 (regiões autónomas). Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI, e as legislativas de 2002 e 2005 as dos círculos da emigração

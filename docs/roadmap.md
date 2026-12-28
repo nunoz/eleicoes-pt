@@ -65,6 +65,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 25 Mapas nacionais | concluída em 2026-12-28: 1 775 deputados (legislativas de 1999 a 2019, europeias de 1987 a 2014), sete Presidentes eleitos, catorze totais nacionais definitivos e as europeias desde 1999 por distrito, região e estrangeiro, dos mapas oficiais da CNE com texto ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)); publicada na versão 0.6.0 |
 | 26 Estudo das digitalizações | concluída em 2026-12-28: 173 páginas lidas por dois programas e comparadas com valores conhecidos; nada carregado ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)). Ficam para decisão do responsável a transcrição revista dos deputados de 1976 a 1995 e dos totais das presidenciais de 1976 a 1991 |
 | 27 Versão 0.6.0 | publicada em 2026-12-28: os lotes 19 e 21 a 25 numa só versão dos dados e do sítio, com os dois arquivos e as somas de verificação; acessibilidade e desempenho medidos de novo |
+| 28 Totais das presidenciais de 1976 a 1991 | concluída em 2026-12-28: total definitivo de cinco voltas e quatro Presidentes eleitos, transcritos da imagem do mapa oficial para `data/transcricoes/` e conferidos pelas somas ([ADR 0031](adr/0031-totais-transcritos-das-presidenciais.md)); por publicar, na próxima versão dos dados |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013

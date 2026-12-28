@@ -26,8 +26,8 @@ Diário da República), acompanhados de:
 - nas autárquicas de 1976 a 2005, o nome, o concelho e a lista de quem a CNE publica como presidente
   da câmara eleito ([ADR 0027](adr/0027-presidentes-de-camara-publicados-pela-cne.md)). Estes nomes não
   são ligados a outras candidaturas; um pedido de remoção indica o nome tal como a CNE o escreve;
-- nas presidenciais de 1996 a 2026, o candidato que o mapa oficial dá como eleito
-  ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)). Os candidatos a Presidente da República são as
+- nas presidenciais de 1976 a 2026, o candidato que o mapa oficial dá como eleito
+  ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md), [ADR 0031](adr/0031-totais-transcritos-das-presidenciais.md)). Os candidatos a Presidente da República são as
   próprias opções de voto e fazem parte dos resultados.
 
 O projeto **não** publica número de identificação, morada, filiação, idade, naturalidade, profissão,
