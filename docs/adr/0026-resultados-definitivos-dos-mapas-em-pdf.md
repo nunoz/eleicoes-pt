@@ -2,8 +2,9 @@
 
 Estado: aceite (2026-12-28). Lê os quadros de resultados que o
 [ADR 0023](0023-eleitos-de-um-mapa-impresso-em-colunas.md) deixou por ler no mapa das autárquicas de
-2009, revê o ponto 8 desse ADR («nada é derivado desta fonte») e acrescenta um tipo de correção manual
-aos do [ADR 0007](0007-territorio-e-validacao.md), do
+2009, e os do mapa de 2005 que o [ADR 0022](0022-eleitos-de-um-mapa-que-so-da-nomes.md) não lia. Revê o
+ponto 8 do primeiro e os pontos 1 e 7 do segundo («nada é derivado desta fonte») e acrescenta dois tipos
+de correção manual aos do [ADR 0007](0007-territorio-e-validacao.md), do
 [ADR 0022](0022-eleitos-de-um-mapa-que-so-da-nomes.md) e do ADR 0023. Não altera a regra do
 [ADR 0021](0021-presidentes-como-campo-derivado.md).
 
@@ -85,3 +86,40 @@ O que o estudo do ficheiro mostrou:
   contradiz: por exemplo Fornos de Algodres e Arronches (câmara), Encarnação (Lisboa), Carvalheira e
   Covide (Terras de Bouro) e São Pedro de France (Viseu). Não se sabe qual das fontes errou.
 - As siglas em minúsculas são iniciais que a CNE atribuiu a grupos de que não recolheu a sigla.
+
+## O mapa de 2005
+
+O Mapa Oficial n.º 1-A/2006 imprime um quadro por órgão e por território, três lado a lado, com o nome
+entre duas filas de `x`, os mandatos do órgão, os inscritos, os votantes, os brancos, os nulos e, por
+lista, a sigla, os votos, a percentagem e os mandatos.
+
+1. **Cada pedaço de uma linha vai para o quadro sob o qual começa.** Uma linha comprida empurra as do
+   quadro seguinte: a lista que não começa sob nenhum vai para o único quadro de cujos votantes os
+   votos são a percentagem impressa. Se não houver exatamente um, a leitura falha.
+2. **Todas as percentagens têm de conferir**, nas listas, nos brancos e nos nulos: um número lido no
+   quadro errado falha a leitura. Um quadro incompleto, ou com uma parte repetida, também.
+3. **A sigla vem sem o enchimento.** O mapa enche-a com a letra X até oito letras, e numera os grupos de
+   cidadãos em romano: «IXXXXXXX» tanto pode ser I como IX. Resolvem-no os eleitos do mesmo órgão. Em
+   33 listas sem eleitos nada o diz, e ficam as leituras possíveis («I ou IX»), com uma nota: não se
+   escolhe nenhuma, nem pela numeração do escrutínio provisório, que é outra fonte.
+4. **A denominação é a que o mapa dá por baixo dos eleitos do mesmo órgão**, e não passa de um órgão
+   para outro: os números são de cada boletim de voto, e o mesmo número é de grupos diferentes em
+   freguesias do mesmo concelho.
+5. **As notas do mapa acompanham a linha** (votantes acima ou abaixo da soma, atribuição de mandatos,
+   número de mandatos fora da lei, inscritos diferentes entre os órgãos municipais).
+6. **Uma correção diz de que freguesia é um quadro impresso sob o nome de outra** (`nomes_trocados`): o
+   concelho, o nome impresso, o nome certo, se troca só os resultados ou também os eleitos, o motivo e
+   a evidência. Só se faz entre freguesias do mesmo concelho que trocam de lugar entre si, onde o
+   provisório dá os mesmos votos por lista ao outro nome **e** os inscritos dos outros atos o
+   confirmam. Os números não mudam, e a linha traz uma nota. São seis: quatro freguesias de Évora em
+   2005 (Bacelo, Malagueira, Sé e São Pedro, Senhora da Saúde), com os eleitos, e as duas de Carreiras
+   (Vila Verde) em 2009, só nos resultados. Todas as freguesias dos dois mapas foram comparadas com o
+   provisório à procura de outras.
+
+Consequências: 4 875 linhas definitivas (308 câmaras, 308 assembleias municipais, 4 259 freguesias, 124
+delas com plenário) e 14 316 linhas de listas, 1 386 com denominação; **4 443 presidentes derivados**
+(308 de câmara, 4 135 de junta), sem nenhum por derivar. Os mandatos de cada lista são os dos seus
+eleitos em todos os órgãos menos as 36 freguesias de Fafe, de que o mapa só nomeia um eleito. Em 187
+linhas os votos não somam aos votantes; o mapa assinala 156 delas e nenhuma que some. Em sete freguesias
+os mandatos diferem do método de Hondt sem nota do mapa, e são os dos eleitos: ficam como estão. Os
+avisos do ato passam de 249 para 298, quase todos dessas 187 linhas.
