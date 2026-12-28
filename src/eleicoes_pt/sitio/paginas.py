@@ -3,11 +3,12 @@
 Every page is a whole document with the same header, navigation and footer.
 No page has inline scripts or styles: the content security policy in its head
 allows only the site's own files. What a page shows without scripts is real
-content; the scripts add search and the walk through territories.
+content; the scripts add search, the theme and the walk through territories.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from html import escape
 
@@ -23,15 +24,19 @@ CSP = (
     "connect-src 'self'; base-uri 'none'; form-action 'self'"
 )
 NAVEGACAO = (
-    ("index.html", "Atos eleitorais"),
-    ("consulta.html", "Consultar"),
+    ("atos.html", "Eleições"),
     ("territorios.html", "Territórios"),
-    ("partidos.html", "Partidos e listas"),
+    ("partidos.html", "Partidos"),
     ("pessoas.html", "Candidatos"),
+    ("sobre.html", "Dados"),
+)
+# The pages about the data set itself; the menu shows them under «Dados».
+DADOS = (
+    ("sobre.html", "Sobre"),
     ("fontes.html", "Fontes"),
     ("cobertura.html", "Cobertura"),
     ("qualidade/index.html", "Qualidade"),
-    ("sobre.html", "Sobre"),
+    ("privacidade.html", "Privacidade"),
 )
 # Families of acts, in the order of the first page.
 TIPOS = (
@@ -44,6 +49,18 @@ TIPOS = (
     ("ALRAM", "Assembleia Legislativa da Madeira"),
     ("REF", "Referendos nacionais"),
 )
+# The everyday name of each family, for cards and lists; the script has the same ones.
+CURTOS = {
+    "AR": "Legislativas",
+    "AC": "Constituinte",
+    "PR": "Presidenciais",
+    "PE": "Europeias",
+    "AL": "Autárquicas",
+    "ALRAA": "Regionais dos Açores",
+    "ALRAM": "Regionais da Madeira",
+    "REF": "Referendo",
+}
+VOLTAS = {"primeira": "1.ª", "segunda": "2.ª"}
 NIVEIS = {
     "total": "Total",
     "pais": "País",
@@ -59,6 +76,7 @@ NIVEIS = {
     "freguesia": "Freguesia",
 }
 APURAMENTO = {"provisorio": "provisório", "definitivo": "definitivo"}
+LISTAS_A_VISTA = 15
 OPCAO = {"PR": "Candidato", "REF": "Resposta"}
 
 
@@ -81,6 +99,71 @@ def dia(ato: Ato) -> str:
     return f"{ato.data.day} de {MESES[ato.data.month - 1]} de {ato.data.year}"
 
 
+def _icone(nome: str) -> str:
+    """Return a small drawing, hidden from whoever hears the page."""
+    return (
+        f'<svg class="icone i-{nome}" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
+        f'<path d="{_TRACOS[nome]}"/></svg>'
+    )
+
+
+_TRACOS = {
+    "marca": "M5 12.5l4.5 4.5L19 7",
+    "lupa": "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l4.5 4.5",
+    "menu": "M4 7h16M4 12h16M4 17h16",
+    "sistema": "M3 5h18v11H3zM9 20h6M12 16v4",
+    "claro": "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2"
+    "M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
+    "escuro": "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z",
+}
+
+
+def _ligacoes(paginas: Iterable[tuple[str, str]], raiz: str, atual: str, seccao: str = "") -> str:
+    """Return list items that link to pages; the one shown, or the section it is in, is marked."""
+    items = []
+    for href, label in paginas:
+        mark = ' aria-current="page"' if href == atual else ""
+        if not mark and href == seccao:
+            mark = ' aria-current="true"'
+        items.append(f'<li><a href="{raiz}{href}"{mark}>{escape(label)}</a></li>')
+    return "".join(items)
+
+
+def _cabecalho(raiz: str, atual: str, seccao: str) -> str:
+    """Return the header: on a narrow page the menu is a popover, which needs no script."""
+    here = ' aria-current="page"' if atual == "consulta.html" else ""
+    return f"""<header class="topo"><div class="topo-dentro">
+<a class="marca" href="{raiz}index.html"><span class="marca-sinal">{_icone("marca")}</span>{NOME}</a>
+<nav id="menu-principal" class="menu" popover aria-label="Principal"><ul>
+{_ligacoes(NAVEGACAO, raiz, atual, seccao)}
+<li class="so-estreito"><a href="{raiz}consulta.html"{here}>Explorar resultados</a></li></ul></nav>
+<div class="topo-acoes">
+<button type="button" id="abrir-pesquisa" class="abrir-pesquisa so-com-script" aria-haspopup="dialog" \
+aria-label="Procurar no sítio">{_icone("lupa")}<span>Procurar</span><kbd>Ctrl K</kbd></button>
+<button type="button" id="mudar-tema" class="so-icone so-com-script" aria-label="Mudar o tema">\
+{_icone("sistema")}{_icone("claro")}{_icone("escuro")}</button>
+<a class="botao so-largo" href="{raiz}consulta.html"{here}>Explorar resultados</a>
+<button type="button" class="so-icone so-estreito" popovertarget="menu-principal" aria-label="Menu">\
+{_icone("menu")}</button>
+</div></div></header>"""
+
+
+def _rodape(raiz: str) -> str:
+    explorar = (("consulta.html", "Explorar resultados"), *NAVEGACAO[:-1])
+    return f"""<footer class="rodape"><div class="rodape-dentro">
+<div class="rodape-nota"><p><strong>{NOME}</strong></p>
+<p>Dados de fontes oficiais, identificadas junto de cada resultado. Compilação sob
+<a href="https://creativecommons.org/licenses/by/4.0/deed.pt" rel="noopener noreferrer">CC BY 4.0</a>;
+código sob licença MIT.</p></div>
+<nav aria-label="Explorar"><p>Explorar</p><ul>{_ligacoes(explorar, raiz, "")}</ul></nav>
+<nav aria-label="Dados"><p>Dados</p><ul>{_ligacoes(DADOS, raiz, "")}</ul></nav>
+<nav aria-label="Projeto"><p>Projeto</p><ul>
+<li><a href="{REPOSITORIO}" rel="noopener noreferrer">Repositório</a></li>
+<li><a href="{REPOSITORIO}/releases" rel="noopener noreferrer">Descarregar os dados</a></li>
+<li><a href="{REPOSITORIO}/issues" rel="noopener noreferrer">Comunicar um erro</a></li></ul></nav>
+</div></footer>"""
+
+
 def pagina(
     titulo: str,
     corpo: str,
@@ -89,13 +172,12 @@ def pagina(
     descricao: str = "",
     indexar: bool = True,
     atual: str = "",
+    seccao: str = "",
 ) -> str:
-    """Return a whole page; ``raiz`` is the relative path from it to the site's root."""
-    links = "".join(
-        f'<li><a href="{raiz}{href}"{' aria-current="page"' if href == atual else ""}>'
-        f"{escape(label)}</a></li>"
-        for href, label in NAVEGACAO
-    )
+    """Return a whole page; ``raiz`` is the relative path from it to the site's root.
+
+    ``atual`` is the entry of the menu the page is, and ``seccao`` the one it belongs to.
+    """
     robots = "" if indexar else '<meta name="robots" content="noindex, nofollow">\n'
     return f"""<!doctype html>
 <html lang="pt-PT">
@@ -106,28 +188,51 @@ def pagina(
 <meta name="referrer" content="no-referrer">
 {robots}<title>{escape(titulo)} — {NOME}</title>
 <meta name="description" content="{escape(descricao or titulo)}">
+<script src="{raiz}assets/tema.js"></script>
 <link rel="stylesheet" href="{raiz}assets/estilo.css">
 <link rel="icon" type="image/svg+xml" href="{raiz}assets/icone.svg">
 </head>
 <body data-raiz="{raiz}">
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
-<header class="topo">
-<p class="marca"><a href="{raiz}index.html">{NOME} <span>desde 1974</span></a></p>
-<nav aria-label="Principal"><ul>{links}</ul></nav>
-</header>
+{_cabecalho(raiz, atual, seccao)}
 <main id="conteudo">
 {corpo}
 </main>
-<footer class="rodape">
-<p>Dados de fontes oficiais, identificadas junto de cada resultado. Compilação sob
-<a href="https://creativecommons.org/licenses/by/4.0/deed.pt" rel="noopener noreferrer">CC BY 4.0</a>;
-código sob licença MIT. <a href="{raiz}privacidade.html">Privacidade e retificação</a> ·
-<a href="{REPOSITORIO}" rel="noopener noreferrer">Repositório</a></p>
-</footer>
+{_rodape(raiz)}
 <script type="module" src="{raiz}assets/app.js"></script>
 </body>
 </html>
 """
+
+
+def pagina_de_dados(
+    titulo: str,
+    corpo: str,
+    indice: Sequence[tuple[str, str]] = (),
+    *,
+    raiz: str = "",
+    descricao: str = "",
+    atual: str = "",
+) -> str:
+    """Return a page about the data set: its section on one side, its headings on the other.
+
+    ``indice`` are the (anchor, text) of the headings; one alone makes no index.
+    """
+    here = "".join(
+        f'<li><a href="#{escape(anchor)}">{escape(text)}</a></li>' for anchor, text in indice
+    )
+    index = (
+        f'<nav class="indice" aria-labelledby="nesta-pagina"><p id="nesta-pagina">Nesta página</p>'
+        f"<ul>{here}</ul></nav>"
+        if len(indice) > 1
+        else ""
+    )
+    body = (
+        f'<div class="com-lados"><nav class="lado" aria-label="Sobre os dados">'
+        f"<ul>{_ligacoes(DADOS, raiz, atual)}</ul></nav>{index}"
+        f'<article class="documento">{corpo}</article></div>'
+    )
+    return pagina(titulo, body, raiz=raiz, descricao=descricao, atual=atual, seccao="sobre.html")
 
 
 def _fonte_texto(fonte: Fonte) -> str:
@@ -143,6 +248,23 @@ def _fonte_curta(fonte: Fonte) -> str:
     return f"{escape(fonte.entidade)} — {escape(fonte.titulo)}{kind}{mark}"
 
 
+def _barra(votes: object, most: int) -> str:
+    """Return a bar against the most voted option; its figure is in the cell beside it."""
+    if not isinstance(votes, int) or most <= 0:
+        return ""
+    return (
+        '<svg class="barra" aria-hidden="true">'
+        f'<rect class="barra-valor" width="{100 * votes / most:.2f}%" height="100%" rx="3"/></svg>'
+    )
+
+
+def _tabela_de_votos(titulo: str, head: str, rows: Sequence[str]) -> str:
+    return (
+        f'{rolar(titulo)}<table><caption class="oculto">{escape(titulo)}</caption>'
+        f"<thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+    )
+
+
 def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
     """Return the table of one top row: its figures, its lists and where they come from."""
     tid = str(row["territorio_id"])
@@ -154,10 +276,12 @@ def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
         key=lambda o: -(o["votos"] if isinstance(o["votos"], int) else -1),
     )
     seats = any(option["mandatos"] is not None for option in options)
+    most = max((o["votos"] for o in options if isinstance(o["votos"], int)), default=0)
     head = f'<th scope="col">{OPCAO.get(ato.tipo, "Lista")}</th>'
     head += '<th scope="col" class="n">Votos</th><th scope="col" class="n">% dos votantes</th>'
+    head += '<th scope="col" class="so-largo"><span class="oculto">Barra dos votos</span></th>'
     head += '<th scope="col" class="n">Mandatos</th>' if seats else ""
-    body = "".join(
+    rows = [
         "<tr>"
         f'<th scope="row">{escape(str(option["sigla"]) or "(sem sigla)")}'
         + (
@@ -167,18 +291,34 @@ def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
         )
         + f'</th><td class="n">{numero(option["votos"])}</td>'
         f'<td class="n">{percentagem(option["votos"], row["votantes"])}</td>'
+        f'<td class="so-largo">{_barra(option["votos"], most)}</td>'
         + (f'<td class="n">{numero(option["mandatos"])}</td>' if seats else "")
         + "</tr>"
         for option in options
-    )
+    ]
+    # Local elections have hundreds of lists: the most voted are open and the others a click away.
+    seen = len(rows) if len(rows) <= LISTAS_A_VISTA + 5 else LISTAS_A_VISTA
+    tables = _tabela_de_votos(f"Votos em {place.nome}", head, rows[:seen])
+    if rows[seen:]:
+        others = _tabela_de_votos(f"Votos em {place.nome}: outras", head, rows[seen:])
+        tables += (
+            f'<details class="mais"><summary>Ver mais {numero(len(rows) - seen)}'
+            f"</summary>{others}</details>"
+        )
     figures = "".join(
-        f"<div><dt>{label}</dt><dd>{numero(row[key])}</dd></div>"
-        for key, label in (
-            ("inscritos", "Inscritos"),
-            ("votantes", "Votantes"),
-            ("brancos", "Brancos"),
-            ("nulos", "Nulos"),
-            ("mandatos", "Mandatos"),
+        f'<div class="cartao"><dt>{label}</dt><dd>{numero(row[key])}'
+        + (
+            f' <span class="menor">{percentagem(row[key], row[whole])} dos {whole}</span>'
+            if whole and isinstance(row[whole], int)
+            else ""
+        )
+        + "</dd></div>"
+        for key, label, whole in (
+            ("inscritos", "Inscritos", ""),
+            ("votantes", "Votantes", "inscritos"),
+            ("brancos", "Brancos", "votantes"),
+            ("nulos", "Nulos", "votantes"),
+            ("mandatos", "Mandatos", ""),
         )
         if row[key] is not None
     )
@@ -191,10 +331,8 @@ def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
     return (
         f'<section class="resumo"><h3>{escape(place.nome)} '
         f'<span class="menor">{escape(NIVEIS.get(place.nivel, place.nivel))}</span></h3>'
-        f'<dl class="numeros">{figures}</dl>{note}'
-        f"{rolar(f'Votos em {place.nome}')}<table>"
-        f'<caption class="oculto">Votos em {escape(place.nome)}</caption>'
-        f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>{source}</section>"
+        f'<dl class="indicadores">{figures}</dl>{note}'
+        f"{tables}{source}</section>"
     )
 
 
@@ -232,10 +370,10 @@ def _fontes_do_ato(ato: Ato) -> str:
         f'{rolar("Fontes do ato")}<table><thead><tr><th scope="col">Fonte</th><th scope="col">Entidade</th>'
         '<th scope="col">Apuramento</th><th scope="col">Origem</th><th scope="col">Consultada em</th>'
         f'<th scope="col">Notas da fonte</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
-        "<h3>Que fonte dá o quê</h3>"
+        '<details class="mais"><summary>Que fonte dá o quê</summary>'
         f'{rolar("Que fonte dá o quê")}<table><thead><tr><th scope="col">Órgão</th><th scope="col">Nível</th>'
         '<th scope="col">Fonte</th><th scope="col" class="n">Territórios</th></tr></thead>'
-        f"<tbody>{cover}</tbody></table></div></section>"
+        f"<tbody>{cover}</tbody></table></div></details></section>"
     )
 
 
@@ -244,21 +382,12 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool, com_pessoas: bool = True) ->
 
     Without ``com_pessoas`` the page does not point to lists the site does not have.
     """
-    parts = [f"<h1>{escape(ato.designacao)}</h1>"]
+    parts = [
+        '<p class="voltar"><a href="../atos.html">Eleições</a></p>',
+        f"<h1>{escape(ato.designacao)}</h1>",
+    ]
     if dia(ato) not in ato.designacao:
         parts.append(f'<p class="menor">{dia(ato)}</p>')
-    for orgao in ato.orgaos:
-        parts.append(f"<h2>{escape(ORGAOS[orgao].nome)}</h2>")
-        parts.extend(_resumo(ato, orgao, row) for row in ato.raizes(orgao))
-    parts.append(
-        "<section><h2>Por território</h2>"
-        "<p>Escolha o órgão e o território; os indicadores, a lista de territórios e a evolução "
-        "acompanham a escolha, e o endereço da página guarda-a.</p>"
-        f'<div id="consulta" class="consulta" data-ato="{escape(ato.ato_id)}" data-nivel="3">'
-        f"{_SEM_SCRIPT}</div>"
-        "</section>"
-    )
-    parts.append(_fontes_do_ato(ato))
     extra = []
     if com_relatorio:
         extra.append(
@@ -271,12 +400,38 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool, com_pessoas: bool = True) ->
             '<a href="../pessoas.html">procurar por nome</a>'
         )
     if extra:
-        parts.append("<p>" + " · ".join(extra) + "</p>")
+        parts.append('<p class="apontadores">' + " · ".join(extra) + "</p>")
+    parts.append(
+        '<nav class="seccoes" aria-label="Nesta página"><ul>'
+        '<li><a href="#resultado">Resultado</a></li>'
+        '<li><a href="#por-territorio">Por território</a></li>'
+        '<li><a href="#fontes">Fontes</a></li></ul></nav>'
+        '<div id="resultado">'
+    )
+    for orgao in ato.orgaos:
+        parts.append(f"<h2>{escape(ORGAOS[orgao].nome)}</h2>")
+        for position, row in enumerate(ato.raizes(orgao)):
+            table = _resumo(ato, orgao, row)
+            if position:
+                # the narrower results of the same organ are there to open, not to scroll past
+                place = ato.territorios[str(row["territorio_id"])]
+                table = f'<details class="mais"><summary>{escape(place.nome)}</summary>{table}</details>'
+            parts.append(table)
+    parts.append(
+        '</div><section id="por-territorio"><h2>Por território</h2>'
+        "<p>Escolha o órgão e o território; os indicadores, a lista de territórios e a evolução "
+        "acompanham a escolha, e o endereço da página guarda-a.</p>"
+        f'<div id="consulta" class="consulta" data-ato="{escape(ato.ato_id)}" data-nivel="3">'
+        f"{_SEM_SCRIPT}</div>"
+        "</section>"
+    )
+    parts.append(_fontes_do_ato(ato))
     return pagina(
         ato.designacao,
         "\n".join(parts),
         raiz="../",
         descricao=f"Resultados e fontes: {ato.designacao}.",
+        seccao="atos.html",
     )
 
 
@@ -289,13 +444,13 @@ _SEM_SCRIPT = (
 def pagina_de_consulta() -> str:
     """Return the page where any act is consulted by organ and territory."""
     body = (
-        "<h1>Consultar resultados</h1>"
+        "<h1>Explorar resultados</h1>"
         '<p class="lead">Escolha a eleição, o ato, o órgão e o território. O endereço da página '
         "guarda a escolha, para a poder partilhar.</p>"
         f'<div id="consulta" class="consulta">{_SEM_SCRIPT}</div>'
     )
     return pagina(
-        "Consultar resultados",
+        "Explorar resultados",
         body,
         descricao="Resultados de qualquer ato eleitoral, por órgão e por território, com filtros.",
         atual="consulta.html",
@@ -318,40 +473,92 @@ def pagina_de_listas(com_pessoas: bool) -> str:
     )
     view = f'<div id="consulta" class="consulta" data-nomes="sim">{_SEM_SCRIPT}</div>'
     body = f"<h1>Listas e eleitos</h1>{intro}{view if com_pessoas else ''}"
-    return pagina("Listas e eleitos", body, atual="pessoas.html", indexar=False)
+    return pagina("Listas e eleitos", body, seccao="pessoas.html", indexar=False)
+
+
+def _curto(tipo: str, quando: str, nome: str) -> str:
+    """Return the everyday name of an act, with the round where there were two."""
+    volta = re.search(r"\((primeira|segunda) volta\)", nome)
+    suffix = f", {VOLTAS[volta.group(1)]} volta" if volta else ""
+    return f"{CURTOS.get(tipo, tipo)} de {quando[-4:]}{suffix}"
 
 
 def pagina_inicial(atos: Sequence[tuple[str, str, str, str]], linhas: int) -> str:
     """Return the first page; ``atos`` are (act, family, date in words, name), oldest first."""
-    groups = []
+    cards, latest = [], {}
     for tipo, label in TIPOS:
         mine = [ato for ato in atos if ato[1] == tipo]
         if not mine:
             continue
-        items = "".join(
-            f'<li><a href="atos/{escape(ato_id)}.html">{escape(when)}</a></li>'
-            for ato_id, _, when, _ in reversed(mine)
+        ato_id, _, when, _ = latest[tipo] = mine[-1]
+        first, last = mine[0][2][-4:], when[-4:]
+        years = first if first == last else f"{first} a {last}"
+        count = f"{len(mine)} {'ato' if len(mine) == 1 else 'atos'}"
+        cards.append(
+            f'<li class="cartao-tipo"><h2><a href="atos.html?tipo={escape(tipo)}">{escape(label)}</a></h2>'
+            f'<p class="menor">{count} · {years}</p>'
+            f'<p>Mais recente: <a href="atos/{escape(ato_id)}.html">{escape(when)}</a></p></li>'
         )
-        groups.append(
-            f'<section class="familia"><h2>{escape(label)} <span class="menor">{len(mine)}</span></h2>'
-            f"<ul>{items}</ul></section>"
+    shortcuts = "".join(
+        f'<li><a href="{href}">{escape(label)}</a></li>'
+        for href, label in (
+            *(
+                (f"atos/{escape(latest[t][0])}.html", _curto(t, latest[t][2], latest[t][3]))
+                for t in ("AR", "AL", "PR")
+                if t in latest
+            ),
+            ("territorios.html?q=Lisboa", "Lisboa"),
+            ("territorios.html?q=Porto", "Porto"),
         )
+    )
     intro = (
-        f"<h1>{NOME} desde 25 de abril de 1974</h1>"
-        f'<p class="lead">{len(atos)} atos eleitorais e {numero(linhas)} resultados por território, '
-        "até à freguesia onde a fonte os dá. Cada número vem de uma fonte oficial identificada, e "
-        'o que não existe nas fontes está dito em <a href="cobertura.html">Cobertura</a>.</p>'
-        '<p><a class="botao" href="consulta.html">Consultar resultados com filtros</a></p>'
-        '<form class="procura" role="search" id="procura-territorio" action="territorios.html">'
-        '<label for="q">Procurar um território</label>'
-        '<input id="q" name="q" type="search" autocomplete="off" placeholder="concelho, freguesia, distrito">'
+        '<div class="abertura"><h1>Como votou a sua freguesia?</h1>'
+        '<p class="lead">Os resultados das eleições e dos referendos em Portugal desde 25 de abril '
+        "de 1974, até à freguesia onde a fonte os dá.</p>"
+        '<form class="procura grande" role="search" id="procura-inicial" action="territorios.html">'
+        '<label for="q" class="oculto">Procurar uma eleição, um território ou um partido</label>'
+        f'{_icone("lupa")}<input id="q" name="q" type="search" autocomplete="off" '
+        'placeholder="Concelho, freguesia, partido ou eleição">'
         "<button>Procurar</button></form>"
+        f'<ul class="atalhos" aria-label="Exemplos">{shortcuts}</ul></div>'
+    )
+    promise = (
+        '<p class="promessa">'
+        f"<strong>{len(atos)} atos eleitorais e {numero(linhas)} resultados por território.</strong> "
+        "Cada número vem de uma fonte oficial identificada, e o que não existe nas fontes está dito "
+        'em <a href="cobertura.html">Cobertura</a>.</p>'
     )
     return pagina(
-        "Atos eleitorais",
-        intro + '<div class="familias">' + "".join(groups) + "</div>",
+        "Início",
+        f'{intro}<ul class="tipos">{"".join(cards)}</ul>{promise}',
         descricao="Resultados de todas as eleições e referendos em Portugal desde 1974.",
         atual="index.html",
+    )
+
+
+def pagina_de_atos(atos: Sequence[tuple[str, str, str, str]]) -> str:
+    """Return the list of every act by year, newest first; ``atos`` as for the first page."""
+    years: dict[str, list[str]] = {}
+    for ato_id, tipo, when, name in reversed(atos):
+        day, _, year = when.rpartition(" de ")
+        short = _curto(tipo, when, name).replace(f" de {year}", "", 1)
+        years.setdefault(year, []).append(
+            f'<li data-tipo="{escape(tipo)}"><a href="atos/{escape(ato_id)}.html">'
+            f'<strong>{escape(short)}</strong> <span class="menor">{escape(day)}</span></a></li>'
+        )
+    body = "".join(
+        f'<section class="ano"><h2>{year}</h2><ul>{"".join(items)}</ul></section>'
+        for year, items in years.items()
+    )
+    return pagina(
+        "Eleições",
+        f'<h1>Eleições</h1><p class="lead">{len(atos)} atos eleitorais, do mais recente para o mais '
+        "antigo. Cada um tem o resultado, a consulta por território e as fontes.</p>"
+        '<div id="filtros-atos" class="segmentos so-com-script" role="group" '
+        'aria-label="Tipo de eleição"></div>'
+        f'<div id="atos" class="cronologia">{body}</div>',
+        descricao="Todos os atos eleitorais em Portugal desde 1974, por ano.",
+        atual="atos.html",
     )
 
 
@@ -430,7 +637,7 @@ def pagina_de_fontes(
             for fonte in fontes
         )
     body = (
-        "<h1>Fontes</h1><p>Todas as fontes usadas, por ato. Os ficheiros originais não são "
+        '<h1>Fontes</h1><h2 id="por-ato">Fontes por ato</h2><p>Todas as fontes usadas, por ato. Os ficheiros originais não são '
         "redistribuídos: cada linha diz de onde vieram e quando foram consultados. As fontes "
         "comunitárias, quando existirem, levam o selo «não oficial».</p>"
         f'{rolar("Fontes por ato")}<table><thead><tr><th scope="col">Ato</th><th scope="col">Entidade</th>'
@@ -439,12 +646,14 @@ def pagina_de_fontes(
         + _limites(origens)
         + _correspondencia(documentos)
     )
-    return pagina("Fontes", body, descricao="Fontes oficiais de cada ato.", atual="fontes.html")
-
-
-def pagina_de_documento(titulo: str, html: str, *, raiz: str = "", atual: str = "") -> str:
-    """Return a page whose body is a converted document of the project."""
-    return pagina(titulo, f'<article class="documento">{html}</article>', raiz=raiz, atual=atual)
+    index = [("por-ato", "Fontes por ato")]
+    if origens:
+        index.append(("limites", "Limites dos mapas"))
+    if documentos:
+        index.append(("territorios", "Territórios entre atos"))
+    return pagina_de_dados(
+        "Fontes", body, index, descricao="Fontes oficiais de cada ato.", atual="fontes.html"
+    )
 
 
 def pagina_dinamica(

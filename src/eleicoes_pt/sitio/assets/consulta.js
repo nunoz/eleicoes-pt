@@ -11,6 +11,7 @@ import {
   caixaDeTexto,
   carregar,
   descarregar,
+  descodificar,
   el,
   escolha,
   escreverProcura,
@@ -203,7 +204,7 @@ export async function consulta(caixa) {
         ),
       );
     });
-    return el("div", { class: "filtros", role: "group", "aria-label": "Filtros" }, campos);
+    return el("div", { class: "filtros lateral", role: "group", "aria-label": "Filtros" }, campos);
   }
 
   // --- Figures of the territory ---------------------------------------------
@@ -760,24 +761,38 @@ export async function consulta(caixa) {
         return aba;
       }),
     );
-    const ondeEsta = caminho.map((no) => no[T.NOME]).join(" › ");
-    por(caixa, 
-      filtros(actual, arvore),
+    const acima = caminho.slice(0, -1).map((no) => {
+      const escolhas = { ...destino(no[T.ID]), niv: TODOS };
+      const ligacao = el("a", { href: ligacaoPara(pagina, endereco({ ...actual, ...escolhas })), text: no[T.NOME] });
+      ligacao.addEventListener("click", (evento) => {
+        if (evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+        evento.preventDefault();
+        ir(escolhas);
+      });
+      return el("li", {}, ligacao);
+    });
+    const corpo = el(
+      "div",
+      { class: "consulta-corpo" },
       perdido
         ? el("p", { class: "nota", text: "O território pedido não existe neste ato ou neste órgão; mostra-se o resultado mais abrangente." })
         : null,
+      acima.length ? el("nav", { "aria-label": "Territórios acima" }, el("ol", { class: "caminho" }, acima)) : null,
       el(
         // under the title of the page, unless the page puts the consultation in a section of its own
         caixa.dataset.nivel === "3" ? "h3" : "h2",
         { class: "titulo-da-consulta" },
-        ondeEsta,
-        " ",
-        el("span", { class: "menor", text: `${NIVEIS[linha[T.NIVEL]] ?? linha[T.NIVEL]} · ${resumo.orgaos[estado.org] ?? estado.org} · ${resumo.atos[estado.ato][0]}` }),
+        linha[T.NOME],
       ),
+      el("p", {
+        class: "menor subtitulo",
+        text: `${NIVEIS[linha[T.NIVEL]] ?? linha[T.NIVEL]} · ${resumo.orgaos[estado.org] ?? estado.org} · ${resumo.atos[estado.ato][0]}`,
+      }),
       indicadores(linha),
       abas,
       painel,
     );
+    por(caixa, el("div", { class: "consulta-grelha" }, filtros(actual, arvore), corpo));
     caixa.removeAttribute("aria-busy");
     if (estado.sep === LISTAS) await listas({ resumo, estado: actual, arvore, painel, ir, atual: () => minha === vez });
     else if (estado.sep === "territorios") await territorios(actual, arvore, painel, minha);
@@ -802,4 +817,7 @@ export async function consulta(caixa) {
 
   window.addEventListener("popstate", () => mostrar().catch((erro) => falha(caixa, erro)));
   await mostrar();
+  // The view just drawn pushed down what is after it: an address that points there is followed again.
+  const alvo = location.hash ? document.getElementById(descodificar(location.hash.slice(1))) : null;
+  if (alvo && caixa.compareDocumentPosition(alvo) & Node.DOCUMENT_POSITION_FOLLOWING) alvo.scrollIntoView();
 }

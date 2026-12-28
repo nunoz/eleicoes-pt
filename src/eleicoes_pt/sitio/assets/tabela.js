@@ -4,6 +4,8 @@ import { el, numero } from "./base.js";
 import { ordenar } from "./logica.js";
 
 const PASSO = 100;
+// figures go to the right, and a column of marks only where there is room for it
+const classe = (coluna) => (coluna.n ? "n" : coluna.oculto ? "so-largo" : null);
 
 function conteudo(coluna, linha) {
   const valor = (coluna.celula ?? coluna.valor)(linha);
@@ -30,7 +32,7 @@ export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem re
     atual && colunas[atual.coluna]?.valor ? ordenar(linhas, colunas[atual.coluna].valor, atual.sentido) : linhas;
 
   const cabecas = colunas.map((coluna, i) => {
-    const th = el("th", { scope: "col", class: coluna.n ? "n" : null });
+    const th = el("th", { scope: "col", class: classe(coluna) });
     if (!coluna.valor) {
       // a column of marks has its name for whoever does not see it
       if (coluna.oculto) th.append(el("span", { class: "oculto", text: coluna.titulo }));
@@ -63,7 +65,7 @@ export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem re
           colunas.map((coluna) =>
             coluna.cabecalho
               ? el("th", { scope: "row" }, conteudo(coluna, linha))
-              : el("td", { class: coluna.n ? "n" : null }, conteudo(coluna, linha)),
+              : el("td", { class: classe(coluna) }, conteudo(coluna, linha)),
           ),
         ),
       ),

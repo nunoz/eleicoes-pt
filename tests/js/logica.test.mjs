@@ -25,9 +25,11 @@ import {
   graduacao,
   maisVotada,
   nomeCorresponde,
+  nomeCurto,
   ordenar,
   ordenarNomes,
   parte,
+  pesquisar,
   rotulosDeAtos,
 } from "./logica.mjs";
 
@@ -277,4 +279,24 @@ test("the codes and the ties of a territory are told in sentences", () => {
     ["Em 2025 deu lugar a ", ["X", "X1"], "."],
   ]);
   assert.deepEqual(frasesDeLigacoes(), []);
+});
+
+test("an act has its everyday name, with the round where there were two", () => {
+  assert.equal(nomeCurto("AR", "2025-05-18", "Eleição da Assembleia da República"), "Legislativas de 2025");
+  assert.equal(nomeCurto("PR", "2026-02-08", "Eleição (segunda volta)"), "Presidenciais de 2026, 2.ª volta");
+  assert.equal(nomeCurto("X", "2026-02-08", ""), "X de 2026");
+});
+
+test("a search puts the closest text first, and its group before the others", () => {
+  const territorios = ["Territórios", [["Pombal", "Leiria", 10], ["Lapas", "Torres Novas", 11], ["Lisboa", "", 7], ["Lisboa", "Lisboa", 10], ["Santa Maria de Lisboa", "Lisboa", 11], ["Ajuda", "Lisboa", 11]]];
+  const partidos = ["Partidos", [["PPD/PSD", "", -20], ["PS", "", -5], ["PSR", "", -9]]];
+  const nomes = (grupos) => grupos.map(([titulo, itens]) => [titulo, itens.map((item) => item[0])]);
+  assert.deepEqual(nomes(pesquisar("ps", [territorios, partidos])), [["Partidos", ["PS", "PSR", "PPD/PSD"]]]);
+  assert.deepEqual(nomes(pesquisar("LISBOA", [territorios, partidos])), [
+    ["Territórios", ["Lisboa", "Lisboa", "Santa Maria de Lisboa", "Ajuda"]],
+  ]);
+  assert.deepEqual(nomes(pesquisar("ajuda lisboa", [territorios])), [["Territórios", ["Ajuda"]]]);
+  assert.equal(pesquisar("lisboa", [territorios], 2)[0][1].length, 2);
+  assert.deepEqual(pesquisar("   ", [territorios]), []);
+  assert.deepEqual(pesquisar("zzz", [territorios]), []);
 });

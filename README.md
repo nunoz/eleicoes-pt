@@ -59,7 +59,8 @@ evolução entre atos em gráfico e descarga em CSV; as listas e os eleitos de c
 ([ADR 0016](docs/adr/0016-listas-e-eleitos-por-territorio.md)); mapas por distrito, concelho e
 freguesia com os limites da CAOP, da Direção-Geral do Território
 ([ADR 0017](docs/adr/0017-mapas-com-a-caop.md)); pesquisa de territórios, partidos e
-candidatos com filtros; e a fonte junto de cada tabela. Está publicado em
+candidatos com filtros; uma pesquisa global de eleições, territórios e partidos
+([ADR 0024](docs/adr/0024-organizacao-pesquisa-e-tema-do-sitio.md)); e a fonte junto de cada tabela. Está publicado em
 <https://nunoz.github.io/eleicoes-pt/>. Com os dados construídos em local:
 
 ```bash

@@ -43,8 +43,8 @@ legível, até ao território mais pequeno que cada fonte dá.
 - Cada número é o que a fonte publica. Nada é estimado nem recalculado; as percentagens e a
   abstenção (inscritos menos votantes) que o sítio mostra são calculadas no navegador a partir
   desses números e servem só para leitura.
-- Em [Consultar](consulta.html) escolhe-se a eleição, o ato, o órgão e o território; as tabelas
-  ordenam-se pelo cabeçalho e descarregam-se em CSV, com a fonte em cada linha.
+- Em [Explorar resultados](consulta.html) escolhe-se a eleição, o ato, o órgão e o território; as
+  tabelas ordenam-se pelo cabeçalho e descarregam-se em CSV, com a fonte em cada linha.
 - Na evolução entre atos, cada sigla é a que a fonte escreve: uma coligação ou uma mudança de nome
   é outra série.
 - Junto de cada resultado está a fonte de onde veio. Quando há apuramento provisório e definitivo
@@ -130,6 +130,16 @@ def _recursos(out: Path) -> None:
             target.write_bytes(item.read_bytes())
 
 
+def _pagina_de_documento(
+    titulo: str, texto: str, origem: str, *, raiz: str = "", atual: str = ""
+) -> str:
+    """Return the page of a document of the project, with the index of its sections."""
+    titulos: list[markdown.Titulo] = []
+    html = markdown.para_html(texto, _ligar(origem, raiz), titulos=titulos)
+    index = [(anchor, text) for level, anchor, text in titulos if level == 2]
+    return paginas.pagina_de_dados(titulo, html, index, raiz=raiz, atual=atual)
+
+
 def _documentos(docs: Path, out: Path) -> int:
     """Write the pages made from the documents of the repository; return how many."""
     written = 0
@@ -138,22 +148,22 @@ def _documentos(docs: Path, out: Path) -> int:
         if not source.is_file():
             raise SitioError(f"{origem}: missing")
         raiz = "../" * destino.count("/")
-        html = markdown.para_html(source.read_text(encoding="utf-8"), _ligar(origem, raiz))
-        title = source.read_text(encoding="utf-8").lstrip("# ").splitlines()[0]
-        _escrever(out / destino, paginas.pagina_de_documento(title, html, raiz=raiz, atual=destino))
+        text = source.read_text(encoding="utf-8")
+        title = text.lstrip("# ").splitlines()[0]
+        page = _pagina_de_documento(title, text, origem, raiz=raiz, atual=destino)
+        _escrever(out / destino, page)
         written += 1
     for source in sorted((docs / "quality").glob("*.md")):
         if source.name == "README.md":
             continue
         origem = f"docs/quality/{source.name}"
         text = source.read_text(encoding="utf-8")
-        html = markdown.para_html(text, _ligar(origem, "../"))
         title = text.lstrip("# ").splitlines()[0]
-        page = paginas.pagina_de_documento(title, html, raiz="../", atual="qualidade/index.html")
+        page = _pagina_de_documento(title, text, origem, raiz="../", atual="qualidade/index.html")
         _escrever(out / "qualidade" / f"{_nome(source.stem)}.html", page)
         written += 1
-    about = markdown.para_html(SOBRE, _ligar("SOBRE.md", ""))
-    _escrever(out / "sobre.html", paginas.pagina_de_documento("Sobre", about, atual="sobre.html"))
+    about = _pagina_de_documento("Sobre", SOBRE, "SOBRE.md", atual="sobre.html")
+    _escrever(out / "sobre.html", about)
     return written + 1
 
 
@@ -170,7 +180,7 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
         out / "territorios.html",
         paginas.pagina_dinamica(
             "Territórios",
-            f"<p>Procure um distrito, uma região, um concelho ou uma freguesia. {alcance}</p>",
+            f'<p class="lead">Procure um distrito, uma região, um concelho ou uma freguesia. {alcance}</p>',
             "territorios",
             atual="territorios.html",
         ),
@@ -179,7 +189,7 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
         out / "partidos.html",
         paginas.pagina_dinamica(
             "Partidos e listas",
-            "<p>Votos e mandatos de cada partido, coligação, candidato ou resposta no resultado "
+            '<p class="lead">Votos e mandatos de cada partido, coligação, candidato ou resposta no resultado '
             "mais abrangente de cada ato, com a sigla tal como a fonte a escreve.</p>",
             "partidos",
             atual="partidos.html",
@@ -199,7 +209,7 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
         )
         return
     people = (
-        "<p>Nomes que as fontes oficiais publicam nas listas de candidatos e nos mapas de eleitos. "
+        '<p class="lead">Nomes que as fontes oficiais publicam nas listas de candidatos e nos mapas de eleitos. '
         "A ligação entre atos é automática e prudente: em caso de dúvida, não liga. "
         '<a href="listas.html">Ver as listas e os eleitos por ato e território</a> · '
         '<a href="privacidade.html">Privacidade e retificação</a>.</p>'
@@ -307,13 +317,14 @@ def _escrever_sitio(
     counts["historicos"] = len(acumulado.historico)
     counts["pessoas"] = pessoas.escrever_pessoas(gente, out / "dados" / "pessoas") if gente else 0
     _escrever(out / "index.html", paginas.pagina_inicial(indice, counts["resultados"]))
+    _escrever(out / "atos.html", paginas.pagina_de_atos(indice))
     counts["limites"] = mapas.copiar(limites, data, out) if limites else 0
     origens = mapas.origens(limites, data) if limites else []
     _escrever(out / "fontes.html", paginas.pagina_de_fontes(fontes, origens, documentos))
     _escrever(out / "consulta.html", paginas.pagina_de_consulta())
     _escrever(out / "listas.html", paginas.pagina_de_listas(gente is not None))
     _dinamicas(out, gente is not None, ligacoes is not None)
-    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 7
+    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 8
     # The pages of names stay open to crawlers so that they read their noindex.
     _escrever(out / "robots.txt", "User-agent: *\nDisallow: /dados/pessoas/\n")
     return counts
