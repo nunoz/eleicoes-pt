@@ -102,6 +102,7 @@ class _Estado:
 
     fontes: Mapping[str, _Fonte]
     formas: frozenset[str] = frozenset()
+    salto: float = SALTO
     ctm: _Matriz = _IDENTIDADE
     pilha: list[_Guardado] = field(default_factory=list[_Guardado])
     tm: _Matriz = _IDENTIDADE
@@ -169,7 +170,7 @@ class _Estado:
         if last is None or gap is None or not -SOBREPOSTO < gap <= salto:
             self.pecas.append(_Peca(linha, inicio, fim, [char]))
             return
-        if self.espaco or gap > salto * PALAVRA:
+        if self.espaco or gap > salto * SALTO / self.salto * PALAVRA:
             last.partes.append(" ")
         last.partes.append(char)
         last.fim = fim
@@ -181,12 +182,13 @@ class _Estado:
         if font is None or norm == 0.0:
             raise ParseError("text drawn with no font or on a degenerate line")
         pos = 0.0  # along the line, in units of text space
-        salto = SALTO / 1000 * self.tamanho * self.escala * norm
+        salto = self.salto / 1000 * self.tamanho * self.escala * norm
         for item in items:
             if isinstance(item, (int, float)):
                 pos -= float(item) / 1000 * self.tamanho * self.escala
                 continue
             for code in cast("bytes", item.original_bytes):
+                width = font.largura(code) / 1000 * self.tamanho * self.escala
                 advance = font.largura(code) / 1000 * self.tamanho + self.entre_letras
                 if code == 32:
                     advance += self.entre_palavras
@@ -196,7 +198,8 @@ class _Estado:
                     self.espaco = True
                 else:
                     start = origem + norm * pos
-                    self._glifo(linha, start, start + norm * advance, char, salto)
+                    # The space set between letters comes after the end of the glyph.
+                    self._glifo(linha, start, start + norm * width, char, salto)
                     self.espaco = False
                 pos += advance
         a, b, c, d, e, f = self.tm
@@ -309,12 +312,12 @@ def _formas(page: Any) -> frozenset[str]:
     )
 
 
-def _celulas(page: Any) -> list[Celula]:
+def _celulas(page: Any, salto: float) -> list[Celula]:
     """Return the cells of one page, down the page and then along each line."""
     contents = page.get_contents()
     if contents is None:
         return []
-    estado = _Estado(_fontes(page), _formas(page))
+    estado = _Estado(_fontes(page), _formas(page), salto=salto)
     for operands, operator in contents.operations:
         name = cast("bytes", operator).decode("latin-1")
         if _posicionar(estado, name, operands) or _ajustar(estado, name, operands):
@@ -332,8 +335,13 @@ def _celulas(page: Any) -> list[Celula]:
     return sorted(cells, key=lambda cell: (cell.linha, cell.inicio))
 
 
-def celulas_das_paginas(conteudo: bytes, origem: str) -> list[list[Celula]]:
-    """Return the cells of every page of a file."""
+def celulas_das_paginas(conteudo: bytes, origem: str, salto: float = SALTO) -> list[list[Celula]]:
+    """Return the cells of every page of a file.
+
+    ``salto`` is how far apart, in thousandths of the font size, two glyphs are
+    of two cells: a table of numbers set close together needs less than a list
+    of names. Glyphs parted by a space and by less than it are of two words.
+    """
     found: list[list[Celula]] = []
     size = 0
     try:
@@ -342,7 +350,7 @@ def celulas_das_paginas(conteudo: bytes, origem: str) -> list[list[Celula]]:
             raise ParseError(f"{origem}: {len(reader.pages)} pages")
         for number, page in enumerate(reader.pages, start=1):
             try:
-                cells = _celulas(page)
+                cells = _celulas(page, salto)
             except ParseError as error:
                 raise ParseError(f"{origem}: page {number}: {error}") from error
             size += len(cells)
