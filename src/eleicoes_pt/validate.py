@@ -232,6 +232,7 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         WHERE f.entidade <> 'INE'
           AND NOT EXISTS (SELECT 1 FROM resultado_fonte r WHERE r.fonte_id = f.fonte_id)
           AND NOT EXISTS (SELECT 1 FROM candidatura c WHERE c.fonte_id = f.fonte_id)
+          AND NOT EXISTS (SELECT 1 FROM cargo_publicado p WHERE p.fonte_id = f.fonte_id)
         ORDER BY ALL
         """,
     ),
@@ -553,7 +554,7 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         "aviso",
         (
             "Presidente publicado por uma lista que não é a mais votada para a câmara municipal, "
-            "pela sigla que cada fonte escreve"
+            "pela sigla que cada fonte escreve («Independente» vale por qualquer grupo de cidadãos)"
         ),
         f"""
         WITH v AS (
@@ -568,7 +569,8 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
         JOIN territorio t USING (territorio_id)
         JOIN v ON v.territorio_id = p.territorio_id AND v.lugar = 1
         GROUP BY p.fonte_id, p.territorio_id, t.nome, p.sigla
-        HAVING NOT bool_or({_LISTA.format("v.sigla")} = {_LISTA.format("p.sigla")})
+        HAVING NOT bool_or({_LISTA.format("v.sigla")} = {_LISTA.format("p.sigla")}
+                           OR (p.sigla = 'Independente' AND regexp_full_match(v.sigla, '[IVXL]+')))
         ORDER BY ALL
         """,
     ),
@@ -1051,7 +1053,7 @@ def relatorio(ato: Ato, data: Path, results: Sequence[Verificacao], exemplos: in
         lines += [
             "## Notas das fontes",
             "",
-            "Notas de rodapé publicadas pela própria fonte, transcritas.",
+            "Notas que a própria fonte publica e notas do projeto sobre o que a fonte dá.",
             "",
             *_tabela(("fonte", "marcador", "texto"), notas),
             "",

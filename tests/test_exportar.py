@@ -159,9 +159,10 @@ def test_names_are_written_only_on_request_and_with_the_suppression_list(
         "_pessoas/pessoa_ligacao.parquet",
         f"{AL}/candidatura.parquet",  # the act without candidacies is left out
         f"{AL}/cargo_derivado.parquet",  # what the project derives goes with the names
+        f"{AL}/cargo_publicado.parquet",
     ]
     text = members["LEIA-ME.md"].decode()
-    assert "1 candidaturas com nome, de 1 atos" in text and "## Dados pessoais" in text
+    assert "1 candidaturas com nome e 0 presidentes" in text and "## Dados pessoais" in text
     # the note lists the files of this archive, not those of the results
     assert "_pessoas/pessoa_ligacao.parquet" in text
     assert "csv/" not in text and "manifest.yaml" not in text and "_territorio" not in text

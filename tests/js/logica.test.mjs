@@ -19,6 +19,7 @@ import {
   semAntepassados,
   contem,
   csv,
+  cargoPublicado,
   cargosDerivados,
   contagemDeNomes,
   evolucao,
@@ -164,6 +165,12 @@ test("a derived office is shown only for a row given as elected in the first pos
   assert.deepEqual(cargosDerivados([["0", "x"], [0, 1], null, "x"], linhas), []);
   assert.deepEqual(cargosDerivados(undefined, linhas), []);
   assert.deepEqual(cargosDerivados({ 0: "x" }, linhas), []);
+});
+
+test("a published office is kept only where it has a name, a list and a source", () => {
+  assert.deepEqual(cargoPublicado(["Nome", "I", "Grupo", "f"]), { nome: "Nome", sigla: "I", denominacao: "Grupo", fonte: "f" });
+  assert.equal(cargoPublicado(["Nome", "PS", null, "f"]).denominacao, null);
+  for (const valor of [null, undefined, [], ["Nome"], ["Nome", null, null, "f"], [1, "PS", null, "f"], "Nome"]) assert.equal(cargoPublicado(valor), null);
 });
 
 test("a map gives a hue to three lists at most, the usual one where the three can be told apart", () => {

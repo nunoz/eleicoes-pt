@@ -530,6 +530,34 @@ def test_the_presidents_are_derived_from_the_official_map(ato_id: str, data: Pat
     assert len(found["presidente-derivado-outra-fonte"].linhas) == diferentes
 
 
+# act: presidents the CNE lists, those of a list that is not the most voted in the count at hand,
+# names that differ from the president derived from the official map.
+PUBLICADOS = {
+    "al-1976-12-12": (304, 0, 0),
+    "al-1979-12-16": (305, 10, 0),
+    "al-1982-12-12": (305, 0, 0),
+    "al-1985-12-15": (305, 0, 0),
+    "al-1989-12-17": (305, 0, 0),
+    "al-1993-12-12": (305, 0, 0),
+    "al-1997-12-14": (305, 0, 0),
+    "al-2001-12-16": (308, 0, 0),
+    "al-2005-10-09": (308, 1, 2),
+}
+
+
+@pytest.mark.parametrize("ato_id", sorted(PUBLICADOS))
+def test_the_presidents_the_cne_lists_are_one_for_each_concelho(ato_id: str, data: Path) -> None:
+    found = checked(ato_id, data)
+    presidentes, outra_lista, outro_nome = PUBLICADOS[ato_id]
+    rows = pq.read_table(data / "processed" / ato_id / "cargo_publicado.parquet").to_pylist()
+    assert len(rows) == len({row["territorio_id"] for row in rows}) == presidentes
+    assert ATOS[ato_id].concelhos == presidentes
+    assert found["presidente-por-publicar"].linhas == []
+    assert found["cargo-publicado"].linhas == []
+    assert len(found["presidente-publicado-lista"].linhas) == outra_lista
+    assert len(found["presidente-publicado-derivado"].linhas) == outro_nome
+
+
 def test_only_acts_with_an_official_map_of_elected_have_presidents_derived(data: Path) -> None:
     for ato_id in ("al-2001-12-16", "ar-2024-03-10"):
         checked(ato_id, data)
@@ -550,7 +578,7 @@ def test_the_map_of_2005_gives_the_elected_and_names_its_territories(data: Path)
     aliases = pq.read_table(data / "processed" / ato_id / "territorio_alias.parquet").to_pylist()
     tied = Counter((a["metodo"], a["nome_confere"]) for a in aliases if a["fonte_id"] == fonte_id)
     assert tied == {("so-nome", True): 4705, ("so-nome", False): 128, ("correcao", False): 42}
-    assert len(found["territorio-so-nome"].linhas) == 170
+    assert len(found["territorio-so-nome"].linhas) == 170 + 13  # and the list of presidents
     assert found["dados-pessoais"].linhas == []
     notes = pq.read_table(data / "processed" / ato_id / "fonte_nota.parquet").to_pylist()
     marks = {n["marcador"]: str(n["texto"]) for n in notes if n["fonte_id"] == fonte_id}
