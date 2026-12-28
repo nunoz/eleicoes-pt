@@ -4,6 +4,8 @@ Estado: aceite (2026-12-26). Acrescenta um modo de ligar linhas a territórios a
 [ADR 0007](0007-territorio-e-validacao.md) e do [ADR 0008](0008-territorio-ao-longo-do-tempo.md), e
 um terceiro tipo de correção manual aos do ADR 0007. Não altera o
 [ADR 0011](0011-candidaturas-e-pessoas.md) nem o [ADR 0021](0021-presidentes-como-campo-derivado.md).
+O [ADR 0026](0026-resultados-definitivos-dos-mapas-em-pdf.md) passou a ler os quadros de resultados
+deste mapa: revê os pontos 1 e 7 da decisão.
 
 ## Contexto
 

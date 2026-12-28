@@ -19,7 +19,7 @@ Diário da República), acompanhados de:
 - lista ou candidatura por que concorreu;
 - posição na lista e qualidade de efetivo ou suplente, quando a fonte as publica;
 - indicação de ter sido eleito;
-- nas autárquicas de 2009 a 2025, o cargo de presidente da câmara ou de presidente da junta, como
+- nas autárquicas de 2005 a 2025, o cargo de presidente da câmara ou de presidente da junta, como
   **campo derivado pelo projeto**: o primeiro eleito da lista mais votada, segundo a Lei n.º 169/99.
   É uma leitura do projeto e não um dado de uma fonte; é sempre mostrado à parte e não diz quem tomou posse
   ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md)).
@@ -57,6 +57,10 @@ O nome passa a constar de uma lista de supressão, guardada fora do repositório
 construções dos dados retiram as candidaturas com esse nome, nos atos indicados ou em todos, e
 registam apenas quantas linhas foram retiradas por fonte. Os ficheiros das versões já publicadas
 que contenham o nome são substituídos.
+
+A lista de supressão atua sobre as candidaturas. A denominação oficial de algumas listas de cidadãos
+inclui o nome de quem as encabeça; faz parte do resultado publicado pela CNE e não é retirada por
+essa via.
 
 ## Medidas de contenção
 

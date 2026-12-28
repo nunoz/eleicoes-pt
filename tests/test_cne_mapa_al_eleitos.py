@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+from collections import Counter
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -11,7 +12,7 @@ import pyarrow.parquet as pq
 import pytest
 import yaml
 from conftest import pilot_data, write_manifest
-from test_cne_mapa_referendo import pdf
+from test_cne_mapa_al_tabelas import Pagina, desenhar, quadros_dos_eleitos
 
 from eleicoes_pt import catalogue
 from eleicoes_pt.atos import ATOS
@@ -31,15 +32,15 @@ TITULO = (
 JORNAL = "Diário da República — I Série-B N.º 26 — 6 de Fevereiro de 2006 910-(20)"
 QUADROS = (
     "ASSEMBLEIA MUNICIPAL CÂMARA MUNICIPAL ASSEMBLEIA DE FREGUESIA",
-    "Inscritos 1 000 Inscritos 1 000 Inscritos 500",
-    "• Número de ELEITOS de cada lista",
+    "INSCRITOS 1000 INSCRITOS 1000 INSCRITOS 500",
+    "• Ver em ELEITOS legenda com denominação",
     "ASSEMBLEIA DE FREGUESIA ASSEMBLEIA DE FREGUESIA",
-    "PS 300 60,00 4 PS 200 55,00 3",
+    "PSXXXXXX 300 60,00 4 PSXXXXXX 200 55,00 3",
 )
 
 
 def resultados(distrito: str, *concelhos: str) -> list[str]:
-    """Return the pages of results of a district, which the reader leaves alone."""
+    """Return the pages of results of a district, which the reader of the text leaves alone."""
     lines = [f"DISTRITO: {distrito}"]
     for concelho in concelhos:
         lines += [f"CONCELHO: {concelho}", *QUADROS]
@@ -69,7 +70,26 @@ MAPA = (*TITULO, *resultados("AVEIRO", "ÁGUEDA"), "DISTRITO: AVEIRO", *AGUEDA)
 
 
 def ler(*lines: str, dia: date = DIA) -> Parsed:
-    return parse_paginas(["\n".join(lines)], ato_id=ATO, data_ato=dia, origem=ITEM)
+    parsed, _ = parse_paginas(["\n".join(lines)], ato_id=ATO, data_ato=dia, origem=ITEM)
+    return parsed
+
+
+def mapa_em_pdf(lines: Sequence[str], ato: str = ATO, dia: date = DIA) -> bytes:
+    """Return the map as a file, with the tables of results its elected would come from.
+
+    ``OITO`` stands for a sigla cut from the end of a name, which no table prints.
+    """
+    parsed, _ = parse_paginas(["\n".join(lines)], ato_id=ato, data_ato=dia, origem=ITEM)
+    parsed.eleitos = [
+        dataclasses.replace(e, sigla="PPD/PSD") if e.sigla == "OITO" else e for e in parsed.eleitos
+    ]
+    first = next(i for i, line in enumerate(lines) if line.startswith("DISTRITO"))
+    is_elected = [
+        i for i in range(len(lines) - 1) if lines[i + 1] == "ASSEMBLEIA MUNICIPAL"
+    ]  # the first concelho with elected, under its district
+    title: Pagina = [[(50.3, line)] for line in lines[:first]]
+    elected: Pagina = [[(50.3, line)] for line in lines[is_elected[0] - 1 :]]
+    return desenhar(title, *quadros_dos_eleitos(parsed), elected)
 
 
 def eleitos(parsed: Parsed) -> list[tuple[str, str, str | None, int, str]]:
@@ -108,13 +128,12 @@ def test_each_heading_is_a_place_named_as_printed_and_numbered_by_its_position()
     ]
 
 
-def test_the_map_is_a_definitive_count_and_says_what_is_left_out() -> None:
+def test_the_map_is_a_definitive_count() -> None:
     notas = ler(*MAPA).notas
 
     assert notas["apuramento"] == "definitivo"
     assert notas["nota plenarios"].startswith("1 freguesias com plenário")
-    assert "fecha 1 vezes um bloco" in notas["nota marcas"]
-    assert "não são lidos" in notas["nota eleitos"]
+    assert "dá 1 denominações" in notas["nota marcas"]
 
 
 def test_a_sigla_cut_at_the_end_of_a_line_is_put_together() -> None:
@@ -170,10 +189,15 @@ def test_what_follows_a_legend_is_the_rest_of_it() -> None:
         "Valongo”",
         "PPD/PSD.CDS-PP - “Juntos”",
     )
-    parsed = ler(*MAPA, "Assembleia de Freguesia :Valongo do Vouga", *block)
+    lines = [*MAPA, "Assembleia de Freguesia :Valongo do Vouga", *block]
+    parsed, legends = parse_paginas(["\n".join(lines)], ato_id=ATO, data_ato=DIA, origem=ITEM)
 
     assert eleitos(parsed)[-1] == ("AF", "001-0004", "X", 1, "Pessoa Ficticia Dez")
-    assert "fecha 3 vezes um bloco" in parsed.notas["nota marcas"]
+    assert legends["AF", "001-0004"] == {
+        "X": "Grupo de Cidadãos – “Unidos por Valongo”",
+        "PPD/PSD.CDS-PP": "“Juntos”",
+    }
+    assert "dá 3 denominações" in parsed.notas["nota marcas"]
 
 
 def test_the_headers_of_the_journal_and_its_colophon_are_not_read() -> None:
@@ -184,7 +208,7 @@ def test_the_headers_of_the_journal_and_its_colophon_are_not_read() -> None:
         "DIÁRIO DA REPÚBLICA\nDepósito legal n.º 8814/85\nToda a correspondência",
     ]
 
-    parsed = parse_paginas(pages, ato_id=ATO, data_ato=DIA, origem=ITEM)
+    parsed, _ = parse_paginas(pages, ato_id=ATO, data_ato=DIA, origem=ITEM)
 
     assert len(parsed.eleitos) == 9
     assert [e.fonte_local for e in parsed.eleitos[:4]] == [
@@ -251,6 +275,9 @@ def trocar(old: str, new: Sequence[str]) -> list[str]:
             [*MAPA, "III - Lista de Cidadãos", "Pessoa Ficticia Dez PS"],
             "a name after the legend of its block",
         ),
+        ([*MAPA, "III - Lista", "de Cidadãos", "Ficticia"], "a legend longer than one is"),
+        ([*MAPA, "III - " + "Lista " * 25], "a legend longer than one is"),
+        ([*MAPA, "III - Lista", "Lista " * 25], "a legend longer than one is"),
         ([*MAPA, "CONCELHO: ANADIA", "Pessoa Ficticia Dez PS"], "unexpected line after a concelho"),
         ([*MAPA, *AGUEDA], "are printed twice"),
         ([*MAPA, *resultados("AVEIRO", "ÁGUEDA")], "are printed twice"),
@@ -283,18 +310,31 @@ def test_a_block_that_ends_the_map_without_its_camara_fails() -> None:
         ler(*TITULO, *resultados("AVEIRO", "ÁGUEDA"), "DISTRITO: AVEIRO", *AGUEDA[:5])
 
 
-def test_the_text_of_a_file_is_read_page_by_page() -> None:
-    content = pdf(TITULO, resultados("AVEIRO", "ÁGUEDA"), ["DISTRITO: AVEIRO", *AGUEDA])
+def test_the_file_gives_the_results_and_the_elected_of_each_heading() -> None:
+    parsed = parse_mapa(mapa_em_pdf(MAPA), ato_id=ATO, data_ato=DIA, orgao="CM", origem=ITEM)
 
-    parsed = parse_mapa(content, ato_id=ATO, data_ato=DIA, orgao="CM", origem=ITEM)
-
-    assert len(parsed.eleitos) == 9
+    assert eleitos(parsed) == eleitos(ler(*MAPA))
     assert {e.fonte_local for e in parsed.eleitos} == {f"{ITEM}: page 3"}
+    assert {r.fonte_local for r in parsed.resultados} == {f"{ITEM}: page 2"}
+    assert [(r.orgao, r.codigo, r.mandatos) for r in parsed.resultados] == [
+        ("AM", "001", 3),
+        ("CM", "001", 2),
+        ("AF", "001-0001", 3),
+        ("AF", "001-0002", None),
+        ("AF", "001-0003", 1),
+    ]
+    assert [(o.sigla, o.denominacao) for o in parsed.opcoes if o.codigo == "001-0001"] == [
+        ("III", "Força para a Mudança da Freguesia de Agadão (FPM)"),
+        ("PS", None),
+    ]
 
 
 @pytest.mark.parametrize(
     ("content", "message"),
-    [(b"not a PDF", "not a PDF this reader takes"), (pdf(*([["x"]] * 1001)), "1001 pages")],
+    [
+        (b"not a PDF", "not a PDF this reader takes"),
+        (desenhar(*([[[(50.3, "x")]]] * 1001)), "1001 pages"),
+    ],
 )
 def test_what_cannot_be_read_fails(content: bytes, message: str) -> None:
     with pytest.raises(ParseError, match=message):
@@ -305,6 +345,9 @@ def test_what_cannot_be_read_fails(content: bytes, message: str) -> None:
 
 A2017 = "al-2017-10-01"
 ITEM_2017 = "cne/al/2017/eleitos.pdf"
+OUTRA_FONTE = next(
+    i.path for i in catalogue.CATALOGUE if i.group == A2017 and i.role.startswith("sgmai")
+)
 
 
 def test_the_shape_of_a_line_quotes_no_letter_of_any_alphabet() -> None:
@@ -373,11 +416,14 @@ def preparar(
     item = catalogue.SourceFile(
         A2017, catalogue.MAPA_ELEITOS, "https://www.cne.pt/eleitos.pdf", ITEM_2017, "CNE"
     )
-    monkeypatch.setattr(catalogue, "CATALOGUE", (*catalogue.CATALOGUE, item))
+    # Two maps of one act would both be the definitive count: this one takes the place of the other.
+    others = (i for i in catalogue.CATALOGUE if (i.group, i.role) != (A2017, "cne-mapa"))
+    monkeypatch.setattr(catalogue, "CATALOGUE", (*others, item))
+    (data / "raw" / "cne/al/2017/mapa_oficial.zip").unlink()
     monkeypatch.setitem(
         ATOS, A2017, dataclasses.replace(ATOS[A2017], concelhos=concelhos, freguesias=freguesias)
     )
-    (data / "raw" / ITEM_2017).write_bytes(pdf(list(lines)))
+    (data / "raw" / ITEM_2017).write_bytes(mapa_em_pdf(lines, A2017, date(2017, 10, 1)))
     written = {
         str(path.relative_to(data / "raw")): path
         for path in (data / "raw").rglob("*")
@@ -438,8 +484,12 @@ def test_the_headings_are_tied_by_name_within_the_district_and_the_concelho(
     assert {(c["eleito"], c["efetivo"]) for c in names} == {(True, None)}
     (source,) = (f for f in tabela(data, "fonte") if f["fonte_id"] == fonte_id)
     assert (source["entidade"], source["apuramento"]) == ("CNE", "definitivo")
-    # No president is derived from a source that gives the elected and not the votes.
-    assert not [c for c in tabela(data, "cargo_derivado") if c["fonte_id"] == fonte_id]
+    # Its votes and its elected are of one source: the presidents are derived from it.
+    offices = [c for c in tabela(data, "cargo_derivado") if c["fonte_id"] == fonte_id]
+    assert Counter(c["cargo"] for c in offices) == {
+        "presidente-da-camara": 3,
+        "presidente-da-junta": 3,
+    }
 
 
 def test_the_act_validates_and_reports_the_headings_not_named_as_in_the_list(
@@ -479,7 +529,7 @@ def test_a_block_whose_correction_names_no_territory_is_left_out_and_noted(
         for n in tabela(data, "fonte_nota")
         if n["fonte_id"] == fonte_id
     }
-    assert set(notes) == {"eleitos", "plenarios", "marcas", "blocos por ligar"}
+    assert set(notes) == {"eleitos", "plenarios", "marcas", "resultados", "blocos por ligar"}
     note = notes["blocos por ligar"]
     assert note.startswith("1 blocos de eleitos de freguesias, com 2 nomes")
     assert "VILA DE REI / S. João do Pezo: O mapa escreve de outro modo." in note
@@ -564,10 +614,32 @@ def test_headings_that_cannot_be_tied_fail_the_build(
     assert "Ficticia" not in str(error.value)
 
 
+def test_results_alone_do_not_trade_names_in_a_map_that_needs_its_elected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = preparar(tmp_path, monkeypatch)
+    swap = {
+        "fonte": ITEM_2017,
+        "concelho": "VILA DE REI",
+        "freguesia": "Fundada",
+        "territorio": "S. João do Pezo",
+        "inscritos": "9000",
+        "parte": "resultados",
+        "motivo": "Motivo.",
+        "evidencia": "Evidência.",
+    }
+    (data / "overrides" / f"{A2017}.yaml").write_text(
+        yaml.safe_dump({"nomes_trocados": [swap]}), encoding="utf-8"
+    )
+
+    with pytest.raises(BuildError, match="trade names without their elected"):
+        build(A2017, data)
+
+
 def test_corrections_of_headings_need_a_source_that_names_its_territories(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    other = CORRECAO | {"fonte": "cne/al/2017/mapa_oficial.zip"}
+    other = CORRECAO | {"fonte": OUTRA_FONTE}
     data = preparar(tmp_path, monkeypatch, MAPA_2017, [CORRECAO, other])
 
     with pytest.raises(BuildError, match="corrections of headings for a source that has none"):

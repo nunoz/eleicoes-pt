@@ -8,6 +8,8 @@
 # diz de que concelho são os blocos. Onde o mapa imprime os números de uma lista na coluna
 # de outra, e o seu próprio anexo ou a relação dos eleitos o desmentem, a correção diz de que
 # coluna são; os números ficam como estão impressos.
+# Onde imprime os resultados de uma freguesia sob o nome de outra, a correção diz de que
+# freguesia são.
 territorios_de_eleitos:
 - fonte: cne/al/2009/mapa_oficial.pdf
   nivel: concelho
@@ -1479,3 +1481,26 @@ colunas_trocadas:
   evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
     a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
     coluna PCP-PEV, e nenhum sob PCP-PEV.'
+nomes_trocados:
+- fonte: cne/al/2009/mapa_oficial.pdf
+  concelho: VILA VERDE
+  freguesia: CARREIRAS (SANTIAGO)
+  territorio: CARREIRAS (S MIGUEL)
+  inscritos: '589'
+  parte: resultados
+  motivo: O mapa troca os resultados das duas freguesias de Carreiras.
+  evidencia: 'As folhas do escrutínio provisório dão os mesmos números com os nomes ao contrário,
+    e a série confirma-as: Carreiras (São Miguel) teve sempre mais inscritos (521 contra 410 em 2001,
+    531 contra 403 em 2005). As duas têm uma só lista com sete mandatos: os eleitos ficam sob o nome
+    impresso.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  concelho: VILA VERDE
+  freguesia: CARREIRAS (S MIGUEL)
+  territorio: CARREIRAS (SANTIAGO)
+  inscritos: '454'
+  parte: resultados
+  motivo: O mapa troca os resultados das duas freguesias de Carreiras.
+  evidencia: 'As folhas do escrutínio provisório dão os mesmos números com os nomes ao contrário,
+    e a série confirma-as: Carreiras (São Miguel) teve sempre mais inscritos (521 contra 410 em 2001,
+    531 contra 403 em 2005). As duas têm uma só lista com sete mandatos: os eleitos ficam sob o nome
+    impresso.'

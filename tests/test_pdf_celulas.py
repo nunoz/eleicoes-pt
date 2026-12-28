@@ -233,3 +233,25 @@ def test_the_gap_that_parts_two_cells_may_be_told() -> None:
 
     assert [textos(page) for page in celulas_das_paginas(conteudo, "mapa.pdf")] == [["12 34"]]
     assert [textos(p) for p in celulas_das_paginas(conteudo, "mapa.pdf", 330.0)] == [["12", "34"]]
+
+
+def codificada(differences: bytes, base: bytes = b"") -> bytes:
+    """Return the font with an encoding of its own, which names some of its glyphs."""
+    return FONTE.replace(
+        b"/WinAnsiEncoding", b"<< /Type /Encoding %b /Differences [%b] >>" % (base, differences)
+    )
+
+
+def test_a_font_may_name_its_glyphs_one_by_one() -> None:
+    stream = b'BT /F1 8 Tf 1 0 0 1 50 700 Tm (!"#A) Tj ET'
+    named = b"33 /Eacute /v /bullet"
+
+    (cell,) = celulas(stream, codificada(named))
+    assert cell.texto == f"Év•{ILEGIVEL_CHAR}"
+    (cell,) = celulas(stream, codificada(named, b"/BaseEncoding /WinAnsiEncoding"))
+    assert cell.texto == "Év•A"
+    (cell,) = celulas(stream, codificada(b"33 /g17", b"/BaseEncoding /WinAnsiEncoding"))
+    assert cell.texto == f'{ILEGIVEL_CHAR}"#A'
+
+    with pytest.raises(ParseError, match="a glyph beyond its bytes"):
+        celulas(stream, codificada(b"255 /A /B"))
