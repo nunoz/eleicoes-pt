@@ -18,10 +18,10 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > definitivo, e os deputados eleitos estão carregados desde 1976 (Assembleia da República e
 > regiões autónomas) e 1987 (Parlamento Europeu). Os da Assembleia de 1976 a 1995 são uma
 > transcrição de mapas que são imagens, marcada nome a nome
-> ([ADR 0032](docs/adr/0032-deputados-transcritos-dos-mapas.md)); entram na próxima versão dos dados. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
+> ([ADR 0032](docs/adr/0032-deputados-transcritos-dos-mapas.md)). Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI, e as legislativas de 2002 e 2005 as dos círculos da emigração
 > ([relatórios de qualidade](docs/quality/README.md)). Os resultados dos 86 atos estão publicados na
-> [versão 0.6.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.6.0); o sítio de consulta
+> [versão 0.7.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.7.0); o sítio de consulta
 > está em <https://nunoz.github.io/eleicoes-pt/>. As listas de candidatos e de eleitos estão no
 > sítio e num arquivo próprio da mesma versão, por decisão do responsável
 > ([ADR 0020](docs/adr/0020-publicacao-das-listas-de-candidatos.md), [dados pessoais](docs/privacy.md)).
@@ -130,7 +130,7 @@ For each one it aims to provide results at the finest territorial level availabl
 and elected people, always with the source stated.
 
 **Status:** all 86 general acts are loaded and validated. The results of all 86 are published as
-[release 0.6.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.6.0) and the website is at
+[release 0.7.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.7.0) and the website is at
 <https://nunoz.github.io/eleicoes-pt/>; candidate lists are on the website and in an archive of
 their own, by the owner's decision ([ADR 0020](docs/adr/0020-publicacao-das-listas-de-candidatos.md)). Coverage and known gaps are in [docs/coverage.md](docs/coverage.md).
 
