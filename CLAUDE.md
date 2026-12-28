@@ -57,7 +57,8 @@ file under `$TMPDIR` and read it.
    name to a log, an error message or a quality report: counts and candidacy identifiers only.
    The one derived field is the office of president of câmara or of junta (ADR 0021): it lives in
    `cargo_derivado`, never in a row of a source, and comes from one source that gives both the
-   votes and the elected. Never deduce that someone was elected.
+   votes and the elected. Never deduce that someone was elected. The president of câmara a source
+   prints (ADR 0027) lives in `cargo_publicado`, is tied to no person, and never mixes with either.
 8. **Downloads are untrusted input**: verify the checksum, cap the size, extract archives safely,
    parse XML with `defusedxml`, no `pickle`, no `eval`. HTTP goes through the project's client
    (allowlisted hosts, honest User-Agent, robots.txt and per-host rate limit respected).

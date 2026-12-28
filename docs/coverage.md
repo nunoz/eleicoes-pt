@@ -27,15 +27,15 @@ que não dizem de que lista é cada nome ficam de fora
 
 | Ato | Concelhos | Freguesias | Provisório (SGMAI) | Definitivo (CNE) | Eleitos | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
-| Autárquicas 1976-12-12 | 304 | 4 035 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 74 | [al-1976-12-12](quality/al-1976-12-12.md) |
-| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 22 | [al-1979-12-16](quality/al-1979-12-16.md) |
-| Autárquicas 1982-12-12 | 305 | 4 050 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 32 | [al-1982-12-12](quality/al-1982-12-12.md) |
-| Autárquicas 1985-12-15 | 305 | 4 138 | carregado | não existe | sem fonte carregada (só presidentes de câmara, em PDF por ler) | 36 | [al-1985-12-15](quality/al-1985-12-15.md) |
-| Autárquicas 1989-12-17 | 305 | 4 208 | carregado | não carregado (mapa oficial por ler) | não carregado | 42 | [al-1989-12-17](quality/al-1989-12-17.md) |
-| Autárquicas 1993-12-12 | 305 | 4 221 | carregado | não carregado (mapa oficial por ler) | não carregado | 118 | [al-1993-12-12](quality/al-1993-12-12.md) |
-| Autárquicas 1997-12-14 | 305 | 4 241 | carregado | não carregado (mapa oficial por ler) | não carregado | 101 | [al-1997-12-14](quality/al-1997-12-14.md) |
-| Autárquicas 2001-12-16 | 308 | 4 252 | carregado | não carregado (mapa oficial por ler) | não carregado | 40 | [al-2001-12-16](quality/al-2001-12-16.md) |
-| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | 308 CM, 308 AM, 4 259 AF | carregado: 43 302, três órgãos, do mapa oficial; 1 quadro e o seu bloco por ligar | 298 | [al-2005-10-09](quality/al-2005-10-09.md) |
+| Autárquicas 1976-12-12 | 304 | 4 035 | carregado | não existe | só os presidentes de câmara | 74 | [al-1976-12-12](quality/al-1976-12-12.md) |
+| Autárquicas 1979-12-16 | 305 | 4 042 | carregado | não existe | só os presidentes de câmara | 32 | [al-1979-12-16](quality/al-1979-12-16.md) |
+| Autárquicas 1982-12-12 | 305 | 4 050 | carregado | não existe | só os presidentes de câmara | 32 | [al-1982-12-12](quality/al-1982-12-12.md) |
+| Autárquicas 1985-12-15 | 305 | 4 138 | carregado | não existe | só os presidentes de câmara | 36 | [al-1985-12-15](quality/al-1985-12-15.md) |
+| Autárquicas 1989-12-17 | 305 | 4 208 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 42 | [al-1989-12-17](quality/al-1989-12-17.md) |
+| Autárquicas 1993-12-12 | 305 | 4 221 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 118 | [al-1993-12-12](quality/al-1993-12-12.md) |
+| Autárquicas 1997-12-14 | 305 | 4 241 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 101 | [al-1997-12-14](quality/al-1997-12-14.md) |
+| Autárquicas 2001-12-16 | 308 | 4 252 | carregado | não carregado (mapa oficial por ler) | só os presidentes de câmara | 40 | [al-2001-12-16](quality/al-2001-12-16.md) |
+| Autárquicas 2005-10-09 | 308 | 4 260 | carregado | 308 CM, 308 AM, 4 259 AF | carregado: 43 302, três órgãos, do mapa oficial; 1 quadro e o seu bloco por ligar | 301 | [al-2005-10-09](quality/al-2005-10-09.md) |
 | Autárquicas 2009-10-11 | 308 | 4 260 | carregado | 306 CM, 306 AM, 4 259 AF | carregado: 42 217, três órgãos, do mapa oficial; 85 blocos por ler e 2 concelhos sem linhas municipais | 344 | [al-2009-10-11](quality/al-2009-10-11.md) |
 | Autárquicas 2013-09-29 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 726 nomes (CNE) | 51 | [al-2013-09-29](quality/al-2013-09-29.md) |
 | Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
@@ -261,11 +261,11 @@ ficheiros, **todos abertos e carregados**).
 
 | Data | Definitivo (CNE) | Eleitos | Candidatos | Viabilidade |
 |---|---|---|---|---|
-| 1976-12-12, 1979-12-16, 1982-12-12, 1985-12-15 | **não existe**: a CNE declara que não houve publicação no Diário da República | só presidentes de câmara, em PDF da CNE (V 1976; L restantes) | sem fonte | fácil; só apuramento provisório |
-| 1989-12-17 | mapa digitalizado, 186 páginas, sem texto (V) | presidentes de câmara (L); o mapa omite os eleitos | sem fonte | fácil em SG; OCR para o mapa |
-| 1993-12-12 | mapa em três partes, só imagem (V) | presidentes de câmara (L); relação de eleitos parcial (L) | sem fonte | fácil em SG; OCR para o mapa |
-| 1997-12-14 | mapa só imagem, 37 MB (V) | presidentes de câmara (L) | sem fonte | fácil em SG; OCR para o mapa |
-| 2001-12-16 | mapa em PDF, 722 páginas (V): o texto sai em códigos de glifo e cada linha cola o nome à guia que o separa da sigla — **por ler** (ADR 0022) | presidentes de câmara (L); três órgãos no mapa | sem fonte | fácil em SG; o mapa pede leitura por desenho |
+| 1976-12-12, 1979-12-16, 1982-12-12, 1985-12-15 | **não existe**: a CNE declara que não houve publicação no Diário da República | só presidentes de câmara, em PDF da CNE (**carregados**, ADR 0027) | sem fonte | fácil; só apuramento provisório |
+| 1989-12-17 | mapa digitalizado, 186 páginas, sem texto (V) | presidentes de câmara (**carregados**, ADR 0027); o mapa omite os eleitos | sem fonte | fácil em SG; OCR para o mapa |
+| 1993-12-12 | mapa em três partes, só imagem (V) | presidentes de câmara (**carregados**, ADR 0027); relação de eleitos parcial (L) | sem fonte | fácil em SG; OCR para o mapa |
+| 1997-12-14 | mapa só imagem, 37 MB (V) | presidentes de câmara (**carregados**, ADR 0027) | sem fonte | fácil em SG; OCR para o mapa |
+| 2001-12-16 | mapa em PDF, 722 páginas (V): o texto sai em códigos de glifo e cada linha cola o nome à guia que o separa da sigla — **por ler** (ADR 0022) | presidentes de câmara (**carregados**, ADR 0027); três órgãos no mapa | sem fonte | fácil em SG; o mapa pede leitura por desenho |
 | 2005-10-09 | mapa em PDF com texto, 732 páginas (V): resultados dos três órgãos, lidos pela posição na página — **carregado** (ADR 0026) | **todos os órgãos**, no mapa (V) — **carregado** (ADR 0022) | sem fonte | fácil em SG; territórios ligados pelo nome |
 | 2009-10-11 | folha de cálculo, freguesia, três órgãos (V) | mapa em PDF, 1 064 páginas (V): **resultados e eleitos dos três órgãos carregados**, lidos pela posição na página (ADR 0023, ADR 0026); 85 blocos de eleitos por ler; sem linhas municipais de Oeiras e de Sintra | sem ficheiros no sítio (404 no endereço de 2017) | fácil em SG; territórios ligados pelo nome e, dentro do concelho, pelo código impresso |
 | 2013-09-29 | ZIP com folhas de cálculo (V) — **carregado**; PDF de 553 páginas (V) | três órgãos (V) — **carregado** | sem ficheiros no sítio (404 no endereço de 2017) | fácil |
@@ -288,6 +288,11 @@ Notas:
   câmara e 20 601 de junta). Não se deriva onde há empate, onde a fonte não nomeia o primeiro eleito da lista
   mais votada ou não dá os votos (49 territórios, contados em cada relatório) nem nas freguesias
   com plenário. Não diz quem tomou posse. De 1976 a 2001 não há fonte carregada com os eleitos pela ordem da lista.
+- Os presidentes de câmara de 1976 a 2005 estão também como a CNE os publica, numa relação por
+  concelho (tabela `cargo_publicado`, 2 750 linhas,
+  [ADR 0027](adr/0027-presidentes-de-camara-publicados-pela-cne.md)): nome e sigla, muitas vezes com o
+  nome abreviado, sem votos nem posição na lista. Em 1979 a lista publicada difere da mais votada em
+  dez concelhos; em 2005 o nome difere do derivado em dois.
 
 ## Assembleias Legislativas das Regiões Autónomas
 

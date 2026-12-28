@@ -8,14 +8,14 @@ atualizar corre-se `just validate <ato>`.
 |---|---|---|---|---|
 | Eleição da Assembleia Constituinte de 25 de abril de 1975 | aprovado | 0 | 2 | [ac-1975-04-25](ac-1975-04-25.md) |
 | Eleições autárquicas de 12 de dezembro de 1976 | aprovado | 0 | 74 | [al-1976-12-12](al-1976-12-12.md) |
-| Eleições autárquicas de 16 de dezembro de 1979 | aprovado | 0 | 22 | [al-1979-12-16](al-1979-12-16.md) |
+| Eleições autárquicas de 16 de dezembro de 1979 | aprovado | 0 | 32 | [al-1979-12-16](al-1979-12-16.md) |
 | Eleições autárquicas de 12 de dezembro de 1982 | aprovado | 0 | 32 | [al-1982-12-12](al-1982-12-12.md) |
 | Eleições autárquicas de 15 de dezembro de 1985 | aprovado | 0 | 36 | [al-1985-12-15](al-1985-12-15.md) |
 | Eleições autárquicas de 17 de dezembro de 1989 | aprovado | 0 | 42 | [al-1989-12-17](al-1989-12-17.md) |
 | Eleições autárquicas de 12 de dezembro de 1993 | aprovado | 0 | 118 | [al-1993-12-12](al-1993-12-12.md) |
 | Eleições autárquicas de 14 de dezembro de 1997 | aprovado | 0 | 101 | [al-1997-12-14](al-1997-12-14.md) |
 | Eleições autárquicas de 16 de dezembro de 2001 | aprovado | 0 | 40 | [al-2001-12-16](al-2001-12-16.md) |
-| Eleições autárquicas de 9 de outubro de 2005 | aprovado | 0 | 298 | [al-2005-10-09](al-2005-10-09.md) |
+| Eleições autárquicas de 9 de outubro de 2005 | aprovado | 0 | 301 | [al-2005-10-09](al-2005-10-09.md) |
 | Eleições autárquicas de 11 de outubro de 2009 | aprovado | 0 | 344 | [al-2009-10-11](al-2009-10-11.md) |
 | Eleições autárquicas de 29 de setembro de 2013 | aprovado | 0 | 51 | [al-2013-09-29](al-2013-09-29.md) |
 | Eleições autárquicas de 1 de outubro de 2017 | aprovado | 0 | 43 | [al-2017-10-01](al-2017-10-01.md) |

@@ -22,7 +22,9 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > sítio e num arquivo próprio da mesma versão, por decisão do responsável
 > ([ADR 0020](docs/adr/0020-publicacao-das-listas-de-candidatos.md), [dados pessoais](docs/privacy.md)).
 > Nas autárquicas de 2005 a 2025 o presidente da câmara e o da junta são um campo derivado pelo
-> projeto, marcado como tal ([ADR 0021](docs/adr/0021-presidentes-como-campo-derivado.md)).
+> projeto, marcado como tal ([ADR 0021](docs/adr/0021-presidentes-como-campo-derivado.md)). Os
+> presidentes de câmara de 1976 a 2005 vêm da relação da CNE
+> ([ADR 0027](docs/adr/0027-presidentes-de-camara-publicados-pela-cne.md)).
 > A cobertura e as lacunas conhecidas estão em [docs/coverage.md](docs/coverage.md) e o
 > estado de cada objetivo em [docs/quality/objectives.md](docs/quality/objectives.md).
 

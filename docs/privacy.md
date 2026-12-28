@@ -22,7 +22,10 @@ Diário da República), acompanhados de:
 - nas autárquicas de 2005 a 2025, o cargo de presidente da câmara ou de presidente da junta, como
   **campo derivado pelo projeto**: o primeiro eleito da lista mais votada, segundo a Lei n.º 169/99.
   É uma leitura do projeto e não um dado de uma fonte; é sempre mostrado à parte e não diz quem tomou posse
-  ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md)).
+  ([ADR 0021](adr/0021-presidentes-como-campo-derivado.md));
+- nas autárquicas de 1976 a 2005, o nome, o concelho e a lista de quem a CNE publica como presidente
+  da câmara eleito ([ADR 0027](adr/0027-presidentes-de-camara-publicados-pela-cne.md)). Estes nomes não
+  são ligados a outras candidaturas; um pedido de remoção indica o nome tal como a CNE o escreve.
 
 O projeto **não** publica número de identificação, morada, filiação, idade, naturalidade, profissão,
 fotografia nem contactos, mesmo quando constem do documento de origem. Não acrescenta dados de
