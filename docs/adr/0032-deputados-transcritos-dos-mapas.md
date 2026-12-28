@@ -1,7 +1,8 @@
 # 0032 — Deputados de 1976 a 1995, transcritos dos mapas oficiais
 
 Estado: aceite (2026-12-28, por decisão do responsável do projeto, que autorizou a transcrição destes nomes e
-fixou o método). Executa o ponto 2 da decisão do [ADR 0030](0030-estudo-das-digitalizacoes.md) para os
+fixou o método). Altera, para os ficheiros de `data/transcricoes/`, a regra do
+[ADR 0006](0006-dados-pessoais.md) de não versionar nenhum nome real. Executa o ponto 2 da decisão do [ADR 0030](0030-estudo-das-digitalizacoes.md) para os
 deputados e estende o [ADR 0031](0031-totais-transcritos-das-presidenciais.md).
 
 ## Contexto
@@ -14,7 +15,7 @@ Os mapas oficiais das oito legislativas de 1976 a 1995 são imagens do Diário d
 1. **Os nomes são transcritos** para `data/transcricoes/ar-<data>.yaml`, um ficheiro por ato, versionado e
    preso ao `sha256` da imagem lida. Os resultados continuam a vir do quadro da CNE.
 2. **É uma fonte própria**, `cne-mapa-transcrito`. Cada nome traz o ficheiro e a página do PDF em `fonte_local`, e o
-   sítio diz ao lado de cada um «transcrito» e a página.
+   sítio diz ao lado de cada um «transcrito» e a página, na lista do círculo e na página da pessoa.
 3. **O nome fica como o mapa o imprime**, gralhas incluídas. Só muda onde uma declaração publicada no Diário da
    República o corrige; o ficheiro guarda as duas formas e a linha indica os dois documentos.
 4. **O que ficou em dúvida não é carregado.** O ficheiro guarda o lugar e o motivo, sem o nome, e a ordem dos
@@ -79,6 +80,7 @@ transcrição à vista; não substitui a de uma pessoa, que ninguém fez para o 
 
 - Há deputados eleitos nomeados em todas as legislativas. Fica por ler a Constituinte de 1975.
 - Os nomes passam a estar também no repositório, e não só nos dados publicados. Um pedido de remoção aceite obriga a
-  retirá-los daí à mão ([privacy.md](../privacy.md)); o histórico do Git mantém as versões anteriores.
+  retirá-los daí à mão: a entrada passa a `{pagina: N, retirado: true}`, sem o nome impresso, o retificado nem o motivo
+  ([privacy.md](../privacy.md)). O histórico do Git e as cópias já feitas mantêm as versões anteriores.
 - A ligação entre atos segue as regras do [ADR 0011](0011-candidaturas-e-pessoas.md), sem exceções. Como o mapa varia a grafia
   de uma pessoa de um ato para outro, há ligações que não se fazem.

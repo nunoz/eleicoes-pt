@@ -7,7 +7,8 @@ direitos. A decisão de fundo está no [ADR 0006](adr/0006-dados-pessoais.md).
 > ([ADR 0020](adr/0020-publicacao-das-listas-de-candidatos.md)), o sítio publicado
 > (<https://nunoz.github.io/eleicoes-pt/>) mostra as listas de candidatos e de eleitos, e as versões
 > dos dados, da 0.3.0 em diante, têm um arquivo de candidaturas ao lado do arquivo de resultados. As versões 0.1.0
-> e 0.2.0 têm só resultados.
+> e 0.2.0 têm só resultados. Desde 2026-12-28 há também nomes no próprio repositório, em
+> `data/transcricoes/`: os dos candidatos às presidenciais de 1976 a 1991 e os dos deputados eleitos de 1976 a 1995.
 
 ## Que dados
 
@@ -32,8 +33,9 @@ Diário da República), acompanhados de:
   `data/transcricoes/`: um pedido de remoção aceite obriga a retirá-los daí à mão;
 - nas legislativas de 1976 a 1995, os deputados eleitos, transcritos pelo projeto da imagem do mapa oficial e
   marcados como transcrição ([ADR 0032](adr/0032-deputados-transcritos-dos-mapas.md)). Estão também em
-  `data/transcricoes/`, com a mesma obrigação; o histórico do repositório guarda as versões anteriores, pelo que
-  um pedido aceite que abranja o histórico tem de ser tratado à parte.
+  `data/transcricoes/`, com a mesma obrigação. A leitura foi feita com dois programas de reconhecimento de texto
+  e um assistente de inteligência artificial, e nenhuma pessoa reviu o conjunto: quem encontrar um nome errado
+  pode pedir a retificação.
 
 O projeto **não** publica número de identificação, morada, filiação, idade, naturalidade, profissão,
 fotografia nem contactos, mesmo quando constem do documento de origem. Não acrescenta dados de
@@ -69,10 +71,16 @@ construções dos dados retiram as candidaturas e os cargos publicados com esse 
 indicados ou em todos, e registam apenas quantas linhas foram retiradas por fonte. Os ficheiros das versões já publicadas
 que contenham o nome são substituídos.
 
+Se o nome estiver em `data/transcricoes/`, é também retirado daí à mão, em todas as formas em que lá esteja (a
+impressa e a retificada): nos deputados, a entrada passa a `{pagina: N, retirado: true}`. Isto não apaga as
+versões anteriores do ficheiro no histórico do Git, nem os arquivos de código que o GitHub junta a cada versão
+publicada, nem as cópias que terceiros tenham feito. Reescrever o histórico é uma decisão à parte, que não chega
+às cópias de terceiros.
+
 A lista de supressão atua sobre as candidaturas e sobre os cargos publicados pela CNE (presidentes
 de câmara e Presidente da República). Duas fontes podem escrever de forma diferente o nome da mesma
-pessoa, como acontece com alguns presidentes de câmara de 2005 e alguns deputados de 2005, 2015 e
-2019: o pedido leva todas as grafias. O arquivo com nomes não se escreve enquanto uma tabela tiver um nome da lista. A denominação oficial de algumas listas de cidadãos
+pessoa, como acontece com alguns presidentes de câmara de 2005 e alguns deputados de 1976 a 1995, de 2005, de 2015 e
+de 2019: o pedido leva todas as grafias. O arquivo com nomes não se escreve enquanto uma tabela tiver um nome da lista. A denominação oficial de algumas listas de cidadãos
 inclui o nome de quem as encabeça; faz parte do resultado publicado pela CNE e não é retirada por
 essa via. O mesmo vale para os candidatos a Presidente da República, cujos nomes são as opções de voto.
 
@@ -82,6 +90,8 @@ essa via. O mesmo vale para os candidatos a Presidente da República, cujos nome
   motores de busca que não as indexem; nenhuma outra página mostra os nomes das listas de candidatos.
   Os ficheiros de dados que essas páginas leem não podem levar esse pedido, e o alojamento do sítio
   não permite outro: um motor de busca pode indexá-los.
+- Os ficheiros de `data/transcricoes/` são texto num repositório público: os motores de busca podem indexá-los,
+  e o projeto não tem forma de o impedir.
 - Os ficheiros de origem não são redistribuídos.
 - O site não usa cookies, não tem analítica e não carrega conteúdo de terceiros. Se o leitor escolher
   um tema (claro ou escuro), essa escolha fica guardada só no seu navegador e nunca é enviada.
