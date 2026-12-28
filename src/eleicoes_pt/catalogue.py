@@ -297,8 +297,8 @@ CATALOGUE = (
     ),
 )
 
-# The official map of local elections as one file of the journal. Of the map of
-# 2005 only those elected are read (its results come from the workbooks).
+# The official map of local elections as one file of the journal, with the results
+# and those elected.
 MAPA_ELEITOS = "cne-mapa-eleitos"
 # Those of these maps that print their tables and the elected of each list in
 # columns, read by where the file draws each figure and name (ADR 0023, ADR 0026).
