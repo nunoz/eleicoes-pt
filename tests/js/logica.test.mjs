@@ -348,6 +348,6 @@ test("a search puts the closest text first, and its group before the others", ()
 
 test("a transcribed name says its page and whether it was corrected", () => {
   assert.equal(marcaDaTranscricao([2, false]), "transcrito, p. 2");
-  assert.equal(marcaDaTranscricao([3, true]), "transcrito, p. 3 (retificado)");
+  assert.equal(marcaDaTranscricao([3, true]), "transcrito, p. 3; retificado");
   for (const nada of [null, undefined, [], ["<b>", true]]) assert.equal(marcaDaTranscricao(nada), null);
 });

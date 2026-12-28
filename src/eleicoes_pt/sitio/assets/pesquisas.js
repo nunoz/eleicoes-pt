@@ -31,6 +31,7 @@ import {
   lerTerritorio,
   lugarNoAto,
   maisVotadas,
+  marcaDaTranscricao,
   nomeCorresponde,
   nomeCurto,
   ordemDoNivel,
@@ -592,7 +593,15 @@ export async function pessoas(caixa) {
           { titulo: "Posição", n: true, valor: (linha) => linha[4] },
           { titulo: "Lugar", valor: (linha) => simNao(linha[5], "efetivo", "suplente") },
           { titulo: "Eleito", valor: (linha) => simNao(linha[6], "sim", "não") },
-          { titulo: "Nome na fonte", valor: (linha) => linha[8] },
+          {
+            titulo: "Nome na fonte",
+            valor: (linha) => linha[8],
+            // a name the project typed from an image is not the text of the source
+            celula: (linha) => {
+              const marca = marcaDaTranscricao(linha[10]);
+              return marca ? el("span", {}, linha[8], " ", el("span", { class: "menor", text: `(${marca})` })) : linha[8];
+            },
+          },
           { titulo: "Ligação", valor: (linha) => linha[9] },
         ],
       }).no,

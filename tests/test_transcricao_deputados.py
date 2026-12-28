@@ -112,6 +112,15 @@ def test_no_note_of_doubts_or_corrections_where_there_are_none() -> None:
     assert set(parsed.notas) == {"nota transcrição", "nota eleitos"}
 
 
+def test_a_name_taken_out_leaves_its_place_and_no_reason() -> None:
+    row = folha()
+    row["circulos"][0]["listas"][1]["eleitos"][0] = {"pagina": 2, "retirado": True}
+    parsed = ler(row)
+    assert [(p.sigla, p.ordem) for p in parsed.eleitos] == [("PA", 1), ("PA", 3), ("PA", 1)]
+    assert "pedido de remoção: 1." in parsed.notas["nota retirados"]
+    assert "não estão carregados: 1." in parsed.notas["nota dúvidas"]
+
+
 def test_the_regions_are_constituencies() -> None:
     row = folha()
     row["circulos"][1]["nome"] = "Madeira"
@@ -138,6 +147,8 @@ CORRIGIDO = ("circulos", 0, "listas", 1, "eleitos", 0)
         ((*LISTA, "deputados"), True, "not a number"),
         ((*LISTA, "eleitos", 0), "Pessoa Exemplo Um", "neither a name nor a doubt"),
         ((*LISTA, "eleitos", 0, "duvida"), "Texto.", "neither a name nor a doubt"),
+        ((*LISTA, "eleitos", 0), {"pagina": 1, "retirado": False}, "neither a name nor a doubt"),
+        ((*LISTA, "eleitos", 1, "duvida"), "Ou Pessoa Exenplo Quatro.", "names a deputy"),
         ((*LISTA, "eleitos", 0, "pagina"), 21, "not a page"),
         ((*LISTA, "eleitos", 0, "nome"), "Pessoa Exemplo 7", "eleitos.1."),
         ((*LISTA, "eleitos", 2, "nome"), "Pessoa Exemplo Um", "name for the second time"),

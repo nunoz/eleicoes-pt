@@ -35,17 +35,19 @@ CAMPOS_DA_LISTA = frozenset({"titulo", "sigla", "deputados", "eleitos"})
 LIDO = frozenset({"pagina", "nome"})
 RETIFICADO = frozenset({"pagina", "nome", "retificado"})
 EM_DUVIDA = frozenset({"pagina", "duvida"})
+RETIRADO = frozenset({"pagina", "retirado"})  # taken out at the request of the person
 REGIOES = frozenset({"Açores", "Madeira"})
 CONTINENTES = frozenset({"Europa", "Fora da Europa"})
 NOTA_TRANSCRICAO = (
     "O mapa publicado é uma imagem sem texto. Cada nome desta fonte é uma transcrição feita pelo "
     "projeto, com a página de origem, e está escrito como o mapa o imprime, mesmo onde a grafia "
-    "parece gralha (ADR 0032)."
+    "parece gralha, salvo os que uma declaração retificou (ADR 0032)."
 )
 NOTA_DUVIDAS = (
     "Nomes que ficaram em dúvida e não estão carregados: {n}. O lugar que ocupam na lista fica "
     "vago na ordem."
 )
+NOTA_RETIRADOS = "Nomes que não estão carregados por um pedido de remoção: {n}."
 NOTA_RETIFICACAO = (
     "Uma declaração publicada no Diário da República corrige nomes do mapa; correções aplicadas: "
     "{n}. Está carregado o nome corrigido, e a linha indica os dois ficheiros."
@@ -68,7 +70,9 @@ class _Leitura:
     mapa: str
     retificacao: str | None
     parsed: Parsed = field(default_factory=Parsed)
-    duvidas: int = 0
+    retirados: int = 0
+    impressos: set[str] = field(default_factory=set)  # every name of the file, as printed too
+    motivos: list[str] = field(default_factory=list)  # why each doubt is one
     retificados: int = 0
     lugares: int = 0
 
@@ -93,17 +97,22 @@ def _nivel(circulo: str) -> str:
 
 
 def _eleito(entry: object, leitura: _Leitura, where: str) -> tuple[str, str] | None:
-    """Return a name and where it is printed, or None where the reading stayed in doubt."""
+    """Return a name and where it is printed, or None for one in doubt or taken out."""
     given = frozenset(cast("dict[str, object]", entry)) if isinstance(entry, dict) else None
-    if given not in (LIDO, RETIFICADO, EM_DUVIDA):
+    if given not in (LIDO, RETIFICADO, EM_DUVIDA, RETIRADO):
         raise ParseError(f"{where}: neither a name nor a doubt")
     row = cast("dict[str, object]", entry)
     page = f"{leitura.mapa}#p{_pagina(row['pagina'], where)}"
     if "duvida" in row:
-        texto(row["duvida"], where)
-        leitura.duvidas += 1
+        leitura.motivos.append(texto(row["duvida"], where))
+        return None
+    if "retirado" in row:
+        if row["retirado"] is not True:
+            raise ParseError(f"{where}: neither a name nor a doubt")
+        leitura.retirados += 1
         return None
     name = validar_nome(texto(row["nome"], where), where)
+    leitura.impressos.add(name)
     if "retificado" not in row:
         return name, page
     if leitura.retificacao is None:
@@ -182,14 +191,17 @@ def _notas(row: dict[str, object], leitura: _Leitura, declared: str | None, orig
     published = texto(row["publicacao"], origem)
     notes["nota transcrição"] = f"{NOTA_TRANSCRICAO} {published}"
     notes["nota eleitos"] = NOTA_ORDEM
-    if leitura.duvidas:
-        notes["nota dúvidas"] = NOTA_DUVIDAS.format(n=leitura.duvidas)
-    if (declared is None) != (leitura.retificados == 0):
+    if leitura.motivos:
+        notes["nota dúvidas"] = NOTA_DUVIDAS.format(n=len(leitura.motivos))
+    if leitura.retirados:
+        notes["nota retirados"] = NOTA_RETIRADOS.format(n=leitura.retirados)
+    if declared is not None and not leitura.retificados + leitura.retirados:
         raise ParseError(f"{origem}: a declaration that corrects no name")
     if declared is not None:
         notes["nota retificação"] = f"{NOTA_RETIFICACAO.format(n=leitura.retificados)} {declared}"
-    names = {person.nome for person in leitura.parsed.eleitos}
-    if any(name in note for note in (published, declared or "") for name in names):
+    names = leitura.impressos | {person.nome for person in leitura.parsed.eleitos}
+    said = (published, declared or "", *leitura.motivos)
+    if any(name in note for note in said for name in names):
         raise ParseError(f"{origem}: a remark that names a deputy")
 
 

@@ -1303,3 +1303,19 @@ def test_the_page_of_a_transcribed_name() -> None:
     assert mark("a/cne-mapa-transcrito", "x.pdf#p2; y.pdf#p1") == [2, True]
     with pytest.raises(sitio_pessoas.SitioError, match="without its page"):
         mark("a/cne-mapa-transcrito", "x.pdf")
+
+
+def test_the_page_of_a_person_says_which_names_were_typed(tmp_path: Path) -> None:
+    rows = [
+        sitio_pessoas.Candidatura(
+            f"c{n}", AL, "CM", "110600", "x", "A", n, None, True, "f", "N B", transcrita=mark
+        )
+        for n, mark in ((1, [2, False]), (2, None))
+    ]
+    person = "p-" + "ab" * 8
+    links = {"c1": (person, "m"), "c2": (person, "m")}
+    names = sitio_pessoas.Nomes(por_ato={AL: rows}, ligacoes=links)
+    assert sitio_pessoas.escrever_pessoas(names, tmp_path) == 1
+    typed, other = json.loads((tmp_path / "ab.json").read_text())[person]
+    assert typed[9:] == ["m", [2, False]]
+    assert other[9:] == ["m"]

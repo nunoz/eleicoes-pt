@@ -379,7 +379,8 @@ def escrever_pessoas(nomes: Nomes, out: Path) -> int:
         for row in rows:
             link = nomes.ligacoes.get(row.candidatura_id)
             if link is not None:
-                people[link[0]].append([*row.da_pessoa(), link[1]])
+                typed = [] if row.transcrita is None else [row.transcrita]
+                people[link[0]].append([*row.da_pessoa(), link[1], *typed])
     index: dict[str, list[tuple[str, str, int, int, str, bool | None]]] = defaultdict(list)
     details: dict[str, dict[str, list[list[object]]]] = defaultdict(dict)
     for pessoa_id, candidacies in people.items():

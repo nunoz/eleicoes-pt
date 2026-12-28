@@ -175,7 +175,7 @@ function nomesDoTerritorio({ resumo, estado, documento, linhas, transcritas, vot
   desenhar();
   const avisos = [
     comMarca
-      ? "O mapa oficial é uma imagem: estes nomes são uma transcrição feita pelo projeto, com a página do mapa, e estão escritos como ele os imprime. Um nome que ficou em dúvida não aparece."
+      ? "O mapa oficial é uma imagem: estes nomes são uma transcrição feita pelo projeto, com a página do mapa, e estão escritos como ele os imprime, salvo os marcados como retificados. Um nome que ficou em dúvida ou foi retirado a pedido não aparece."
       : null,
     total.semDizer === total.nomes ? "A fonte deste ato não diz quem foi eleito." : null,
     total.semDizer && total.semDizer < total.nomes
