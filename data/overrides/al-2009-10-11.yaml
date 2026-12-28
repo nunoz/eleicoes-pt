@@ -5,7 +5,9 @@
 # nome, o bloco não é carregado: a correção confirma que é esse o caso, com o motivo e a
 # evidência. Um bloco aqui nomeado que o leitor consiga ler faz falhar a construção.
 # Onde o nome impresso de um concelho não é o da lista de territórios do ato, a correção
-# diz de que concelho são os blocos.
+# diz de que concelho são os blocos. Onde o mapa imprime os números de uma lista na coluna
+# de outra, e o seu próprio anexo ou a relação dos eleitos o desmentem, a correção diz de que
+# coluna são; os números ficam como estão impressos.
 territorios_de_eleitos:
 - fonte: cne/al/2009/mapa_oficial.pdf
   nivel: concelho
@@ -169,15 +171,6 @@ blocos_por_ler:
     coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
   evidencia: Página 446 do ficheiro, bloco impresso com o código 090700; o leitor dá-o por não
     lido (nomes-juntos).
-- fonte: cne/al/2009/mapa_oficial.pdf
-  orgao: AF
-  distrito: Guarda
-  concelho: PINHEL
-  freguesia: SOURO PIRES
-  motivo: 'O mapa imprime nomes que não começam onde começa nenhuma das siglas do bloco: não diz
-    de que lista são.'
-  evidencia: Página 461 do ficheiro, bloco impresso com o código 091024; o leitor dá-o por não
-    lido (fora-de-coluna).
 - fonte: cne/al/2009/mapa_oficial.pdf
   orgao: AM
   distrito: Leiria
@@ -798,3 +791,691 @@ blocos_por_ler:
     coluna da lista seguinte e não se sabe onde acaba um e começa o outro.'
   evidencia: Página 1052 do ficheiro, bloco impresso com o código 220308; o leitor dá-o por não
     lido (nomes-juntos).
+colunas_trocadas:
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: EIROL
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: NARIZ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: SÃO JACINTO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Aveiro
+  concelho: AVEIRO
+  freguesia: N SRA DE FÁTIMA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 4 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP; a
+    relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Braga
+  concelho: ESPOSENDE
+  freguesia: FÃO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . MPT.'
+  evidencia: Página 89 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . MPT e nenhum sob PCP-PEV.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Braga
+  concelho: ESPOSENDE
+  freguesia: FONTE BOA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . MPT.'
+  evidencia: Página 89 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . MPT e nenhum sob PCP-PEV.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Braga
+  concelho: VIEIRA DO MINHO
+  freguesia: ANISSÓ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 93 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Bragança
+  concelho: FREIXO DE ESPADA A CINTA
+  freguesia: LIGARES
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 208 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AM
+  distrito: Guarda
+  concelho: FORNOS DE ALGODRES
+  freguesia: ''
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . PPM.'
+  evidencia: Página 416 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . PPM e nenhum sob PCP-PEV.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Guarda
+  concelho: FORNOS DE ALGODRES
+  freguesia: FIGUEIRÓ DA GRANJA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: os 3 mandatos que põe em PCP-PEV são
+    de eleitos que a relação dos eleitos dá a CDS-PP . PPM.'
+  evidencia: Página 416 do ficheiro, quadros I e II; a relação dos eleitos tem 3 nome(s) sob CDS-PP
+    . PPM e nenhum sob PCP-PEV.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Lisboa
+  concelho: LISBOA
+  freguesia: SÉ
+  coluna: B.E.
+  lista: PS
+  motivo: 'O mapa troca nesta linha as colunas B.E. e PS: os 3 mandatos que põe em B.E. são de eleitos
+    que a relação dos eleitos dá a PS.'
+  evidencia: Página 525 do ficheiro, quadros I e II; a relação dos eleitos tem 3 nome(s) sob PS e
+    nenhum sob B.E..
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: AIÃO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 610 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: LORDELO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 1 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: PENACOVA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: PINHEIRO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a lista não elegeu ninguém.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: REVINHADE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: SANTÃO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 5 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: VIZELA (S JORGE)
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a lista não elegeu ninguém.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: SOUSA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Porto
+  concelho: FELGUEIRAS
+  freguesia: VARZIELA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 611 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: MOITAS VENDA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 708 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    o bloco dos eleitos não se lê.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: ALCANENA
+  freguesia: SERRA DE SANTO ANTÓNIO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 708 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Santarém
+  concelho: FERREIRA DO ZÊZERE
+  freguesia: FERREIRA DO ZEZERE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: 'O mapa troca nesta linha as colunas PCP-PEV e [A]: o mandato que põe em PCP-PEV é de um
+    eleito que a relação dos eleitos dá a CDS-PP . MPT.'
+  evidencia: Página 709 do ficheiro, quadros I e II; a relação dos eleitos tem 1 nome(s) sob CDS-PP
+    . MPT e nenhum sob PCP-PEV.
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viana do Castelo
+  concelho: VIANA DO CASTELO
+  freguesia: VILA NOVA DE ANHA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 791 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CABRIL
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CAMBESES DO RIO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CERVOS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 5 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: CHÃ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: COVELO DO GERES
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: FERRAL
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: FERVIDELAS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: GRALHAS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: MEIXEDO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: MORGADE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: MOURILHE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PADORNELOS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PADROSO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PARADELA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: PITÕES DAS JUNIAS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 1 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: REIGOSO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SALTO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SANTO ANDRÉ
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: VILAR DE PERDIZES (S MIGUEL)
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SARRAQUINHOS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: SOLVEIRA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: VIADE DE BAIXO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: MONTALEGRE
+  freguesia: VILA DA PONTE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 855 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Vila Real
+  concelho: SABROSA
+  freguesia: CELEIROS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 856 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 3 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: BRITIANDE
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: FIGUEIRA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: LALIM
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 2 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: LAZARIM
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: MAGUEIJA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: LAMEGO
+  freguesia: VÁRZEA DE ABRUNHAIS
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 917 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 5 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: CARVALHAL REDONDO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 7 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: SENHORIM
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: AGUIEIRA
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 4 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'
+- fonte: cne/al/2009/mapa_oficial.pdf
+  orgao: AF
+  distrito: Viseu
+  concelho: NELAS
+  freguesia: LAPA DO LOBO
+  coluna: PCP-PEV
+  lista: '[A]'
+  motivo: O mapa imprime na coluna PCP-PEV os votos e os mandatos da coligação da coluna [A], que
+    fica vazia.
+  evidencia: 'Página 918 do ficheiro: a coluna [A] está vazia e o anexo dá nela PPD/PSD . CDS-PP;
+    a relação dos eleitos tem 6 nome(s) sob PPD/PSD . CDS-PP, tantos como os mandatos impressos na
+    coluna PCP-PEV, e nenhum sob PCP-PEV.'

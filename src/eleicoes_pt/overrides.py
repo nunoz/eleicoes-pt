@@ -40,6 +40,17 @@ _BLOCOS = (
 )
 _TERRITORIOS = ("fonte", "nivel", "acima", "nome", "territorio", "motivo", "evidencia")
 _POR_LER = ("fonte", "orgao", "distrito", "concelho", "freguesia", "motivo", "evidencia")
+_TROCAS = (
+    "fonte",
+    "orgao",
+    "distrito",
+    "concelho",
+    "freguesia",
+    "coluna",
+    "lista",
+    "motivo",
+    "evidencia",
+)
 # Fields that may be empty: a row of a concelho has no freguesia, and a block
 # that cannot be tied to a territory names none.
 _OPCIONAIS = frozenset({"freguesia", "territorio"})
@@ -122,6 +133,34 @@ class BlocoPorLer:
 
 
 @dataclass(frozen=True, slots=True)
+class ColunaTrocada:
+    """A row whose figures the source prints under the column of another list.
+
+    The figures under ``coluna`` are of the list of the column ``lista``, and those under
+    ``lista``, if there are any, of the list of ``coluna``. It gives no figure.
+    """
+
+    fonte: str
+    orgao: str
+    distrito: str  # as the source heads it
+    concelho: str  # as printed
+    freguesia: str  # as printed; empty for an organ of the concelho
+    coluna: str
+    lista: str
+    motivo: str
+    evidencia: str
+
+    def chave(self) -> tuple[str, str, str, str]:
+        """Return the row as the reader of the map keys it."""
+        return (
+            normalizar(self.distrito),
+            self.orgao,
+            normalizar(self.concelho),
+            normalizar(self.freguesia),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Correcoes:
     """The corrections of one act."""
 
@@ -129,6 +168,7 @@ class Correcoes:
     blocos_de_eleitos: tuple[BlocoDeEleitos, ...] = ()
     territorios_de_eleitos: tuple[TerritorioDeEleitos, ...] = ()
     blocos_por_ler: tuple[BlocoPorLer, ...] = ()
+    colunas_trocadas: tuple[ColunaTrocada, ...] = ()
     fontes: frozenset[str] = field(default_factory=frozenset[str])
 
 
@@ -160,7 +200,13 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         return Correcoes()
     where = path.name
     loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
-    groups = {"linhas_sem_votos", "blocos_de_eleitos", "territorios_de_eleitos", "blocos_por_ler"}
+    groups = {
+        "linhas_sem_votos",
+        "blocos_de_eleitos",
+        "territorios_de_eleitos",
+        "blocos_por_ler",
+        "colunas_trocadas",
+    }
     if not isinstance(loaded, dict) or set(cast("dict[object, object]", loaded)) - groups:
         raise OverrideError(f"{where}: expected a mapping with the keys {sorted(groups)}")
     content = cast("dict[str, object]", loaded)
@@ -182,6 +228,12 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         BlocoPorLer(**_campos(entry, _POR_LER, f"{where}: blocos_por_ler[{index}]"))
         for index, entry in enumerate(_grupo(content, "blocos_por_ler", where))
     )
+    swapped = tuple(
+        ColunaTrocada(**_campos(entry, _TROCAS, f"{where}: colunas_trocadas[{index}]"))
+        for index, entry in enumerate(_grupo(content, "colunas_trocadas", where))
+    )
+    if any(row.coluna == row.lista for row in swapped):
+        raise OverrideError(f"{where}: colunas_trocadas with a column swapped with itself")
     odd = sorted({place.nivel for place in places} - {"concelho", "freguesia"})
     if odd:
         raise OverrideError(f"{where}: territorios_de_eleitos of unknown levels {odd}")
@@ -193,6 +245,7 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         for place in places
     ]
     keys += [(block.fonte, *block.chave()) for block in unread]
+    keys += [(row.fonte, "coluna", *row.chave()) for row in swapped]
     if len(set(keys)) != len(keys):
         raise OverrideError(f"{where}: the same row or block is named twice")
     fontes = frozenset(
@@ -200,5 +253,6 @@ def load(directory: Path, ato_id: str) -> Correcoes:
         | {block.fonte for block in blocks}
         | {place.fonte for place in places}
         | {block.fonte for block in unread}
+        | {row.fonte for row in swapped}
     )
-    return Correcoes(rows, blocks, places, unread, fontes)
+    return Correcoes(rows, blocks, places, unread, swapped, fontes)
