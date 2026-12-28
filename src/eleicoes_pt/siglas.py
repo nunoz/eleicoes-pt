@@ -22,7 +22,7 @@ import os
 import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from functools import cache
 from importlib import resources
@@ -38,6 +38,7 @@ from eleicoes_pt.cne_mapa_al import chave_sigla, normalizar
 
 PASTA = "_partidos"
 PARTIDO, COLIGACAO, GRUPO = "partido", "coligacao", "grupo"
+LEGENDA = "legenda"  # the source gives it a denomination: it is one or the other
 FONTE, REGISTO, ROTULO = "fonte", "registo", "rotulo"  # what the type rests on
 LOCAIS = "AL"
 # Acts whose options are candidates or answers, not lists.
@@ -306,17 +307,31 @@ def registo() -> Registo:
 # --- The lists of the acts --------------------------------------------------------------
 
 
-def _do_grupo(row: Publicada) -> Identidade:
+def _do_grupo(row: Publicada, *, rotulo: bool) -> Identidade:
     """Return the identity of a group: its act, its concelho and its key, or none.
 
     Above the concelho the row of a source adds groups up. Where the sources
-    give one sigla of a concelho several names, they may be several groups.
+    give one sigla of a concelho several names, they may be several groups. A
+    label numbers the groups, and each source counts them its own way.
     """
     alone = len({normalizar(name) for name in row.denominacoes}) <= 1
-    if row.concelho_id is None or not alone:
+    if row.concelho_id is None or not alone or rotulo:
         return Identidade(GRUPO, None, None)
     key = f"{GRUPO}:{row.ato_id}:{row.concelho_id}:{chave_sigla(row.sigla) or row.sigla}"
     return Identidade(GRUPO, key, row.sigla)
+
+
+def _com_tipo(row: Publicada, reg: Registo) -> Publicada:
+    """Return the row with the type that a denomination in the maps of 2005 and 2009 tells.
+
+    Those maps name coalitions and citizens' groups alone. A sigla that is not made
+    of the parties of a coalition is then a group.
+    """
+    if LEGENDA not in row.tipos:
+        return row
+    known = reg.identificar(row.sigla, ATOS[row.ato_id].data)
+    tipo = COLIGACAO if known is not None and known.tipo == COLIGACAO else GRUPO
+    return replace(row, tipos=(row.tipos - {LEGENDA}) | {tipo})
 
 
 def _conhecida(row: Publicada, known: Identidade) -> tuple[Identidade, str]:
@@ -336,7 +351,7 @@ def classificar(row: Publicada, reg: Registo) -> tuple[Identidade | None, str | 
     if GRUPO in row.tipos and (row.concelho_id is not None or known is None or so_grupos):
         if row.concelho_id is not None and len(row.tipos) > 1:
             return None, None  # a group for one organ, another thing for the next
-        return _do_grupo(row), FONTE
+        return _do_grupo(row, rotulo=row.sigla in reg.rotulos), FONTE
     if known is not None:
         return _conhecida(row, known)
     if COLIGACAO in row.tipos:
@@ -355,7 +370,8 @@ _CONSULTA = """
                 WHEN t.nivel = 'concelho' THEN t.territorio_id
                 WHEN t.nivel = 'freguesia' THEN t.pai_id END AS concelho_id,
            list(DISTINCT o.denominacao) FILTER (o.denominacao IS NOT NULL) AS nomes,
-           bool_or(o.fonte_id LIKE '%/cne-mapa') AS do_mapa
+           o.fonte_id LIKE '%/cne-mapa' AS do_mapa,
+           regexp_matches(o.fonte_id, '/cne-mapa-(eleitos|retificacao)$') AS com_legenda
     FROM read_parquet($opcoes) o JOIN read_parquet($territorios) t USING (territorio_id)
     WHERE o.sigla <> ''
     GROUP BY ALL
@@ -376,13 +392,15 @@ def ler_ato(processed: Path, ato_id: str) -> list[Publicada]:
     chaves: dict[str, str] = {}
     tipos: dict[tuple[str | None, str], set[str | None]] = defaultdict(set)
     nomes: dict[tuple[str | None, str], set[str]] = defaultdict(set)
-    for sigla, chave, tipo, concelho, names, do_mapa in rows:
+    for sigla, chave, tipo, concelho, names, do_mapa, com_legenda in rows:
         chaves[sigla] = chave
         for place in {None, concelho}:
             siglas.add((place, sigla))
             nomes[place, chave].update(names or ())
             if do_mapa:  # the one source with types: a list it leaves without one is named in it
                 tipos[place, chave].add(tipo)
+            elif com_legenda and names:
+                tipos[place, chave].add(LEGENDA)
     return [
         Publicada(
             ato_id,
@@ -407,7 +425,8 @@ def derivar(publicadas: Sequence[Publicada], reg: Registo) -> dict[str, list[Lin
     listas: list[Linha] = []
     partes: dict[str, tuple[str, ...]] = {}
     do_ato: dict[tuple[str, str], tuple[Identidade | None, str | None]] = {}
-    for row in sorted(publicadas, key=lambda row: row.concelho_id is not None):
+    typed = [_com_tipo(row, reg) for row in publicadas]
+    for row in sorted(typed, key=lambda row: row.concelho_id is not None):
         found = classificar(row, reg)
         if row.concelho_id is None:
             do_ato[row.ato_id, row.sigla] = found
@@ -509,8 +528,9 @@ def relatorio(tables: Mapping[str, Sequence[Linha]]) -> str:
             if row["tipo"] == COLIGACAO and not row["identidade_id"]
         }
     )
-    sem_nome = sum(1 for row in no_concelho if row["tipo"] == GRUPO and not row["identidade_id"])
-    com_nome = sum(1 for row in no_concelho if row["tipo"] == GRUPO) - sem_nome
+    grupos = [row for row in no_concelho if row["tipo"] == GRUPO]
+    sem_id = [str(row["sigla"]) for row in grupos if not row["identidade_id"]]
+    rotulados = sum(1 for sigla in sem_id if sigla in registo().rotulos)
     por_classificar = sum(1 for row in no_concelho if row["tipo"] is None)
     lines = [
         "# Siglas normalizadas",
@@ -534,9 +554,11 @@ def relatorio(tables: Mapping[str, Sequence[Linha]]) -> str:
         "",
         "Um grupo só tem identidade dentro de um ato e de um concelho.",
         "",
-        f"- Com identidade: {com_nome}.",
+        f"- Com identidade: {len(grupos) - len(sem_id)}.",
         "- Sem identidade, porque a mesma sigla tem mais do que uma denominação no concelho: "
-        + f"{sem_nome}.",
+        + f"{len(sem_id) - rotulados}.",
+        "- Sem identidade, porque a sigla é um numeral ou outro rótulo, que cada fonte atribui à sua "
+        + f"maneira: {rotulados}.",
         "- Por classificar num concelho, embora a sigla seja de um grupo noutro (a fonte do tipo "
         + f"não a tem ali, ou dá-a a um grupo e a outra lista): {por_classificar}.",
         "",

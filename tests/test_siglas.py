@@ -130,6 +130,21 @@ def test_the_type_of_the_source_prevails_over_the_register() -> None:
     assert found["MMS", None] == (GRUPO, "fonte", None)
 
 
+def test_a_denomination_in_the_maps_of_2005_and_2009_makes_a_coalition_or_a_group() -> None:
+    ato = "al-2009-10-11"
+    found = identidades(
+        publicada("PUP", None, siglas.LEGENDA, ato=ato),
+        publicada("PUP", "110700", siglas.LEGENDA, ato=ato, nomes=("Unidos Primeiro",)),
+        publicada("PPD/PSD . CDS-PP", None, siglas.LEGENDA, ato=ato),
+        publicada("V", None, siglas.LEGENDA, ato=ato),
+        publicada("V", "110700", siglas.LEGENDA, ato=ato, nomes=("Pela Vila",)),
+    )
+    assert found["PUP", "110700"] == (GRUPO, "fonte", f"grupo:{ato}:110700:PUP")
+    assert found["PPD/PSD . CDS-PP", None][:2] == (COLIGACAO, "fonte")
+    # A numeral is a label, and each source counts the groups its own way.
+    assert found["V", "110700"] == (GRUPO, "fonte", None)
+
+
 def test_what_nobody_explains_has_no_type() -> None:
     found = identidades(
         publicada("XPTO"),

@@ -42,7 +42,7 @@ partidos:
   - {sigla: PCTP/MRPP, nome: Partido Comunista dos Trabalhadores Portugueses, registo: 1975-02-18, sucede_a: MRPP, fonte: tc, formas: [PCTP]}
   - {sigla: PEV, nome: Partido Ecologista "Os Verdes", registo: 1982-12-15, fonte: tc}
   - {sigla: MPT, nome: Partido da Terra, registo: 1993-08-12, fonte: tc}
-  - {sigla: B.E., nome: Bloco de Esquerda, registo: 1999-03-24, fonte: tc, formas: [BE]}
+  - {sigla: B.E., nome: Bloco de Esquerda, registo: 1999-03-24, fonte: tc, formas: [BE, B. E.]}
   - {sigla: PTP, nome: Partido Trabalhista Português, registo: 2009-07-01, fonte: tc}
   - {sigla: PAN, nome: PESSOAS-ANIMAIS-NATUREZA, registo: 2011-01-13, fonte: tc}
   - {sigla: MAS, nome: Movimento Alternativa Socialista, registo: 2013-07-29, fonte: tc}
@@ -123,4 +123,4 @@ coligacoes:
 
 rotulos: [G.CID., GR.I, GR.II, GRUPO CIDADÃOS, GRUPO CIDADAOS, GRUPO CIDADÃOS 1, GRUPO CIDADÃOS 2,
   GRUPO CIDADÃOS 3, I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII, XVIII,
-  XIX, IXX, XX, XXI]
+  XIX, IXX, XX, XXI, I ou IX, X ou XX ou XXX, XI ou XIX]

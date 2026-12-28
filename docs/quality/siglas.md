@@ -18,8 +18,8 @@ A sigla publicada fica como está em cada fonte; estas tabelas dizem a que corre
 | al-1993-12-12 | 14 | 5 | 21 | 0 |
 | al-1997-12-14 | 15 | 5 | 22 | 0 |
 | al-2001-12-16 | 10 | 9 | 21 | 1 |
-| al-2005-10-09 | 11 | 9 | 21 | 0 |
-| al-2009-10-11 | 12 | 8 | 4 | 0 |
+| al-2005-10-09 | 13 | 10 | 24 | 0 |
+| al-2009-10-11 | 12 | 15 | 564 | 0 |
 | al-2013-09-29 | 14 | 18 | 614 | 0 |
 | al-2017-10-01 | 17 | 26 | 589 | 40 |
 | al-2021-09-26 | 20 | 61 | 502 | 8 |
@@ -73,19 +73,20 @@ A sigla publicada fica como está em cada fonte; estas tabelas dizem a que corre
 | pe-1987-07-19 | 11 | 1 | 0 | 0 |
 | pe-1989-06-18 | 11 | 1 | 0 | 0 |
 | pe-1994-06-12 | 13 | 1 | 0 | 0 |
-| pe-1999-06-13 | 10 | 1 | 0 | 0 |
-| pe-2004-06-13 | 11 | 2 | 0 | 0 |
-| pe-2009-06-07 | 12 | 1 | 0 | 0 |
-| pe-2014-05-25 | 14 | 2 | 0 | 0 |
-| pe-2019-05-26 | 15 | 2 | 0 | 0 |
+| pe-1999-06-13 | 11 | 1 | 0 | 0 |
+| pe-2004-06-13 | 14 | 2 | 0 | 0 |
+| pe-2009-06-07 | 15 | 1 | 0 | 0 |
+| pe-2014-05-25 | 15 | 2 | 0 | 0 |
+| pe-2019-05-26 | 16 | 2 | 0 | 0 |
 | pe-2024-06-09 | 15 | 2 | 0 | 0 |
 
 ## Grupos de cidadãos
 
 Um grupo só tem identidade dentro de um ato e de um concelho.
 
-- Com identidade: 2437.
-- Sem identidade, porque a mesma sigla tem mais do que uma denominação no concelho: 16.
+- Com identidade: 3021.
+- Sem identidade, porque a mesma sigla tem mais do que uma denominação no concelho: 29.
+- Sem identidade, porque a sigla é um numeral ou outro rótulo, que cada fonte atribui à sua maneira: 443.
 - Por classificar num concelho, embora a sigla seja de um grupo noutro (a fonte do tipo não a tem ali, ou dá-a a um grupo e a outra lista): 15.
 
 ## Coligações cujos partidos a sigla não deixa ler
@@ -102,18 +103,19 @@ Nenhuma.
 | coligacao | B.E.+PAN+L | `BE+L+PAN`, `BE-L-PAN`, `BE.L.PAN` |
 | coligacao | CDS+PPD/PSD+PPM | `AD`, `PSD-CDS-PPM` |
 | coligacao | CDS+PS | `CDS/PS`, `PS/CDS` |
+| coligacao | CDS-PP+MPT | `CDS-PP . MPT`, `CDS-PP.MPT` |
 | coligacao | CDS-PP+NC | `CDS-PP.NC`, `CDS-PP/NC` |
-| coligacao | CDS-PP+PPD/PSD | `CDS-PP-PPD/PSD`, `CDS-PP.PPD/PSD`, `PPD/PSD.CDS-PP` |
+| coligacao | CDS-PP+PPD/PSD | `CDS-PP-PPD/PSD`, `CDS-PP.PPD/PSD`, `PPD/PSD . CDS-PP`, `PPD/PSD.CDS-PP` |
 | coligacao | CDS-PP+PPD/PSD+IL | `CDS-PP.PPD/PSD.IL`, `PPD/PSD.CDS-PP.IL`, `PPD/PSD.IL.CDS-PP` |
-| coligacao | CDS-PP+PPD/PSD+MPT | `PPD/PSD.CDS-PP.MPT`, `PPD/PSD.CDS-PP.MPT.` |
-| coligacao | CDS-PP+PPD/PSD+PPM | `CDS-PP.PPD/PDS.PPM`, `CDS-PP.PPD/PSD.PPM`, `PPD/PSD-CDS-PP-PPM`, `PPD/PSD.CDS-PP.PPM`, `PPD/PSD.PPM.CDS-PP` |
+| coligacao | CDS-PP+PPD/PSD+MPT | `PPD/PSD . CDS-PP . MPT`, `PPD/PSD.CDS-PP.MPT`, `PPD/PSD.CDS-PP.MPT.` |
+| coligacao | CDS-PP+PPD/PSD+PPM | `CDS-PP.PPD/PDS.PPM`, `CDS-PP.PPD/PSD.PPM`, `PPD/PSD . CDS-PP . PPM`, `PPD/PSD-CDS-PP-PPM`, `PPD/PSD.CDS-PP.PPM`, `PPD/PSD.PPM.CDS-PP` |
 | coligacao | CDS-PP+PPD/PSD+PPM+A | `PPD/PSD. CDS-PP.A.PPM.`, `PPD/PSD.CDS-PP.A.PPM`, `PPD/PSD.CDS-PP.PPM.A` |
-| coligacao | CDS-PP+PPD/PSD+PPM+MPT | `CDS-PP.PPD/PSD.MPT.PPM`, `PPD/PSD.CDS-PP.MPT.PPM`, `PPD/PSD.CDS-PP.PPM.MPT` |
+| coligacao | CDS-PP+PPD/PSD+PPM+MPT | `CDS-PP.PPD/PSD.MPT.PPM`, `PPD/PSD . CDS-PP . MPT . PPM`, `PPD/PSD . CDS-PP . PPM . MPT`, `PPD/PSD.CDS-PP.MPT.PPM`, `PPD/PSD.CDS-PP.PPM.MPT` |
 | coligacao | CDS-PP+PPD/PSD+PPM+MPT+A | `PPD/PSD.CDS-PP.A.MPT.PPM`, `PPD/PSD.CDS-PP.MPT.PPM.A` |
 | coligacao | CDS-PP+PPD/PSD+PPM+MPT+IL | `PPD/PSD.CDS-PP.IL.MPT.PPM`, `PPD/PSD.CDS-PP.IL.MPT.PPM.` |
 | coligacao | CDS-PP+PPD/PSD+PPM+MPT+PDR+A | `PPD/PSD.CDS-PP.MPT.PPM.A.PDR`, `PPD/PSD.CDS-PP.MPT.PPM.A.PDR.` |
 | coligacao | CDS-PP+PPD/PSD+PPM+NC+R.I.R.+VP+A | `PPD/PSD.CDS-PP.NC.PPM.A.RIR.VOLT`, `PPD/PSD.CDS-PP.NC.PPM.A.RIR.VP` |
-| coligacao | CDS-PP+PPM | `CDS-PP.PPM`, `CDS-PP/PPM`, `PPM.CDS-PP` |
+| coligacao | CDS-PP+PPM | `CDS-PP . PPM`, `CDS-PP.PPM`, `CDS-PP/PPM`, `PPM.CDS-PP` |
 | coligacao | CDS-PP+PS | `CDS-PP/PS`, `PS/CDS-PP` |
 | coligacao | MDP/CDE+PRD | `MDP-PRD`, `PRD-MDP` |
 | coligacao | MPT+A | `MPT.A`, `MPT.ALIANÇA` |
@@ -126,14 +128,14 @@ Nenhuma.
 | coligacao | PPM+MPT+A | `MPT.PPM.A`, `MPT/PPM/A` |
 | coligacao | PPM+NC | `NC-PPM`, `NC.PPM`, `NC/PPM`, `PPM.NC` |
 | coligacao | PPM+PDA | `PPM-PDA`, `PPM/PDA` |
-| coligacao | PPM+PND | `PND.PPM`, `PPM-PND` |
+| coligacao | PPM+PND | `PND.PPM`, `PND.PPM.`, `PPM-PND` |
 | coligacao | PPM+PPV/CDC | `PPM.PPV/CDC`, `PPV/CDC.PPM` |
 | coligacao | PS+B.E.+PAN+L | `PS-BE-PAN-L`, `PS-L-BE-PAN`, `PS.L.BE.PAN` |
 | coligacao | PS+L | `L-PS`, `L.PS`, `PS.L` |
 | coligacao | PS+PAN | `PS - PAN`, `PS-PAN`, `PS.PAN` |
 | coligacao | PS+PAN+L | `PS-PAN-L`, `PS.L.PAN`, `PS.PAN.L` |
 | coligacao | PSR+UDP | `UDP/PSR`, `UDPSR` |
-| partido | B.E. | `B.E.`, `BE` |
+| partido | B.E. | `B. E.`, `B.E.`, `BE` |
 | partido | CDS-PP | `CDS-PP`, `CDS/PP` |
 | partido | L | `L`, `L/TDA` |
 | partido | MDP/CDE | `MDP`, `MDP/CDE` |
