@@ -25,8 +25,8 @@ The narrow columns of the tables are drawn as one run of characters spread by
 character spacing, so the text the library extracts has their cells glued
 together ("412244" for six counts). The cells are instead taken from the
 drawing operators: two characters belong to one cell when the gap between them
-is small. Percentages and the pages of charts, of text and of names of the
-elected are passed over; no name of a person is read.
+is small. Percentages and the pages of charts and of text are passed over. The
+pages of names of the elected are read by ``cne_eleitos_regionais``.
 """
 
 from __future__ import annotations
@@ -42,8 +42,9 @@ from datetime import date
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
 
+from eleicoes_pt.cne_eleitos_regionais import NOTA_ORDEM, NOTA_REGIAO, ler_livro
 from eleicoes_pt.cne_mapa_regional import CODIGO_TOTAL, ILEGIVEL, NIVEIS, ORGAOS
-from eleicoes_pt.model import Parsed, ParseError, Resultado, ResultadoOpcao, curto
+from eleicoes_pt.model import Eleito, Parsed, ParseError, Resultado, ResultadoOpcao, curto
 from eleicoes_pt.sgmai_al import MESES
 
 Linha = tuple[str, ...]
@@ -475,8 +476,40 @@ def parse_paginas(
     return parsed
 
 
+def juntar_eleitos(
+    parsed: Parsed, pages: Sequence[Pagina], data_ato: date, orgao: str, origem: str
+) -> None:
+    """Add to the results of an act those the book names as elected, for the whole region."""
+    listas, total = ler_livro(pages, ORGAOS[orgao], data_ato, origem)
+    # The book uses one sigla for each list in all its pages; a word of a name
+    # taken for a sigla stops here, and is not quoted.
+    if not {lista.sigla for lista in listas} <= {row.sigla for row in parsed.opcoes}:
+        raise ParseError(f"{origem}: someone elected in a list the results do not have")
+    parsed.eleitos.extend(
+        Eleito(
+            parsed.resultados[0].ato_id,
+            orgao,
+            CODIGO_TOTAL,
+            lista.sigla,
+            order,
+            name,
+            lista.where,
+            "regiao",
+        )
+        for lista in listas
+        for order, name in enumerate(lista.nomes, start=1)
+    )
+    parsed.notas["nota eleitos"] = f"{NOTA_REGIAO} {NOTA_ORDEM}"
+    if total != len(parsed.eleitos):
+        parsed.notas["nota total de eleitos"] = (
+            f"A página dos eleitos imprime {total} no total da região; os números que imprime "
+            f"para cada lista, e os nomes, somam {len(parsed.eleitos)}."
+        )
+
+
 def parse_livro(conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str) -> Parsed:
     """Parse the book for one act; ``origem`` is its path under ``data/raw``."""
-    return parse_paginas(
-        paginas(conteudo, origem), ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem
-    )
+    pages = paginas(conteudo, origem)
+    parsed = parse_paginas(pages, ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem)
+    juntar_eleitos(parsed, pages, data_ato, orgao, origem)
+    return parsed

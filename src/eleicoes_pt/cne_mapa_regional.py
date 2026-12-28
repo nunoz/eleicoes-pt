@@ -30,7 +30,7 @@ total of seats it prints; a row with none, or with more than one, fails.
 The constituency of compensation has seats and no votes of its own: the figures
 printed on its row are totals of the region or quotients, and are not read.
 Percentages are passed over. The names of the elected, which the maps also
-give, are not read.
+give, are read by ``cne_eleitos_regionais``.
 """
 
 from __future__ import annotations
@@ -45,8 +45,9 @@ from datetime import date
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import DependencyError, PyPdfError
 
+from eleicoes_pt.cne_eleitos_regionais import COMPENSACAO, ler_mapa, notas_dos_eleitos
 from eleicoes_pt.cne_mapa_al import normalizar
-from eleicoes_pt.model import Parsed, ParseError, Resultado, ResultadoOpcao, curto
+from eleicoes_pt.model import Eleito, Parsed, ParseError, Resultado, ResultadoOpcao, curto
 from eleicoes_pt.sgmai_al import MESES
 
 ORGAOS = {"ALRAA": "Açores", "ALRAM": "Madeira"}
@@ -971,8 +972,39 @@ def parse_paginas(
     return parsed
 
 
+def juntar_eleitos(parsed: Parsed, pages: Sequence[Pagina], orgao: str, origem: str) -> None:
+    """Add to the results of a map those it names as elected, each in its constituency."""
+    places: dict[str, tuple[str, str]] = {}
+    for row in parsed.resultados:
+        if row.nivel == "regiao":
+            continue
+        name = COMPENSACAO if row.codigo == CODIGO_COMPENSACAO else row.nome
+        if places.setdefault(normalizar(name), (row.codigo, row.nivel))[0] != row.codigo:
+            raise ParseError(f"{origem}: two constituencies named {curto(name)}")
+    listas = ler_mapa([page.corrido for page in pages], ORGAOS[orgao], origem)
+    for lista in listas:
+        place = places.get(normalizar(lista.circulo or ""))
+        if place is None:
+            raise ParseError(f"{lista.where}: elected in a constituency the table does not have")
+        parsed.eleitos.extend(
+            Eleito(
+                parsed.resultados[0].ato_id,
+                orgao,
+                place[0],
+                lista.sigla,
+                order,
+                name,
+                lista.where,
+                place[1],
+            )
+            for order, name in enumerate(lista.nomes, start=1)
+        )
+    parsed.notas.update(notas_dos_eleitos(listas))
+
+
 def parse_mapa(conteudo: bytes, *, ato_id: str, data_ato: date, orgao: str, origem: str) -> Parsed:
     """Parse one official map; ``origem`` is its path under ``data/raw``."""
-    return parse_paginas(
-        paginas(conteudo, origem), ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem
-    )
+    pages = paginas(conteudo, origem)
+    parsed = parse_paginas(pages, ato_id=ato_id, data_ato=data_ato, orgao=orgao, origem=origem)
+    juntar_eleitos(parsed, pages, orgao, origem)
+    return parsed

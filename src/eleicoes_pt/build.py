@@ -1051,7 +1051,7 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             }
         )
     for person in fonte.parsed.eleitos:
-        nivel = ORGAOS[person.orgao].elege[0]
+        nivel = person.nivel or ORGAOS[person.orgao].elege[0]
         territorio_id = aliases[(person.orgao, nivel, person.codigo)].territorio_id
         # A source that names only those elected says neither whether a name was
         # effective nor where on the list it stood: the order is that of the elected.
