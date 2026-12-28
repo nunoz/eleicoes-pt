@@ -15,8 +15,10 @@ candidatos e eleitos, sempre com a indicação da fonte.
 > as autárquicas de 2005 a 2025 têm também o mapa oficial da CNE, com os eleitos, as
 > dezoito legislativas o quadro definitivo da CNE por círculo eleitoral e os referendos o mapa
 > oficial nacional. As europeias desde 1999 e todas as presidenciais têm o total nacional
-> definitivo, e os deputados eleitos estão carregados desde 1999 (Assembleia da República), 1987
-> (Parlamento Europeu) e 1976 (regiões autónomas). Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
+> definitivo, e os deputados eleitos estão carregados desde 1976 (Assembleia da República e
+> regiões autónomas) e 1987 (Parlamento Europeu). Os da Assembleia de 1976 a 1995 são uma
+> transcrição de mapas que são imagens, marcada nome a nome
+> ([ADR 0032](docs/adr/0032-deputados-transcritos-dos-mapas.md)); entram na próxima versão dos dados. Quinze atos de 2015 a 2025 têm as listas de candidatos dos sítios de
 > resultados do SGMAI, e as legislativas de 2002 e 2005 as dos círculos da emigração
 > ([relatórios de qualidade](docs/quality/README.md)). Os resultados dos 86 atos estão publicados na
 > [versão 0.6.0](https://github.com/nunoz/eleicoes-pt/releases/tag/v0.6.0); o sítio de consulta

@@ -52,11 +52,11 @@ concelhos e freguesias, com os mandatos por lista nos distritos e regiões.
 | Ato | Concelhos | Freguesias | SGMAI (território nacional) | Emigração | Definitivo (CNE) | Avisos | Relatório |
 |---|---|---|---|---|---|---|---|
 | Constituinte 1975-04-25 | 304 | 4 029 | carregado | não está na folha | não carregado (mapa digitalizado por ler) | 2 | [ac-1975-04-25](quality/ac-1975-04-25.md) |
-| Legislativas 1976-04-25 | 304 | 4 031 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 9 | [ar-1976-04-25](quality/ar-1976-04-25.md) |
+| Legislativas 1976-04-25 | 304 | 4 031 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 11 | [ar-1976-04-25](quality/ar-1976-04-25.md) |
 | Legislativas 1979-12-02 | 305 | 4 042 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 4 | [ar-1979-12-02](quality/ar-1979-12-02.md) |
 | Legislativas 1980-10-05 | 305 | 4 042 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 1 | [ar-1980-10-05](quality/ar-1980-10-05.md) |
-| Legislativas 1983-04-25 | 305 | 4 050 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 8 | [ar-1983-04-25](quality/ar-1983-04-25.md) |
-| Legislativas 1985-10-06 | 305 | 4 095 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 13 | [ar-1985-10-06](quality/ar-1985-10-06.md) |
+| Legislativas 1983-04-25 | 305 | 4 050 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 9 | [ar-1983-04-25](quality/ar-1983-04-25.md) |
+| Legislativas 1985-10-06 | 305 | 4 095 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 14 | [ar-1985-10-06](quality/ar-1985-10-06.md) |
 | Legislativas 1987-07-19 | 305 | 4 161 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 1 | [ar-1987-07-19](quality/ar-1987-07-19.md) |
 | Legislativas 1991-10-06 | 305 | 4 208 | carregado | dois círculos, no quadro da CNE | quadro por círculo | 2 | [ar-1991-10-06](quality/ar-1991-10-06.md) |
 | Legislativas 1995-10-01 | 305 | 4 221 | carregado | 13 países, 17 consulados (ficheiro próprio); dois círculos no quadro da CNE | quadro por círculo | 38 | [ar-1995-10-01](quality/ar-1995-10-01.md) |
@@ -82,6 +82,10 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 
 | Ato | Nomes nas listas (SGMAI) | Com indicação de eleito ou não | Eleitos nomeados |
 |---|---|---|---|
+| Legislativas 1976-04-25 | — | — | 261 de 263, transcritos do mapa da CNE |
+| Legislativas 1979-12-02, 1980-10-05, 1987-07-19 | — | — | 250 em cada, transcritos do mapa da CNE |
+| Legislativas 1983-04-25, 1985-10-06 | — | — | 249 de 250 em cada, transcritos do mapa da CNE |
+| Legislativas 1991-10-06, 1995-10-01 | — | — | 230 em cada, transcritos do mapa da CNE |
 | Legislativas 1999-10-10, 2009-09-27, 2011-06-05 | sem ficheiros no sítio | — | 230 em cada, do mapa da CNE |
 | Legislativas 2002-03-17 e 2005-02-20 | 76 e 68, só os círculos da emigração (ficheiro próprio) | nenhum | 230 em cada, do mapa da CNE |
 | Legislativas 2015-10-04 | 4 524, efetivos e suplentes | nenhum: o sítio não nomeia eleitos | 230, do mapa da CNE |
@@ -216,12 +220,12 @@ O que cada fonte dá:
 | Ato | Data | Resultados (grão mais fino) | Definitivo | Eleitos | Candidatos | Viabilidade |
 |---|---|---|---|---|---|---|
 | Constituinte | 1975-04-25 | SG, freguesia — **carregado**; emigração, Macau e Moçambique só no mapa | CNE, PDF digitalizado com OCR fraco (V) | nomes no mapa | sem fonte | analisador; OCR para nomes e círculos fora do território |
-| AR | 1976-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | mapa só imagem (V) | sem fonte | analisador; OCR para nomes |
-| AR | 1979-12-02, 1980-10-05, 1983-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | mapa só imagem (V) | sem fonte | analisador; OCR para nomes |
-| AR | 1985-10-06 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
-| AR | 1987-07-19 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | mapa | sem fonte | analisador; OCR para nomes |
-| AR | 1991-10-06 | SG, freguesia, só território nacional — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | mapa só imagem (V) | sem fonte | analisador; OCR para nomes |
-| AR | 1995-10-01 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | mapa só imagem (V) | sem fonte | analisador; OCR para nomes |
+| AR | 1976-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1979-12-02, 1980-10-05, 1983-04-25 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1985-10-06 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1987-07-19 | SG, freguesia — **carregado** | CNE: quadro por círculo — **carregado**; mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1991-10-06 | SG, freguesia, só território nacional — **carregado** | CNE: quadro por círculo — **carregado** e mapa só imagem (V) | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
+| AR | 1995-10-01 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | deputados, transcritos do mapa da CNE — **carregado** (ADR 0032) | sem fonte | analisador |
 | AR | 1999-10-10 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** (as folhas por mesa não foram lidas) | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029); `.doc` de eleitos no SGMAI (L) | lista em `.doc` (L) | analisador |
 | AR | 2002-03-17, 2005-02-20 | SG, freguesia — **carregado**; emigração por país e consulado, de ficheiro próprio — **carregado** | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029) | 2002: PDF (L); listas dos dois círculos da emigração, das folhas «Candidatos» do ficheiro da emigração — **carregado** | analisador |
 | AR | 2009-09-27 | SG, freguesia, país e consulado — **carregado**; MAI JSON | CNE: quadro por círculo — **carregado** | mapa da CNE — **carregado** (ADR 0029) | sem ficheiros no sítio (404) | fácil |
@@ -392,7 +396,9 @@ sem mandatos.
 | Resultado definitivo das autárquicas de 1976 a 1985 | Não existe mapa oficial; fica só o apuramento provisório do SGMAI |
 | Vereadores e membros de AM e AF, 1976 a 1989 | Nenhuma fonte encontrada |
 | Listas completas de candidatos às autarquias | Nenhuma publicação nacional encontrada. Os sítios do SGMAI de 2017, 2021 e 2025 só dão o primeiro nome de cada lista à câmara; os de 2009 e 2013 não têm ficheiros de candidatos |
-| Deputados eleitos de 1975 a 1995 | Só constam de mapas oficiais que são imagem, ou com um OCR que troca letras (1975); não são carregados. O estudo das digitalizações mediu cerca de 97 % de nomes lidos da mesma forma por dois programas, o que não dispensa revisão ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
+| Deputados eleitos em 1975 | O mapa oficial é uma digitalização com um texto que troca letras; não são carregados |
+| Quatro deputados eleitos entre 1976 e 1985 | Ficaram em dúvida na transcrição e não estão carregados: 1976, Leiria e Lisboa, um da lista do PPD em cada; 1983, Porto, um do PPD/PSD; 1985, Lisboa, um do PPD/PSD. O motivo de cada um está em `data/transcricoes/` ([ADR 0032](adr/0032-deputados-transcritos-dos-mapas.md)) |
+| Grafia dos deputados de 1976 a 1995 | Os 1 969 nomes são transcrição de uma imagem feita pelo projeto e estão como o mapa os imprime, mesmo onde parece gralha, salvo quatro (dois de 1976 e dois de 1995) que uma declaração do Diário da República corrigiu |
 | Deputados eleitos em 2019 na Madeira | O sítio do SGMAI não os distingue nas listas |
 | Total definitivo das europeias de 1987, 1989 e 1994 | Os mapas são imagem ou têm texto que não se lê com segurança ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
 | Voto no estrangeiro por país nas presidenciais até 2006 e nas europeias até 2004 | Os mapas oficiais só dão o total nacional; nas europeias de 1999 e 2004 a ata do apuramento geral dá o total do estrangeiro, carregado |

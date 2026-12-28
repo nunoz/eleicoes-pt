@@ -29,7 +29,11 @@ Diário da República), acompanhados de:
 - nas presidenciais de 1976 a 2026, o candidato que o mapa oficial dá como eleito
   ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md), [ADR 0031](adr/0031-totais-transcritos-das-presidenciais.md)). Os candidatos a Presidente da República são as
   próprias opções de voto e fazem parte dos resultados. Os de 1976 a 1991 estão também no repositório, em
-  `data/transcricoes/`: um pedido de remoção aceite obriga a retirá-los daí à mão.
+  `data/transcricoes/`: um pedido de remoção aceite obriga a retirá-los daí à mão;
+- nas legislativas de 1976 a 1995, os deputados eleitos, transcritos pelo projeto da imagem do mapa oficial e
+  marcados como transcrição ([ADR 0032](adr/0032-deputados-transcritos-dos-mapas.md)). Estão também em
+  `data/transcricoes/`, com a mesma obrigação; o histórico do repositório guarda as versões anteriores, pelo que
+  um pedido aceite que abranja o histórico tem de ser tratado à parte.
 
 O projeto **não** publica número de identificação, morada, filiação, idade, naturalidade, profissão,
 fotografia nem contactos, mesmo quando constem do documento de origem. Não acrescenta dados de
