@@ -3,14 +3,14 @@
 // typed or picked here stays in the page: nothing of it goes to the address.
 
 import { NIVEIS, NIVEIS_PLURAL, NOME_SEGURO, caixaDeTexto, carregar, el, escolha, fonte, numero, por, raiz, visto } from "./base.js";
-import { C, T, abaixo, cargosDerivados, contagemDeNomes, contem, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
+import { C, T, abaixo, cargoPublicado, cargosDerivados, contagemDeNomes, contem, nomeCorresponde, ordenarNomes, semAcentos } from "./logica.js";
 import { tabela } from "./tabela.js";
 
 const TODAS = "";
 const TOPO = "topo";
 const PESSOA = /^p-[0-9a-f]{16}$/;
 // An entry of the index of territories with names.
-const I = { ID: 0, NOME: 1, NIVEL: 2, PAI: 3, DOC: 4, LISTAS: 5, NOMES: 6, ELEITOS: 7 };
+const I = { ID: 0, NOME: 1, NIVEL: 2, PAI: 3, DOC: 4, LISTAS: 5, NOMES: 6, ELEITOS: 7, CARGO: 8 };
 
 const plural = (niveis) => niveis.map((nivel) => (NIVEIS_PLURAL[nivel] ?? NIVEIS[nivel] ?? nivel).toLowerCase()).join(", ");
 
@@ -53,6 +53,23 @@ function notasDosCargos(derivados, linhas) {
           "Não diz quem tomou posse nem quem exerceu o cargo depois.",
       );
     });
+}
+
+/** The list a published office is of: the sigla and, where the source gives it, the name of the list. */
+const listaDoCargo = (cargo) => (cargo.denominacao ? `${cargo.sigla} (${cargo.denominacao})` : cargo.sigla);
+
+/** The president a source prints for a territory, with the source. */
+function notaDoPublicado({ resumo, estado, cargo }) {
+  if (!cargo) return null;
+  return el(
+    "p",
+    { class: "nota" },
+    el("strong", { text: "Presidente da câmara: " }),
+    `${cargo.nome}, pela lista ${listaDoCargo(cargo)}, como a CNE o publica. ` +
+      "A relação diz quem foi eleito, e não quem exerceu o cargo depois. Fonte: ",
+    fonte(resumo, estado.ato, cargo.fonte),
+    ".",
+  );
 }
 
 /** The names of one territory: filters, table and sources. */
@@ -147,15 +164,29 @@ function nomesDoTerritorio({ resumo, estado, documento, linhas, votos }) {
   ];
 }
 
+/** The sources of the offices shown in a table of territories. */
+function fontesDosCargos({ resumo, estado, cargos }) {
+  const ids = [...new Set([...cargos.values()].filter(Boolean).map((cargo) => cargo.fonte))];
+  return el(
+    "p",
+    { class: "fonte" },
+    ids.length > 1 ? "Fontes dos presidentes: " : "Fonte dos presidentes: ",
+    ids.flatMap((id, i) => [i ? "; " : null, fonte(resumo, estado.ato, id)]),
+  );
+}
+
 /** The territories under the one chosen that have names, to pick one. */
-function territoriosComNomes({ entradas, niveis, linha, ir }) {
+function territoriosComNomes({ resumo, estado, entradas, niveis, linha, ir }) {
   let texto = "";
   const zona = el("div");
   const conta = el("p", { class: "menor", role: "status" });
+  const cargos = new Map(entradas.map((entrada) => [entrada, cargoPublicado(entrada[I.CARGO])]));
+  const comCargo = [...cargos.values()].some(Boolean);
+  const comLinhas = entradas.some((entrada) => entrada[I.NOMES]);
   const variosNiveis = new Set(entradas.map((entrada) => entrada[I.NIVEL])).size > 1;
 
   function desenhar() {
-    const visiveis = entradas.filter((entrada) => contem(entrada[I.NOME], texto));
+    const visiveis = entradas.filter((entrada) => contem(entrada[I.NOME], texto) || contem(cargos.get(entrada)?.nome ?? "", texto));
     const colunas = [
       {
         titulo: "Território",
@@ -169,10 +200,20 @@ function territoriosComNomes({ entradas, niveis, linha, ir }) {
       },
       { titulo: "Em", valor: (entrada) => entrada[I.PAI] },
       ...(variosNiveis ? [{ titulo: "Nível", valor: (entrada) => NIVEIS[entrada[I.NIVEL]] ?? entrada[I.NIVEL] }] : []),
-      { titulo: "Listas", n: true, valor: (entrada) => entrada[I.LISTAS] },
-      { titulo: "Linhas", n: true, valor: (entrada) => entrada[I.NOMES] },
-      // empty where no source of the territory says who was elected
-      { titulo: "Com eleição", n: true, valor: (entrada) => entrada[I.ELEITOS] },
+      ...(comCargo
+        ? [
+            { titulo: "Presidente da câmara", valor: (entrada) => cargos.get(entrada)?.nome ?? null },
+            { titulo: "Eleito pela lista", valor: (entrada) => (cargos.get(entrada) ? listaDoCargo(cargos.get(entrada)) : null) },
+          ]
+        : []),
+      ...(comLinhas
+        ? [
+            { titulo: "Listas", n: true, valor: (entrada) => entrada[I.LISTAS] },
+            { titulo: "Linhas", n: true, valor: (entrada) => entrada[I.NOMES] },
+            // empty where no source of the territory says who was elected
+            { titulo: "Com eleição", n: true, valor: (entrada) => entrada[I.ELEITOS] },
+          ]
+        : []),
     ];
     conta.textContent = `${numero(visiveis.length)} de ${numero(entradas.length)} territórios com nomes.`;
     por(
@@ -191,18 +232,21 @@ function territoriosComNomes({ entradas, niveis, linha, ir }) {
   return [
     el("p", {
       class: "nota",
-      text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}. Escolha um território, aqui ou nos filtros. As linhas contam um nome por fonte.`,
+      text: comLinhas
+        ? `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}. Escolha um território, aqui ou nos filtros. As linhas contam um nome por fonte.`
+        : "Deste ato só se conhece, por concelho, quem foi eleito presidente da câmara: as fontes carregadas não dão as listas de candidatos nem os restantes eleitos.",
     }),
     el(
       "div",
       { class: "filtros", role: "group", "aria-label": "Filtro dos territórios" },
-      caixaDeTexto("Nome contém", texto, (valor) => {
+      caixaDeTexto(comCargo ? "Território ou presidente contém" : "Nome contém", texto, (valor) => {
         texto = valor;
         desenhar();
       }),
     ),
     conta,
     zona,
+    ...(comCargo ? [fontesDosCargos({ resumo, estado, cargos })] : []),
   ];
 }
 
@@ -233,6 +277,19 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
   if (no) {
     const entrada = porId.get(no[T.ID]);
     const nome = entrada[I.DOC];
+    const publicado = notaDoPublicado({ resumo, estado, cargo: cargoPublicado(entrada[I.CARGO]) });
+    const acima =
+      no === linha
+        ? null
+        : el("p", {
+            class: "nota",
+            text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}: mostram-se os de ${no[T.NOME]}.`,
+          });
+    if (!entrada[I.NOMES]) {
+      const falta = "As fontes carregadas não dão, para este ato e órgão, as listas de candidatos nem os restantes eleitos.";
+      por(painel, acima, publicado, el("p", { class: "menor", text: falta }), outrosAtos(resumo, estado));
+      return;
+    }
     if (nome !== TOPO && !NOME_SEGURO.test(nome)) throw new Error("ficheiro ilegível");
     const documento = await carregar(`pessoas/listas/${estado.ato}/${estado.org}/${nome}.json`);
     if (!atual()) return;
@@ -243,12 +300,8 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
     const votos = new Map(no[T.VOTOS].map((voto) => [origem.opcoes[voto[0]]?.[0], voto[1]]));
     por(
       painel,
-      no === linha
-        ? null
-        : el("p", {
-            class: "nota",
-            text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}: mostram-se os de ${no[T.NOME]}.`,
-          }),
+      acima,
+      publicado,
       ...notasDosCargos(derivados, linhas),
       ...nomesDoTerritorio({ resumo, estado, documento, linhas, votos }),
     );
@@ -269,5 +322,5 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
     por(painel, el("p", { class: "nota", text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}, e não há nenhum abaixo deste território.` }));
     return;
   }
-  por(painel, ...territoriosComNomes({ entradas, niveis, linha, ir }));
+  por(painel, ...territoriosComNomes({ resumo, estado, entradas, niveis, linha, ir }));
 }

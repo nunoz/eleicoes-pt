@@ -390,6 +390,12 @@ export function cargosDerivados(derivados, linhas) {
     .filter(([, linha]) => Array.isArray(linha) && linha[C.ELEITO] === true && linha[C.ORDEM] === 1);
 }
 
+/** The office a source prints for a territory, of an entry of the index; null where there is none. */
+export function cargoPublicado(valor) {
+  if (!Array.isArray(valor) || typeof valor[0] !== "string" || typeof valor[1] !== "string" || typeof valor[3] !== "string") return null;
+  return { nome: valor[0], sigla: valor[1], denominacao: typeof valor[2] === "string" ? valor[2] : null, fonte: valor[3] };
+}
+
 // --- Maps -----------------------------------------------------------------------
 
 // The positions of the palette that can be told apart whatever two of them

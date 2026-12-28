@@ -10,11 +10,65 @@
 #   source:   identifier of the publishing body, as in docs/sources.md
 version: 1
 files:
+- path: cne/al/1976/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1976.pdf
+  fetched: '2026-12-28'
+  bytes: 132849
+  sha256: 785c7ea10b04136f5e460ebf5f5a33b80681c98bd4b1ce55b5b1618012e02c86
+  source: CNE
+- path: cne/al/1979/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1979.pdf
+  fetched: '2026-12-28'
+  bytes: 133459
+  sha256: 010948b008d2b2fdef5a6f9d27775885a8e77d6e97157d34e5f9b239709b9a20
+  source: CNE
+- path: cne/al/1982/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1982.pdf
+  fetched: '2026-12-28'
+  bytes: 133821
+  sha256: 194941b64a9e8abfb8204b7da024e6c2147183caa8b16e3c285d866d38578cbb
+  source: CNE
+- path: cne/al/1985/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1985.pdf
+  fetched: '2026-12-28'
+  bytes: 134212
+  sha256: 235903a8aaf8c1707d459d74adeeb21fcbff278dd6d4e2e619ad816973b1aa22
+  source: CNE
+- path: cne/al/1989/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1989.pdf
+  fetched: '2026-12-28'
+  bytes: 134099
+  sha256: c2aa1351bd8cb3499838b7b3a494c2d3105ef22296ecf002a77d87339a562247
+  source: CNE
+- path: cne/al/1993/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1993.pdf
+  fetched: '2026-12-28'
+  bytes: 134729
+  sha256: ccf389d5bbef67c36857c289b38758985db8de9eeb3fbd218d20573213b70a88
+  source: CNE
+- path: cne/al/1997/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al1997.pdf
+  fetched: '2026-12-28'
+  bytes: 620620
+  sha256: 0699fb330916fc8e1ec8f0a2cb8f9ed14635c047e71ec9a9ae5a22df6dca673f
+  source: CNE
+- path: cne/al/2001/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al2001.pdf
+  fetched: '2026-12-28'
+  bytes: 652127
+  sha256: 21d8c0f251241cacf55eae99a99ff2196f60f9a7e0071b6c9fdd2e82ca40ced9
+  source: CNE
 - path: cne/al/2005/mapa_oficial.pdf
   url: https://www.cne.pt/sites/default/files/dl/resultados_al_2005.pdf
   fetched: '2026-12-26'
   bytes: 3913578
   sha256: b896105736a5deddb6a3a93734278846702b21cd3207ff5fa7ac3872bf6b26d2
+  source: CNE
+- path: cne/al/2005/presidentes.pdf
+  url: https://www.cne.pt/sites/default/files/dl/ce_al2005.pdf
+  fetched: '2026-12-28'
+  bytes: 76711
+  sha256: 972b2b1036f39c307aac81ea4f1a93d3af3857a985a9f9abbc145a2a7ce79758
   source: CNE
 - path: cne/al/2009/mapa_oficial.pdf
   url: https://www.cne.pt/sites/default/files/dl/resultados_al_2009.pdf

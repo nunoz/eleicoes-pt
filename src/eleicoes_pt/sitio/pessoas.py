@@ -28,6 +28,11 @@ A document also says, under ``derivados``, which of its rows the project
 derives an office for (ADR 0021): [row of the territory, office] by territory.
 That is the project's reading of the law and of the count, not what a source
 says, and the page shows it apart from the table of the source.
+
+An office a source prints (ADR 0027) is the last column of the index: [name,
+list, name of the list, source], or null. It is tied to no candidacy and to no
+person, so it is not in the search; a territory whose only name is that one has
+no rows, and no document to load.
 """
 
 from __future__ import annotations
@@ -113,6 +118,8 @@ class Nomes:
     por_ato: dict[str, list[Candidatura]] = field(default_factory=dict)
     ligacoes: dict[str, tuple[str, str]] = field(default_factory=dict)
     cargos: dict[str, str] = field(default_factory=dict)  # office derived, by candidacy
+    # office a source prints, by act and by organ and territory: name, list, its name, source
+    publicados: dict[str, dict[tuple[str, str], list[object]]] = field(default_factory=dict)
 
 
 def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
@@ -176,6 +183,36 @@ def _cargos(data: Path, atos: Iterable[str]) -> dict[str, str]:
     return found
 
 
+def _publicados(data: Path, atos: Iterable[str]) -> dict[str, dict[tuple[str, str], list[object]]]:
+    """Return the offices the sources print, for every act; stale names stop the site."""
+    try:
+        supressao = carregar_supressao(data / "overrides" / "supressao.yaml")
+    except PessoasError as error:
+        raise SitioError(str(error)) from error
+    found: dict[str, dict[tuple[str, str], list[object]]] = {}
+    stale: list[str] = []
+    for ato_id in atos:
+        path = data / "processed" / ato_id / f"{cargos.PUBLICADO}.parquet"
+        if not path.is_file():
+            stale.append(ato_id)
+            continue
+        for row in pq.read_table(path).to_pylist():
+            if supressao.abrange(ato_id, str(row["nome"])):
+                stale.append(ato_id)
+            found.setdefault(ato_id, {})[str(row["orgao"]), str(row["territorio_id"])] = [
+                row["nome"],
+                row["sigla"],
+                row["denominacao"],
+                row["fonte_id"],
+            ]
+    if stale:
+        raise SitioError(
+            "acts built before the published offices or the suppression list changed; "
+            f"rebuild {sorted(set(stale))}"
+        )
+    return found
+
+
 def ler(data: Path) -> Nomes | None:
     """Read the candidacies and their people; None where the people were not linked."""
     links_path = data / "processed" / PASTA / "pessoa_ligacao.parquet"
@@ -185,6 +222,7 @@ def ler(data: Path) -> Nomes | None:
     return Nomes(
         por_ato=por_ato,
         cargos=_cargos(data, por_ato),
+        publicados=_publicados(data, por_ato),
         ligacoes={
             str(link["candidatura_id"]): (str(link["pessoa_id"]), str(link["metodo"]))
             for link in pq.read_table(links_path).to_pylist()
@@ -196,8 +234,20 @@ def _ordem(row: Candidatura) -> tuple[str, str, bool, int, str]:
     return (row.sigla or "", row.fonte_id, row.efetivo is False, row.ordem or 0, row.candidatura_id)
 
 
+def _so_publicados(ato: Ato, publicados: dict[str, list[object]]) -> list[list[object]]:
+    """Return the entries of the index for territories whose only name is that of an office."""
+    entries: list[list[object]] = []
+    for tid, office in publicados.items():
+        place = ato.territorios[tid]
+        parent = ato.territorios.get(place.pai_id or "")
+        document = ato.unidade(tid) or TOPO
+        above = parent.nome if parent else None
+        entries.append([tid, place.nome, place.nivel, above, document, 0, 0, None, office])
+    return entries
+
+
 def _listas_do_orgao(
-    ato: Ato, rows: list[Candidatura], nomes: Nomes
+    ato: Ato, orgao: str, rows: list[Candidatura], nomes: Nomes
 ) -> tuple[dict[str, dict[str, object]], list[list[object]]]:
     """Return the lists documents of one organ, by name, and the index of their territories."""
     places: dict[str, dict[str, list[Candidatura]]] = {}
@@ -206,6 +256,11 @@ def _listas_do_orgao(
         places.setdefault(document, {}).setdefault(row.territorio_id, []).append(row)
     documents: dict[str, dict[str, object]] = {}
     index: list[list[object]] = []
+    offices_printed = {
+        tid: office
+        for (organ, tid), office in nomes.publicados.get(ato.ato_id, {}).items()
+        if organ == orgao
+    }
     for name, territories in sorted(places.items()):
         fontes: dict[str, int] = {}
         content: dict[str, list[list[object]]] = {}
@@ -245,15 +300,17 @@ def _listas_do_orgao(
                     None
                     if all(row.eleito is None for row in mine)
                     else sum(row.eleito is True for row in mine),
+                    offices_printed.pop(tid, None),
                 ]
             )
         documents[name] = {
             "ato": ato.ato_id,
-            "orgao": rows[0].orgao,
+            "orgao": orgao,
             "fontes": list(fontes),
             "territorios": content,
             **({"derivados": derived} if derived else {}),
         }
+    index += _so_publicados(ato, offices_printed)
     return documents, sorted(index, key=lambda entry: str(entry[0]))
 
 
@@ -262,15 +319,20 @@ def escrever_listas(ato: Ato, nomes: Nomes, out: Path) -> dict[str, list[str]]:
     by_organ: dict[str, list[Candidatura]] = defaultdict(list)
     for row in nomes.por_ato.get(ato.ato_id, []):
         by_organ[row.orgao].append(row)
+    printed = nomes.publicados.get(ato.ato_id, {})
+    for orgao, _ in printed:
+        by_organ.setdefault(orgao, [])
     levels: dict[str, list[str]] = {}
     for orgao, rows in sorted(by_organ.items()):
-        missing = sorted({row.territorio_id for row in rows} - set(ato.territorios))
+        named = {row.territorio_id for row in rows}
+        named |= {tid for organ, tid in printed if organ == orgao}
+        missing = sorted(named - set(ato.territorios))
         if missing:
             raise SitioError(
                 f"{ato.ato_id} {orgao}: candidacies in unknown territories {missing[:5]}"
             )
         folder = out / nome_seguro(ato.ato_id) / nome_seguro(orgao)
-        documents, index = _listas_do_orgao(ato, rows, nomes)
+        documents, index = _listas_do_orgao(ato, orgao, rows, nomes)
         if INDICE in documents:
             raise SitioError(
                 f"{ato.ato_id} {orgao}: a territory is named as the index of the lists"

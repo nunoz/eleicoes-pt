@@ -323,6 +323,25 @@ CATALOGUE = (
     ),
 )
 
+# Who was elected president of each câmara municipal, in the lists the CNE keeps of
+# the elections until 2005: a name and a sigla by concelho, without votes (ADR 0027).
+PRESIDENTES = "cne-presidentes"
+CATALOGUE = (
+    *CATALOGUE,
+    *(
+        SourceFile(
+            ato,
+            PRESIDENTES,
+            f"{CNE}/ce_al{ato[3:7]}.pdf",
+            f"cne/al/{ato[3:7]}/presidentes.pdf",
+            "CNE",
+            max_bytes=2_000_000,
+        )
+        for ato in _LOCAIS_ANTIGAS
+        if ato < "al-2009"
+    ),
+)
+
 # The official maps of the referendums, one page of the Diário da República each.
 MAPA_REFERENDO = "cne-mapa-referendo"
 _MAPAS_REFERENDO = (
