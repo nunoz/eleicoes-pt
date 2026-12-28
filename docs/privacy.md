@@ -65,7 +65,8 @@ que contenham o nome são substituídos.
   Os ficheiros de dados que essas páginas leem não podem levar esse pedido, e o alojamento do sítio
   não permite outro: um motor de busca pode indexá-los.
 - Os ficheiros de origem não são redistribuídos.
-- O site não usa cookies, não tem analítica e não carrega conteúdo de terceiros.
+- O site não usa cookies, não tem analítica e não carrega conteúdo de terceiros. Se o leitor escolher
+  um tema (claro ou escuro), essa escolha fica guardada só no seu navegador e nunca é enviada.
 - A lista dos nomes retirados a pedido é guardada fora do repositório público.
 
 ## Exercer direitos
