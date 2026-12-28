@@ -392,9 +392,9 @@ sem mandatos.
 | Resultado definitivo das autárquicas de 1976 a 1985 | Não existe mapa oficial; fica só o apuramento provisório do SGMAI |
 | Vereadores e membros de AM e AF, 1976 a 1989 | Nenhuma fonte encontrada |
 | Listas completas de candidatos às autarquias | Nenhuma publicação nacional encontrada. Os sítios do SGMAI de 2017, 2021 e 2025 só dão o primeiro nome de cada lista à câmara; os de 2009 e 2013 não têm ficheiros de candidatos |
-| Deputados eleitos de 1975 a 1995 | Só constam de mapas oficiais que são imagem, ou com um OCR que troca letras (1975); não são carregados |
+| Deputados eleitos de 1975 a 1995 | Só constam de mapas oficiais que são imagem, ou com um OCR que troca letras (1975); não são carregados. O estudo das digitalizações mediu cerca de 97 % de nomes lidos da mesma forma por dois programas, o que não dispensa revisão ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
 | Deputados eleitos em 2019 na Madeira | O sítio do SGMAI não os distingue nas listas |
-| Total definitivo das presidenciais de 1976 a 1991 e das europeias de 1987, 1989 e 1994 | Os mapas são imagem ou têm texto que não se lê com segurança |
+| Total definitivo das presidenciais de 1976 a 1991 e das europeias de 1987, 1989 e 1994 | Os mapas são imagem ou têm texto que não se lê com segurança ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
 | Voto no estrangeiro por país nas presidenciais até 2006 e nas europeias até 2004 | Os mapas oficiais só dão o total nacional; nas europeias de 1999 e 2004 a ata do apuramento geral dá o total do estrangeiro, carregado |
 | Total definitivo abaixo do provisório | Nas presidenciais de 1996 e 2001 o mapa oficial conta menos votantes do que a folha do SGMAI dá só para o país; ficam os dois valores, sem correção |
 | Declaração de retificação das legislativas de 2005 | Só corrige resultados do círculo de Évora e é uma imagem; não é carregada. Os resultados vêm do quadro da CNE |

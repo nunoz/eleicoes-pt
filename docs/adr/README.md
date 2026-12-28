@@ -35,3 +35,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0027](0027-presidentes-de-camara-publicados-pela-cne.md) | Presidentes de câmara publicados pela CNE, de 1976 a 2005 | aceite |
 | [0028](0028-retificacoes-e-blocos-recuperados-de-2009.md) | Retificação do mapa de 2009 e blocos de eleitos recuperados | aceite |
 | [0029](0029-mapas-nacionais-da-cne.md) | Mapas nacionais da CNE: deputados, total definitivo e Presidente eleito | aceite |
+| [0030](0030-estudo-das-digitalizacoes.md) | Estudo das digitalizações: o que o reconhecimento de texto consegue ler | aceite |

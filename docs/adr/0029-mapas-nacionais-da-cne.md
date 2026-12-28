@@ -65,4 +65,5 @@ apuramento geral por distrito, região autónoma e estrangeiro (`{ano}_pe_result
   mapa «PCP-PEV». Ficam como estão, com aviso.
 - O voto no estrangeiro das europeias de 1999 e 2004 passa a ter uma linha, que as folhas do SGMAI não
   dão. Continua a não haver votos por país ou consulado nas presidenciais até 2006 e nas europeias até 2004.
-- Os ficheiros sem texto são o objeto do estudo sobre digitalizações.
+- Os ficheiros sem texto são o objeto do estudo sobre digitalizações
+  ([ADR 0030](0030-estudo-das-digitalizacoes.md)).
