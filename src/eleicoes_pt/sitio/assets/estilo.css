@@ -1293,6 +1293,58 @@ main > .consulta {
   display: none;
 }
 
+/* The header needs about 74rem in full and 68rem with the short search button; each step
+   comes a little earlier, as other systems have wider fonts. */
+@media (max-width: 76rem) {
+  .abrir-pesquisa {
+    min-width: 0;
+  }
+
+  .abrir-pesquisa kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 70rem) {
+  .so-estreito {
+    display: block;
+  }
+
+  .so-icone.so-estreito {
+    display: grid;
+  }
+
+  .topo .so-largo {
+    display: none;
+  }
+
+  .menu:not(:popover-open) {
+    display: none;
+  }
+
+  .menu {
+    position: fixed;
+    inset: calc(var(--topo) + 0.5rem) 1rem auto;
+    width: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--contorno);
+    border-radius: var(--raio-grande);
+    background: var(--elevado);
+    box-shadow: 0 1rem 3rem var(--sombra);
+    color: var(--texto);
+  }
+
+  .menu ul {
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .menu a {
+    padding: 0.7rem 0.85rem;
+    font-size: 1.0625rem;
+  }
+}
+
 @media (max-width: 68rem) {
   .com-lados {
     grid-template: "lado" "indice" "texto" / minmax(0, 1fr);
@@ -1324,53 +1376,11 @@ main > .consulta {
     border: 1px solid var(--linha);
     border-radius: 999px;
   }
-
-  .abrir-pesquisa {
-    min-width: 0;
-  }
-
-  .abrir-pesquisa kbd {
-    display: none;
-  }
 }
 
 @media (max-width: 60rem) {
-  .so-estreito {
-    display: block;
-  }
-
-  .so-icone.so-estreito {
-    display: grid;
-  }
-
   .so-largo {
     display: none;
-  }
-
-  .menu:not(:popover-open) {
-    display: none;
-  }
-
-  .menu {
-    position: fixed;
-    inset: calc(var(--topo) + 0.5rem) 1rem auto;
-    width: auto;
-    padding: 0.5rem;
-    border: 1px solid var(--contorno);
-    border-radius: var(--raio-grande);
-    background: var(--elevado);
-    box-shadow: 0 1rem 3rem var(--sombra);
-    color: var(--texto);
-  }
-
-  .menu ul {
-    flex: 1;
-    flex-direction: column;
-  }
-
-  .menu a {
-    padding: 0.7rem 0.85rem;
-    font-size: 1.0625rem;
   }
 
   .consulta-grelha {
@@ -1441,6 +1451,16 @@ main > .consulta {
   th,
   td {
     padding: 0.5rem 0.65rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .marca {
+    font-size: 0.9375rem;
+  }
+
+  .marca-sinal {
+    display: none;
   }
 }
 
