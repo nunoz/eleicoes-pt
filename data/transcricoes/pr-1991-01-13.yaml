@@ -1,0 +1,27 @@
+# Typed from the image of the official map (ADR 0031). What the page does not print is null.
+ficheiro: cne/pr/1991-01-13/mapa_oficial.pdf
+sha256: 9490e13dc65b6855869dfde49598ed8a27e38393f6f017f4396b035603a5a238
+pagina: 5
+publicacao: "Diário da República, I Série-A, n.º 31, 6 de fevereiro de 1991."
+data: 1991-01-13
+inscritos: 8202812
+votantes: 5098768
+participacao: 62.16
+brancos: 112877
+nulos: 68037
+validos: 4917854
+candidatos:
+  - nome: "Basílio Adolfo Mendonça Horta da Franca"
+    votos: 696379
+    percentagem: 14.16
+  - nome: "Mário Alberto Nobre Lopes Soares"
+    votos: 3459521
+    percentagem: 70.35
+  - nome: "Carlos Alberto do Vale Gomes Carvalhas"
+    votos: 635373
+    percentagem: 12.92
+  - nome: "Carlos Manuel Marques da Silva"
+    votos: 126581
+    percentagem: 2.57
+eleito: "Mário Alberto Nobre Lopes Soares"
+observacao: "A Rectificação n.º 7/91 (Diário da República, I Série-A, n.º 56, 8 de março de 1991) só muda a frase que declara o eleito; os números ficam iguais."

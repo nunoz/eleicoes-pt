@@ -51,6 +51,7 @@ from eleicoes_pt import (
     sgmai_largo,
     sgmai_referendo,
     sgmai_texto,
+    transcricao,
 )
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
@@ -103,6 +104,9 @@ TITULOS = {
         "autarquias locais"
     ),
     catalogue.MAPA_NACIONAL: "Mapa oficial dos resultados da eleição",
+    catalogue.MAPA_TRANSCRITO: (
+        "Mapa oficial dos resultados da eleição — transcrição de uma imagem, feita pelo projeto"
+    ),
     catalogue.QUADRO_EUROPEU: (
         "Resultados oficiais por distrito, região e estrangeiro — ata do apuramento geral"
     ),
@@ -1043,7 +1047,11 @@ def _resolver(fonte: Fonte, ref: Referencia) -> dict[Chave, Alias]:
             _corrigido_sem_precisar(fonte, ref, aliases)
         elif fonte.item.role in ("cne-quadro", catalogue.QUADRO_EUROPEU):
             aliases = _resolver_quadro(fonte, ref)
-        elif fonte.item.role in (catalogue.MAPA_NACIONAL, catalogue.RELACAO_NACIONAL):
+        elif fonte.item.role in (
+            catalogue.MAPA_NACIONAL,
+            catalogue.MAPA_TRANSCRITO,
+            catalogue.RELACAO_NACIONAL,
+        ):
             aliases = _resolver_nacional(fonte, ref)
         elif fonte.item.role in (catalogue.MAPA_REGIONAL, catalogue.LIVRO_REGIONAL):
             aliases = _resolver_mapa_regional(fonte, ref)
@@ -1381,7 +1389,12 @@ def _fontes_do_ato(
     catalogued = catalogue.files_for(ato_id)
     if not catalogued:
         raise BuildError(f"{ato_id}: no source files in the catalogue")
-    depois = ("cne-quadro", catalogue.MAPA_NACIONAL, catalogue.QUADRO_EUROPEU)
+    depois = (
+        "cne-quadro",
+        catalogue.MAPA_NACIONAL,
+        catalogue.MAPA_TRANSCRITO,
+        catalogue.QUADRO_EUROPEU,
+    )
     items = sorted(
         (
             item
@@ -1412,6 +1425,8 @@ def _fontes_do_ato(
         if item.role == catalogue.MAPA_NACIONAL and emendas:
             parsed = _ler_retificado(item, emendas, ato, data)
             partes = ((item, entry), *emendas)
+        elif item.role == catalogue.MAPA_TRANSCRITO:
+            parsed = _ler_transcrito(item, entry, ato, data)
         else:
             parsed = _ler(item, ato, data / "raw" / item.path, correcoes)
         nomeados = tuple(c for c in correcoes.territorios_de_eleitos if c.fonte == item.path)
@@ -1434,6 +1449,23 @@ def _fontes_do_ato(
     _siglas_dos_eleitos(fontes)
     _nomes_curtos(fontes)
     return fontes
+
+
+def _ler_transcrito(
+    item: catalogue.SourceFile, entry: manifest.Entry, ato: Ato, data: Path
+) -> Parsed:
+    """Read the map of an act from the transcription of its image."""
+    path = data / "transcricoes" / f"{ato.ato_id}.yaml"
+    if not path.is_file():
+        raise BuildError(f"{ato.ato_id}: no transcription of {item.path}")
+    return transcricao.parse_transcricao(
+        path.read_bytes(),
+        ato_id=ato.ato_id,
+        data_ato=ato.data,
+        ficheiro=item.path,
+        sha256=entry.sha256,
+        origem=f"data/transcricoes/{path.name}",
+    )
 
 
 def _ler_retificado(item: catalogue.SourceFile, emendas: Ficheiros, ato: Ato, data: Path) -> Parsed:
@@ -1475,7 +1507,8 @@ def _nomes_curtos(fontes: Sequence[Fonte]) -> None:
     maps = [
         f
         for f in fontes
-        if f.item.role == catalogue.MAPA_NACIONAL and any(o.orgao == "PR" for o in f.parsed.opcoes)
+        if f.item.role in (catalogue.MAPA_NACIONAL, catalogue.MAPA_TRANSCRITO)
+        and any(o.orgao == "PR" for o in f.parsed.opcoes)
     ]
     for fonte in maps:
         short = {o.sigla for f in fontes if f is not fonte for o in f.parsed.opcoes}

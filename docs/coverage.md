@@ -9,7 +9,7 @@ gerais. Todos, exceto os referendos de 1998 e as regionais anteriores às folhas
 apuramento provisório do SGMAI; as autárquicas de 2005, 2009, 2013, 2017, 2021 e 2025
 têm também o mapa oficial da CNE, as dezoito legislativas o quadro definitivo da CNE por círculo
 eleitoral e os três referendos o mapa oficial nacional. As europeias desde
-1999 e as presidenciais desde 1996 têm o total nacional definitivo do mapa oficial, e essas europeias
+1999 e as presidenciais têm o total nacional definitivo do mapa oficial, e essas europeias
 também os resultados definitivos por distrito, região e estrangeiro. As regionais dos Açores de 1976 a
 2020 e da Madeira de 1976 a 2004 vêm dos mapas oficiais e de um livro da CNE, só até ao círculo, e as de 1976 a 1992 só com as listas que
 elegeram: ver «Assembleias Legislativas das Regiões Autónomas». As fontes estão descritas em [sources.md](sources.md) e a qualidade de cada
@@ -159,7 +159,7 @@ Nestes 35 atos:
 
 - todas as folhas dizem «escrutínio provisório»; só as legislativas têm apuramento definitivo
   carregado, e só por círculo (ver abaixo);
-- as presidenciais não têm mandatos nem, nas folhas, vencedor: isso não é calculado, e desde 1996 vem do mapa
+- as presidenciais não têm mandatos nem, nas folhas, vencedor: isso não é calculado, e vem do mapa
   da CNE. Cada volta é um ato;
 - os mandatos por lista vêm nos distritos, regiões e círculos do estrangeiro (legislativas), no
   total global (europeias desde 2009), na região (Madeira) e nas ilhas e círculo de compensação
@@ -236,10 +236,10 @@ O que cada fonte dá:
 
 | Data | Resultados (grão mais fino) | Definitivo | Viabilidade |
 |---|---|---|---|
-| 1976-06-27 | SG, freguesia — **carregado** (com Macau) | CNE, só imagem (V) | fácil |
-| 1980-12-07 | SG, freguesia — **carregado** | CNE, só imagem (V) | fácil |
-| 1986-01-26 (1.ª volta), 1986-02-16 (2.ª volta) | SG, freguesia, um ficheiro por volta — **carregado** | CNE, só imagem nas duas voltas (V) | fácil |
-| 1991-01-13 | SG, freguesia — **carregado** | CNE, só imagem (V) | fácil |
+| 1976-06-27 | SG, freguesia — **carregado** (com Macau) | total nacional e candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
+| 1980-12-07 | SG, freguesia — **carregado** | total nacional e candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
+| 1986-01-26 (1.ª volta), 1986-02-16 (2.ª volta) | SG, freguesia, um ficheiro por volta — **carregado** | total nacional e, na segunda volta, candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
+| 1991-01-13 | SG, freguesia — **carregado** | total nacional e candidato eleito, transcritos do mapa da CNE — **carregado** (ADR 0031) | fácil |
 | 1996-01-14 | SG, freguesia — **carregado** | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil |
 | 2001-01-14 | SG, freguesia, sem consulados — **carregado** | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil; o mapa não separa o estrangeiro |
 | 2006-01-22, 2011-01-23, 2016-01-24 | SG, freguesia; país e consulado desde 2011 — **carregado**; MAI | total nacional e candidato eleito, do mapa da CNE — **carregado** (ADR 0029) | fácil |
@@ -394,9 +394,9 @@ sem mandatos.
 | Listas completas de candidatos às autarquias | Nenhuma publicação nacional encontrada. Os sítios do SGMAI de 2017, 2021 e 2025 só dão o primeiro nome de cada lista à câmara; os de 2009 e 2013 não têm ficheiros de candidatos |
 | Deputados eleitos de 1975 a 1995 | Só constam de mapas oficiais que são imagem, ou com um OCR que troca letras (1975); não são carregados. O estudo das digitalizações mediu cerca de 97 % de nomes lidos da mesma forma por dois programas, o que não dispensa revisão ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
 | Deputados eleitos em 2019 na Madeira | O sítio do SGMAI não os distingue nas listas |
-| Total definitivo das presidenciais de 1976 a 1991 e das europeias de 1987, 1989 e 1994 | Os mapas são imagem ou têm texto que não se lê com segurança ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
+| Total definitivo das europeias de 1987, 1989 e 1994 | Os mapas são imagem ou têm texto que não se lê com segurança ([ADR 0030](adr/0030-estudo-das-digitalizacoes.md)) |
 | Voto no estrangeiro por país nas presidenciais até 2006 e nas europeias até 2004 | Os mapas oficiais só dão o total nacional; nas europeias de 1999 e 2004 a ata do apuramento geral dá o total do estrangeiro, carregado |
-| Total definitivo abaixo do provisório | Nas presidenciais de 1996 e 2001 o mapa oficial conta menos votantes do que a folha do SGMAI dá só para o país; ficam os dois valores, sem correção |
+| Total definitivo abaixo do provisório | Nas presidenciais de 1976, 1996 e 2001 o mapa oficial conta menos votantes do que a folha do SGMAI dá só para o país; ficam os dois valores, sem correção |
 | Declaração de retificação das legislativas de 2005 | Só corrige resultados do círculo de Évora e é uma imagem; não é carregada. Os resultados vêm do quadro da CNE |
 | Candidatos às europeias de 2009 e 2014, às legislativas de 2009 e 2011 e à Madeira de 2015 | Os sítios do SGMAI não têm ficheiros de candidatos (404) |
 | Candidatos às legislativas antes de 1999 e às europeias antes de 2004 | Nenhuma fonte encontrada |
@@ -432,8 +432,8 @@ sem mandatos.
 | Data na folha da emigração de 1995 | A folha não imprime data nem ano; a ligação ao ato vem do endereço e da soma de controlo no manifesto. No ficheiro de 1999 as folhas dos continentes têm «2002» no título; lidas depois de conferidas com a folha `TOTAL`, com nota na fonte |
 | Candidatos dos círculos da emigração em 2002 e 2005 | Resolvida: as folhas «Candidatos» dos ficheiros da emigração estão lidas (76 nomes em 2002, 68 em 2005, efetivos e suplentes de cada lista; [ADR 0018](adr/0018-emigracao-1995-2005-e-votacao-repetida.md), adenda). As folhas não dizem quem foi eleito, e escrevem algumas siglas de outra forma que os resultados («BE» e «B.E.», «P.N.R.» e «PNR»): o relatório de qualidade lista-as. As listas dos círculos do território nacional desses atos continuam sem fonte legível |
 | Territórios de janeiro de 2022 que a votação repetida não tem | Barcelona, Madrid, «Restantes Postos Consulares da Espanha», Países Baixos e Haia: o ficheiro de março junta-os noutras linhas. Ficam só em `resultado_fonte`, listados em `fonte-substituida` |
-| Estrangeiro nas presidenciais de 1976 a 2006 | Não está nas folhas do SGMAI. Os mapas da CNE desde 1996 incluem-no no total nacional, sem o separar |
-| Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Desde 1996 vem do mapa da CNE, que o escreve ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)) |
+| Estrangeiro nas presidenciais de 1976 a 2006 | Não está nas folhas do SGMAI. Os mapas da CNE incluem-no no total nacional, sem o separar |
+| Vencedor das presidenciais | As folhas não dizem quem foi eleito; não é calculado. Vem do mapa da CNE, que o escreve ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md), [ADR 0031](adr/0031-totais-transcritos-das-presidenciais.md)) |
 | Estrangeiro nas europeias de 1987, 1989 e 1994 | Não está nos ficheiros de texto do SGMAI, e os mapas da CNE desses anos não se leem com segurança |
 | Macau nas presidenciais de 1976 | A folha conta-o como concelho do distrito de Lisboa (código 119900), com a nota «contém os resultados de Macau»; nenhuma lista do INE o tem. Fica definido pela fonte (`SG119900`) |
 | Linhas repetidas na 1.ª volta de 1986 | A folha das freguesias imprime «Amadora» (111001) com os valores do concelho de Oeiras e «Chaves» (170308) com os de Cela; a da 2.ª volta não as tem. Carregadas como estão; a soma das freguesias de Oeiras e de Chaves fica listada (`soma-filhos`) |

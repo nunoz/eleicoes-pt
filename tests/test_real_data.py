@@ -141,6 +141,7 @@ def data(tmp_path_factory: pytest.TempPathFactory) -> Path:
     (root / "raw").symlink_to(DATA / "raw", target_is_directory=True)
     shutil.copy(DATA / "manifest.yaml", root / "manifest.yaml")
     shutil.copytree(DATA / "overrides", root / "overrides")
+    shutil.copytree(DATA / "transcricoes", root / "transcricoes")
     return root
 
 
@@ -874,6 +875,12 @@ def test_the_national_maps_name_every_deputy(ato_id: str, data: Path) -> None:
 
 # act: voters of the official map, and whether it names a candidate elected.
 MAPAS_PR = {
+    # Until 1991 the map is an image, transcribed (ADR 0031).
+    "pr-1976-06-27": (4881125, True),
+    "pr-1980-12-07": (5840332, True),
+    "pr-1986-01-26": (5742151, False),
+    "pr-1986-02-16": (5937100, True),
+    "pr-1991-01-13": (5098768, True),
     "pr-1996-01-14": (5762978, True),
     "pr-2001-01-14": (4449800, True),
     "pr-2006-01-22": (5590132, True),
