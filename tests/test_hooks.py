@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
 import subprocess
 from pathlib import Path
 from types import ModuleType
@@ -24,6 +25,17 @@ def _load() -> ModuleType:
 
 
 hooks = _load()
+
+
+@pytest.fixture(autouse=True)
+def _no_outer_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Forget the repository git names to its hooks.
+
+    A push from a linked worktree runs the tests with ``GIT_DIR`` set, and git
+    would write to the real repository instead of the throwaway one.
+    """
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
 
 
 def _git(repo: Path, *args: str) -> None:
