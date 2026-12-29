@@ -74,7 +74,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 34 Versão 0.9.0 | publicada em 2026-12-29, por ordem do responsável: o lote 33, com os dois arquivos, as somas de verificação e o sítio; os resultados são os da 0.8.0 |
 | 35 Notas no lugar de nomes | concluída em 2026-12-29: a legenda do mapa III das autárquicas de 2017 e de 2021 e a desistência de uma lista nas legislativas de 2022 passam a notas da fonte; saem três linhas de `candidatura` que não eram pessoas ([lacunas](coverage.md)); publicada na versão 0.9.1 |
 | 36 Versão 0.9.1 | publicada em 2026-12-29, por ordem do responsável: o lote 35, com os dois arquivos, as somas de verificação e o sítio; os votos e os mandatos são os da 0.9.0 |
-| 37 Gráficos com dezasseis listas | por publicar no sítio: até dezasseis listas por gráfico, em oito cores e dois estilos, a abrir com as seis maiores e as que tiveram eleitos, e escolha por etiquetas e pesquisa ([ADR 0035](adr/0035-graficos-com-dezasseis-listas.md)) |
+| 37 Gráficos com dezasseis listas | concluída e publicada no sítio em 2026-12-29, por ordem do responsável: até dezasseis listas por gráfico, em oito cores e dois estilos, a abrir com as seis maiores e as que tiveram eleitos, e escolha por etiquetas e pesquisa ([ADR 0035](adr/0035-graficos-com-dezasseis-listas.md)). Acessibilidade e desempenho medidos de novo ([resultados](quality/objectives.md)); as duas correções que daí saíram estão por publicar no sítio |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013
