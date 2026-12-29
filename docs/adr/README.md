@@ -42,3 +42,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0034](0034-nomes-apresentados.md) | Nomes apresentados com maiúsculas normalizadas | aceite |
 | [0035](0035-graficos-com-dezasseis-listas.md) | Gráficos com dezasseis listas | alterado pelo 0036 |
 | [0036](0036-evolucao-por-ato.md) | Evolução por ato, em barras | aceite |
+| [0037](0037-paineis-separadores-e-tabelas-recolhidas.md) | Painel lateral, um órgão de cada vez e tabelas recolhidas | aceite |
