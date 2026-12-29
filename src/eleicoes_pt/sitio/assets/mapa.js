@@ -15,10 +15,12 @@ import {
   chaveDaOpcao,
   coresDoMapa,
   nomeDaLista,
+  notaDasIlhas,
   lugarNoMapa,
   maisVotada,
   parte,
   semAntepassados,
+  tamanhoDoMapa,
   temLimites,
 } from "./logica.js";
 
@@ -26,7 +28,6 @@ const TODOS = "";
 const ABSTENCAO = "abs";
 const EMPATE = "(empate)";
 const ID_DO_MAPA = "mapa-da-consulta";
-const FORA_DO_CONTINENTE = /^(?:[34]|PT-[23])/;
 
 const amostra = (classe) =>
   svg("svg", { class: "amostra", viewBox: "0 0 14 14", width: 14, height: 14, "aria-hidden": "true" }, svg("rect", { class: `limite ${classe}`, x: 1, y: 1, width: 12, height: 12, rx: 2 }));
@@ -164,13 +165,14 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
           ? "lista mais votada"
           : "opção mais votada";
   const desenho = svg("svg", {
-    class: "mapa",
+    class: `mapa ${tamanhoDoMapa(desenhadas.length, aqui[T.NIVEL])}`,
     id: ID_DO_MAPA,
     viewBox: quadro.join(" "),
     role: "group",
     tabindex: 0,
     "aria-label": `Mapa de ${aqui[T.NOME]}: ${oQueMostra}, em ${numero(desenhadas.length)} territórios. Setas para percorrer, Enter para abrir.`,
   });
+  desenho.style.setProperty("--proporcao", quadro[2] / quadro[3]);
   const tracos = desenhadas.map((item, i) => svg("path", { class: `limite ${classeDe(item)}`, d: item.caminho, "data-i": i }));
   desenho.append(...tracos);
   const leitura = el("div", { class: "mapa-leitura", hidden: true });
@@ -219,9 +221,10 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
     })();
     const x = alvo.x - caixa.left;
     const y = alvo.y - caixa.top;
-    const aDireita = x < caixa.width / 2;
-    leitura.style.left = aDireita ? `${x + 14}px` : "";
-    leitura.style.right = aDireita ? "" : `${caixa.width - x + 14}px`;
+    leitura.style.left = "0"; // measured with the whole width at hand, then kept inside the figure
+    const largura = leitura.offsetWidth;
+    const lado = x < caixa.width / 2 ? x + 14 : x - 14 - largura;
+    leitura.style.left = `${Math.max(0, Math.min(lado, caixa.width - largura))}px`;
     leitura.style.top = `${Math.max(0, Math.min(y, caixa.height - leitura.offsetHeight))}px`;
   }
   // A freguesia has nothing under it to map: its own results are shown instead.
@@ -288,8 +291,6 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
   const edicoes = [...new Set(desenhadas.map((item) => item.lugar.edicao))].sort();
   const fontes = new Set(desenhadas.map(({ linha: l, doc: d }) => d.fontes[l[T.FONTE]]));
   const emFalta = linhas.length - desenhadas.length;
-  const comIlhas =
-    desenhadas.some((item) => FORA_DO_CONTINENTE.test(item.linha[T.ID])) && desenhadas.some((item) => !FORA_DO_CONTINENTE.test(item.linha[T.ID]));
   por(
     painel,
     barra(controlos),
@@ -308,7 +309,7 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
       medida === "primeira"
         ? `As três ${rotulo === "Lista" ? "listas" : "opções"} que ganham mais territórios têm cor; as outras ficam a cinzento, com o nome na leitura de cada território e na tabela. `
         : `Cada classe tem a mesma largura, em pontos percentuais; a cor mais forte é a percentagem mais alta. `,
-      comIlhas ? "As ilhas estão ao lado do continente, à mesma escala e fora da sua posição. " : null,
+      notaDasIlhas(desenhadas.map((item) => item.lugar.tid)),
       paraATabela(),
     ),
     el(

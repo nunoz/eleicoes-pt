@@ -577,6 +577,8 @@ export function classesDoMapa(partes) {
   return { limites, de };
 }
 
+const MAPA_GRANDE = new Set(["total", "pais", "regiao"]);
+const MUITOS_NO_MAPA = 30;
 const CAMADA = { regiao: "base", distrito: "base", ilha: "base", concelho: "concelho", freguesia: "freguesia" };
 
 /**
@@ -621,6 +623,34 @@ export function caixaDeTodas(caixas, margem = 0.03) {
   const y1 = Math.max(...caixas.map((c) => c[3]));
   const folga = Math.max(x1 - x0, y1 - y0, 1) * margem;
   return [x0 - folga, y0 - folga, x1 - x0 + 2 * folga, y1 - y0 + 2 * folga];
+}
+
+/**
+ * How large a map is drawn: "grande" for the country, a region or many territories, "medio" for the
+ * territories of a district or a concelho, "pequeno" for one alone. `nivel` is that of the territory
+ * whose map it is.
+ */
+export function tamanhoDoMapa(quantos, nivel) {
+  if (quantos > MUITOS_NO_MAPA || MAPA_GRANDE.has(nivel)) return "grande";
+  return quantos > 1 ? "medio" : "pequeno";
+}
+
+// The groups the pipeline lays out on the sheet (GRUPOS in geografia.py), by the start of the code.
+const GRUPOS_DE_ILHAS = [
+  [/^4[89]/, ["ocidental"]],
+  [/^4[3-7]/, ["central"]],
+  [/^4[12]/, ["oriental"]],
+  [/^PT-20$/, ["ocidental", "central", "oriental"]],
+  [/^(?:3|PT-30$)/, ["madeira"]],
+];
+
+/** What a map of the territories `ids` must say of where its islands are drawn, or null. */
+export function notaDasIlhas(ids) {
+  const grupos = new Set(ids.flatMap((id) => GRUPOS_DE_ILHAS.find(([codigo]) => codigo.test(id))?.[1] ?? ["continente"]));
+  if (grupos.size < 2) return null;
+  return grupos.has("continente")
+    ? "As ilhas estão ao lado do continente, com os grupos mais próximos do que são, à mesma escala e fora da sua posição. "
+    : "Os grupos de ilhas estão mais próximos do que são, à mesma escala e fora da sua posição. ";
 }
 
 /** Of the headings already passed ([level, text], in the order of the page), those that hold the place reached. */

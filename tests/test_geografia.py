@@ -297,6 +297,33 @@ def test_the_islands_go_in_a_column_beside_the_mainland() -> None:
     assert placed["ram"][3] == placed["raa_oci"][1] - geografia.MARGEM
 
 
+def test_the_central_and_eastern_islands_are_placed_as_two_groups() -> None:
+    limites = [
+        Limite("010000", "A", "distrito", "cont", box(0, 0, 100_000, 500_000)),
+        Limite("410000", "B", "distrito", "raa_cen_ori", box(660_000, 0, 680_000, 10_000)),
+        Limite("420000", "C", "distrito", "raa_cen_ori", box(600_000, 60_000, 660_000, 90_000)),
+        Limite("430000", "D", "distrito", "raa_cen_ori", box(470_000, 180_000, 500_000, 200_000)),
+        Limite("470000", "E", "distrito", "raa_cen_ori", box(340_000, 170_000, 360_000, 190_000)),
+    ]
+    offsets = geografia.dispor(limites)
+    assert set(offsets) == {"cont", "raa_cen", "raa_ori"}
+    placed = {
+        l.codigo: shapely.affinity.translate(l.forma, *offsets[geografia.grupo(l)]).bounds
+        for l in limites
+    }
+    # both end at the edge of the column, the eastern group under the central one
+    assert placed["430000"][2] == placed["410000"][2] == -geografia.MARGEM
+    assert placed["420000"][3] == placed["470000"][1] - geografia.MARGEM
+    # inside a group the islands keep their distances
+    assert placed["430000"][0] - placed["470000"][2] == 470_000 - 360_000
+    assert placed["420000"][1] - placed["410000"][3] == 60_000 - 10_000
+
+
+def test_an_island_of_no_known_group_is_refused() -> None:
+    with pytest.raises(GeografiaError, match="490000: an island of no known group"):
+        geografia.dispor([Limite("490000", "A", "distrito", "raa_cen_ori", box(0, 0, 1, 1))])
+
+
 def test_the_documents_of_an_edition_hold_each_level_and_the_region() -> None:
     documents = geografia.construir([(MEMBRO, FIXTURE.read_bytes())], "2024")
     assert sorted(documents) == ["base", "concelho", "freguesia-48", "freguesia-49", "indice"]
