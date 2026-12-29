@@ -63,6 +63,7 @@ file under `$TMPDIR` and read it.
    `cargo_derivado`, never in a row of a source, and comes from one source that gives both the
    votes and the elected. Never deduce that someone was elected. The president of câmara a source
    prints (ADR 0027) lives in `cargo_publicado`, is tied to no person, and never mixes with either.
+   `nome` is what the source prints; `nome_apresentado` (ADR 0034) differs from it in case only.
 8. **A published sigla is never rewritten** (ADR 0033). What it stands for is derived in
    `_partidos`, from `src/eleicoes_pt/partidos.yaml`, where each entry names its source. A citizens'
    group has an identity only within one act and concelho: never tie two by their sigla.

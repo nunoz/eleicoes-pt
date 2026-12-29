@@ -24,6 +24,7 @@ import pyarrow.parquet as pq
 
 from eleicoes_pt.atos import ATOS, ORGAOS
 from eleicoes_pt.correspondencia import Ligacao, Linhagens
+from eleicoes_pt.nomes import nome_apresentado
 from eleicoes_pt.territorio import data_da_lista
 
 Linha = dict[str, object]
@@ -226,6 +227,8 @@ def ler_ato(ato_id: str, data: Path) -> Ato:
     opcoes: dict[tuple[str, str], list[Linha]] = defaultdict(list)
     for option in _tabela(folder, "resultado_opcao"):
         opcoes[str(option["orgao"]), str(option["territorio_id"])].append(option)
+        if row["tipo"] == "PR":  # the options are people (ADR 0034)
+            option["apresentado"] = nome_apresentado(str(option["sigla"]))
     resultados = _tabela(folder, "resultado")
     fontes = _fontes(folder)
     notas = {fonte.fonte_id: dict(fonte.notas) for fonte in fontes}
@@ -259,6 +262,11 @@ def _votos(option: Linha) -> int:
     return votes if isinstance(votes, int) else -1
 
 
+def mostrada(option: Linha) -> str:
+    """Return how a page writes an option: the sigla, or the name of a candidate."""
+    return str(option.get("apresentado", option["sigla"]))
+
+
 def _lista(option: Linha) -> Lista | None:
     found = option.get("lista")
     return found if isinstance(found, Lista) else None
@@ -268,7 +276,9 @@ def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
     """Return the JSON document of some rows of one organ of an act.
 
     ``opcoes`` are [sigla, denominacao], with the key and the name of the
-    identity after them where the sigla has one (ADR 0033), and ``fontes`` source identifiers; a
+    identity after them where the sigla has one (ADR 0033), or no key and the
+    name shown where the option is a person whose name the source prints in
+    another case (ADR 0034), and ``fontes`` source identifiers; a
     row is [territory, name, level, parent, electors, voters, blank, null,
     seats, source, message, [[option, votes, seats], ...]], most voted first.
     """
@@ -287,6 +297,8 @@ def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
             lista = _lista(option)
             if lista is not None and lista.no_ato is not None:
                 key += (lista.chave, lista.no_ato)
+            elif mostrada(option) != option["sigla"]:
+                key += (None, mostrada(option))
             votos.append([opcoes.setdefault(key, len(opcoes)), option["votos"], option["mandatos"]])
         linhas.append(
             [
@@ -476,7 +488,7 @@ class Acumulado:
                 row["fonte_id"],
                 [
                     [
-                        option["sigla"],
+                        mostrada(option),
                         option["votos"],
                         option["mandatos"],
                         *_na_historia(entry, option),

@@ -201,6 +201,18 @@ def test_a_name_on_the_suppression_list_stops_the_archive_of_an_act_not_rebuilt(
     assert not (tmp_path / "dist").exists()
 
 
+@pytest.mark.parametrize("table", ["candidatura", "cargo_publicado"])
+def test_an_act_built_before_the_names_shown_stops_the_archive(
+    data: Path, tmp_path: Path, table: str
+) -> None:
+    (data / "overrides").mkdir()
+    (data / "overrides" / "supressao.yaml").write_text("nomes: []\n", encoding="utf-8")
+    path = data / "processed" / AL / f"{table}.parquet"
+    pq.write_table(pq.read_table(path).drop_columns(["nome_apresentado"]), path)
+    with pytest.raises(ExportError, match=f"before the names shown.*{AL}"):
+        exportar(data, tmp_path / "dist", "0.1.0", com_pessoas=True, completo=False)
+
+
 def test_a_version_needs_every_act_and_every_table(data: Path, tmp_path: Path) -> None:
     out = tmp_path / "dist"
     with pytest.raises(ExportError, match=rf"{len(ATOS) - 2} acts are not built"):

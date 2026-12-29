@@ -17,6 +17,7 @@ import {
   chaveDaOpcao,
   coresDoMapa,
   nomeDaLista,
+  nomeNaTabela,
   lugarNoMapa,
   semAntepassados,
   contem,
@@ -114,6 +115,15 @@ test("an option is its identity, or what the source prints where it has none", (
   assert.notEqual(chaveDaOpcao(["I", "Um"]), chaveDaOpcao(["I", "Outro"]));
   assert.equal(nomeDaLista(["BE", null, "partido:B.E.", "B.E."]), "B.E.");
   assert.equal(nomeDaLista(["", null]), "(sem sigla)");
+});
+
+test("a table writes the sigla of the source, and the name shown of a candidate", () => {
+  assert.equal(nomeNaTabela(["BE", null, "partido:B.E.", "B.E."]), "BE");
+  assert.equal(nomeNaTabela(["PESSOA DE EXEMPLO", null, null, "Pessoa de Exemplo"]), "Pessoa de Exemplo");
+  assert.equal(nomeNaTabela(["Outra Pessoa", null]), "Outra Pessoa");
+  assert.equal(nomeNaTabela(["", null]), "(sem sigla)");
+  // The name shown does not change the key, so an address that names a candidate still works.
+  assert.equal(chaveDaOpcao(["PESSOA", null, null, "Pessoa"]), chaveDaOpcao(["PESSOA", null]));
 });
 
 test("the hue of an identity is that of the party, and a group has none of its own", () => {
