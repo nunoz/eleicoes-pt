@@ -1,7 +1,8 @@
 # 0035 — Gráficos com dezasseis listas
 
 Estado: aceite (2026-12-29). Altera o ponto 4 do
-[ADR 0015](0015-consulta-com-filtros-no-navegador.md): o gráfico mostrava no máximo oito listas.
+[ADR 0015](0015-consulta-com-filtros-no-navegador.md): o gráfico mostrava no máximo oito listas. O
+[ADR 0036](0036-evolucao-por-ato.md) substitui os pontos 1 a 3.
 
 ## Contexto
 

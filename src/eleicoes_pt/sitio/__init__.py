@@ -46,7 +46,7 @@ legível, até ao território mais pequeno que cada fonte dá.
 - Em [Explorar resultados](consulta.html) escolhe-se a eleição, o ato, o órgão e o território; as
   tabelas ordenam-se pelo cabeçalho e descarregam-se em CSV, com a fonte em cada linha.
 - Na evolução entre atos, cada sigla é a que a fonte escreve: uma coligação ou uma mudança de nome
-  é outra série.
+  é outra lista. Destacar um partido realça também as coligações em que entrou, sem somar votos.
 - Junto de cada resultado está a fonte de onde veio. Quando há apuramento provisório e definitivo
   para o mesmo território, mostra-se o definitivo e os dois ficam no conjunto de dados.
 - O que as fontes não publicam está em [Cobertura](docs/coverage.md), como lacuna. As incoerências

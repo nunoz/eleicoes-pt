@@ -1,10 +1,10 @@
 // The choice of the lists a chart shows: one tag for each list in it, a box
-// that searches the others, and shortcuts (docs/adr/0035). The nodes stay in
+// that searches the others, and shortcuts (docs/adr/0035, docs/adr/0036). The nodes stay in
 // place while the chart is drawn again, so the focus is never lost.
 
 import { campo, el, por, porCento } from "./base.js";
 import { chave } from "./grafico.js";
-import { MAIORES_DE_INICIO, MAXIMO_DE_SERIES, contem } from "./logica.js";
+import { LISTAS_DE_INICIO, MAXIMO_DE_SERIES, contem, listasDeInicio } from "./logica.js";
 
 const OPCOES_A_VISTA = 50;
 let escolhas = 0;
@@ -190,7 +190,7 @@ export function escolhaDeListas({ serie, marcadas, aoMudar }) {
         "div",
         { class: "escolhas-rapidas", role: "group", "aria-label": "Escolhas rápidas" },
         comEleitos.length ? atalho("Com eleitos", comEleitos) : null,
-        atalho(`${MAIORES_DE_INICIO} maiores`, serie.siglas.slice(0, MAIORES_DE_INICIO)),
+        atalho(`${LISTAS_DE_INICIO} maiores do último ato`, listasDeInicio(serie)),
         limpar,
         abstencao,
       ),

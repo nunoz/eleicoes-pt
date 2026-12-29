@@ -64,6 +64,12 @@ export function numero(valor) {
   return String(valor).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
 }
 
+/** The name of an act in a table: its date, with the whole name for whoever does not see the page. */
+export function atoNaTabela(resumo, ato, href) {
+  const [nome, data] = resumo.atos[ato];
+  return el("a", { href, title: nome }, el("span", { class: "inteiro", text: data.split("-").reverse().join("/") }), el("span", { class: "oculto", text: ` — ${nome}` }));
+}
+
 /** A share already in percent, as pt-PT writes it. */
 export function porCento(valor, casas = 2) {
   if (typeof valor !== "number" || !Number.isFinite(valor)) return "—";
