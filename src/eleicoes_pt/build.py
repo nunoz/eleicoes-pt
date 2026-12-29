@@ -57,6 +57,7 @@ from eleicoes_pt import (
 from eleicoes_pt.atos import ATOS, ORGAOS, Ato
 from eleicoes_pt.cne_mapa_al import Correcoes, chave_sigla, normalizar, read_archive
 from eleicoes_pt.model import Candidato, Lugar, Parsed, Resultado
+from eleicoes_pt.nomes import nome_apresentado
 from eleicoes_pt.nomes_trocados import destrocar
 from eleicoes_pt.sgmai_al import read_workbook
 from eleicoes_pt.territorio import (
@@ -255,6 +256,7 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("efetivo", pa.bool_()),
             ("ordem", _INT),
             ("nome", _STR),
+            ("nome_apresentado", _STR),  # derived: the case only (ADR 0034)
             ("eleito", pa.bool_()),
             ("fonte_id", _STR),
             ("fonte_local", _STR),
@@ -1172,7 +1174,12 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
         # effective nor where on the list it stood: the order is that of the elected.
         tables["candidatura"].append(
             _linha_candidatura(fonte, person.orgao, territorio_id, person.sigla, None, person.ordem)
-            | {"nome": person.nome, "eleito": True, "fonte_local": person.fonte_local}
+            | {
+                "nome": person.nome,
+                "nome_apresentado": nome_apresentado(person.nome),
+                "eleito": True,
+                "fonte_local": person.fonte_local,
+            }
         )
     for president in fonte.parsed.presidentes:
         orgao = president.orgao
@@ -1184,6 +1191,7 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
                 "territorio_id": aliases[key].territorio_id,
                 "cargo": cargos.CARGOS_PUBLICADOS[orgao],
                 "nome": president.nome,
+                "nome_apresentado": nome_apresentado(president.nome),
                 "sigla_chave": chave_sigla(president.sigla),
                 "sigla": president.sigla,
                 "denominacao": president.denominacao,
@@ -1214,7 +1222,12 @@ def _linhas_da_fonte(fonte: Fonte, ref: Referencia) -> dict[str, list[Linha]]:
             _linha_candidatura(
                 fonte, name.orgao, territorio_id, name.sigla, name.tipo == "efetivo", name.ordem
             )
-            | {"nome": name.nome, "eleito": name.eleito, "fonte_local": name.fonte_local}
+            | {
+                "nome": name.nome,
+                "nome_apresentado": nome_apresentado(name.nome),
+                "eleito": name.eleito,
+                "fonte_local": name.fonte_local,
+            }
         )
     return tables
 

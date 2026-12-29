@@ -101,8 +101,9 @@ FICHEIROS_DAS_CANDIDATURAS = """- `<ato>/candidatura.parquet`: as candidaturas d
 - `_pessoas/pessoa_ligacao.parquet` e `_pessoas/pessoa.parquet`: que candidaturas o projeto atribui
   à mesma pessoa, com o método e a confiança de cada ligação.
 
-Cada candidatura traz `fonte_id` e `fonte_local`: a fonte e o sítio exato de onde foi lida. Nenhum
-nome é corrigido nem completado. O que as fontes não publicam está descrito em `docs/coverage.md`
+Cada candidatura traz `fonte_id` e `fonte_local`: a fonte e o sítio exato de onde foi lida. `nome` é o
+que a fonte escreve, e nenhum é corrigido nem completado. `nome_apresentado` é derivado pelo projeto:
+o mesmo nome com maiúsculas só na inicial de cada palavra e as partículas em minúsculas (ADR 0034). O que as fontes não publicam está descrito em `docs/coverage.md`
 no repositório.
 """
 

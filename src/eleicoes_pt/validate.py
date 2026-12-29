@@ -40,6 +40,7 @@ CAMPOS_CANDIDATURA = {
     "sigla",
     "ordem",
     "nome",
+    "nome_apresentado",
     "efetivo",
     "eleito",
     "fonte_id",
@@ -52,6 +53,7 @@ CAMPOS_CARGO = {
     "territorio_id",
     "cargo",
     "nome",
+    "nome_apresentado",
     "sigla_chave",
     "sigla",
     "denominacao",
@@ -545,6 +547,19 @@ SQL: tuple[tuple[str, str, str, str], ...] = (
                   list_filter(string_split(strip_accents(lower(c.nome)), ' '), lambda x: length(x) > 3),
                   list_filter(string_split(strip_accents(lower(s.nome)), ' '), lambda x: length(x) > 3)
               )) < 2
+        ORDER BY ALL
+        """,
+    ),
+    (
+        "nome-apresentado",
+        "erro",
+        "Nomes apresentados que diferem do publicado em mais do que maiúsculas e minúsculas",
+        """
+        SELECT 'candidatura' AS tabela, candidatura_id AS linha FROM candidatura
+        WHERE lower(nome) IS DISTINCT FROM lower(nome_apresentado)
+        UNION ALL
+        SELECT 'cargo_publicado', concat_ws(' ', fonte_id, orgao, territorio_id)
+        FROM cargo_publicado WHERE lower(nome) IS DISTINCT FROM lower(nome_apresentado)
         ORDER BY ALL
         """,
     ),

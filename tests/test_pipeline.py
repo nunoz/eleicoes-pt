@@ -131,6 +131,7 @@ def test_elected_people_carry_only_the_allowed_fields(built: dict[str, Path]) ->
     assert len(people) == 425
     assert len({p["candidatura_id"] for p in people}) == len(people)
     assert all(p["eleito"] and str(p["nome"]).startswith("PESSOA FICTICIA") for p in people)
+    assert all(str(p["nome_apresentado"]).startswith("Pessoa Ficticia ") for p in people)
     plenary = [p for p in people if p["territorio_id"] == "051002"]
     assert [(p["sigla"], p["sigla_chave"], p["ordem"]) for p in plenary] == [
         (None, None, 1),
@@ -303,6 +304,7 @@ def test_validation_fails_on_broken_tables(tmp_path: Path, monkeypatch: pytest.M
     people[1]["fonte_local"] = " "
     people[2]["fonte_id"] = "somewhere/else"
     people[3]["territorio_id"] = "999999"
+    people[4]["nome_apresentado"] = "Outra Pessoa"
     wider = SCHEMAS["candidatura"].append(pa.field("data_nascimento", pa.string()))
     _rewrite(data, "candidatura", people, wider)
 
@@ -327,6 +329,8 @@ def test_validation_fails_on_broken_tables(tmp_path: Path, monkeypatch: pytest.M
     assert len(found["proveniencia"].linhas) == 2
     assert found["territorio-conhecido"].linhas == [("candidatura", "999999")]
     assert found["dados-pessoais"].linhas == [("data_nascimento",)]
+    # The row is named by its identifier, never by the name.
+    assert found["nome-apresentado"].linhas == [("candidatura", people[4]["candidatura_id"])]
     assert [r[:2] for r in found["cobertura"].linhas] == [("CM", "concelho")]
     assert len(found["votantes-inscritos"].linhas) == 1
     assert found["soma-votos"].linhas
