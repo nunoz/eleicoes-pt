@@ -66,7 +66,8 @@ territórios é o mesmo; não garante que nenhuma fronteira foi acertada entreta
 edição que usa e que os limites podem diferir dos da data do ato.
 
 **No sítio.** Um separador «Mapa» na consulta, desenhado em SVG por um módulo próprio
-(`assets/mapa.js`), sem biblioteca. Mostra os territórios abaixo do escolhido, ou um nível inteiro,
+(`assets/mapa.js`), sem biblioteca. Mostra os territórios logo abaixo do escolhido, com o nome do seu
+nível («Concelhos», «Regiões autónomas e distritos»), ou outro nível inteiro que tenha resultados,
 pintados pela lista mais votada, pela percentagem de uma lista ou pela abstenção. Passar o cursor
 lê um território; clicar abre-o. Com o teclado, as setas percorrem os territórios e Enter abre. Com
 o dedo, o primeiro toque lê e o segundo abre. Todos os valores estão também na vista «Territórios».

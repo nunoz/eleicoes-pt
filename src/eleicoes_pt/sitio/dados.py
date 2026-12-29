@@ -153,6 +153,19 @@ class Ato:
         chain = self._cadeia(territorio_id)
         return None if len(chain) == 1 else chain[-2]
 
+    def acima(self, territorio_id: str, presentes: set[str]) -> str | None:
+        """Return the nearest territory above one that is among ``presentes``.
+
+        The parent of a concelho of the islands may have no row in an act: the
+        concelho is then read under the region. Where nothing above has a row,
+        the parent is the one the act gives.
+        """
+        for above in self._cadeia(territorio_id)[1:]:
+            if above in presentes:
+                return above
+        place = self.territorios.get(territorio_id)
+        return None if place is None else place.pai_id
+
 
 def _tabela(folder: Path, name: str) -> list[Linha]:
     path = folder / f"{name}.parquet"
@@ -272,8 +285,13 @@ def _lista(option: Linha) -> Lista | None:
     return found if isinstance(found, Lista) else None
 
 
-def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
+def documento(
+    ato: Ato, orgao: str, rows: Iterable[Linha], presentes: set[str]
+) -> dict[str, object]:
     """Return the JSON document of some rows of one organ of an act.
+
+    ``presentes`` are the territories the organ has rows for: the parent of a
+    row is the nearest one above it among them.
 
     ``opcoes`` are [sigla, denominacao], with the key and the name of the
     identity after them where the sigla has one (ADR 0033), or no key and the
@@ -305,7 +323,7 @@ def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
                 tid,
                 place.nome,
                 place.nivel,
-                place.pai_id,
+                ato.acima(tid, presentes),
                 row["inscritos"],
                 row["votantes"],
                 row["brancos"],
@@ -350,24 +368,45 @@ def documentos(ato: Ato) -> dict[str, dict[str, object]]:
     ``<orgao>/topo`` holds the roots and the territories just below them;
     ``<orgao>/<territory>`` holds one of those territories and all under it.
     The top document also lists the units and every level the organ has rows
-    at, so that a page can offer a level before it loads the units.
+    at, and in ``niveis_de`` how many rows of each level are under each root,
+    so that a page can offer a level before it loads the units. A total has
+    nothing under it: its levels are those of the act, without the roots'.
     """
     found: dict[str, dict[str, object]] = {}
     for orgao in ato.orgaos:
         rows = [row for row in ato.resultados if row["orgao"] == orgao]
+        presentes = {str(row["territorio_id"]) for row in rows}
         groups: dict[str | None, list[Linha]] = defaultdict(list)
         for row in sorted(rows, key=lambda row: str(row["territorio_id"])):
             groups[ato.unidade(str(row["territorio_id"]))].append(row)
         top = list(groups.pop(None, []))
         for unit, group in groups.items():
             top.extend(row for row in group if row["territorio_id"] == unit)
-            found[f"{orgao}/{unit}"] = documento(ato, orgao, group)
+            found[f"{orgao}/{unit}"] = documento(ato, orgao, group, presentes)
         levels = {ato.territorios[str(row["territorio_id"])].nivel for row in rows}
-        found[f"{orgao}/topo"] = documento(ato, orgao, top) | {
+        found[f"{orgao}/topo"] = documento(ato, orgao, top, presentes) | {
             "unidades": sorted(unit for unit in groups if unit is not None),
             "niveis": sorted(levels, key=_ordem_do_nivel),
+            "niveis_de": _niveis_de(ato, presentes),
         }
     return found
+
+
+def _niveis_de(ato: Ato, presentes: set[str]) -> dict[str, dict[str, int]]:
+    """Return how many territories of each level are under each root of an organ."""
+    above = {tid: ato.acima(tid, presentes) for tid in presentes}
+    roots = sorted(tid for tid, parent in above.items() if parent not in presentes)
+    of_roots = {ato.territorios[tid].nivel for tid in roots}
+    counts: dict[str, dict[str, int]] = {}
+    for root in roots:
+        total = ato.territorios[root].nivel == "total"
+        levels: dict[str, int] = defaultdict(int)
+        for tid in presentes.difference(roots):
+            nivel = ato.territorios[tid].nivel
+            if nivel not in of_roots if total else root in ato._cadeia(tid):
+                levels[nivel] += 1
+        counts[root] = {nivel: levels[nivel] for nivel in sorted(levels, key=_ordem_do_nivel)}
+    return counts
 
 
 @dataclass(slots=True)

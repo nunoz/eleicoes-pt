@@ -21,6 +21,7 @@ import {
   nomeNaTabela,
   lugarNoMapa,
   semAntepassados,
+  temLimites,
   contem,
   csv,
   cargoPublicado,
@@ -33,6 +34,7 @@ import {
   maisVotada,
   nomeCorresponde,
   nomeCurto,
+  opcoesDeNivel,
   ordenar,
   marcaDaTranscricao,
   ordenarNomes,
@@ -80,6 +82,22 @@ test("the rows under a territory are found at any depth, without looping", () =>
   const linhas = [["a", "", "", null], ["b", "", "", "a"], ["c", "", "", "b"], ["d", "", "", "x"], ["a", "", "", "c"]];
   assert.deepEqual(abaixo(linhas, "a").map((l) => l[0]), ["b", "c"]);
   assert.deepEqual(abaixo(linhas, "d"), []);
+});
+
+test("the levels offered are named, and one that is the same as the first is not repeated", () => {
+  const nomes = { continente: "Continentes", regiao: "Regiões autónomas", distrito: "Distritos", concelho: "Concelhos", freguesia: "Freguesias" };
+  const opcoes = (diretos, contagem) => opcoesDeNivel(diretos, contagem, (nivel) => nomes[nivel]);
+  assert.deepEqual(opcoes({ concelho: 19 }, { freguesia: 147, concelho: 19 }), [["", "Concelhos"], ["freguesia", "Freguesias"]]);
+  assert.deepEqual(opcoes({ freguesia: 8 }, { freguesia: 8 }), [["", "Freguesias"]]);
+  assert.deepEqual(opcoes({ distrito: 18, regiao: 2 }, { distrito: 18, regiao: 2 }), [
+    ["", "Regiões autónomas e distritos"],
+    ["regiao", "Regiões autónomas"],
+    ["distrito", "Distritos"],
+  ]);
+  assert.equal(opcoes({ distrito: 18, regiao: 2, continente: 4 }, {})[0][1], "Continentes, regiões autónomas e distritos");
+  // a continent may be under another: the whole level has more than what is just below
+  assert.deepEqual(opcoes({ continente: 2 }, { continente: 5 }), [["", "Continentes"], ["continente", "Continentes, a todos os níveis"]]);
+  assert.deepEqual(opcoes({}, {}), []);
 });
 
 test("acts of the same year are told apart by their month", () => {
@@ -310,6 +328,14 @@ test("the shape of a territory is looked up by level and group, only where the a
   assert.equal(lugarNoMapa("110000", "distrito", null), null);
   assert.equal(lugarNoMapa("constructor", "regiao", { base: {} }), null);
   assert.equal(lugarNoMapa("__proto__", "regiao", guia), null);
+});
+
+test("a level is offered on the map only where the act has boundaries of it", () => {
+  const guia = { concelho: { "01": "caop-2025" }, freguesia: {} };
+  assert.equal(temLimites("concelho", guia), true);
+  assert.equal(temLimites("freguesia", guia), false);
+  assert.equal(temLimites("consulado", guia), false);
+  assert.equal(temLimites("concelho", null), false);
 });
 
 test("a territory under another that is drawn is left out, and the box holds every shape", () => {

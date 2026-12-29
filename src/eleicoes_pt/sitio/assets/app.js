@@ -6,6 +6,7 @@
 import { atos } from "./atos.js";
 import { falha } from "./base.js";
 import { consulta } from "./consulta.js";
+import { orgaos } from "./orgaos.js";
 import { fixarCabecalho, iniciarContexto } from "./fixos.js";
 import { iniciarPesquisa } from "./pesquisa.js";
 import { partidos, pessoas, territorios } from "./pesquisas.js";
@@ -13,6 +14,7 @@ import { partidos, pessoas, territorios } from "./pesquisas.js";
 iniciarPesquisa();
 iniciarContexto();
 document.querySelectorAll(".rolar").forEach(fixarCabecalho);
+document.querySelectorAll(".orgaos").forEach(orgaos);
 const PAGINAS = { atos, consulta, territorios, partidos, pessoas };
 for (const [id, iniciar] of Object.entries(PAGINAS)) {
   // only a box is filled: a heading of a document may have the same name as anchor

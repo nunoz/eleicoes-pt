@@ -106,6 +106,43 @@ export function carregar(caminho) {
   return documentos.get(caminho);
 }
 
+let gavetas = 0;
+
+/**
+ * A button and the side panel it opens, for a text too long for its place.
+ * The panel is a popover, as the ones the pages bring: it needs no listener.
+ * Returns [button, panel]; the button may go inside a paragraph, the panel may not.
+ */
+export function gaveta(rotulo, titulo, ...corpo) {
+  gavetas += 1;
+  const id = `gaveta-${gavetas}`;
+  const fechar = svg("svg", { class: "icone", viewBox: "0 0 24 24", width: 18, height: 18, "aria-hidden": "true" }, svg("path", { d: "M6 6l12 12M18 6L6 18" }));
+  return [
+    el("button", { type: "button", class: "ligacao abre-gaveta", popovertarget: id, text: rotulo }),
+    el(
+      "div",
+      { id, class: "gaveta", popover: true, role: "dialog", "aria-labelledby": `${id}-titulo` },
+      el(
+        "div",
+        { class: "gaveta-topo" },
+        el("p", { id: `${id}-titulo`, class: "gaveta-titulo", text: titulo }),
+        el("button", { type: "button", class: "so-icone", popovertarget: id, popovertargetaction: "hide", "aria-label": "Fechar" }, fechar),
+      ),
+      el("div", { class: "gaveta-corpo" }, corpo),
+    ),
+  ];
+}
+
+// A note of a source longer than this is cut to two lines; the pages have the same measure.
+const NOTA_CURTA = 220;
+
+/** The note of a source: a long one is cut, with the whole of it a click away. */
+export function notaDaFonte(texto) {
+  if (texto.length <= NOTA_CURTA) return el("p", { class: "nota", text: texto });
+  const [botao, painel] = gaveta("Ler a nota completa", "Nota da fonte", el("p", { text: texto }));
+  return [el("div", { class: "nota longa" }, el("p", { class: "nota-corte", text: texto }), botao), painel];
+}
+
 /** Put nodes in a box in place of what it had; absent ones are left out. */
 export function por(caixa, ...filhos) {
   caixa.replaceChildren(...filhos.flat(Infinity).filter((filho) => filho !== null && filho !== undefined && filho !== false));
