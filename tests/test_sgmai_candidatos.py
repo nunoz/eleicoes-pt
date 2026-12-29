@@ -119,6 +119,29 @@ def test_names_keep_their_order_and_say_who_was_elected() -> None:
     assert parsed.notas == {}
 
 
+def test_the_notice_that_a_list_withdrew_is_not_a_candidate() -> None:
+    notice = "Desistência da totalidade dos candidatos da lista - Pº 1/00"
+
+    def com(*efetivos: str) -> Json:
+        return pagina(
+            territorio(
+                "LOCAL-490000",
+                "Corvo",
+                lista("A", ["PESSOA UM"], mandatos=1),
+                lista("B", efetivos),
+            )
+        )
+
+    elected = pagina(territorio("LOCAL-490000", "Corvo", lista("A", ["PESSOA UM"], mandatos=1)))
+    parsed = ler(configuracao(), ficheiro(com(notice)), ficheiro(elected, "eleitos"))
+    assert [(c.sigla, c.eleito) for c in parsed.candidatos] == [("A", True)]
+    assert parsed.notas == {"nota lista B 490000": notice}
+    # Beside other names it is not known what the notice is about.
+    with pytest.raises(ParseError, match="notice of withdrawal among the names") as caught:
+        ler(configuracao(), ficheiro(com("PESSOA DOIS", notice)))
+    assert "PESSOA" not in str(caught.value)
+
+
 def test_elected_names_out_of_order_are_found_by_name() -> None:
     elected = pagina(
         territorio("LOCAL-490000", "Corvo", lista("A", ["PESSOA TRES", "PESSOA UM"], mandatos=2)),

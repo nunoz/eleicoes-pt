@@ -409,8 +409,8 @@ def test_parliament_acts_have_the_definitive_count_by_constituency(ato_id: str, 
 # from the method under a note of the map, rows set aside by a correction, elected.
 OFICIAIS = [
     ("al-2013-09-29", 3091, 3, 2, 35726),
-    ("al-2017-10-01", 3091, 2, 0, 35549),
-    ("al-2021-09-26", 3091, 4, 0, 35205),
+    ("al-2017-10-01", 3091, 2, 0, 35548),
+    ("al-2021-09-26", 3091, 4, 0, 35204),
     ("al-2025-10-12", 3259, 0, 5, 36353),
 ]
 
@@ -449,7 +449,7 @@ def test_acts_with_an_official_map_have_the_definitive_count(
 CANDIDATOS = {
     "ar-2015-10-04": (4524, 0, 0),
     "ar-2019-10-06": (5979, 0, 0),
-    "ar-2022-01-30": (5260, 5260, 230),
+    "ar-2022-01-30": (5259, 5259, 230),
     "ar-2024-03-10": (4633, 4633, 230),
     "ar-2025-05-18": (4757, 4757, 230),
     "pe-2019-05-26": (483, 483, 21),

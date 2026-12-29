@@ -19,6 +19,8 @@ What the reader takes from them:
   the president of the organ: where that list gives a single name, that
   person is elected, and nothing is said about anyone else. A seat count is
   never turned into names;
+* that a whole list withdrew, where the site says so in the place of its only
+  name: that text is a note of the source, and the list has no names;
 * the date of the act, from the settings file of the site where it has one. A
   site may give a date a few days off that of the act (that of 2024 for the
   European Parliament gives the Friday before): up to a week is accepted and
@@ -56,6 +58,7 @@ NOTA_PRESIDENTES = (
 )
 
 TOLERANCIA = timedelta(days=7)
+_DESISTENCIA = re.compile(r"desist[êe]ncia\b", re.IGNORECASE)
 _CHAVE = re.compile(r"^(GLOBAL|FOREIGN|LOCAL)-(\d{6})$")
 _TIPOS = {"EFETIVO": EFETIVO, "SUPLENTE": SUPLENTE}
 _ESTADOS = {"PRESIDENT": True, "NA": None}
@@ -88,6 +91,7 @@ class _Lista:
     presidentes: int
     mandatos: int
     where: str
+    desistencia: str | None = None  # what the site prints in the place of the names
 
 
 def _objeto(value: object, where: str) -> Json:
@@ -175,6 +179,15 @@ def _nomes(value: object, where: str) -> list[str]:
     return [_texto(name, f"{where}[{i}]") for i, name in enumerate(_lista_de(value, where))]
 
 
+def _sem_desistencia(nomes: dict[str, list[str]], where: str) -> str | None:
+    """Take the notice that a list withdrew out of its names, and return it."""
+    if not any(_DESISTENCIA.match(name) for names in nomes.values() for name in names):
+        return None
+    if len(nomes[EFETIVO]) != 1 or nomes[SUPLENTE]:
+        raise ParseError(f"{where}: a notice of withdrawal among the names of a list")
+    return nomes[EFETIVO].pop()
+
+
 def _pagina_antiga(doc: Json, origem: str) -> tuple[int, int, list[_Lista]]:
     """Read one page of the older layout."""
     page = _numero(doc.get("page"), f"{origem}#page")
@@ -190,6 +203,11 @@ def _pagina_antiga(doc: Json, origem: str) -> tuple[int, int, list[_Lista]]:
             lista = _objeto(item, f"{origem}#{key}")
             sigla = _texto(lista.get("party"), f"{origem}#{key}")
             where = f"{origem}#{key}/{sigla}"
+            nomes = {
+                EFETIVO: _nomes(lista.get("effectiveCandidates"), where),
+                SUPLENTE: _nomes(lista.get("alternateCandidates"), where),
+            }
+            desistencia = _sem_desistencia(nomes, where)
             found.append(
                 _Lista(
                     codigo,
@@ -197,13 +215,11 @@ def _pagina_antiga(doc: Json, origem: str) -> tuple[int, int, list[_Lista]]:
                     name,
                     None if parent is None else _texto(parent, where),
                     sigla,
-                    {
-                        EFETIVO: _nomes(lista.get("effectiveCandidates"), where),
-                        SUPLENTE: _nomes(lista.get("alternateCandidates"), where),
-                    },
+                    nomes,
                     _numero(lista.get("presidents"), where),
                     _numero(lista.get("mandates"), where),
                     where,
+                    desistencia,
                 )
             )
     return page, total, found
@@ -434,6 +450,13 @@ def parse(ficheiros: Sequence[Ficheiro], *, ato_id: str, data_ato: date, orgao: 
             parsed = _com_eleitos(listas, _antigas(ficheiros, ELEITOS), ato_id, orgao)
         else:
             parsed = _sem_eleitos(listas, ato_id, orgao)
+        parsed.notas.update(
+            {
+                f"nota lista {lista.sigla} {lista.codigo}": lista.desistencia
+                for lista in listas.values()
+                if lista.desistencia is not None
+            }
+        )
     if not parsed.candidatos:
         raise ParseError(f"{ato_id}: the lists have no names")
     _sem_repetidos(parsed.candidatos)
