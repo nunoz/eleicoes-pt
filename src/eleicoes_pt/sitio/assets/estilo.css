@@ -586,7 +586,8 @@ td:has(> a[href*="#f-"]) {
 
 /* a link inside the text of a cell is told apart by more than its colour */
 .documento td:not(.inteiro) a,
-#fontes td a {
+#fontes td a,
+tbody th a[href^="#s="] {
   text-decoration: underline;
 }
 
@@ -838,14 +839,26 @@ button.ligacao {
   top: 100%;
   left: 0;
   right: 0;
-  max-height: 18rem;
   margin: 0.25rem 0 0;
   padding: 0.25rem;
-  overflow-y: auto;
   border: 1px solid var(--contorno);
   border-radius: var(--raio);
   background: var(--elevado);
   box-shadow: 0 0.5rem 1.5rem var(--sombra);
+}
+
+/* The listbox itself scrolls: the arrow keys of the box move through it. */
+.opcoes [role="listbox"] {
+  max-height: 17rem;
+  overflow-y: auto;
+}
+
+.opcoes .menor {
+  margin: 0;
+}
+
+.opcoes > .menor {
+  padding: 0.4rem 0.6rem;
 }
 
 .opcoes [role="option"] {
