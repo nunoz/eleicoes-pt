@@ -21,6 +21,8 @@ import {
   nomeNaTabela,
   lugarNoMapa,
   semAntepassados,
+  tamanhoDoMapa,
+  notaDasIlhas,
   temLimites,
   contem,
   csv,
@@ -348,6 +350,27 @@ test("a territory under another that is drawn is left out, and the box holds eve
   assert.deepEqual(caixaDeTodas([[0, 0, 10, 10], [20, -10, 100, 5]], 0), [0, -10, 100, 20]);
   assert.deepEqual(caixaDeTodas([[0, 0, 100, 50]], 0.1), [-10, -10, 120, 70]);
   assert.equal(caixaDeTodas([]), null);
+});
+
+test("a map says so when its islands are not where they lie", () => {
+  assert.match(notaDasIlhas(["110000", "PT-20"]), /ao lado do continente/);
+  assert.match(notaDasIlhas(["110000", "310000"]), /ao lado do continente/);
+  // two groups of the Azores, or the region drawn whole
+  assert.match(notaDasIlhas(["430000", "420000"]), /^Os grupos de ilhas/);
+  assert.match(notaDasIlhas(["PT-20"]), /^Os grupos de ilhas/);
+  // one group keeps its own distances
+  assert.equal(notaDasIlhas(["430100", "470100"]), null);
+  assert.equal(notaDasIlhas(["310000", "320000"]), null);
+  assert.equal(notaDasIlhas(["110000", "150000"]), null);
+});
+
+test("a map is as large as what it shows", () => {
+  assert.equal(tamanhoDoMapa(1, "concelho"), "pequeno");
+  assert.equal(tamanhoDoMapa(2, "concelho"), "medio");
+  assert.equal(tamanhoDoMapa(30, "distrito"), "medio");
+  assert.equal(tamanhoDoMapa(31, "distrito"), "grande");
+  // the country and a region are large however few territories they have
+  for (const nivel of ["total", "pais", "regiao"]) assert.equal(tamanhoDoMapa(2, nivel), "grande");
 });
 
 test("the history of a territory is found by its lineage, and some have none", () => {

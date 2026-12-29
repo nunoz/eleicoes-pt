@@ -2263,10 +2263,23 @@ button.segmento:hover {
   margin: 0.75rem 0 0.5rem;
 }
 
+/* The box takes the shape of what is drawn (--proporcao, from the script) and a
+   height for how much that is: a concelho is not drawn as large as the country. */
 .mapa {
+  --altura: min(28rem, 60vh);
   display: block;
-  width: 100%;
-  max-height: 78vh;
+  width: min(100%, var(--altura) * var(--proporcao, 1));
+  height: auto;
+  margin-inline: auto;
+  aspect-ratio: var(--proporcao, 1);
+}
+
+.mapa.grande {
+  --altura: min(40rem, 72vh);
+}
+
+.mapa.pequeno {
+  --altura: min(18rem, 45vh);
 }
 
 .limite {
