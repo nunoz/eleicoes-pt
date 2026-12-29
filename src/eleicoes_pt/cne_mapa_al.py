@@ -7,7 +7,8 @@ The CNE publishes the map of each act as an archive with four tables:
 * **map II**: percentage and seats (``%`` and ``M``) of each list;
 * **map III**: the names of the elected, in blocks: a row with the territory and
   the organ, a row of list labels, then names in the column of their list; lists
-  beyond the fourth continue under a second row of labels;
+  beyond the fourth continue under a second row of labels, and the maps of 2017
+  and 2021 print a legend of their own below the last block;
 * **annex**: the full names of the coalitions and citizens' groups of each row.
 
 These are the definitive results. Four things about the files shape the parser:
@@ -63,6 +64,9 @@ _ANNEX_CELL = re.compile(r"\[(.+?) - (.+)\]", re.DOTALL)
 _NOTA = re.compile(r"\s*(\((?:\d+|[A-Za-z])\))\s*$")
 # The legend of 2013 opens its notes with "1)", later maps with "(1)".
 _LEGENDA = re.compile(r"\s*\(?(\d+|[A-Za-z])\)\s*(.*)")
+# A note of the legend of map III. It needs both brackets and a text after them:
+# a name may end in "(1)", but no name starts with it.
+_NOTA_III = re.compile(r"\s*\((?:\d+|[A-Za-z])\)\s*\S")
 _BRACKETED = re.compile(r"\[([^\]]+)\]")
 
 # Limits for reading the archive: the maps are a few megabytes each.
@@ -552,7 +556,11 @@ def parse_mapa(
             "Os eleitos deste território vêm no mapa III sob outro nome. "
             f"{(motivos or {}).get(printed, '')}"
         ).rstrip()
-    parsed.eleitos.extend(_parse_eleitos(mapa_iii, do_mapa_i, blocos or {}, ato_id, o_iii))
+    # Map III numbers its notes apart from those of map I.
+    fim = _inicio_da_legenda(mapa_iii, o_iii)
+    for marker, note in _legenda(mapa_iii, fim).items():
+        parsed.notas[f"nota mapa III {marker}"] = note
+    parsed.eleitos.extend(_parse_eleitos(mapa_iii[:fim], do_mapa_i, blocos or {}, ato_id, o_iii))
     return parsed
 
 
@@ -563,6 +571,27 @@ class LinhaIII:
     where: str
     cells: dict[int, str]
     rotulos: bool = False
+
+
+def _inicio_da_legenda(rows: Sequence[Row], origem: str) -> int:
+    """Return how many rows of map III come before its legend, all of them if it has none.
+
+    The legend is the last thing in the table. Anything else in or below it
+    is an unexpected layout, never a note and never a name.
+    """
+    start = _find_header(rows, origem) + 1
+    notas = [
+        [_NOTA_III.match(str(cell)) is not None for cell in row if texto(cell)]
+        for row in rows[start:]
+    ]
+    first = next((i for i, cells in enumerate(notas) if any(cells)), None)
+    if first is None:
+        return len(rows)
+    for number, cells in enumerate(notas[first:], start=start + first + 1):
+        if not all(cells):
+            # the cell may be a person's name: it is never quoted
+            raise ParseError(f"{origem}!{number}: a cell that is not a note, in the legend")
+    return start + first
 
 
 def _blocos(

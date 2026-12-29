@@ -41,8 +41,8 @@ que não dizem de que lista é cada nome ficam de fora
 | Autárquicas 2005-10-09 | 308 | 4 260 | carregado | 308 CM, 308 AM, 4 259 AF | carregado: 43 302, três órgãos, do mapa oficial; 1 quadro e o seu bloco por ligar | 301 | [al-2005-10-09](quality/al-2005-10-09.md) |
 | Autárquicas 2009-10-11 | 308 | 4 260 | carregado | 308 CM, 308 AM, 4 259 AF | carregado: 43 692, três órgãos, do mapa oficial e da sua retificação; 7 blocos por ler | 67 | [al-2009-10-11](quality/al-2009-10-11.md) |
 | Autárquicas 2013-09-29 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 726 nomes (CNE) | 51 | [al-2013-09-29](quality/al-2013-09-29.md) |
-| Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 549 nomes (CNE) | 43 | [al-2017-10-01](quality/al-2017-10-01.md) |
-| Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 205 nomes (CNE) | 287 | [al-2021-09-26](quality/al-2021-09-26.md) |
+| Autárquicas 2017-10-01 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 548 nomes (CNE) | 42 | [al-2017-10-01](quality/al-2017-10-01.md) |
+| Autárquicas 2021-09-26 | 308 | 3 092 | carregado | 308 CM, 308 AM, 3 091 AF | 35 204 nomes (CNE) | 286 | [al-2021-09-26](quality/al-2021-09-26.md) |
 | Autárquicas 2025-10-12 | 308 | 3 259 | carregado | 308 CM, 308 AM, 3 259 AF | 36 353 nomes (CNE) | 135 | [al-2025-10-12](quality/al-2025-10-12.md) |
 
 Carregadas também a **Assembleia Constituinte de 1975 e as nove eleições legislativas de 1976 a
@@ -91,7 +91,7 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 | Legislativas 2015-10-04 | 4 524, efetivos e suplentes | nenhum: o sítio não nomeia eleitos | 230, do mapa da CNE |
 | Legislativas 2019-10-06 | 5 979 | nenhum: o sítio não nomeia eleitos | 230, do mapa da CNE |
 | Europeias 1987 a 2014 | sem ficheiros no sítio | — | 24, 24, 25, 25, 24, 22 e 21, da relação ou do mapa da CNE |
-| Legislativas 2022-01-30 | 5 260 | todos | 230 |
+| Legislativas 2022-01-30 | 5 259; uma lista desistiu e não tem nomes | todos | 230 |
 | Legislativas 2024-03-10 | 4 633 | todos | 230 |
 | Legislativas 2025-05-18 | 4 757 | todos | 230 |
 | Europeias 2019-05-26 | 483 | todos | 21 |
@@ -111,7 +111,7 @@ resultados do SGMAI; nas autárquicas os eleitos vêm do mapa oficial da CNE.
 Onde o sítio nomeia os eleitos, o número por lista é igual aos mandatos do resultado em todos os
 territórios. Nos mapas nacionais da CNE os deputados de cada lista são tantos como os mandatos que
 outra fonte lhe dá, onde a há ([ADR 0029](adr/0029-mapas-nacionais-da-cne.md)). A ligação entre atos
-(`eleicoes-pt link`) junta 51 005 pessoas com mais de uma candidatura, em 182 492; 131 487 das 269 896
+(`eleicoes-pt link`) junta 51 356 pessoas com mais de uma candidatura, em 139 405; 132 457 das 271 862
 candidaturas ficam sem ligação.
 
 Carregadas também, das folhas do SGMAI com **uma coluna por candidato ou lista**, as presidenciais,
@@ -465,7 +465,9 @@ sem mandatos.
 | Total de mandatos de cada órgão no mapa da CNE (2013 a 2025) | Não é publicado; ficam os mandatos por lista e o campo `mandatos` da linha definitiva fica vazio |
 | Assembleia de freguesia do Corvo | Não existe: o concelho não tem órgãos de freguesia; fica a linha do SGMAI com essa mensagem |
 | Freguesias com plenário de cidadãos eleitores | Sem votação: só inscritos. O mapa de 2021 nomeia os eleitos em plenário (22 freguesias); o de 2017 não |
-| Eleitos em contradição com os mandatos do próprio mapa da CNE | 41 listas em 2017 e 272 em 2021, quase sempre por a sigla diferir entre tabelas do mapa; listadas nos relatórios de qualidade, sem correção |
+| Eleitos em contradição com os mandatos do próprio mapa da CNE | 40 listas em 2017 e 271 em 2021, quase sempre por a sigla diferir entre tabelas do mapa; listadas nos relatórios de qualidade, sem correção |
+| Notas da fonte no lugar de nomes | O mapa III de 2017 e o de 2021 acabam com uma legenda, que não é um eleito: fica nas notas da fonte (`mapa III (1)`, com numeração própria). Nas legislativas de 2022 o sítio do SGMAI dá, em vez dos nomes da lista do ADN em Castelo Branco, a desistência de todos os candidatos: fica como nota e a lista não tem nomes |
+| Marcas junto a um nome | Um nome seguido de «(Independente)», do partido, de uma chamada de nota ou de outra marca fica em `nome` como a fonte o escreve; não é retirado nem corrigido |
 | Candidatos não eleitos às autarquias, 2013 a 2025 | Só o primeiro de cada lista à câmara em 2017, 2021 e 2025 (sítio do SGMAI); o mapa da CNE só nomeia eleitos |
 | Linhas do mapa da CNE que não se leem como estão impressas | Sete: assembleia municipal de Lagos e freguesia de Lagos (São Sebastião e Santa Maria) em 2013; assembleias municipais de Penalva do Castelo, Vouzela e Santa Cruz e câmaras de Sernancelhe e Porto Moniz em 2025. Têm votos em colunas que não correspondem às listas. **Os votos por lista definitivos dessas linhas não estão carregados**; ficam a afluência, os eleitos e o apuramento provisório. Cada caso está em `data/overrides/`, com o motivo, e no relatório de qualidade. O mapa em PDF do Diário da República pode vir a resolvê-los |
 | Eleitos de Vila e Roussas (Melgaço), 2013 | O mapa III dá-lhes outro nome e o código de outra freguesia; ligados por uma correção em `data/overrides/` |

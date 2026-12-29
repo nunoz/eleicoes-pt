@@ -210,6 +210,51 @@ def test_footnote_on_a_concelho_row(mapa_2017: Parsed) -> None:
     assert mapa_2017.notas["nota (4)"].startswith("Monchique")
 
 
+def _with_legend(*rows: list[object]) -> Tables:
+    tables = load_tables("cne_mapa_al_2021.json")
+    tables["mapa_iii"].extend([[], *rows])
+    return tables
+
+
+def test_the_legend_below_map_iii_is_not_a_person(mapa_2021: Parsed) -> None:
+    parsed = parse(
+        _with_legend(
+            ["(1) Lugar/A.F. Um – nota do mapa.\nOutra linha.\n(P) Plenário (os nomes).", "", ""],
+            ["(2) Lugar Dois – outra nota."],
+        )
+    )
+    assert parsed.eleitos == mapa_2021.eleitos
+    added = {key: text for key, text in parsed.notas.items() if key not in mapa_2021.notas}
+    # The numbers are those of map III: map I has a legend of its own.
+    assert added == {
+        "nota mapa III (1)": "Lugar/A.F. Um – nota do mapa. Outra linha.",
+        "nota mapa III (P)": "Plenário (os nomes).",
+        "nota mapa III (2)": "Lugar Dois – outra nota.",
+    }
+    assert {key: parsed.notas[key] for key in mapa_2021.notas} == mapa_2021.notas
+
+
+def test_a_marker_after_a_name_does_not_make_it_a_note(mapa_2021: Parsed) -> None:
+    parsed = parse(_with_legend(["PESSOA FICTICIA (1)"]))
+    assert len(parsed.eleitos) == len(mapa_2021.eleitos) + 1
+    assert parsed.eleitos[-1].nome == "PESSOA FICTICIA (1)"
+    assert parsed.notas == mapa_2021.notas
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [["(1) Nota."], ["PESSOA FICTICIA"]],
+        [["(1) Nota.", "PESSOA FICTICIA"]],
+        [["(1) Nota."], [20500.0, "BEJA", "", "CM"]],
+    ],
+)
+def test_the_legend_of_map_iii_is_the_last_thing_in_it(rows: list[list[object]]) -> None:
+    with pytest.raises(ParseError, match="not a note, in the legend") as caught:
+        parse(_with_legend(*rows))
+    assert "PESSOA" not in str(caught.value)
+
+
 def _without(rows: list[list[object]], concelho: str, orgao: str) -> list[list[object]]:
     return [r for r in rows if not (len(r) > 3 and r[1] == concelho and r[3] == orgao)]
 
