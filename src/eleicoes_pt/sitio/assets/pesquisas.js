@@ -123,6 +123,7 @@ export async function territorios(caixa) {
     const peso = (entrada) => (primeira && semAcentos(entrada[1]).startsWith(primeira) ? 0 : 100) + ordemDoNivel(entrada[2]);
     achados.sort((a, b) => peso(a) - peso(b) || a[1].localeCompare(b[1], "pt"));
     const { no } = tabela({
+      justa: true,
       legenda: "Territórios encontrados",
       linhas: achados,
       colunas: [
@@ -566,11 +567,33 @@ export async function pessoas(caixa) {
     }),
   );
 
+  // The acts that have lists of names, by family; each leads to those lists.
+  function oQueHa() {
+    const comNomes = Object.values(resumo.atos).filter((ato) => Object.keys(ato[5] ?? {}).length);
+    if (!comNomes.length) return null;
+    const familias = resumo.tipos
+      .map(([codigo, nome]) => [codigo, nome, comNomes.filter((ato) => ato[2] === codigo).length])
+      .filter(([, , quantos]) => quantos);
+    return [
+      el("h2", { text: "Onde há nomes" }),
+      el("p", { class: "menor", text: `${numero(comNomes.length)} atos têm listas de candidatos ou mapas de eleitos com nomes.` }),
+      el(
+        "ul",
+        { class: "cartoes" },
+        familias.map(([codigo, nome, quantos]) =>
+          el("li", {}, el("a", { href: `${raiz}listas.html?tipo=${codigo}` }, nome, el("span", { class: "menor", text: ` ${quantos} ${quantos === 1 ? "ato" : "atos"}` }))),
+        ),
+      ),
+    ];
+  }
+
   async function procurar(texto) {
     const palavras = semAcentos(texto).split(/\s+/).filter(Boolean);
     const ultima = palavras[palavras.length - 1] ?? "";
     if (ultima.length < 3) {
-      aviso("Escreva o último apelido, com pelo menos três letras; pode pôr outros nomes antes.");
+      const como = el("p", { class: "menor", text: "Escreva o último apelido, com pelo menos três letras; pode pôr outros nomes antes." });
+      // before anything is typed, the page says what there is to look for: counts of acts, never names
+      por(caixa, como, palavras.length ? null : oQueHa());
       return;
     }
     const chave = /^[a-z]{2}/.test(ultima) ? ultima.slice(0, 2) : "0";

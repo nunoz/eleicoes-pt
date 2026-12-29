@@ -727,7 +727,10 @@ def test_the_site_is_written_with_sources_next_to_every_result(
     )
     assert "Relatório de qualidade" not in act
     local = (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
-    assert 'href="../qualidade/al-2021-09-26.html"' in local and "3 candidaturas com nome" in local
+    assert (
+        'href="../qualidade/al-2021-09-26.html"' in local
+        and "<strong>3</strong> candidaturas com nome" in local
+    )
     assert '<a href="consulta.html">Explorar resultados</a> escolhe-se' in (
         out / "sobre.html"
     ).read_text(encoding="utf-8")
@@ -1468,3 +1471,106 @@ def test_the_page_of_a_person_says_which_names_were_typed(tmp_path: Path) -> Non
     typed, other = json.loads((tmp_path / "ab.json").read_text())[person]
     assert typed[9:] == ["m", [2, False]]
     assert other[9:] == ["m"]
+
+
+def test_a_long_note_is_cut_and_whole_in_a_side_panel() -> None:
+    short = paginas._nota("Erro <na> ata.", "nota-cm-0")
+    assert short == '<p class="nota">Erro &lt;na&gt; ata.</p>'
+    text = "Importa assinalar <b> " + "x" * paginas.NOTA_CURTA
+    long = paginas._nota(text, "nota-cm-0")
+    # the text is there twice and unchanged: cut to two lines by the style sheet, whole in the panel
+    assert long.count(f"Importa assinalar &lt;b&gt; {'x' * paginas.NOTA_CURTA}") == 2
+    assert '<p class="nota-corte">' in long and "<b>" not in long
+    assert 'popovertarget="nota-cm-0">Ler a nota completa</button>' in long
+    assert '<div id="nota-cm-0" class="gaveta" popover role="dialog"' in long
+    assert 'aria-labelledby="nota-cm-0-titulo"' in long and 'id="nota-cm-0-titulo"' in long
+    assert 'popovertargetaction="hide" aria-label="Fechar"' in long
+
+
+def test_a_page_a_script_fills_says_one_sentence_and_keeps_the_rest_in_a_panel() -> None:
+    page = paginas.pagina_dinamica(
+        "Partidos",
+        '<p class="lead">Uma frase.</p>',
+        "partidos",
+        atual="partidos.html",
+        ligacoes='<a href="listas.html">Listas</a>',
+        detalhe="<p>O resto.</p>",
+    )
+    assert (
+        '<p class="lead">Uma frase.</p><p class="apontadores"><a href="listas.html">Listas</a> · '
+        '<button type="button" class="ligacao abre-gaveta" popovertarget="sobre-partidos">'
+        "Sobre esta página</button></p>" in page
+    )
+    assert '<div class="gaveta-corpo"><p>O resto.</p></div>' in page
+    plain = paginas.pagina_dinamica("Partidos", "<p>Uma frase.</p>", "partidos", atual="x.html")
+    assert "apontadores" not in plain and "gaveta" not in plain
+
+
+def test_markdown_folds_a_long_table_and_leaves_a_short_one_open() -> None:
+    def table(rows: int) -> str:
+        return "\n".join(["| a | b |", "|---|---|", *(f"| {n} | x |" for n in range(rows))])
+
+    short = markdown.para_html(table(markdown.TABELA_LONGA))
+    assert short.startswith('<div class="rolar"') and "<details" not in short
+    rows = markdown.TABELA_LONGA + 1
+    long = markdown.para_html(f"## Título\n\n{table(rows)}", titulos=[])
+    # the heading stays outside: a link to it lands on something in view
+    assert long.startswith('<h2 id="título">Título</h2>\n<details class="mais">')
+    assert f"<summary>Ver a tabela ({rows} linhas)</summary>" in long
+    assert long.count("<tr>") == rows + 1 and long.endswith("</table></div></details>")
+
+
+def test_the_loaded_acts_are_listed_by_family_and_told_apart() -> None:
+    acts = [
+        ("pr-1986-01-26", "PR", "26 de janeiro de 1986", "Eleição (primeira volta)"),
+        ("pr-1986-02-16", "PR", "16 de fevereiro de 1986", "Eleição (segunda volta)"),
+        ("ref-1998-06-28", "REF", "28 de junho de 1998", "Referendo <a>"),
+        ("ref-1998-11-08", "REF", "8 de novembro de 1998", "Referendo <b>"),
+        ("ar-2024-03-10", "AR", "10 de março de 2024", "Eleição da AR"),
+    ]
+    html = paginas.atos_carregados(acts, "../")
+    assert html.startswith("<p>Os 5 atos que o sítio tem")
+    # the families come in the order of the first page, each with how many acts it has
+    assert re.findall(r'<dt>([^<]+) <span class="menor">(\d+)</span>', html) == [
+        ("Legislativas", "1"),
+        ("Presidenciais", "2"),
+        ("Referendo", "2"),
+    ]
+    assert (
+        '<a href="../atos/pr-1986-02-16.html"><span class="oculto">Presidenciais, </span>'
+        "1986 (2.ª)</a>" in html
+    )
+    # two acts of a family in one year are named by their day; the name of an act is not shown
+    assert ">28 de junho de 1998</a>" in html and ">8 de novembro de 1998</a>" in html
+    assert "<a>" not in html and "Referendo &lt;" not in html
+
+
+def test_the_page_of_an_act_says_what_it_has_and_parts_its_organs(
+    tmp_path: Path, projeto: tuple[Path, Path]
+) -> None:
+    data, docs = projeto
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out)
+    local = (out / "atos" / f"{AL}.html").read_text(encoding="utf-8")
+    organs = re.findall(
+        r'<section class="orgao" id="(org-[a-z]+)" aria-labelledby="\1-titulo">', local
+    )
+    # several organs: each is a section the script can show alone, and all are in the page without it
+    assert len(organs) > 1 and len(set(organs)) == len(organs)
+    assert '<div id="resultado" class="orgaos">' in local
+    assert f'<li><a href="#resultado"><strong>{len(organs)}</strong> órgãos</a></li>' in local
+    national = (out / "atos" / f"{AR}.html").read_text(encoding="utf-8")
+    assert '<div id="resultado">' in national and "órgãos</a>" not in national
+    for page in (local, national):
+        facts = page.split('<ul class="factos"', 1)[1].split("</ul>", 1)[0]
+        assert 'href="#por-territorio"><strong>' in facts and "territórios com resultados" in facts
+        assert re.search(r'href="#fontes"><strong>\d+</strong> fontes?</a>', facts)
+        # a panel and its button are tied by a name no other has
+        panels = re.findall(r'class="gaveta" popover', page)
+        assert len(panels) == len(set(re.findall(r'<div id="([^"]+)" class="gaveta"', page)))
+    assert 'document.querySelectorAll(".orgaos").forEach(orgaos)' in (
+        out / "assets" / "app.js"
+    ).read_text(encoding="utf-8")
+    cover = (out / "cobertura.html").read_text(encoding="utf-8")
+    assert '<h2 id="atos-carregados">Atos carregados</h2>' in cover
+    assert f'<a href="atos/{AR}.html"><span class="oculto">Legislativas, </span>2024</a>' in cover

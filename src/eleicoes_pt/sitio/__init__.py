@@ -131,17 +131,37 @@ def _recursos(out: Path) -> None:
 
 
 def _pagina_de_documento(
-    titulo: str, texto: str, origem: str, *, raiz: str = "", atual: str = ""
+    titulo: str,
+    texto: str,
+    origem: str,
+    *,
+    raiz: str = "",
+    atual: str = "",
+    antes: tuple[str, str, str] | None = None,
 ) -> str:
-    """Return the page of a document of the project, with the index of its sections."""
+    """Return the page of a document of the project, with the index of its sections.
+
+    ``antes`` is a section the site adds before the first of the document: its
+    anchor, its title and its content.
+    """
     titulos: list[markdown.Titulo] = []
     html = markdown.para_html(texto, _ligar(origem, raiz), titulos=titulos)
     index = [(anchor, text) for level, anchor, text in titulos if level == 2]
+    if antes is not None:
+        anchor, title, content = antes
+        if any(anchor == taken for _, taken, _ in titulos):
+            raise SitioError(f"{origem}: has a heading named as the section the site adds")
+        head, mark, rest = html.partition("<h2")
+        html = f'{head}<h2 id="{anchor}">{title}</h2>{content}\n{mark}{rest}'
+        index.insert(0, (anchor, title))
     return paginas.pagina_de_dados(titulo, html, index, raiz=raiz, atual=atual)
 
 
-def _documentos(docs: Path, out: Path) -> int:
-    """Write the pages made from the documents of the repository; return how many."""
+def _documentos(docs: Path, out: Path, atos: list[tuple[str, str, str, str]]) -> int:
+    """Write the pages made from the documents of the repository; return how many.
+
+    The page of coverage opens with the acts the site has, by family.
+    """
     written = 0
     for origem, destino in _DOCUMENTOS.items():
         source = docs.parent / origem
@@ -150,7 +170,12 @@ def _documentos(docs: Path, out: Path) -> int:
         raiz = "../" * destino.count("/")
         text = source.read_text(encoding="utf-8")
         title = text.lstrip("# ").splitlines()[0]
-        page = _pagina_de_documento(title, text, origem, raiz=raiz, atual=destino)
+        loaded = (
+            ("atos-carregados", "Atos carregados", paginas.atos_carregados(atos, raiz))
+            if destino == "cobertura.html"
+            else None
+        )
+        page = _pagina_de_documento(title, text, origem, raiz=raiz, atual=destino, antes=loaded)
         _escrever(out / destino, page)
         written += 1
     for source in sorted((docs / "quality").glob("*.md")):
@@ -180,9 +205,10 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
         out / "territorios.html",
         paginas.pagina_dinamica(
             "Territórios",
-            f'<p class="lead">Procure um distrito, uma região, um concelho ou uma freguesia. {alcance}</p>',
+            '<p class="lead">Procure um distrito, uma região, um concelho ou uma freguesia.</p>',
             "territorios",
             atual="territorios.html",
+            detalhe=f"<p>{alcance}</p>",
         ),
     )
     _escrever(
@@ -190,10 +216,11 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
         paginas.pagina_dinamica(
             "Partidos e listas",
             '<p class="lead">Votos e mandatos de cada partido, coligação ou grupo de cidadãos no resultado '
-            "mais abrangente de cada ato. As várias grafias de uma sigla estão juntas; os votos são os "
-            "que cada fonte publica, e nenhum é somado.</p>",
+            "mais abrangente de cada ato.</p>",
             "partidos",
             atual="partidos.html",
+            detalhe="<p>As várias grafias de uma sigla estão juntas; os votos são os que cada fonte "
+            "publica, e nenhum é somado.</p>",
         ),
     )
     if not com_pessoas:
@@ -210,10 +237,8 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
         )
         return
     people = (
-        '<p class="lead">Nomes que as fontes oficiais publicam nas listas de candidatos e nos mapas de eleitos. '
-        "A ligação entre atos é automática e prudente: em caso de dúvida, não liga. "
-        '<a href="listas.html">Ver as listas e os eleitos por ato e território</a> · '
-        '<a href="privacidade.html">Privacidade e retificação</a>.</p>'
+        '<p class="lead">Nomes que as fontes oficiais publicam nas listas de candidatos e nos '
+        "mapas de eleitos.</p>"
     )
     _escrever(
         out / "pessoas.html",
@@ -224,6 +249,10 @@ def _dinamicas(out: Path, com_pessoas: bool, com_freguesias: bool) -> None:
             atual="pessoas.html",
             indexar=False,
             so_com_script=True,
+            ligacoes='<a href="listas.html">Listas e eleitos por ato e território</a> · '
+            '<a href="privacidade.html">Privacidade e retificação</a>',
+            detalhe="<p>A ligação das candidaturas de uma pessoa entre atos é automática e "
+            "prudente: em caso de dúvida, não liga.</p>",
         ),
     )
 
@@ -339,7 +368,7 @@ def _escrever_sitio(
     _escrever(out / "consulta.html", paginas.pagina_de_consulta())
     _escrever(out / "listas.html", paginas.pagina_de_listas(gente is not None))
     _dinamicas(out, gente is not None, ligacoes is not None)
-    counts["paginas"] = counts["atos"] + _documentos(docs, out) + 8
+    counts["paginas"] = counts["atos"] + _documentos(docs, out, indice) + 8
     # The pages of names stay open to crawlers so that they read their noindex.
     _escrever(out / "robots.txt", "User-agent: *\nDisallow: /dados/pessoas/\n")
     return counts

@@ -25,6 +25,8 @@ _INLINE = re.compile(
 _HEADING = re.compile(r"(#{1,6})\s+(.*)")
 _ITEM = re.compile(r"(\s*)([-*]|\d+\.)\s+(.*)")
 _RULE = re.compile(r"\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?")
+# A table with more rows than this is folded: its heading says what it is, and it opens on a click.
+TABELA_LONGA = 20
 _SAFE = re.compile(r"(https?://|[^:/?#]*([/?#]|$))", re.IGNORECASE)
 
 
@@ -101,7 +103,7 @@ def _tabela(lines: list[str], ligar: Ligacao) -> str:
     rows = [
         "<tr>" + "".join(_celula(c, ligar) for c in _celulas(line)) + "</tr>" for line in lines[2:]
     ]
-    return (
+    table = (
         rolar("Tabela")
         + "<table><thead><tr>"
         + head
@@ -109,6 +111,9 @@ def _tabela(lines: list[str], ligar: Ligacao) -> str:
         + "".join(rows)
         + "</tbody></table></div>"
     )
+    if len(rows) <= TABELA_LONGA:
+        return table
+    return f'<details class="mais"><summary>Ver a tabela ({len(rows)} linhas)</summary>{table}</details>'
 
 
 def _lista(lines: list[str], ligar: Ligacao) -> str:

@@ -253,6 +253,7 @@ function territoriosComNomes({ resumo, estado, entradas, niveis, linha, ir }) {
     por(
       zona,
       tabela({
+        justa: true,
         legenda: `Territórios com listas em ${linha[T.NOME]}`,
         colunas,
         linhas: visiveis,

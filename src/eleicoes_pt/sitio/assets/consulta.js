@@ -19,6 +19,7 @@ import {
   falha,
   fonte,
   notasDoHistorico,
+  notaDaFonte,
   numero,
   por,
   porCento,
@@ -285,7 +286,7 @@ export async function consulta(caixa) {
       linhas: votos,
     });
     return [
-      linha[T.MENSAGEM] ? el("p", { class: "nota", text: linha[T.MENSAGEM] }) : null,
+      linha[T.MENSAGEM] ? notaDaFonte(linha[T.MENSAGEM]) : null,
       no,
       el(
         "div",

@@ -418,6 +418,79 @@ h3 {
   color: var(--texto);
 }
 
+/* a long note shows its first two lines; the whole of it opens in the side panel */
+.nota-corte {
+  display: -webkit-box;
+  margin: 0 0 0.25rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* --- Side panel ------------------------------------------------------------------ */
+
+/* A popover on the right edge, for what is too long for its place. Closed, the browser
+   hides it; one that does not know popovers shows its text where it is written. */
+.gaveta {
+  inset: 0 0 0 auto;
+  width: min(30rem, 100vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--contorno);
+  background: var(--elevado);
+  box-shadow: -1rem 0 3rem var(--sombra);
+  color: var(--texto);
+  overflow-y: auto;
+}
+
+.gaveta::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.gaveta-topo {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--linha);
+  background: var(--elevado);
+}
+
+.gaveta-titulo {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 680;
+}
+
+.gaveta-corpo {
+  padding: 1rem 1.25rem 2rem;
+  font-size: 0.9375rem;
+}
+
+.gaveta-corpo > :first-child {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gaveta:popover-open {
+    animation: gaveta-entra 0.16s ease-out;
+  }
+}
+
+@keyframes gaveta-entra {
+  from {
+    opacity: 0;
+    translate: 2rem 0;
+  }
+}
+
 .selo {
   display: inline-block;
   padding: 0 0.45rem;
@@ -518,6 +591,22 @@ code {
 
 .rolar:not([data-cabe]) tbody tr:not(:hover) > :first-child {
   background: var(--fundo);
+}
+
+/* a table of few short columns is as wide as what it holds: a row is read without a gap */
+.rolar.justa {
+  width: fit-content;
+  min-width: min(100%, 40rem);
+  max-width: 100%;
+}
+
+.rolar.justa table {
+  width: auto;
+  min-width: 100%;
+}
+
+.rolar.justa :is(th, td) {
+  padding-right: 2rem;
 }
 
 .moldura {
@@ -990,6 +1079,11 @@ button.ligacao {
   gap: 0.75rem;
 }
 
+/* what is said of a card beside its name goes under it */
+.cartoes a .menor {
+  display: block;
+}
+
 .cartao-tipo,
 .cartoes a {
   border: 1px solid var(--linha);
@@ -1175,6 +1269,46 @@ button.ligacao {
   font-size: 0.9375rem;
 }
 
+.factos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.factos a {
+  display: block;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--elevado);
+  color: var(--suave);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.factos a:hover {
+  border-color: var(--contorno);
+  color: var(--texto);
+}
+
+.factos strong {
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+/* one organ at a time: its tabs sit where the heading of the first would */
+.orgaos > .abas {
+  margin-top: 1.25rem;
+}
+
+.orgaos > .abas ~ .orgao > h2 {
+  margin-top: 1.5rem;
+  font-size: 1.25rem;
+}
+
 .seccoes {
   position: sticky;
   top: calc(var(--preso) + var(--contexto));
@@ -1234,33 +1368,60 @@ button.ligacao {
 
 /* --- Pages about the data -------------------------------------------------------- */
 
+/* One column beside the text, with the pages and then the headings of this one: the text
+   keeps the rest of the width, which its tables need. */
 .com-lados {
   display: grid;
-  grid-template: "lado texto indice" / 11rem minmax(0, 1fr) 13rem;
+  grid-template-columns: 13rem minmax(0, 1fr);
   gap: 2.5rem;
   align-items: start;
 }
 
-.lado,
-.indice {
+.lados {
   position: sticky;
-  top: calc(var(--preso) + 2.5rem); /* where the page puts them, and clear of the line above */
+  top: calc(var(--preso) + 2.5rem); /* where the page puts it, and clear of the line above */
   max-height: calc(100vh - var(--preso) - 4rem);
   overflow-y: auto;
   font-size: 0.875rem;
 }
 
-.lado {
-  grid-area: lado;
-}
-
 .indice {
-  grid-area: indice;
+  margin-top: 1.5rem;
 }
 
 .documento {
-  grid-area: texto;
   min-width: 0;
+}
+
+/* the acts the site has, by family, at the top of the page of coverage */
+.carregados {
+  margin: 1rem 0 0;
+}
+
+.carregados > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--linha);
+}
+
+.carregados dt {
+  font-weight: 620;
+}
+
+.carregados dd {
+  margin: 0;
+}
+
+.carregados ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .documento > p,
@@ -1628,14 +1789,17 @@ main > .consulta {
 
 @media (max-width: 68rem) {
   .com-lados {
-    grid-template: "lado" "indice" "texto" / minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
 
-  .lado,
-  .indice {
+  .lados {
     position: static;
     max-height: none;
+  }
+
+  .indice {
+    margin-top: 0.75rem;
   }
 
   .lado ul,
@@ -1684,6 +1848,10 @@ main > .consulta {
 }
 
 @media (max-width: 40rem) {
+  .carregados > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .topo-dentro,
   .contexto-dentro,
   main,

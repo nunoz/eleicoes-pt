@@ -76,7 +76,9 @@ NIVEIS = {
     "freguesia": "Freguesia",
 }
 APURAMENTO = {"provisorio": "provisório", "definitivo": "definitivo"}
-LISTAS_A_VISTA = 15
+LISTAS_A_VISTA = 8
+# A note of a source longer than this is cut to two lines; the whole of it opens in a side panel.
+NOTA_CURTA = 220
 OPCAO = {"PR": "Candidato", "REF": "Resposta"}
 
 
@@ -115,7 +117,37 @@ _TRACOS = {
     "claro": "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2"
     "M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
     "escuro": "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z",
+    "fechar": "M6 6l12 12M18 6L6 18",
 }
+
+
+def gaveta(ident: str, rotulo: str, titulo: str, corpo: str) -> tuple[str, str]:
+    """Return a button and the side panel it opens, for a text too long for its place.
+
+    The panel is a popover: it opens and closes without a script. ``corpo`` is
+    HTML already escaped; the button may go inside a paragraph, the panel may not.
+    """
+    button = (
+        f'<button type="button" class="ligacao abre-gaveta" popovertarget="{escape(ident)}">'
+        f"{escape(rotulo)}</button>"
+    )
+    panel = (
+        f'<div id="{escape(ident)}" class="gaveta" popover role="dialog" '
+        f'aria-labelledby="{escape(ident)}-titulo"><div class="gaveta-topo">'
+        f'<p id="{escape(ident)}-titulo" class="gaveta-titulo">{escape(titulo)}</p>'
+        f'<button type="button" class="so-icone" popovertarget="{escape(ident)}" '
+        f'popovertargetaction="hide" aria-label="Fechar">{_icone("fechar")}</button></div>'
+        f'<div class="gaveta-corpo">{corpo}</div></div>'
+    )
+    return button, panel
+
+
+def _nota(texto: str, ident: str) -> str:
+    """Return the note of a source; a long one is cut, with the whole of it a click away."""
+    if len(texto) <= NOTA_CURTA:
+        return f'<p class="nota">{escape(texto)}</p>'
+    button, panel = gaveta(ident, "Ler a nota completa", "Nota da fonte", f"<p>{escape(texto)}</p>")
+    return f'<div class="nota longa"><p class="nota-corte">{escape(texto)}</p>{button}</div>{panel}'
 
 
 def _ligacoes(paginas: Iterable[tuple[str, str]], raiz: str, atual: str, seccao: str = "") -> str:
@@ -228,8 +260,8 @@ def pagina_de_dados(
         else ""
     )
     body = (
-        f'<div class="com-lados"><nav class="lado" aria-label="Sobre os dados">'
-        f"<ul>{_ligacoes(DADOS, raiz, atual)}</ul></nav>{index}"
+        f'<div class="com-lados"><div class="lados"><nav class="lado" aria-label="Sobre os dados">'
+        f"<ul>{_ligacoes(DADOS, raiz, atual)}</ul></nav>{index}</div>"
         f'<article class="documento">{corpo}</article></div>'
     )
     return pagina(titulo, body, raiz=raiz, descricao=descricao, atual=atual, seccao="sobre.html")
@@ -265,7 +297,7 @@ def _tabela_de_votos(titulo: str, head: str, rows: Sequence[str]) -> str:
     )
 
 
-def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
+def _resumo(ato: Ato, orgao: str, row: Linha, ident: str) -> str:
     """Return the table of one top row: its figures, its lists and where they come from."""
     tid = str(row["territorio_id"])
     place = ato.territorios[tid]
@@ -322,7 +354,7 @@ def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
         )
         if row[key] is not None
     )
-    note = f'<p class="nota">{escape(str(row["mensagem"]))}</p>' if row["mensagem"] else ""
+    note = _nota(str(row["mensagem"]), f"nota-{ident}") if row["mensagem"] else ""
     source = (
         f'<p class="fonte">Fonte: <a href="#fontes">{_fonte_curta(fonte)}</a></p>'
         if fonte is not None
@@ -388,44 +420,64 @@ def pagina_do_ato(ato: Ato, *, com_relatorio: bool, com_pessoas: bool = True) ->
     ]
     if dia(ato) not in ato.designacao:
         parts.append(f'<p class="menor">{dia(ato)}</p>')
-    extra = []
-    if com_relatorio:
-        extra.append(
-            f'<a href="../qualidade/{escape(ato.ato_id)}.html">Relatório de qualidade deste ato</a>'
-        )
+    several = len(ato.orgaos) > 1
+    places = len({row["territorio_id"] for row in ato.resultados})
+    facts = []
+    if several:
+        facts.append(("#resultado", f"<strong>{numero(len(ato.orgaos))}</strong> órgãos"))
+    facts.append(
+        ("#por-territorio", f"<strong>{numero(places)}</strong> territórios com resultados")
+    )
     if ato.candidaturas and com_pessoas:
-        extra.append(
-            f"{numero(ato.candidaturas)} candidaturas com nome: "
-            f'<a href="../listas.html?ato={escape(ato.ato_id)}">ver por território</a> ou '
-            '<a href="../pessoas.html">procurar por nome</a>'
+        facts.append(
+            (
+                f"../listas.html?ato={escape(ato.ato_id)}",
+                f"<strong>{numero(ato.candidaturas)}</strong> candidaturas com nome",
+            )
         )
     if ato.presidentes and com_pessoas:
         organ, label = (
             ("PR", "Candidato eleito")
             if ato.tipo == "PR"
-            else ("CM", f"Presidentes eleitos de {numero(ato.presidentes)} câmaras")
+            else (
+                "CM",
+                f"Presidentes eleitos de <strong>{numero(ato.presidentes)}</strong> câmaras",
+            )
         )
-        extra.append(
-            f'<a href="../listas.html?ato={escape(ato.ato_id)}&amp;org={organ}">{label}</a>'
-        )
-    if extra:
-        parts.append('<p class="apontadores">' + " · ".join(extra) + "</p>")
+        facts.append((f"../listas.html?ato={escape(ato.ato_id)}&amp;org={organ}", label))
+    sources = len(ato.fontes)
+    facts.append(
+        ("#fontes", f"<strong>{numero(sources)}</strong> {'fonte' if sources == 1 else 'fontes'}")
+    )
+    if com_relatorio:
+        facts.append((f"../qualidade/{escape(ato.ato_id)}.html", "Relatório de qualidade"))
+    parts.append(
+        '<ul class="factos" aria-label="O que esta página tem">'
+        + "".join(f'<li><a href="{href}">{label}</a></li>' for href, label in facts)
+        + "</ul>"
+    )
     parts.append(
         '<nav class="seccoes" aria-label="Nesta página"><ul>'
         '<li><a href="#resultado">Resultado</a></li>'
         '<li><a href="#por-territorio">Por território</a></li>'
         '<li><a href="#fontes">Fontes</a></li></ul></nav>'
-        '<div id="resultado">'
+        # with several organs the script shows one at a time; without it they follow one another
+        f'<div id="resultado"{' class="orgaos"' if several else ""}>'
     )
     for orgao in ato.orgaos:
-        parts.append(f"<h2>{escape(ORGAOS[orgao].nome)}</h2>")
+        code = escape(orgao.lower())
+        parts.append(
+            f'<section class="orgao" id="org-{code}" aria-labelledby="org-{code}-titulo">'
+            f'<h2 id="org-{code}-titulo">{escape(ORGAOS[orgao].nome)}</h2>'
+        )
         for position, row in enumerate(ato.raizes(orgao)):
-            table = _resumo(ato, orgao, row)
+            table = _resumo(ato, orgao, row, f"{code}-{position}")
             if position:
                 # the narrower results of the same organ are there to open, not to scroll past
                 place = ato.territorios[str(row["territorio_id"])]
                 table = f'<details class="mais"><summary>{escape(place.nome)}</summary>{table}</details>'
             parts.append(table)
+        parts.append("</section>")
     parts.append(
         '</div><section id="por-territorio"><h2>Por território</h2>'
         "<p>Escolha o órgão e o território; os indicadores, a lista de territórios e a evolução "
@@ -542,6 +594,38 @@ def pagina_inicial(atos: Sequence[tuple[str, str, str, str]], linhas: int) -> st
         f'{intro}<ul class="tipos">{"".join(cards)}</ul>{promise}',
         descricao="Resultados de todas as eleições e referendos em Portugal desde 1974.",
         atual="index.html",
+    )
+
+
+def atos_carregados(atos: Sequence[tuple[str, str, str, str]], raiz: str = "") -> str:
+    """Return every loaded act by family, each a link to its page; ``atos`` as for the first page."""
+    rows = []
+    for tipo, _ in TIPOS:
+        mine = [ato for ato in atos if ato[1] == tipo]
+        if not mine:
+            continue
+        labels = []
+        for _, _, when, name in mine:
+            volta = re.search(r"\((primeira|segunda) volta\)", name)
+            labels.append(when[-4:] + (f" ({VOLTAS[volta.group(1)]})" if volta else ""))
+        # two acts of one family in one year are told apart by their day
+        labels = [
+            when if labels.count(label) > 1 else label
+            for label, (_, _, when, _) in zip(labels, mine, strict=True)
+        ]
+        family = escape(CURTOS.get(tipo, tipo))
+        links = "".join(
+            f'<li><a href="{raiz}atos/{escape(ato_id)}.html">'
+            f'<span class="oculto">{family}, </span>{escape(label)}</a></li>'
+            for label, (ato_id, _, _, _) in zip(labels, mine, strict=True)
+        )
+        rows.append(
+            f'<div><dt>{family} <span class="menor">{len(mine)}</span></dt>'
+            f"<dd><ul>{links}</ul></dd></div>"
+        )
+    return (
+        f"<p>Os {len(atos)} atos que o sítio tem, por tipo de eleição; cada um leva à sua página.</p>"
+        f'<dl class="carregados">{"".join(rows)}</dl>'
     )
 
 
@@ -673,15 +757,25 @@ def pagina_dinamica(
     atual: str,
     indexar: bool = True,
     so_com_script: bool = False,
+    ligacoes: str = "",
+    detalhe: str = "",
 ) -> str:
     """Return a page that a script fills: a search box, its filters and an empty region.
+
+    ``introducao`` is one sentence. ``ligacoes`` are links shown under it, and
+    ``detalhe`` what else there is to say of the page, which opens in a side panel.
 
     With ``so_com_script`` the form starts disabled and the script enables it,
     so that what is typed can never be sent to the server as a query string.
     """
     off = " disabled" if so_com_script else ""
+    pointers, panel = [ligacoes] if ligacoes else [], ""
+    if detalhe:
+        button, panel = gaveta(f"sobre-{identificador}", "Sobre esta página", titulo, detalhe)
+        pointers.append(button)
+    under = f'<p class="apontadores">{" · ".join(pointers)}</p>{panel}' if pointers else ""
     body = (
-        f"<h1>{escape(titulo)}</h1>{introducao}"
+        f"<h1>{escape(titulo)}</h1>{introducao}{under}"
         f'<form class="procura" role="search" id="procura-{identificador}">'
         f'<label for="q">Procurar</label>'
         f'<input id="q" name="q" type="search" autocomplete="off"{off}>'

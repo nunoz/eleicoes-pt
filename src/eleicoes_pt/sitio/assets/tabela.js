@@ -21,9 +21,10 @@ function conteudo(coluna, linha) {
  * `celula` what is shown where that differs, `n` aligns figures to the right
  * and `cabecalho` marks the cell that names the row.
  * `ordem` is { coluna, sentido } with the position of a column and 1 or -1.
+ * `justa` makes a table of few short columns as wide as what it holds, not as the page.
  * Returns the node and a function that gives the rows in the order shown.
  */
-export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem resultados." }) {
+export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem resultados.", justa = false }) {
   let atual = ordem;
   let mostradas = PASSO;
   const corpo = el("tbody");
@@ -91,7 +92,7 @@ export function tabela({ colunas, linhas, legenda, ordem = null, vazio = "Sem re
 
   const caixa = el(
     "div",
-    { class: "rolar", tabindex: 0, role: "group", "aria-label": legenda ?? "Tabela" },
+    { class: justa ? "rolar justa" : "rolar", tabindex: 0, role: "group", "aria-label": legenda ?? "Tabela" },
     el(
       "table",
       {},
