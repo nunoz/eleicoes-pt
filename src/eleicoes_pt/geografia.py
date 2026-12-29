@@ -67,7 +67,7 @@ CAMADAS: dict[str, tuple[str, str, str, int]] = {
     "concelho": ("municipios", "dtmn", "municipio", 4),
     "freguesia": ("freguesias", "dtmnfr", "freguesia", 6),
 }
-# The frames, in the order they are laid out, with the coordinate system each must be in
+# The frames, with the coordinate system each must be in
 # and the region its islands make up.
 QUADROS: dict[str, tuple[int, str | None]] = {
     "cont": (3763, None),  # ETRS89 / PT-TM06
@@ -75,10 +75,24 @@ QUADROS: dict[str, tuple[int, str | None]] = {
     "raa_cen_ori": (5015, "PT-20"),  # PTRA08 / UTM 26N
     "ram": (5016, "PT-30"),  # PTRA08 / UTM 28N
 }
+# The groups the territories are placed by on the sheet, in the order they are laid out: the
+# frames, with the one of the central and eastern islands of the Azores split by the code the
+# CAOP gives each island (docs/adr/0038).
+CENTRAL_E_ORIENTAL = "raa_cen_ori"
+GRUPO_DA_ILHA = {
+    "41": "raa_ori",  # Santa Maria
+    "42": "raa_ori",  # São Miguel
+    "43": "raa_cen",  # Terceira
+    "44": "raa_cen",  # Graciosa
+    "45": "raa_cen",  # São Jorge
+    "46": "raa_cen",  # Pico
+    "47": "raa_cen",  # Faial
+}
+GRUPOS = ("cont", "raa_oci", "raa_cen", "raa_ori", "ram")
 # How far a vertex may move, in metres: finer where the territories are smaller.
 TOLERANCIA = {"distrito": 300.0, "concelho": 150.0, "freguesia": 50.0}
 LONGE = 50_000.0  # metres from the main part beyond which a part is not drawn
-MARGEM = 25_000.0  # metres between frames on the sheet
+MARGEM = 25_000.0  # metres between groups on the sheet
 MAX_FICHEIRO = 250_000_000  # bytes of one GeoPackage file, unpacked (the largest has 188 MB)
 MAX_FORMA = 64_000_000  # bytes of one value of a row: the largest shape has a few MB
 MAX_PASSOS = 2_000  # millions of steps of the database engine for one file
@@ -292,26 +306,43 @@ def simplificar(limites: Sequence[Limite]) -> list[Limite]:
     return found
 
 
-def dispor(limites: Iterable[Limite]) -> dict[str, tuple[float, float]]:
-    """Return, by frame, what to add to its coordinates to place it on the sheet.
+def grupo(limite: Limite) -> str:
+    """Return the group a territory is placed with on the sheet.
 
-    The mainland stays where it is. The other frames go in a column to its
+    A frame is one group, except the one that holds the central and the
+    eastern islands of the Azores, which have 150 km of sea between them.
+    """
+    if limite.quadro != CENTRAL_E_ORIENTAL:
+        return limite.quadro
+    found = GRUPO_DA_ILHA.get(limite.codigo[:2])
+    if found is None:
+        raise GeografiaError(f"{limite.codigo}: an island of no known group")
+    return found
+
+
+def dispor(limites: Iterable[Limite]) -> dict[str, tuple[float, float]]:
+    """Return, by group, what to add to its coordinates to place it on the sheet.
+
+    The mainland stays where it is. The groups of islands go in a column to its
     left, from the top, each against the right edge of the column.
     """
-    boxes: dict[str, np.ndarray] = {}
-    for quadro in QUADROS:
-        shapes = [limite.forma for limite in limites if limite.quadro == quadro]
-        if shapes:
-            boxes[quadro] = shapely.total_bounds(np.array(shapes, dtype=object))
+    shapes: dict[str, list[BaseGeometry]] = defaultdict(list)
+    for limite in limites:
+        shapes[grupo(limite)].append(limite.forma)
+    boxes: dict[str, np.ndarray] = {
+        name: shapely.total_bounds(np.array(shapes[name], dtype=object))
+        for name in GRUPOS
+        if name in shapes
+    }
     offsets: dict[str, tuple[float, float]] = {}
     main = boxes.get("cont")
     edge = float(main[0]) - MARGEM if main is not None else 0.0
     top = float(main[3]) if main is not None else 0.0
-    for quadro, box in boxes.items():
-        if quadro == "cont":
-            offsets[quadro] = (0.0, 0.0)
+    for name, box in boxes.items():
+        if name == "cont":
+            offsets[name] = (0.0, 0.0)
             continue
-        offsets[quadro] = (edge - float(box[2]), top - float(box[3]))
+        offsets[name] = (edge - float(box[2]), top - float(box[3]))
         top -= float(box[3] - box[1]) + MARGEM
     return offsets
 
@@ -377,7 +408,7 @@ def documentos(limites: Sequence[Limite], edicao: str) -> dict[str, dict[str, ob
     index: dict[str, list[object]] = {}
     paths: dict[str, tuple[str, list[int]]] = {}
     for limite in sorted(limites, key=lambda item: item.codigo):
-        text, box = caminho(limite.forma, *offsets[limite.quadro])
+        text, box = caminho(limite.forma, *offsets[grupo(limite)])
         paths[limite.codigo] = (text, box)
         if limite.nivel == "distrito":
             name = "base"
