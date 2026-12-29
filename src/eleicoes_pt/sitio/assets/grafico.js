@@ -3,7 +3,7 @@
 // Every value of a chart is also in the table next to it.
 
 import { el, porCento, svg } from "./base.js";
-import { graduacao } from "./logica.js";
+import { CORES_DA_PALETA, graduacao } from "./logica.js";
 
 const LARGURA = 720;
 const ALTURA = 320;
@@ -17,13 +17,20 @@ export function barra(fracao) {
   return el("span", { class: "barra", "aria-hidden": "true" }, valor);
 }
 
-const classe = (serie) => (serie.tracejada ? "s-ref" : `s${serie.cor}`);
+// Past the hues of the palette a position is the same hue in the second
+// style, a dotted line and a hollow marker.
+function classe({ cor, tracejada }) {
+  if (tracejada) return "s-ref";
+  return cor > CORES_DA_PALETA ? `s${cor - CORES_DA_PALETA} alt` : `s${cor}`;
+}
 
-function chave(serie) {
+/** The sample of a series: its line and its marker, as the chart draws them. */
+export function chave(serie) {
   return svg(
     "svg",
     { class: "chave", viewBox: "0 0 18 8", width: 18, height: 8, "aria-hidden": "true" },
     svg("line", { class: `serie ${classe(serie)}`, x1: 1, y1: 4, x2: 17, y2: 4 }),
+    serie.tracejada ? null : svg("circle", { class: `ponto ${classe(serie)}`, cx: 9, cy: 4, r: 3 }),
   );
 }
 
@@ -31,7 +38,7 @@ const curto = (texto, maximo = 30) => (texto.length > maximo ? `${texto.slice(0,
 
 /**
  * A line chart of shares across acts. `series` are { nome, cor, valores,
- * tracejada }: `cor` is a position in the palette (0 for none), `valores` has
+ * tracejada }: `cor` is the position atribuirCores gives (0 for none), `valores` has
  * one share or null per act, and a `tracejada` series is drawn as a reference
  * line. `rotulos` name the acts on the axis and `detalhes` in the readout.
  */
@@ -132,7 +139,9 @@ export function linhas({ rotulos, detalhes = rotulos, series, descricao }) {
       .filter((serie) => serie.valores[i] !== null)
       .sort((a, b) => b.valores[i] - a.valores[i]);
     const largo = 96 + 6.4 * Math.max(8, ...presentes.map((serie) => curto(serie.nome).length));
-    const alto = 30 + 18 * Math.max(1, presentes.length);
+    // the rows of a full chart come closer, so that the readout stays inside it
+    const passo = Math.min(18, (ALTURA - margem.cima - 32) / Math.max(1, presentes.length));
+    const alto = 30 + passo * Math.max(1, presentes.length);
     const esquerda = x(i) > LARGURA / 2 ? x(i) - largo - 10 : x(i) + 10;
     fio.setAttribute("x1", x(i));
     fio.setAttribute("x2", x(i));
@@ -142,9 +151,10 @@ export function linhas({ rotulos, detalhes = rotulos, series, descricao }) {
       svg("text", { class: "leitura-titulo", x: esquerda + 10, y: margem.cima + 18, text: curto(detalhes[i], 40) }),
       ...(presentes.length
         ? presentes.flatMap((serie, linha) => {
-            const base = margem.cima + 36 + 18 * linha;
+            const base = margem.cima + 36 + passo * linha;
             return [
-              svg("line", { class: `serie ${classe(serie)}`, x1: esquerda + 10, x2: esquerda + 24, y1: base - 4, y2: base - 4 }),
+              svg("line", { class: `serie ${classe(serie)}`, x1: esquerda + 10, x2: esquerda + 26, y1: base - 4, y2: base - 4 }),
+              serie.tracejada ? null : svg("circle", { class: `ponto ${classe(serie)}`, cx: esquerda + 18, cy: base - 4, r: 3 }),
               svg("text", { class: "leitura-valor", x: esquerda + 84, y: base, "text-anchor": "end", text: porCento(serie.valores[i], 1) }),
               svg("text", { class: "leitura-nome", x: esquerda + 92, y: base, text: curto(serie.nome) }),
             ];
