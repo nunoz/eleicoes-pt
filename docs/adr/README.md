@@ -40,3 +40,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0032](0032-deputados-transcritos-dos-mapas.md) | Deputados de 1976 a 1995, transcritos dos mapas oficiais | aceite |
 | [0033](0033-siglas-normalizadas.md) | Siglas normalizadas de partidos, coligações e grupos de cidadãos | aceite |
 | [0034](0034-nomes-apresentados.md) | Nomes apresentados com maiúsculas normalizadas | aceite |
+| [0035](0035-graficos-com-dezasseis-listas.md) | Gráficos com dezasseis listas | aceite |
