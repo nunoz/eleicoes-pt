@@ -398,6 +398,10 @@ def test_documents_cut_an_act_by_the_territory_below_each_root(projeto: tuple[Pa
     assert isinstance(levels, list) and levels[:3] == ["total", "pais", "estrangeiro"]
     assert {"distrito", "concelho", "freguesia"} <= set(levels) and levels[-1] == "freguesia"
     assert [row[0] for row in top["linhas"]] == ["EST", "PT", "TOTAL", "110000", "SG-E800000"]  # type: ignore[index, union-attr]
+    # Each root has the levels under it; a total, those of the act.
+    por_nivel = {"continente": 1, "distrito": 1, "concelho": 1, "freguesia": 1}
+    portugal = {"distrito": 1, "concelho": 1, "freguesia": 1}
+    assert top["niveis_de"] == {"EST": {"continente": 1}, "PT": portugal, "TOTAL": por_nivel}
     unit = docs["AR/110000"]
     assert unit["opcoes"] == [
         ["A", None],
@@ -419,6 +423,32 @@ def test_documents_cut_an_act_by_the_territory_below_each_root(projeto: tuple[Pa
 
     with pytest.raises(dados.SitioError, match="not built"):
         dados.ler_ato("pe-2024-06-09", data)
+
+
+def test_a_territory_is_under_the_nearest_one_above_it_with_a_row(tmp_path: Path) -> None:
+    ato_id = "alram-2025-03-23"
+    lugares = [
+        _lugar("PT", "pais", "Portugal", None),
+        _lugar("PT-30", "regiao", "Madeira", "PT"),
+        _lugar("310000", "ilha", "Ilha da Madeira", "PT-30"),
+        _lugar("310300", "concelho", "Funchal", "310000"),
+    ]
+    fonte = f"{ato_id}/sgmai"
+    linhas = [("ALRAM", tid, fonte, 50, [("A", 5, None)]) for tid in ("PT-30", "310300")]
+    _ato(
+        tmp_path,
+        ato_id,
+        "ALRAM",
+        date(2025, 3, 23),
+        lugares,
+        linhas,  # type: ignore[arg-type]
+        [_fonte(fonte, "SGMAI", "provisorio")],
+    )
+    docs = dados.documentos(dados.ler_ato(ato_id, tmp_path))
+    # The island has no row: the concelho is read under the region, which keeps its own parent.
+    parents = {row[0]: row[3] for row in docs["ALRAM/PT-30"]["linhas"]}  # type: ignore[index, union-attr]
+    assert parents == {"PT-30": "PT", "310300": "PT-30"}
+    assert docs["ALRAM/topo"]["niveis_de"] == {"PT-30": {"concelho": 1}}
 
 
 def _identidades(data: Path) -> None:
@@ -1328,6 +1358,15 @@ def test_the_logic_of_the_script_passes_its_own_tests(tmp_path: Path) -> None:
     assert done.returncode == 0, done.stdout[-4000:] + done.stderr[-2000:]
 
 
+def _ao_alcance(path: Path) -> None:
+    """Check that the parent of every row that is not a root has a row too, and no level is empty."""
+    linhas = json.loads(path.read_text(encoding="utf-8"))["linhas"]
+    top = json.loads((path.parent / "topo.json").read_text(encoding="utf-8"))
+    known = {row[0] for row in linhas + top["linhas"]}
+    assert all(row[3] in known or row[0] in top["niveis_de"] for row in linhas), path
+    assert all(n > 0 for levels in top["niveis_de"].values() for n in levels.values()), path
+
+
 @pytest.mark.slow
 @pytest.mark.skipif(not (REPO / "data" / "processed").is_dir(), reason="no local processed data")
 def test_the_site_of_the_local_data_set_is_whole(tmp_path: Path) -> None:
@@ -1365,6 +1404,7 @@ def test_the_site_of_the_local_data_set_is_whole(tmp_path: Path) -> None:
                     assert (shapes / edicao / f"{name}.json").is_file(), (path, layer, group)
             continue
         assert all(0 <= row[9] < len(document["fontes"]) for row in document["linhas"]), path
+        _ao_alcance(path)
         units = set(document.get("unidades", []))
         rows += sum(1 for row in document["linhas"] if path.stem != "topo" or row[0] not in units)
     assert rows == counts["resultados"]  # every row is in one document, the units also on top

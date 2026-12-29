@@ -223,6 +223,28 @@ export function ordemDoNivel(nivel) {
   return ordem < 0 ? ORDEM_NIVEL.length : ordem;
 }
 
+/**
+ * What a view of the territories under one offers to show, as [value, name]:
+ * first those just below it, under the name of their levels, then each whole
+ * level. `diretos` are the levels of the first and how many it has of each,
+ * `contagem` how many there are at each level at any depth, and `plural` gives
+ * the name of a level. A level that is the same as the first is not repeated.
+ */
+export function opcoesDeNivel(diretos, contagem, plural) {
+  const porOrdem = (niveis) => Object.keys(niveis).sort((a, b) => ordemDoNivel(a) - ordemDoNivel(b));
+  const primeiros = porOrdem(diretos);
+  if (!primeiros.length) return [];
+  const nomes = primeiros.map((nivel, i) => (i ? plural(nivel).toLowerCase() : plural(nivel)));
+  const primeira = nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : nomes[0];
+  const so = primeiros.length === 1 ? primeiros[0] : null;
+  return [
+    ["", primeira],
+    ...porOrdem(contagem)
+      .filter((nivel) => contagem[nivel] > 0 && !(nivel === so && contagem[nivel] === diretos[nivel]))
+      .map((nivel) => [nivel, nivel === so ? `${plural(nivel)}, a todos os níveis` : plural(nivel)]),
+  ];
+}
+
 /** Short labels for acts on an axis: the year, with the month where a year repeats. */
 export function rotulosDeAtos(datas) {
   const porAno = new Map();
@@ -569,6 +591,12 @@ export function lugarNoMapa(tid, nivel, guia) {
   const grupos = guia?.[camada];
   if (!grupos || !Object.hasOwn(grupos, grupo)) return null;
   return { edicao: grupos[grupo], doc: camada === "freguesia" ? `freguesia-${grupo}` : camada, tid };
+}
+
+/** Whether an act has boundaries of a level, for any of its territories. */
+export function temLimites(nivel, guia) {
+  const grupos = CAMADA[nivel] ? guia?.[CAMADA[nivel]] : null;
+  return Boolean(grupos) && Object.keys(grupos).length > 0;
 }
 
 /** Leave out the rows that have another of the rows above them: its shape covers theirs. */

@@ -46,6 +46,7 @@ import {
   listasDeInicio,
   lugarNoAto,
   maisVotada,
+  opcoesDeNivel,
   ordemDoNivel,
   parte,
   rotulosDeAtos,
@@ -318,23 +319,27 @@ export async function consulta(caixa) {
   // that document is of: a territory outside the top document is read in its unit.
   const comDoc = (doc, u) => (linha) => ({ linha, doc, u });
 
+  const contarNiveis = (linhas) => {
+    const contagem = {};
+    for (const l of linhas) contagem[l[T.NIVEL]] = (contagem[l[T.NIVEL]] ?? 0) + 1;
+    return contagem;
+  };
+
   // The rows under the territory chosen, at the level asked for; nothing when another view was asked meanwhile.
   async function reunir(estado, arvore, painel, minha) {
     const { topo, doc, u, linha, raizes, filhos, noTopo } = arvore;
     const naRaiz = raizes.some((raizDoAto) => raizDoAto[T.ID] === linha[T.ID]);
     const diretos = filhos(linha[T.ID]);
-    // At a root with nothing under it (a total), every territory of the act is listed.
-    const tudo = naRaiz && !diretos.length;
-    const niveis = (
-      naRaiz
-        ? topo.niveis.filter((nivel) => !raizes.some((raizDoAto) => raizDoAto[T.NIVEL] === nivel))
-        : [...new Set(abaixo(doc.linhas, linha[T.ID]).map((l) => l[T.NIVEL]))]
-    ).sort((a, b) => ordemDoNivel(a) - ordemDoNivel(b));
-    const nivel = niveis.includes(estado.niv) ? estado.niv : TODOS;
+    // A total has nothing under it: every territory of the act is listed. Any other root lists its own.
+    const tudo = naRaiz && !diretos.length && linha[T.NIVEL] === "total";
+    const base = tudo ? topo.linhas.filter((l) => noTopo.has(l[T.PAI])) : diretos;
+    const contagem = naRaiz ? (topo.niveis_de[linha[T.ID]] ?? {}) : contarNiveis(abaixo(doc.linhas, linha[T.ID]));
+    // The levels to offer, as [value, name]: the first is what is just below.
+    const niveis = opcoesDeNivel(contarNiveis(base), contagem, (n) => NIVEIS_PLURAL[n] ?? NIVEIS[n] ?? n);
+    const nivel = niveis.some(([valor]) => valor === estado.niv) ? estado.niv : TODOS;
 
     let linhas;
     if (!nivel) {
-      const base = tudo ? topo.linhas.filter((l) => noTopo.has(l[T.PAI])) : diretos;
       linhas = base.map((l) => (topo.linhas.includes(l) ? comDoc(topo, "") : comDoc(doc, u))(l));
     } else if (!naRaiz) {
       linhas = abaixo(doc.linhas, linha[T.ID]).filter((l) => l[T.NIVEL] === nivel).map(comDoc(doc, u));
@@ -346,7 +351,9 @@ export async function consulta(caixa) {
       // the units under this root; under a total, all of them
       const sob = new Set([linha[T.ID], ...abaixo(topo.linhas, linha[T.ID]).map((l) => l[T.ID])]);
       const unidadeDe = new Map(partes.map((parte, i) => [parte, ids[i]]));
-      const docs = [topo, ...partes.filter((_, i) => tudo || sob.has(ids[i]))];
+      // a unit with no row of its own is not in the top document: the parent of its rows says where it is
+      const daRaiz = (parte, i) => sob.has(ids[i]) || parte.linhas.some((l) => sob.has(l[T.PAI]));
+      const docs = [topo, ...partes.filter((parte, i) => tudo || daRaiz(parte, i))];
       // a unit is in the top document and in its own: the first one found is kept
       const vistos = new Set();
       linhas = docs.flatMap((d) =>
@@ -356,13 +363,13 @@ export async function consulta(caixa) {
           .map(comDoc(d, unidadeDe.get(d) ?? "")),
       );
     }
-    return { linhas, niveis, nivel, tudo, diretos };
+    return { linhas, niveis, nivel, tudo };
   }
 
   async function territorios(estado, arvore, painel, minha) {
     const reunidas = await reunir(estado, arvore, painel, minha);
     if (!reunidas) return;
-    const { linhas, niveis, nivel, tudo, diretos } = reunidas;
+    const { linhas, niveis, nivel, tudo } = reunidas;
     const { topo, linha } = arvore;
 
     const nomes = new Map();
@@ -467,14 +474,7 @@ export async function consulta(caixa) {
     }
     const ganhadoras = [...new Set(linhas.map(primeira).filter(Boolean))].sort((a, b) => nomeDe(a).localeCompare(nomeDe(b), "pt"));
     const controlos = [
-      niveis.length > 1 || (niveis.length === 1 && (tudo || diretos.some((l) => l[T.NIVEL] !== niveis[0])))
-        ? escolha(
-            "Mostrar",
-            [[TODOS, tudo ? "Todos os territórios" : "Logo abaixo"], ...niveis.map((n) => [n, NIVEIS_PLURAL[n] ?? NIVEIS[n] ?? n])],
-            nivel,
-            (niv) => ir({ niv }, true),
-          )
-        : null,
+      niveis.length > 1 ? escolha("Mostrar", niveis, nivel, (niv) => ir({ niv }, true)) : null,
       escolha(
         rotulo,
         [[TODOS, rotulo === "Lista" ? "A mais votada" : "O mais votado"], ...[...opcoes].sort((a, b) => nomeDaOpcao(a[1]).localeCompare(nomeDaOpcao(b[1]), "pt")).map(([chave, o]) => [chave, nomeDaOpcao(o)])],

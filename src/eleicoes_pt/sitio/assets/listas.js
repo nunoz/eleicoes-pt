@@ -359,7 +359,8 @@ export async function listas({ resumo, estado, arvore, painel, ir, atual }) {
   } else {
     const sob = new Set(abaixo(topo.linhas, linha[T.ID]).map((outra) => outra[T.ID]));
     // under a total with nothing below it, every territory of the act
-    entradas = sob.size ? indice.filter((entrada) => sob.has(entrada[I.DOC]) || sob.has(entrada[I.ID])) : indice;
+    const tudo = !sob.size && linha[T.NIVEL] === "total";
+    entradas = tudo ? indice : indice.filter((entrada) => sob.has(entrada[I.DOC]) || sob.has(entrada[I.ID]));
   }
   if (!entradas.length) {
     por(painel, el("p", { class: "nota", text: `Neste ato e órgão as fontes dão nomes por ${plural(niveis)}, e não há nenhum abaixo deste território.` }));

@@ -4,7 +4,7 @@
 // of the edition (docs/adr/0017). Every figure of the map is also in the table
 // of territories. Colours come from the style sheet by class.
 
-import { NIVEIS, NIVEIS_PLURAL, NOME_SEGURO, OPCAO, carregar, el, escolha, numero, por, porCento, svg } from "./base.js";
+import { NIVEIS, NOME_SEGURO, OPCAO, carregar, el, escolha, numero, por, porCento, svg } from "./base.js";
 import {
   CLASSES_DO_MAPA,
   MAXIMO_NO_MAPA,
@@ -19,6 +19,7 @@ import {
   maisVotada,
   parte,
   semAntepassados,
+  temLimites,
 } from "./logica.js";
 
 const TODOS = "";
@@ -38,7 +39,7 @@ const nomeDaOpcao = (opcao) => `${nomeDaLista(opcao)}${opcao[1] ? ` — ${opcao[
  * still the one asked for; `fonteDe` gives the link to a source.
  */
 export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteDe }) {
-  const { linhas, niveis, nivel, tudo, diretos } = reunidas;
+  const { linhas, niveis, nivel } = reunidas;
   const { linha: aqui } = arvore;
   const rotulo = OPCAO[estado.tipo] ?? "Lista";
   const paraATabela = () => {
@@ -46,7 +47,6 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
     botao.addEventListener("click", () => ir({ sep: "territorios" }));
     return botao;
   };
-  const semMapa = (texto) => por(painel, el("p", { class: "menor", text: texto }), el("p", {}, paraATabela()));
 
   if (!linhas.length) {
     por(painel, el("p", { class: "menor", text: "A fonte não dá resultados abaixo deste território, neste ato e órgão." }));
@@ -54,6 +54,12 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
   }
   const guia = await carregar(`atos/${estado.ato}/mapa.json`);
   if (!atual()) return;
+  // Only the levels with boundaries are offered, and the one in view: a level that cannot be drawn is in the table.
+  const oferecidos = niveis.filter(([valor]) => valor === TODOS || valor === nivel || temLimites(valor, guia));
+  const mostrar = () => (oferecidos.length > 1 ? escolha("Mostrar", oferecidos, nivel, (niv) => ir({ niv }, true)) : null);
+  const barra = (...controlos) => el("div", { class: "filtros", role: "group", "aria-label": "Filtros do mapa" }, controlos);
+  const semMapa = (texto) =>
+    por(painel, oferecidos.length > 1 ? barra(mostrar()) : null, el("p", { class: "menor", text: texto }), el("p", {}, paraATabela()));
 
   // --- The rows that have a shape ----------------------------------------------
   const pais = new Map();
@@ -267,14 +273,7 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
 
   // --- Around the drawing ----------------------------------------------------------
   const controlos = [
-    niveis.length > 1 || (niveis.length === 1 && (tudo || diretos.some((l) => l[T.NIVEL] !== niveis[0])))
-      ? escolha(
-          "Mostrar",
-          [[TODOS, tudo ? "Todos os territórios" : "Logo abaixo"], ...niveis.map((n) => [n, NIVEIS_PLURAL[n] ?? NIVEIS[n] ?? n])],
-          nivel,
-          (niv) => ir({ niv }, true),
-        )
-      : null,
+    mostrar(),
     escolha(
       "Pintar por",
       [
@@ -293,7 +292,7 @@ export async function mapa({ estado, arvore, painel, ir, atual, reunidas, fonteD
     desenhadas.some((item) => FORA_DO_CONTINENTE.test(item.linha[T.ID])) && desenhadas.some((item) => !FORA_DO_CONTINENTE.test(item.linha[T.ID]));
   por(
     painel,
-    el("div", { class: "filtros", role: "group", "aria-label": "Filtros do mapa" }, controlos),
+    barra(controlos),
     el(
       "p",
       { class: "menor", role: "status" },
