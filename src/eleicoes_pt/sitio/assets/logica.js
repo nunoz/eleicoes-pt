@@ -52,7 +52,11 @@ export const T = {
   VOTOS: 11,
 };
 
-export const MAXIMO_DE_SERIES = 8;
+// The palette has eight hues checked as a whole; each is drawn in two styles of
+// line and marker, so a chart holds sixteen lists (docs/adr/0035).
+export const CORES_DA_PALETA = 8;
+export const MAXIMO_DE_SERIES = 2 * CORES_DA_PALETA;
+export const MAIORES_DE_INICIO = 6;
 
 export function semAcentos(texto) {
   return String(texto ?? "")
@@ -233,16 +237,19 @@ export function rotulosDeAtos(datas) {
  * where the list is a position in `listas`, the [key, name] of the history. A
  * series is one list by its key, whatever sigla each source prints; without a
  * list it goes by the sigla. `nomes` has the name of each series, the first it went by. Where a list
- * is twice in an act, its most voted row counts.
+ * is twice in an act, its most voted row counts. `pico` has the best share of each series, and
+ * `eleitas` the lists with a seat in some act: seats that are not published count as unknown.
  */
 export function evolucao(linhas, listas = []) {
   const valores = new Map();
   const pico = new Map();
   const nomes = new Map();
+  const eleitas = new Set();
   linhas.forEach((linha, i) => {
-    for (const [impressa, votos, , posicao] of linha[9]) {
+    for (const [impressa, votos, mandatos, posicao] of linha[9]) {
       const [sigla, nome] = listas[posicao] ?? [impressa, impressa];
       if (!nomes.has(sigla)) nomes.set(sigla, nome || "(sem sigla)");
+      if (mandatos > 0) eleitas.add(sigla);
       const share = parte(votos, linha[3]);
       if (share === null) continue;
       if (!valores.has(sigla)) valores.set(sigla, new Array(linhas.length).fill(null));
@@ -257,7 +264,19 @@ export function evolucao(linhas, listas = []) {
     siglas: [...valores.keys()].sort((a, b) => pico.get(b) - pico.get(a) || a.localeCompare(b, "pt")),
     valores,
     nomes,
+    pico,
+    eleitas,
   };
+}
+
+/**
+ * The lists a chart opens with: those with the best shares, then every other
+ * that had someone elected, up to what a chart holds. `deFora` counts the
+ * lists with someone elected that did not fit.
+ */
+export function listasDeInicio({ siglas, eleitas }, maiores = MAIORES_DE_INICIO, maximo = MAXIMO_DE_SERIES) {
+  const todas = [...siglas.slice(0, maiores), ...siglas.slice(maiores).filter((sigla) => eleitas.has(sigla))];
+  return { siglas: todas.slice(0, maximo), deFora: todas.slice(maximo).length };
 }
 
 // The hue a well-known list is drawn in, where it is free: the position in
@@ -312,9 +331,10 @@ function preferida(lista) {
 }
 
 /**
- * Give each series a position in the palette, 1 to 8. A series keeps the
- * position it had; a well-known list takes its usual hue where it is free; the
- * others take the free positions in order. Past eight, a series gets none (0).
+ * Give each series a position, 1 to 16: the eight hues of the palette, then the
+ * same eight in the second style. A series keeps the position it had; a
+ * well-known list takes its usual hue where it is free; the others take the
+ * free positions in order. Past sixteen, a series gets none (0).
  */
 export function atribuirCores(siglas, anteriores = new Map()) {
   const cores = new Map();

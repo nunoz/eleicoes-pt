@@ -785,11 +785,75 @@ button.ligacao {
 }
 
 .segmentos,
-.pilulas {
+.escolha-listas {
+  margin: 1rem 0;
+}
+
+.etiquetas,
+.escolhas-rapidas {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin: 1rem 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.etiquetas button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.acrescentar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.acrescentar .campo {
+  position: relative;
+  flex: 0 1 22rem;
+}
+
+.acrescentar .campo input {
+  width: 100%;
+  max-width: none;
+}
+
+.acrescentar .escolhas-rapidas {
+  margin: 0;
+}
+
+.opcoes {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 18rem;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio);
+  background: var(--elevado);
+  box-shadow: 0 0.5rem 1.5rem var(--sombra);
+}
+
+.opcoes [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.opcoes [role="option"]:hover,
+.opcoes [aria-selected="true"] {
+  background: var(--marca-leve);
 }
 
 .segmentos {
@@ -797,21 +861,16 @@ button.ligacao {
 }
 
 .segmentos button,
-.pilulas button {
+.etiquetas button,
+.escolhas-rapidas button {
   min-height: 2.1rem;
   padding: 0.15rem 0.85rem;
   border-radius: 999px;
   font-size: 0.875rem;
 }
 
-.pilulas button.ligacao {
-  min-height: 0;
-  padding: 0 0.3rem;
-  border-radius: 0;
-}
-
 .segmentos button[aria-pressed="true"],
-.pilulas button[aria-pressed="true"] {
+.escolhas-rapidas button[aria-pressed="true"] {
   border-color: var(--marca);
   background: var(--marca-leve);
   color: var(--marca);
@@ -1761,34 +1820,45 @@ main > .consulta {
 
 .serie {
   fill: none;
-  stroke: var(--suave);
+  stroke: var(--cor, var(--suave));
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .ponto {
-  fill: var(--suave);
+  fill: var(--cor, var(--suave));
   stroke: var(--fundo);
   stroke-width: 2;
 }
 
-.serie.s1 { stroke: var(--serie-1); }
-.serie.s2 { stroke: var(--serie-2); }
-.serie.s3 { stroke: var(--serie-3); }
-.serie.s4 { stroke: var(--serie-4); }
-.serie.s5 { stroke: var(--serie-5); }
-.serie.s6 { stroke: var(--serie-6); }
-.serie.s7 { stroke: var(--serie-7); }
-.serie.s8 { stroke: var(--serie-8); }
-.ponto.s1 { fill: var(--serie-1); }
-.ponto.s2 { fill: var(--serie-2); }
-.ponto.s3 { fill: var(--serie-3); }
-.ponto.s4 { fill: var(--serie-4); }
-.ponto.s5 { fill: var(--serie-5); }
-.ponto.s6 { fill: var(--serie-6); }
-.ponto.s7 { fill: var(--serie-7); }
-.ponto.s8 { fill: var(--serie-8); }
+.s1 { --cor: var(--serie-1); }
+.s2 { --cor: var(--serie-2); }
+.s3 { --cor: var(--serie-3); }
+.s4 { --cor: var(--serie-4); }
+.s5 { --cor: var(--serie-5); }
+.s6 { --cor: var(--serie-6); }
+.s7 { --cor: var(--serie-7); }
+.s8 { --cor: var(--serie-8); }
+
+/* The second style of a hue: a dotted line and a hollow marker (docs/adr/0035). */
+.serie.alt {
+  stroke-width: 2.5;
+  stroke-dasharray: 0 5;
+}
+
+/* In a sample the marker sits on its line, with no gap around it. */
+.chave .ponto,
+.leitura .ponto {
+  stroke: none;
+}
+
+.ponto.alt,
+.chave .ponto.alt,
+.leitura .ponto.alt {
+  fill: var(--fundo);
+  stroke: var(--cor);
+}
 
 .serie.s-ref {
   stroke-width: 1.5;

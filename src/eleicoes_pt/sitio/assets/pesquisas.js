@@ -24,10 +24,13 @@ import {
 } from "./base.js";
 import { barra, linhas as graficoDeLinhas } from "./grafico.js";
 import {
+  MAIORES_DE_INICIO,
+  MAXIMO_DE_SERIES,
   abstencao,
   atribuirCores,
   contem,
   evolucao,
+  listasDeInicio,
   lerTerritorio,
   lugarNoAto,
   maisVotadas,
@@ -44,7 +47,6 @@ import { tabela } from "./tabela.js";
 
 const TODOS = "";
 const ANOS_DE_HOJE = 10;
-const SERIES_DO_TERRITORIO = 6;
 const ORGAOS_DE_INICIO = ["AR", "CM", "AF"]; // the first of these a territory has is the one in view
 const MAIS_VOTADO = { PR: "candidato mais votado", REF: "resposta mais votada" };
 
@@ -194,7 +196,7 @@ export async function territorios(caixa) {
     if (seus.length < 2) return el("p", { class: "menor", text: "Só há um ato com este órgão neste território." });
     const serie = evolucao(seus, dados.listas);
     // candidates and answers are others in each act: only the turnout runs through them
-    const siglas = resumo.atos[seus[0][0]][2] in OPCAO ? [] : serie.siglas.slice(0, SERIES_DO_TERRITORIO);
+    const { siglas, deFora } = resumo.atos[seus[0][0]][2] in OPCAO ? { siglas: [], deFora: 0 } : listasDeInicio(serie);
     const cores = atribuirCores(siglas);
     const series = siglas.map((nome) => ({ nome: serie.nomes.get(nome), cor: cores.get(nome), valores: serie.valores.get(nome) }));
     series.push({ nome: "Abstenção (dos inscritos)", cor: 1, valores: serie.abstencao, tracejada: siglas.length > 0 });
@@ -208,7 +210,9 @@ export async function territorios(caixa) {
       el("p", {
         class: "menor",
         text: siglas.length
-          ? "As seis listas que chegaram a maior percentagem dos votantes, com as várias grafias de uma sigla juntas: uma coligação ou uma mudança de nome é outra linha. A linha tracejada é a abstenção, em percentagem dos inscritos."
+          ? `As ${MAIORES_DE_INICIO} listas que chegaram a maior percentagem dos votantes e as outras com eleitos em algum ato${
+              deFora ? `, até ${MAXIMO_DE_SERIES} (${deFora === 1 ? "fica uma" : `ficam ${deFora}`} de fora)` : ""
+            }, com as várias grafias de uma sigla juntas: uma coligação ou uma mudança de nome é outra linha. A linha tracejada é a abstenção, em percentagem dos inscritos.`
           : "Abstenção em percentagem dos inscritos.",
       }),
       siglas.length

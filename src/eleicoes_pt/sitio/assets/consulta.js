@@ -24,11 +24,11 @@ import {
   procura,
   raiz,
 } from "./base.js";
+import { escolhaDeListas } from "./etiquetas.js";
 import { barra, linhas as graficoDeLinhas } from "./grafico.js";
 import { listas } from "./listas.js";
 import { mapa } from "./mapa.js";
 import {
-  MAXIMO_DE_SERIES,
   T,
   abaixo,
   abstencao,
@@ -40,6 +40,7 @@ import {
   contem,
   csv,
   evolucao,
+  listasDeInicio,
   lugarNoAto,
   maisVotada,
   ordemDoNivel,
@@ -58,8 +59,6 @@ const SEPARADORES = [
 // The view of names lives on a page of its own, which asks not to be indexed.
 const LISTAS = "listas";
 const RAIZ_PREFERIDA = ["TOTAL", "PT"];
-const SERIES_DE_INICIO = 6;
-const SIGLAS_A_VISTA = 14;
 const TODOS = "";
 
 const EMPATE = "(empate)";
@@ -569,7 +568,7 @@ export async function consulta(caixa) {
     const serie = evolucao(seus, dados.listas);
     const chave = `${estado.org}|${linha[T.ID]}`;
     if (!escolhidas.has(chave)) {
-      escolhidas.set(chave, { siglas: new Set(serie.siglas.slice(0, SERIES_DE_INICIO)), cores: new Map(), abstencao: true });
+      escolhidas.set(chave, { siglas: new Set(listasDeInicio(serie).siglas), cores: new Map(), abstencao: true });
     }
     const marcadas = escolhidas.get(chave);
     const zona = el("div");
@@ -581,46 +580,6 @@ export async function consulta(caixa) {
       if (marcadas.abstencao || !series.length) {
         series.push({ nome: "Abstenção (dos inscritos)", cor: 1, valores: serie.abstencao, tracejada: series.length > 0 });
       }
-      const pilulas = comListas
-        ? el(
-            "div",
-            { class: "pilulas", role: "group", "aria-label": "Listas no gráfico" },
-            serie.siglas.filter((sigla, i) => marcadas.todas || i < SIGLAS_A_VISTA || marcadas.siglas.has(sigla)).map((sigla) => {
-              const ligada = marcadas.siglas.has(sigla);
-              const cheio = !ligada && marcadas.siglas.size >= MAXIMO_DE_SERIES;
-              const botao = el("button", { type: "button", "aria-pressed": String(ligada), disabled: cheio, text: serie.nomes.get(sigla) });
-              botao.addEventListener("click", () => {
-                if (ligada) marcadas.siglas.delete(sigla);
-                else marcadas.siglas.add(sigla);
-                desenhar();
-              });
-              return botao;
-            }),
-            (() => {
-              const botao = el("button", { type: "button", "aria-pressed": String(marcadas.abstencao), text: "Abstenção" });
-              botao.addEventListener("click", () => {
-                marcadas.abstencao = !marcadas.abstencao;
-                desenhar();
-              });
-              return botao;
-            })(),
-            serie.siglas.length > SIGLAS_A_VISTA
-              ? (() => {
-                  const botao = el("button", {
-                    type: "button",
-                    class: "ligacao",
-                    "aria-expanded": String(Boolean(marcadas.todas)),
-                    text: marcadas.todas ? "Menos listas" : `Todas as ${serie.siglas.length} listas`,
-                  });
-                  botao.addEventListener("click", () => {
-                    marcadas.todas = !marcadas.todas;
-                    desenhar();
-                  });
-                  return botao;
-                })()
-              : null,
-          )
-        : null;
       const colunas = [
         {
           titulo: "Ato",
@@ -660,11 +619,8 @@ export async function consulta(caixa) {
         { titulo: "Apuramento", valor: (l) => APURAMENTO[l[7]] ?? null },
         { titulo: "Fonte", celula: (l) => fonte(resumo, l[0], l[8]) },
       ];
-      por(zona, 
-        pilulas,
-        comListas && marcadas.siglas.size >= MAXIMO_DE_SERIES
-          ? el("p", { class: "menor", text: `O gráfico mostra no máximo ${MAXIMO_DE_SERIES} listas; retire uma para escolher outra.` })
-          : null,
+      por(
+        zona,
         graficoDeLinhas({
           rotulos,
           detalhes,
@@ -682,7 +638,7 @@ export async function consulta(caixa) {
       );
     }
     desenhar();
-    por(painel, zona, ...notas);
+    por(painel, comListas ? escolhaDeListas({ serie, marcadas, aoMudar: desenhar }) : null, zona, ...notas);
   }
 
   // --- The whole view -------------------------------------------------------------

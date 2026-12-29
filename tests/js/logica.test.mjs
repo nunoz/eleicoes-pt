@@ -27,6 +27,7 @@ import {
   contagemDeNomes,
   evolucao,
   graduacao,
+  listasDeInicio,
   maisVotada,
   nomeCorresponde,
   nomeCurto,
@@ -139,7 +140,7 @@ test("a list is found by the siglas the sources print", () => {
   assert.equal(pesquisar("be", grupos)[0][1][0][0], "B.E.");
 });
 
-test("a series keeps its hue, a known list takes its usual one, and nine do not fit", () => {
+test("a series keeps its hue, a known list takes its usual one, and seventeen do not fit", () => {
   const cores = atribuirCores(["AD", "PPD/PSD", "PS", "XYZ", "PPD/PSD.CDS-PP"]);
   assert.equal(cores.get("PPD/PSD"), 2); // by its own name before an alliance
   assert.equal(cores.get("PS"), 5);
@@ -147,9 +148,23 @@ test("a series keeps its hue, a known list takes its usual one, and nine do not 
   const depois = atribuirCores(["XYZ", "PS", "CH"], cores);
   assert.equal(depois.get("XYZ"), cores.get("XYZ"));
   assert.equal(depois.get("CH"), 7);
-  const muitas = atribuirCores(["a", "b", "c", "d", "e", "f", "g", "h", "i"]);
-  assert.equal(muitas.get("i"), 0);
-  assert.deepEqual([...muitas.values()].slice(0, 8).sort(), [1, 2, 3, 4, 5, 6, 7, 8]);
+  const muitas = atribuirCores([..."abcdefghijklmnopq"].map((letra) => `x${letra}`));
+  assert.equal(muitas.get("xi"), 9); // the first hue again, in the second style
+  assert.deepEqual([...muitas.values()], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 0]);
+});
+
+test("a list had someone elected only where a source prints a seat", () => {
+  const ato = (votos) => ["a", "CM", 200, 100, 0, 0, null, null, "f", votos];
+  const serie = evolucao([ato([["A", 60, 2], ["B", 30, null], ["C", 10, 0]]), ato([["A", 50, null], ["C", 20, 0], ["C", 5, 1]])]);
+  assert.deepEqual([...serie.eleitas], ["A", "C"]); // also by a row the series leaves out
+  assert.equal(serie.pico.get("A"), 60);
+});
+
+test("a chart opens with the largest lists and every other with someone elected, up to what fits", () => {
+  const siglas = [..."abcdefghijklmnopqrst"];
+  assert.deepEqual(listasDeInicio({ siglas, eleitas: new Set() }), { siglas: [..."abcdef"], deFora: 0 });
+  assert.deepEqual(listasDeInicio({ siglas, eleitas: new Set(["t", "a", "h"]) }), { siglas: [..."abcdefht"], deFora: 0 });
+  assert.deepEqual(listasDeInicio({ siglas, eleitas: new Set(siglas) }), { siglas: siglas.slice(0, 16), deFora: 4 });
 });
 
 test("ticks are round and cover the largest value", () => {
