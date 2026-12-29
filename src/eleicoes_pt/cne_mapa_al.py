@@ -124,6 +124,16 @@ class Colunas:
         """Return every list column, in order."""
         return sorted({**self.nomeadas, **self.coligacoes, **self.gce})
 
+    def tipos(self) -> dict[str, str]:
+        """Return what the map says a list is, by placeholder column.
+
+        A named column says nothing: it may be a party or a standing coalition.
+        """
+        return {
+            **{f"[{letter}]": "coligacao" for letter in self.coligacoes.values()},
+            **{f"[{letter}]": "grupo" for letter in self.gce.values()},
+        }
+
 
 def _find_header(rows: Sequence[Row], origem: str) -> int:
     for index, row in enumerate(rows):
@@ -468,6 +478,7 @@ def parse_mapa(
         "nulos": _column_of(head, "NUL", o_i),
     }
     colunas = _colunas(mapa_i, start, turnout_columns["nulos"] + 1, o_i)
+    tipos = colunas.tipos()
     listas: dict[Chave, dict[str, str]] = {}  # per row: label key -> sigla as in map I
     codigos: dict[Chave, str] = {}
     livres: set[Chave] = set()  # rows set aside: their list labels are not known
@@ -525,6 +536,7 @@ def parse_mapa(
                 votos=value,
                 mandatos=seats.get(column),
                 fonte_local=linha.where,
+                tipo_lista=tipos.get(column),
             )
             for column, (sigla, value, name) in votos.items()
         )

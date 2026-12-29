@@ -1,0 +1,126 @@
+# Register of the parties and named coalitions behind the siglas of the acts (ADR 0033).
+#
+# partidos: `sigla` is the canonical form: the one the Constitutional Court registers or, for a party
+#   that ended, the one the CNE or the acts print. `formas` are other spellings seen in the acts,
+#   compared exactly, misprints included. `registo` is the date in the register of the court.
+#   `sucede_a` is the earlier sigla of the same registration; the two are never merged.
+#   A party without `nome` has none in the sources read.
+#   The order is that of registration where known: it sets the order of the parties of a coalition.
+# coligacoes: those printed under a name of their own. `partidos` is empty where no official page
+#   gives them. Any other coalition is read from its sigla.
+# rotulos: what the workbooks of the local acts print in place of the sigla of a citizens' group.
+
+fontes:
+  tc: {url: "https://www.tribunalconstitucional.pt/tc/partidos.html", consultado: 2026-12-28}
+  tc-286-92: {url: "https://www.tribunalconstitucional.pt/tc/acordaos/19920286.html", consultado: 2026-12-28}
+  tc-145-87: {url: "https://www.tribunalconstitucional.pt/tc/acordaos/19870145.html", consultado: 2026-12-28}
+  cne-inscritos: {url: "https://www.cne.pt/content/quadro-iii-partidos-inscritos-no-tribunal-constitucional-e-partidos-extintos", consultado: 2026-12-28}
+  cne-alteracoes: {url: "https://www.cne.pt/content/quadro-iv-partidos-que-promoveram-alteracao-dos-seus-elementos-identificativos", consultado: 2026-12-28}
+  cne-psd: {url: "https://www.cne.pt/partido/partido-social-democrata", consultado: 2026-12-28}
+  cne-cds: {url: "https://www.cne.pt/partido/cds-partido-popular", consultado: 2026-12-28}
+  cne-pctp: {url: "https://www.cne.pt/partido/partido-comunista-dos-trabalhadores-portugueses", consultado: 2026-12-28}
+  cne-ergue-te: {url: "https://www.cne.pt/partido/ergue-te", consultado: 2026-12-28}
+  cne-ppv: {url: "https://www.cne.pt/partido/partido-cidadania-e-democracia-crista", consultado: 2026-12-28}
+  cne-gdups: {url: "https://www.cne.pt/partido/grupos-dinamizadores-da-unidade-popular", consultado: 2026-12-28}
+  cne-ad: {url: "https://www.cne.pt/partido/alianca-democratica", consultado: 2026-12-28}
+  cne-apu: {url: "https://www.cne.pt/partido/alianca-povo-unido", consultado: 2026-12-28}
+  cne-fepu: {url: "https://www.cne.pt/partido/frente-eleitoral-povo-unido", consultado: 2026-12-28}
+  cne-frs: {url: "https://www.cne.pt/partido/frente-republicana-e-socialista", consultado: 2026-12-28}
+  cne-contas-1982: {url: "https://www.cne.pt/sites/default/files/dl/con_al1982.pdf", consultado: 2026-12-28}
+  # The sigla, and the name where there is one, as the results loaded in the data set print them.
+  atos: {url: "https://www.cne.pt/", consultado: 2026-12-28}
+
+partidos:
+  - {sigla: PCP, nome: Partido Comunista Português, registo: 1974-12-26, fonte: tc}
+  - {sigla: CDS, nome: Partido do Centro Democrático Social, fonte: cne-cds}
+  - {sigla: CDS-PP, nome: CDS - Partido Popular, registo: 1975-01-13, sucede_a: CDS, fonte: tc, formas: [CDS/PP]}
+  - {sigla: PPD, fonte: cne-psd}
+  - {sigla: PPD/PSD, nome: Partido Social Democrata, registo: 1975-01-17, sucede_a: PPD, fonte: tc, formas: [PPD-PSD, PSD, PPD/PDS]}
+  - {sigla: PS, nome: Partido Socialista, registo: 1975-02-01, fonte: tc}
+  - {sigla: PPM, nome: Partido Popular Monárquico, registo: 1975-02-17, fonte: tc}
+  - {sigla: MRPP, fonte: cne-pctp}
+  - {sigla: PCTP/MRPP, nome: Partido Comunista dos Trabalhadores Portugueses, registo: 1975-02-18, sucede_a: MRPP, fonte: tc, formas: [PCTP]}
+  - {sigla: PEV, nome: Partido Ecologista "Os Verdes", registo: 1982-12-15, fonte: tc}
+  - {sigla: MPT, nome: Partido da Terra, registo: 1993-08-12, fonte: tc}
+  - {sigla: B.E., nome: Bloco de Esquerda, registo: 1999-03-24, fonte: tc, formas: [BE, B. E.]}
+  - {sigla: PTP, nome: Partido Trabalhista Português, registo: 2009-07-01, fonte: tc}
+  - {sigla: PAN, nome: PESSOAS-ANIMAIS-NATUREZA, registo: 2011-01-13, fonte: tc}
+  - {sigla: MAS, nome: Movimento Alternativa Socialista, registo: 2013-07-29, fonte: tc}
+  - {sigla: L, nome: LIVRE, registo: 2014-03-19, fonte: tc, formas: [L/TDA]}
+  - {sigla: JPP, nome: Juntos pelo Povo, registo: 2015-01-27, fonte: tc}
+  - {sigla: PDR, nome: Partido Democrático Republicano, registo: 2015-02-11, fonte: tc}
+  - {sigla: ADN, nome: ALTERNATIVA DEMOCRÁTICA NACIONAL, registo: 2015-02-11, sucede_a: PDR, fonte: tc}
+  - {sigla: NC, nome: "Nós, Cidadãos!", registo: 2015-06-23, fonte: tc}
+  - {sigla: PURP, nome: Partido Unido dos Reformados e Pensionistas, registo: 2015-07-13, fonte: tc}
+  - {sigla: IL, nome: Iniciativa Liberal, registo: 2017-12-13, fonte: tc}
+  - {sigla: CH, nome: CHEGA, registo: 2019-04-09, fonte: tc}
+  - {sigla: R.I.R., nome: Reagir Incluir Reciclar, registo: 2019-05-30, fonte: tc, formas: [RIR, R.I.R]}
+  - {sigla: VP, nome: Volt Portugal, registo: 2020-06-25, fonte: tc, formas: [VOLT]}
+  - {sigla: ND, nome: NOVA DIREITA, registo: 2024-01-09, fonte: tc}
+  - {sigla: PLS, nome: Partido Liberal Social, registo: 2025-03-11, fonte: tc}
+  # Parties that ended, or that the register of the court no longer lists.
+  - {sigla: A, nome: Aliança, fonte: atos, formas: [ALIANÇA]}
+  - {sigla: AOC, nome: Associação Operária Camponesa, fonte: cne-alteracoes}
+  - {sigla: ASDI, nome: Acção Social Democrata Independente, fonte: cne-inscritos}
+  - {sigla: E, nome: Ergue-te, sucede_a: PNR, fonte: cne-ergue-te}
+  - {sigla: FEC, nome: Frente Eleitoral Comunista - Marxista-Leninista, fonte: cne-alteracoes}
+  - {sigla: FER, nome: Frente da Esquerda Revolucionária, fonte: atos}
+  - {sigla: FN, nome: Frente Nacional, fonte: atos}
+  - {sigla: FSP, nome: Frente Socialista Popular, fonte: cne-inscritos}
+  - {sigla: GDUPS, nome: Grupos Dinamizadores da Unidade Popular, fonte: cne-gdups}
+  - {sigla: LCI, nome: Liga Comunista Internacionalista, fonte: cne-inscritos}
+  - {sigla: LST, nome: Liga Socialista dos Trabalhadores, fonte: atos}
+  - {sigla: MD, nome: Movimento pelo Doente, fonte: cne-inscritos}
+  - {sigla: MDP/CDE, nome: Movimento Democrático Português/Comissões Democráticas Eleitorais, fonte: cne-alteracoes, formas: [MDP]}
+  - {sigla: MEP, nome: Movimento Esperança Portugal, fonte: atos}
+  - {sigla: MES, nome: Movimento de Esquerda Socialista, fonte: cne-inscritos}
+  - {sigla: MIRN/PDP, nome: Partido da Direita Portuguesa, fonte: atos}
+  - {sigla: MMS, nome: Movimento Mérito e Sociedade, fonte: cne-inscritos}
+  - {sigla: MUT, nome: Movimento Unitário dos Trabalhadores, fonte: atos}
+  - {sigla: OCMLP, nome: Organização Comunista Marxista Leninista Portuguesa, sucede_a: FEC, fonte: cne-alteracoes}
+  - {sigla: P XXI, nome: Política XXI, sucede_a: MDP/CDE, fonte: cne-alteracoes}
+  - {sigla: P.H., nome: Partido Humanista, fonte: atos, formas: [PH]}
+  - {sigla: PC(R), nome: Partido Comunista (Reconstruído), fonte: atos, formas: [PCR]}
+  - {sigla: PCP (M-L), fonte: atos, formas: [PCPML, PCP-ML]}
+  - {sigla: PDA, nome: Partido Democrático do Atlântico, fonte: atos, formas: [UDA/PDA]}
+  - {sigla: PDC, nome: Partido da Democracia Cristã, fonte: cne-inscritos}
+  - {sigla: PG, nome: Partido da Gente, fonte: atos}
+  - {sigla: PND, nome: Nova Democracia, fonte: atos}
+  - {sigla: PNR, nome: Partido Nacional Renovador, sucede_a: PRD, fonte: cne-ergue-te, formas: [P.N.R.]}
+  - {sigla: POUS, nome: Partido Operário de Unidade Socialista, fonte: atos, formas: [POUS/PST]}
+  - {sigla: PPR, nome: Partido Português das Regiões, fonte: cne-inscritos}
+  - {sigla: PPV, nome: Portugal pro Vida, fonte: cne-ppv}
+  - {sigla: PPV/CDC, nome: Partido Cidadania e Democracia Cristã, sucede_a: PPV, fonte: cne-ppv, formas: [PPV/DC]}
+  - {sigla: PRD, nome: Partido Renovador Democrático, fonte: cne-alteracoes}
+  - {sigla: PRT, nome: Partido Revolucionário dos Trabalhadores, fonte: cne-alteracoes}
+  - {sigla: PSN, nome: Partido da Solidariedade Nacional, fonte: cne-inscritos}
+  - {sigla: PSR, nome: Partido Socialista Revolucionário, fonte: atos}
+  - {sigla: PT, nome: Partido Trabalhista, sucede_a: AOC, fonte: cne-alteracoes}
+  - {sigla: PUP, nome: Partido de Unidade Popular, fonte: cne-inscritos}
+  - {sigla: UDP, nome: União Democrática Popular, fonte: atos}
+  - {sigla: UEDS, nome: União de Esquerda Socialista Democrática, fonte: cne-inscritos}
+
+coligacoes:
+  - {sigla: FEPU, partidos: [PCP, MDP/CDE, FSP], desde: 1976-09-01, ate: 1978-12-31, fonte: cne-fepu}
+  - sigla: AD
+    partidos: [PPD/PSD, CDS, PPM]
+    desde: 1979-07-01
+    ate: 1983-12-31
+    fonte: cne-ad
+    nota: >-
+      The CNE names the three parties and says the coalition lasted until 1983; no page read names
+      those of the local elections of 1979 and 1982 apart.
+  - {sigla: APU, partidos: [PCP, MDP/CDE], desde: 1979-01-01, ate: 1987-06-30, fonte: cne-apu}
+  - {sigla: FRS, partidos: [PS, UEDS, ASDI], desde: 1980-06-10, ate: 1981-12-31, fonte: cne-frs}
+  - sigla: UD
+    desde: 1982-01-01
+    ate: 1982-12-31
+    fonte: cne-contas-1982
+    nota: Filed its accounts together with the AD; its parties are not given.
+  - {sigla: UDP/PSR, partidos: [UDP, PSR], desde: 1983-01-01, ate: 1983-12-31, fonte: atos, formas: [UDPSR]}
+  - {sigla: CDU, partidos: [PCP, PEV], desde: 1987-01-01, fonte: tc-145-87}
+  - {sigla: AD-A, partidos: [CDS, PPM], desde: 1992-01-01, ate: 1992-12-31, fonte: tc-286-92}
+
+rotulos: [G.CID., GR.I, GR.II, GRUPO CIDADÃOS, GRUPO CIDADAOS, GRUPO CIDADÃOS 1, GRUPO CIDADÃOS 2,
+  GRUPO CIDADÃOS 3, I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII, XVIII,
+  XIX, IXX, XX, XXI, I ou IX, X ou XX ou XXX, XI ou XIX]

@@ -271,6 +271,17 @@ e, com as correspondências de 2013 (9160) e de 2025 (10677 e 10698), é dela qu
 [relatório](quality/correspondencia.md)). O ficheiro 10678 (revisão de 2025) é a referência das
 autárquicas de 2025.
 
+### Tribunal Constitucional e CNE — partidos e coligações
+
+Consultadas em 2026-12-28 para o registo de partidos ([ADR 0033](adr/0033-siglas-normalizadas.md)); cada
+entrada de `src/eleicoes_pt/partidos.yaml` diz de que página vem.
+
+- **V** <https://www.tribunalconstitucional.pt/tc/partidos.html>: partidos registados, com nome, sigla e
+  data. Não lista os extintos.
+- **V** Páginas de partidos e quadros da CNE (`https://www.cne.pt/partido/…`, quadros III e IV): partidos
+  extintos, mudanças de sigla e composição das coligações AD, APU, FEPU e FRS.
+- **V** Acórdãos n.º 145/87 (CDU) e n.º 286/92 (AD-A).
+
 ### DGT — Carta Administrativa Oficial de Portugal (CAOP)
 
 <https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop>. Versões de 1.0

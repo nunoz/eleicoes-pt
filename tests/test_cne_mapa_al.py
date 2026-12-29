@@ -197,6 +197,13 @@ def test_rows_missing_from_the_annex_use_the_siglas_of_the_row(mapa_2017: Parsed
     assert [o.denominacao for o in mapa_2017.opcoes if o.sigla == "CDS-PP.PPM"] == [None, None]
 
 
+def test_the_map_says_which_lists_are_coalitions_and_which_are_groups(mapa_2017: Parsed) -> None:
+    tipos = {o.sigla: o.tipo_lista for o in mapa_2017.opcoes}
+    assert tipos["CDS-PP.PPM"] == "coligacao"
+    assert tipos["PS"] is None and tipos["PCP-PEV"] is None  # columns with a name of their own
+    assert "grupo" in tipos.values()
+
+
 def test_footnote_on_a_concelho_row(mapa_2017: Parsed) -> None:
     row = next(r for r in mapa_2017.resultados if (r.orgao, r.codigo) == ("CM", "080900"))
     assert (row.nome, row.mensagem) == ("MONCHIQUE", "nota (4)")

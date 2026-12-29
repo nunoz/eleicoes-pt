@@ -91,6 +91,16 @@ class Territorio:
     ine: bool = False  # whether it is a territory of a list of the INE
 
 
+@dataclass(frozen=True, slots=True)
+class Lista:
+    """What a sigla stands for, as the site names it (ADR 0033)."""
+
+    chave: str  # its identity, or one that holds only in the act where it has none
+    nome: str  # across acts: that of a list of one act alone ends with its year
+    tipo: str | None = None
+    no_ato: str | None = None  # the name in its act; None where it has no identity
+
+
 @dataclass(slots=True)
 class Ato:
     """One act with everything its page shows."""
@@ -249,14 +259,20 @@ def _votos(option: Linha) -> int:
     return votes if isinstance(votes, int) else -1
 
 
+def _lista(option: Linha) -> Lista | None:
+    found = option.get("lista")
+    return found if isinstance(found, Lista) else None
+
+
 def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
     """Return the JSON document of some rows of one organ of an act.
 
-    ``opcoes`` are [sigla, denominacao] and ``fontes`` source identifiers; a
+    ``opcoes`` are [sigla, denominacao], with the key and the name of the
+    identity after them where the sigla has one (ADR 0033), and ``fontes`` source identifiers; a
     row is [territory, name, level, parent, electors, voters, blank, null,
     seats, source, message, [[option, votes, seats], ...]], most voted first.
     """
-    opcoes: dict[tuple[str, str | None], int] = {}
+    opcoes: dict[tuple[str | None, ...], int] = {}
     fontes: dict[str, int] = {}
     linhas: list[list[object]] = []
     for row in rows:
@@ -264,10 +280,13 @@ def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
         place = ato.territorios[tid]
         votos: list[list[object]] = []
         for option in sorted(ato.opcoes.get((orgao, tid), []), key=lambda o: -_votos(o)):
-            key = (
+            key: tuple[str | None, ...] = (
                 str(option["sigla"]),
                 None if option["denominacao"] is None else str(option["denominacao"]),
             )
+            lista = _lista(option)
+            if lista is not None and lista.no_ato is not None:
+                key += (lista.chave, lista.no_ato)
             votos.append([opcoes.setdefault(key, len(opcoes)), option["votos"], option["mandatos"]])
         linhas.append(
             [
@@ -292,6 +311,20 @@ def documento(ato: Ato, orgao: str, rows: Iterable[Linha]) -> dict[str, object]:
         "fontes": list(fontes),
         "linhas": linhas,
     }
+
+
+def _na_historia(entry: dict[str, object], option: Linha) -> list[int]:
+    """Return the position of the list of a row among those of a history, if it has one."""
+    lista = _lista(option)
+    if lista is None:
+        return []
+    found = entry.setdefault("listas", [])
+    if not isinstance(found, list):  # pragma: no cover - set just above
+        raise SitioError("unexpected lists of a history")
+    pair = [lista.chave, lista.nome]
+    if pair not in found:
+        found.append(pair)
+    return [found.index(pair)]
 
 
 def _ordem_do_nivel(nivel: str) -> tuple[int, str]:
@@ -331,22 +364,26 @@ class Acumulado:
 
     ``historico`` has, for each territory with a history, its rows in every
     act and organ: [act, organ, electors, voters, blank, null, seats, count,
-    source, [[sigla, votes, seats], ...]]. A history is kept under a key: the
+    source, [[sigla, votes, seats, list], ...]], where the list is a position
+    in its ``listas`` of [key, name] and is left out where the options are not
+    parties or no identity was derived. A history is kept under a key: the
     lineage the documents of the INE give the territory (ADR 0019), which
     follows it through its codes, or its identifier from the concelho up where
     no lineage is known. Below the concelho a territory without a lineage has
     no history, and ``sem_historico`` lists it under the date of its list.
     ``territorios`` is the search index: [territory, name, level, name of the
     parent, latest act, its unit there, key of its history].
-    ``partidos`` has [act, organ, sigla, votes, seats, voters of the row] for
-    every list of the top row of each organ, in acts where the options are
-    lists.
+    ``partidos`` has [act, organ, sigla, votes, seats, voters of the row, list]
+    for every list of the top row of each organ, in acts where the options are
+    lists; the list is a position in ``listas``.
     """
 
     linhagens: Linhagens | None = None
     historico: dict[str, dict[str, object]] = field(default_factory=dict)
     territorios: dict[str, list[object]] = field(default_factory=dict)
     partidos: list[list[object]] = field(default_factory=list)
+    listas: dict[str, Lista] = field(default_factory=dict)
+    _posicao: dict[str, int] = field(default_factory=dict)
     sem_historico: dict[str, set[str]] = field(default_factory=dict)
     outras_chaves: dict[str, dict[str, str]] = field(default_factory=dict)
 
@@ -403,9 +440,17 @@ class Acumulado:
                         option["votos"],
                         option["mandatos"],
                         root["votantes"],
+                        self._numerar(option),
                     ]
                     for option in sorted(options, key=lambda o: -_votos(o))
                 )
+
+    def _numerar(self, option: Linha) -> int:
+        """Return the position of the list of a row; without an identity it goes by its sigla."""
+        sigla = str(option["sigla"])
+        lista = _lista(option) or Lista(f"sigla:{sigla}", sigla)
+        self.listas.setdefault(lista.chave, lista)
+        return self._posicao.setdefault(lista.chave, len(self._posicao))
 
     def _historia(self, ato: Ato, row: Linha, place: Territorio, key: str) -> None:
         tid = place.territorio_id
@@ -430,7 +475,12 @@ class Acumulado:
                 row["apuramento"],
                 row["fonte_id"],
                 [
-                    [option["sigla"], option["votos"], option["mandatos"]]
+                    [
+                        option["sigla"],
+                        option["votos"],
+                        option["mandatos"],
+                        *_na_historia(entry, option),
+                    ]
                     for option in sorted(options, key=lambda o: -_votos(o))
                 ],
             ]

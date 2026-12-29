@@ -14,7 +14,9 @@ import {
   fraseDeCodigos,
   frasesDeLigacoes,
   lugarNoAto,
+  chaveDaOpcao,
   coresDoMapa,
+  nomeDaLista,
   lugarNoMapa,
   semAntepassados,
   contem,
@@ -96,6 +98,35 @@ test("the series of a territory keep one share per act and order lists by their 
   assert.deepEqual(serie.valores.get("A"), [60, null, 10]); // the most voted list of a sigla counts
   assert.deepEqual(serie.valores.get("B"), [30, 80, null]);
   assert.deepEqual(serie.abstencao, [50, 25, null]);
+});
+
+test("a series is one list, whatever sigla each source prints", () => {
+  const ato = (votos) => ["a", "AR", 200, 100, 0, 0, null, null, "f", votos];
+  const listas = [["partido:B.E.", "B.E."], ["grupo:x:1:MI", "MI (2013)"], ["grupo:y:1:MI", "MI (2017)"]];
+  const serie = evolucao([ato([["BE", 60, 2, 0], ["MI", 5, 0, 1]]), ato([["B.E.", 30, 1, 0], ["MI", 6, 0, 2]])], listas);
+  assert.deepEqual(serie.valores.get("partido:B.E."), [60, 30]);
+  assert.deepEqual(serie.valores.get("grupo:x:1:MI"), [5, null]);
+  assert.equal(serie.nomes.get("grupo:y:1:MI"), "MI (2017)");
+});
+
+test("an option is its identity, or what the source prints where it has none", () => {
+  assert.equal(chaveDaOpcao(["BE", null, "partido:B.E.", "B.E."]), chaveDaOpcao(["B.E.", "Bloco", "partido:B.E.", "B.E."]));
+  assert.notEqual(chaveDaOpcao(["I", "Um"]), chaveDaOpcao(["I", "Outro"]));
+  assert.equal(nomeDaLista(["BE", null, "partido:B.E.", "B.E."]), "B.E.");
+  assert.equal(nomeDaLista(["", null]), "(sem sigla)");
+});
+
+test("the hue of an identity is that of the party, and a group has none of its own", () => {
+  const cores = atribuirCores(["partido:PS", "coligacao:CDS-PP+PPD/PSD", "coligacao:PCP+PEV", "partido:L"]);
+  assert.deepEqual([...cores.values()].sort(), [2, 4, 5, 8]);
+  assert.equal(cores.get("coligacao:CDS-PP+PPD/PSD"), 2);
+  assert.equal(cores.get("coligacao:PCP+PEV"), 8);
+  assert.equal(coresDoMapa(["grupo:al-2021-09-26:110600:PS", "partido:PS"]).get("partido:PS"), 5);
+});
+
+test("a list is found by the siglas the sources print", () => {
+  const grupos = [["Listas", [["BERÇO", "", 0], ["B.E.", "Bloco de Esquerda BE", -9, "", "", ["BE", "B.E."]]]]];
+  assert.equal(pesquisar("be", grupos)[0][1][0][0], "B.E.");
 });
 
 test("a series keeps its hue, a known list takes its usual one, and nine do not fit", () => {

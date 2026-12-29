@@ -68,6 +68,7 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 28 Totais das presidenciais de 1976 a 1991 | concluída em 2026-12-28: total definitivo de cinco voltas e quatro Presidentes eleitos, transcritos da imagem do mapa oficial para `data/transcricoes/` e conferidos pelas somas ([ADR 0031](adr/0031-totais-transcritos-das-presidenciais.md)); publicada na versão 0.7.0 |
 | 29 Deputados de 1976 a 1995 | concluída em 2026-12-28: 1 969 dos 1 973 deputados eleitos em oito legislativas, transcritos da imagem dos mapas oficiais com três leituras, marcados nome a nome com a página; quatro ficaram em dúvida e por carregar, e uma amostra de 300 não mostrou erros ([ADR 0032](adr/0032-deputados-transcritos-dos-mapas.md)); publicada na versão 0.7.0 |
 | 30 Versão 0.7.0 | publicada em 2026-12-28: os lotes 28 e 29, por ordem do responsável, com os dois arquivos, as somas de verificação e o sítio |
+| 31 Siglas normalizadas | concluída em 2026-12-28: registo de partidos e coligações com fonte, tipo de lista lido dos mapas da CNE, tabelas `lista_identidade`, `partido` e `coligacao_partido`, e o sítio com séries, cores, filtros, pesquisa e página dos partidos por identidade ([ADR 0033](adr/0033-siglas-normalizadas.md), [relatório](quality/siglas.md)). As tabelas entram no arquivo da próxima versão dos dados |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013

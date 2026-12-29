@@ -84,6 +84,8 @@ class ResultadoOpcao:
     votos: int | None
     mandatos: int | None
     fonte_local: str
+    # "coligacao" or "grupo", only where the source itself says which one the list is.
+    tipo_lista: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

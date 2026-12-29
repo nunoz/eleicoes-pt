@@ -16,8 +16,11 @@ function lerIndice() {
       const atos = Object.entries(resumo.atos)
         .filter(([ato]) => NOME_SEGURO.test(ato))
         .sort((a, b) => b[1][1].localeCompare(a[1][1]));
-      const siglas = new Map();
-      for (const [, , sigla] of partidos) if (sigla) siglas.set(sigla, (siglas.get(sigla) ?? 0) + 1);
+      const listas = partidos.listas.map((lista) => ({ ...lista, siglas: new Set(), vezes: 0 }));
+      for (const [, , sigla, , , , posicao] of partidos.linhas) {
+        listas[posicao].siglas.add(sigla);
+        listas[posicao].vezes += 1;
+      }
       return [
         [
           "Eleições",
@@ -43,12 +46,13 @@ function lerIndice() {
         ],
         [
           "Partidos e listas",
-          [...siglas].map(([sigla, vezes]) => [
-            sigla,
-            "",
+          listas.filter(({ nome }) => nome).map(({ id, nome, denominacao, siglas, vezes }) => [
+            nome,
+            [denominacao ?? "", ...siglas].join(" "),
             -vezes,
-            `${raiz}partidos.html#s=${encodeURIComponent(sigla)}`,
+            `${raiz}partidos.html#s=${encodeURIComponent(id)}`,
             `${vezes} ${vezes === 1 ? "resultado" : "resultados"}`,
+            [...siglas],
           ]),
         ],
       ];

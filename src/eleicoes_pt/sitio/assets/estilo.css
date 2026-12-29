@@ -1938,3 +1938,22 @@ main > .consulta {
     fill: CanvasText;
   }
 }
+
+/* What the register says of a party, coalition or group. */
+.ficha {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+.ficha div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) 1fr;
+  gap: 0.75rem;
+}
+.ficha dt {
+  color: var(--suave);
+}
+.ficha dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

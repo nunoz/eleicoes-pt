@@ -14,7 +14,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from eleicoes_pt import build, cli, correspondencia, pessoas
+from eleicoes_pt import build, cli, correspondencia, pessoas, siglas
 from eleicoes_pt import exportar as modulo
 from eleicoes_pt.atos import ATOS
 from eleicoes_pt.exportar import EM_CSV, RESULTADOS, ExportError, exportar
@@ -125,7 +125,7 @@ def test_the_results_archive_has_every_table_and_no_name(data: Path, tmp_path: P
     assert (again / name).read_bytes() == content  # the same bytes for the same tables
 
 
-def test_the_table_of_the_territories_across_lists_goes_with_the_results(
+def test_the_tables_across_acts_go_with_the_results(
     data: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(modulo, "_atos", lambda data, completo: [AL, AR])
@@ -134,8 +134,15 @@ def test_the_table_of_the_territories_across_lists_goes_with_the_results(
     path = data / "processed" / correspondencia.PASTA / f"{correspondencia.TABELA}.parquet"
     path.parent.mkdir(parents=True)
     pq.write_table(correspondencia.tabela([]), path)
+    with pytest.raises(ExportError, match="tables of the siglas are missing"):
+        exportar(data, tmp_path / "sem", "0.1.0")
+    folder = data / "processed" / siglas.PASTA
+    folder.mkdir()
+    for name, schema in siglas.SCHEMAS.items():
+        pq.write_table(pa.Table.from_pylist([], schema=schema), folder / f"{name}.parquet")
     exportar(data, tmp_path / "com", "0.1.0")
     members = _membros(tmp_path / "com" / "eleicoes-pt-0.1.0-resultados.zip")
+    assert {f"_partidos/{name}.parquet" for name in siglas.SCHEMAS} <= set(members)
     assert members["_territorio/territorio_correspondencia.parquet"] == path.read_bytes()
     assert "territorio_correspondencia.parquet" in members["LEIA-ME.md"].decode()
 

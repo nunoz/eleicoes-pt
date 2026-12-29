@@ -157,7 +157,7 @@ export async function territorios(caixa) {
   const sigla = (texto) => texto || "(sem sigla)";
   const verNaConsulta = (dados, linha, sep = "") => naConsulta({ ato: linha[0], org: linha[1], ...lugarNoAto(dados, linha), sep });
 
-  // A row of a history is [act, organ, electors, voters, blank, null, seats, count, source, [[sigla, votes, seats], ...]].
+  // A row of a history is [act, organ, electors, voters, blank, null, seats, count, source, [[sigla, votes, seats, list], ...]].
   function cartao(dados, linha) {
     const [ato, orgao, inscritos, votantes, , , , , fonteId, votos] = linha;
     const primeiras = maisVotadas(linha);
@@ -192,11 +192,11 @@ export async function territorios(caixa) {
   function evolucaoDe(dados, orgao, linhas) {
     const seus = [...linhas].sort((a, b) => resumo.atos[a[0]][1].localeCompare(resumo.atos[b[0]][1]));
     if (seus.length < 2) return el("p", { class: "menor", text: "Só há um ato com este órgão neste território." });
-    const serie = evolucao(seus);
+    const serie = evolucao(seus, dados.listas);
     // candidates and answers are others in each act: only the turnout runs through them
     const siglas = resumo.atos[seus[0][0]][2] in OPCAO ? [] : serie.siglas.slice(0, SERIES_DO_TERRITORIO);
     const cores = atribuirCores(siglas);
-    const series = siglas.map((nome) => ({ nome: sigla(nome), cor: cores.get(nome), valores: serie.valores.get(nome) }));
+    const series = siglas.map((nome) => ({ nome: serie.nomes.get(nome), cor: cores.get(nome), valores: serie.valores.get(nome) }));
     series.push({ nome: "Abstenção (dos inscritos)", cor: 1, valores: serie.abstencao, tracejada: siglas.length > 0 });
     return [
       graficoDeLinhas({
@@ -208,7 +208,7 @@ export async function territorios(caixa) {
       el("p", {
         class: "menor",
         text: siglas.length
-          ? "As seis siglas que chegaram a maior percentagem dos votantes, tal como cada fonte as escreve: uma coligação ou uma mudança de nome é outra linha. A linha tracejada é a abstenção, em percentagem dos inscritos."
+          ? "As seis listas que chegaram a maior percentagem dos votantes, com as várias grafias de uma sigla juntas: uma coligação ou uma mudança de nome é outra linha. A linha tracejada é a abstenção, em percentagem dos inscritos."
           : "Abstenção em percentagem dos inscritos.",
       }),
       siglas.length
@@ -333,22 +333,38 @@ export async function territorios(caixa) {
 
 // --- Parties and lists ------------------------------------------------------
 
-// A row is [act, organ, sigla, votes, seats, voters of the row].
+const TIPOS_DE_LISTA = [
+  ["partido", "Partidos"],
+  ["coligacao", "Coligações"],
+  ["grupo", "Grupos de cidadãos"],
+  ["nenhum", "Por classificar"],
+];
+const TIPO_DE_LISTA = { partido: "Partido", coligacao: "Coligação", grupo: "Grupo de cidadãos" };
+
+// A row is [act, organ, sigla, votes, seats, voters of the row, list], where
+// the list is a position in `listas`: the rows of a list have one identity,
+// and each keeps the sigla its source prints (docs/adr/0033).
 export async function partidos(caixa) {
   const campo = document.getElementById("q");
   const barra = document.getElementById("filtros-partidos");
-  const [linhas, resumo] = await Promise.all([carregar("partidos.json"), carregar("atos.json")]);
+  const [{ listas, linhas }, resumo] = await Promise.all([carregar("partidos.json"), carregar("atos.json")]);
   const data = (ato) => resumo.atos[ato]?.[1] ?? "";
   const tipo = (ato) => resumo.atos[ato]?.[2] ?? "";
   const tipos = resumo.tipos.filter(([codigo]) => linhas.some((linha) => tipo(linha[0]) === codigo));
+  const deLista = (lista) => (lista.tipo in TIPO_DE_LISTA ? lista.tipo : "nenhum");
+  const classes = TIPOS_DE_LISTA.filter(([codigo]) => listas.some((lista) => deLista(lista) === codigo));
   const inicio = procura();
   const estado = {
     q: inicio.get("q") ?? "",
     tipo: tipos.some(([codigo]) => codigo === inicio.get("tipo")) ? inicio.get("tipo") : TODOS,
+    lista: classes.some(([codigo]) => codigo === inicio.get("lista")) ? inicio.get("lista") : TODOS,
     mand: inicio.get("mand") === "1" ? "1" : "",
   };
   campo.value = estado.q;
   const share = (linha) => parte(linha[3], linha[5]);
+  const nomeDe = (lista) => lista.nome || "(sem sigla)";
+  const grafias = (suas) => [...new Set(suas.map((linha) => linha[2] ?? ""))].filter(Boolean);
+  const ano = (linha) => data(linha[0]).slice(0, 4);
 
   function filtros() {
     por(barra, 
@@ -356,6 +372,12 @@ export async function partidos(caixa) {
         estado.tipo = escolhido;
         listar(true);
       }),
+      classes.length > 1
+        ? escolha("Tipo de lista", [[TODOS, "— todos —"], ...classes], estado.lista, (escolhido) => {
+            estado.lista = escolhido;
+            listar(true);
+          })
+        : null,
       visto("Só com mandatos", estado.mand === "1", (ligado) => {
         estado.mand = ligado ? "1" : "";
         listar(true);
@@ -366,40 +388,80 @@ export async function partidos(caixa) {
   function listar(guardar) {
     estado.q = campo.value;
     if (guardar) escreverProcura(estado, { substituir: true });
-    const porSigla = new Map();
+    const suas = new Map();
     for (const linha of linhas) {
       if (estado.tipo && tipo(linha[0]) !== estado.tipo) continue;
-      const sigla = linha[2] ?? "";
-      if (!porSigla.has(sigla)) porSigla.set(sigla, []);
-      porSigla.get(sigla).push(linha);
+      const lista = listas[linha[6]];
+      if (estado.lista && deLista(lista) !== estado.lista) continue;
+      if (!suas.has(lista)) suas.set(lista, []);
+      suas.get(lista).push(linha);
     }
-    const siglas = [...porSigla.keys()].filter(
-      (sigla) => contem(sigla, estado.q) && (!estado.mand || porSigla.get(sigla).some((linha) => linha[4] > 0)),
+    const visiveis = [...suas.keys()].filter(
+      (lista) =>
+        contem([lista.nome, lista.denominacao ?? "", ...grafias(suas.get(lista))].join(" "), estado.q) &&
+        (!estado.mand || suas.get(lista).some((linha) => linha[4] > 0)),
     );
-    const maximo = (sigla, valor) => porSigla.get(sigla).reduce((maior, linha) => Math.max(maior, valor(linha) ?? 0), 0);
+    const maximo = (lista, valor) => suas.get(lista).reduce((maior, linha) => Math.max(maior, valor(linha) ?? 0), 0);
     const { no } = tabela({
-      legenda: "Siglas",
-      linhas: siglas,
-      ordem: { coluna: 1, sentido: -1 },
+      legenda: "Partidos e listas",
+      linhas: visiveis,
+      ordem: { coluna: 2, sentido: -1 },
       colunas: [
         {
-          titulo: "Sigla",
+          titulo: "Lista",
           cabecalho: true,
-          valor: (sigla) => sigla,
-          celula: (sigla) => el("a", { href: `#s=${encodeURIComponent(sigla)}`, text: sigla || "(sem sigla)" }),
+          valor: nomeDe,
+          celula: (lista) => [
+            el("a", { href: `#s=${encodeURIComponent(lista.id)}`, text: nomeDe(lista) }),
+            lista.denominacao ? el("span", { class: "menor", text: ` ${lista.denominacao}` }) : null,
+          ],
         },
-        { titulo: "Resultados", n: true, valor: (sigla) => porSigla.get(sigla).length },
-        { titulo: "Primeiro ato", n: true, valor: (sigla) => Number(data(porSigla.get(sigla)[0][0]).slice(0, 4)), celula: (sigla) => data(porSigla.get(sigla)[0][0]).slice(0, 4) },
-        { titulo: "Último ato", n: true, valor: (sigla) => Number(data(porSigla.get(sigla).at(-1)[0]).slice(0, 4)), celula: (sigla) => data(porSigla.get(sigla).at(-1)[0]).slice(0, 4) },
-        { titulo: "Melhor % dos votantes", n: true, valor: (sigla) => maximo(sigla, share), celula: (sigla) => porCento(maximo(sigla, share)) },
-        { titulo: "Mais mandatos", n: true, valor: (sigla) => maximo(sigla, (linha) => linha[4]) },
+        { titulo: "Tipo", valor: (lista) => TIPO_DE_LISTA[lista.tipo] ?? null },
+        { titulo: "Resultados", n: true, valor: (lista) => suas.get(lista).length },
+        { titulo: "Primeiro ato", n: true, valor: (lista) => Number(ano(suas.get(lista)[0])), celula: (lista) => ano(suas.get(lista)[0]) },
+        { titulo: "Último ato", n: true, valor: (lista) => Number(ano(suas.get(lista).at(-1))), celula: (lista) => ano(suas.get(lista).at(-1)) },
+        { titulo: "Melhor % dos votantes", n: true, valor: (lista) => maximo(lista, share), celula: (lista) => porCento(maximo(lista, share)) },
+        { titulo: "Mais mandatos", n: true, valor: (lista) => maximo(lista, (linha) => linha[4]) },
       ],
     });
-    por(caixa, el("p", { class: "menor", text: `${numero(siglas.length)} siglas.` }), no);
+    por(caixa, el("p", { class: "menor", text: `${numero(visiveis.length)} listas.` }), no);
   }
 
-  function mostrar(sigla) {
-    const suas = linhas.filter((linha) => (linha[2] ?? "") === sigla);
+  // What the register says of a list: its name, its parties, what it was before or after.
+  function ficha(lista, suas) {
+    const ligar = (outra) => el("a", { href: `#s=${encodeURIComponent(outra.id)}`, text: nomeDe(outra) });
+    const antes = listas.find((outra) => outra.id === lista.sucede);
+    const depois = listas.filter((outra) => outra.sucede === lista.id);
+    const escritas = grafias(suas);
+    const factos = [
+      ["Tipo", TIPO_DE_LISTA[lista.tipo] ?? null],
+      ["Nome", lista.denominacao ?? null],
+      ["Partidos", lista.partidos?.join(", ") ?? null],
+      ["Sucede a", antes ? ligar(antes) : null],
+      ["Continua em", depois.length ? depois.flatMap((outra, i) => [i ? ", " : null, ligar(outra)]) : null],
+      [escritas.length > 1 ? "Siglas nas fontes" : "Sigla na fonte", escritas.join(" · ") || null],
+    ].filter(([, valor]) => valor);
+    return [
+      el("dl", { class: "ficha" }, factos.map(([nome, valor]) => el("div", {}, el("dt", { text: nome }), el("dd", {}, valor)))),
+      lista.tipo === "grupo"
+        ? el("p", {
+            class: "nota",
+            text: "O resultado mais abrangente junta, na própria fonte, os grupos de cidadãos que usaram esta sigla em concelhos diferentes. Podem não ter nada em comum: veja cada concelho na consulta.",
+          })
+        : null,
+    ];
+  }
+
+  // An address may have a sigla as a source prints it: it is read as a party or
+  // a coalition before a group that has the same.
+  function encontrar(pedida) {
+    const suas = listas.filter((lista, i) => lista.id === pedida || linhas.some((linha) => linha[6] === i && (linha[2] ?? "") === pedida));
+    return suas.find((lista) => lista.id === pedida) ?? suas.find((lista) => lista.tipo && lista.tipo !== "grupo") ?? suas[0] ?? null;
+  }
+
+  function mostrar(lista) {
+    const sigla = nomeDe(lista);
+    const suas = linhas.filter((linha) => listas[linha[6]] === lista);
     const orgaos = [...new Set(suas.map((linha) => linha[1]))].sort(
       (a, b) => suas.filter((linha) => linha[1] === b).length - suas.filter((linha) => linha[1] === a).length,
     );
@@ -413,19 +475,20 @@ export async function partidos(caixa) {
           ? graficoDeLinhas({
               rotulos: rotulosDeAtos(serie.map((linha) => data(linha[0]))),
               detalhes: serie.map((linha) => resumo.atos[linha[0]]?.[0] ?? linha[0]),
-              series: [{ nome: sigla || "(sem sigla)", cor: 1, valores: serie.map(share) }],
+              series: [{ nome: sigla, cor: 1, valores: serie.map(share) }],
               descricao: `${sigla}: percentagem dos votantes em cada ato, ${resumo.orgaos[orgao] ?? orgao}`,
             })
           : null,
         serie.length > 1
-          ? el("p", { class: "menor", text: "Percentagem dos votantes no resultado mais abrangente de cada ato em que a sigla aparece." })
+          ? el("p", { class: "menor", text: "Percentagem dos votantes no resultado mais abrangente de cada ato em que a lista aparece." })
           : null,
       );
     }
     desenhar();
     por(caixa, 
       el("p", { class: "voltar" }, el("a", { href: `${raiz}partidos.html${location.search}`, text: "Voltar à lista" })),
-      el("h2", { text: sigla || "(sem sigla)" }),
+      el("h2", { text: sigla }),
+      ficha(lista, suas),
       el("p", { class: "menor", text: "Resultado mais abrangente de cada ato, tal como a fonte o publica. A fonte está na página do ato." }),
       orgaos.length > 1
         ? el(
@@ -450,6 +513,7 @@ export async function partidos(caixa) {
             celula: (linha) => el("a", { href: `${raiz}atos/${linha[0]}.html`, text: resumo.atos[linha[0]]?.[0] ?? linha[0] }),
           },
           { titulo: "Órgão", valor: (linha) => resumo.orgaos[linha[1]] ?? linha[1] },
+          { titulo: "Sigla na fonte", valor: (linha) => linha[2] || null },
           { titulo: "Votos", n: true, valor: (linha) => linha[3] },
           { titulo: "% dos votantes", n: true, valor: share, celula: (linha) => porCento(share(linha)) },
           { titulo: "Mandatos", n: true, valor: (linha) => linha[4] },
@@ -460,8 +524,9 @@ export async function partidos(caixa) {
 
   const atualizar = () => {
     const partes = /^#s=(.*)$/.exec(location.hash);
-    barra.hidden = campo.form.hidden = Boolean(partes);
-    if (partes) mostrar(descodificar(partes[1]));
+    const lista = partes ? encontrar(descodificar(partes[1])) : null;
+    barra.hidden = campo.form.hidden = Boolean(lista);
+    if (lista) mostrar(lista);
     else listar(false);
   };
   ligarCaixa(campo, (enviado) => {
