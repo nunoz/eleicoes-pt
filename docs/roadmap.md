@@ -70,6 +70,8 @@ códigos de freguesia inventados, Constituinte de 1975 tratada como legislativa.
 | 30 Versão 0.7.0 | publicada em 2026-12-28: os lotes 28 e 29, por ordem do responsável, com os dois arquivos, as somas de verificação e o sítio |
 | 31 Siglas normalizadas | concluída em 2026-12-28: registo de partidos e coligações com fonte, tipo de lista lido dos mapas da CNE, tabelas `lista_identidade`, `partido` e `coligacao_partido`, e o sítio com séries, cores, filtros, pesquisa e página dos partidos por identidade ([ADR 0033](adr/0033-siglas-normalizadas.md), [relatório](quality/siglas.md)). Sítio publicado em 2026-12-28; dados publicados na versão 0.8.0 |
 | 32 Versão 0.8.0 | publicada em 2026-12-29, por ordem do responsável: as tabelas de siglas e a coluna `tipo_lista` do lote 31, com os dois arquivos e as somas de verificação; os resultados e as candidaturas são os da 0.7.0 |
+| 33 Nomes apresentados | concluída em 2026-12-29: coluna derivada `nome_apresentado`, o nome publicado com maiúsculas iniciais e partículas minúsculas, em `candidatura` e `cargo_publicado`, e o sítio com os nomes nessa forma ([ADR 0034](adr/0034-nomes-apresentados.md)); publicada na versão 0.9.0 |
+| 34 Versão 0.9.0 | publicada em 2026-12-29, por ordem do responsável: o lote 33, com os dois arquivos, as somas de verificação e o sítio; os resultados são os da 0.8.0 |
 
 Desvio na Fase 2: a tabela `territorio` foi semeada com a coluna de 2021 da comparação 1960–2021 do
 INE, que é a lista em vigor nos dois atos do piloto. A revisão de 2025 e a correspondência de 2013
