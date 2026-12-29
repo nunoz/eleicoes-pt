@@ -293,6 +293,9 @@ export const chaveDaOpcao = (opcao) => opcao[2] ?? JSON.stringify(opcao.slice(0,
 /** The name of that list, the same in every territory. */
 export const nomeDaLista = (opcao) => opcao[3] || opcao[0] || "(sem sigla)";
 
+/** What a table of results writes: the sigla of the source, or the name of a candidate, which has no key. */
+export const nomeNaTabela = (opcao) => (opcao[2] ? opcao[0] : opcao[3]) || opcao[0] || "(sem sigla)";
+
 // The usual hue of a list and how strong its claim to it is: a list by its
 // own name before an alliance, and the names in the order above. A list comes
 // by its sigla or by its key: the parties of a coalition are in the order they

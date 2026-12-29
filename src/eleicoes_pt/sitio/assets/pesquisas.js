@@ -636,7 +636,7 @@ export async function pessoas(caixa) {
     const simNao = (valor, sim, nao) => (valor === true ? sim : valor === false ? nao : null);
     por(caixa, 
       el("p", { class: "voltar" }, el("a", { href: `${raiz}pessoas.html`, text: "Voltar à pesquisa" })),
-      el("h2", { text: suas[suas.length - 1][8] }),
+      el("h2", { text: suas[suas.length - 1][11] ?? suas[suas.length - 1][8] }),
       tabela({
         legenda: "Candidaturas",
         linhas: suas,

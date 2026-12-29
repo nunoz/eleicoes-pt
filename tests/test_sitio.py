@@ -25,6 +25,7 @@ from eleicoes_pt import (
     siglas,
     sitio,
 )
+from eleicoes_pt.nomes import nome_apresentado
 from eleicoes_pt.sitio import dados, markdown, paginas
 from eleicoes_pt.sitio import pessoas as sitio_pessoas
 
@@ -158,6 +159,7 @@ def _candidatura(cid: str, ato_id: str, orgao: str, nome: str, ordem: int) -> di
         "efetivo": ordem == 1,
         "ordem": ordem,
         "nome": nome,
+        "nome_apresentado": nome_apresentado(nome),
         "eleito": True if ordem == 1 else None,
         "fonte_id": f"{ato_id}/sgmai",
         "fonte_local": "x",
@@ -845,6 +847,8 @@ def test_people_files_hold_only_the_published_fields(
             f"{AL}/sgmai",
             "PESSOA FICTICIA ARVORE",
             "mesmo-ato-e-lista",
+            None,
+            "Pessoa Ficticia Arvore",  # the name shown, where it is not the one printed
         ],
         [
             AL,
@@ -919,14 +923,14 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
 
     def nomes(tid: str) -> sitio_pessoas.Nomes:
         row = sitio_pessoas.Candidatura(
-            "c9", AL, "CM", tid, "x", "B", 1, None, True, f"{AL}/cne", "Nome Fictício"
+            "c9", AL, "CM", tid, "x", "B", 1, None, True, f"{AL}/cne", "N F", "N F"
         )
         return sitio_pessoas.Nomes(por_ato={AL: [row]})
 
     # A name at a root is in the top document, and a candidacy tied to nobody has no person.
     assert sitio_pessoas.escrever_listas(ato, nomes("PT"), tmp_path) == {"CM": ["pais"]}
     top = json.loads((tmp_path / AL / "CM" / "topo.json").read_text())
-    assert top["territorios"] == {"PT": [["B", None, 1, True, 0, None, "Nome Fictício"]]}
+    assert top["territorios"] == {"PT": [["B", None, 1, True, 0, None, "N F"]]}
     assert json.loads((tmp_path / AL / "CM" / "indice.json").read_text()) == [
         ["PT", "Portugal", "pais", None, "topo", 1, 1, 1, None]
     ]
@@ -938,7 +942,7 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
     derived.por_ato[AL].insert(
         0,
         sitio_pessoas.Candidatura(
-            "c10", AL, "CM", "PT", "x", "B", 2, None, True, f"{AL}/cne", "Outro Nome Fictício"
+            "c10", AL, "CM", "PT", "x", "B", 2, None, True, f"{AL}/cne", "O N", "O N"
         ),
     )
     derived.cargos["c9"] = "presidente-da-camara"
@@ -950,7 +954,7 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
     # A name typed from an image is said to be so, with its page, beside the others.
     typed = [
         sitio_pessoas.Candidatura(
-            f"t{n}", AL, "CM", "PT", "x", "B", n, None, True, "f", "N", transcrita=mark
+            f"t{n}", AL, "CM", "PT", "x", "B", n, None, True, "f", "N", "N", transcrita=mark
         )
         for n, mark in ((2, [3, True]), (1, [2, False]))
     ]
@@ -961,8 +965,12 @@ def test_lists_follow_the_tree_of_the_act_and_fail_on_an_unknown_territory(
     # A list the source does not name stays without a name, and where no source says who was
     # elected the index has no count of elected.
     rows = [
-        sitio_pessoas.Candidatura("c7", AL, "AF", "110601", "x", None, 2, None, None, "f", "N B"),
-        sitio_pessoas.Candidatura("c8", AL, "AF", "110601", "x", "A", 1, None, None, "f", "N A"),
+        sitio_pessoas.Candidatura(
+            "c7", AL, "AF", "110601", "x", None, 2, None, None, "f", "N B", "N B"
+        ),
+        sitio_pessoas.Candidatura(
+            "c8", AL, "AF", "110601", "x", "A", 1, None, None, "f", "N A", "N A"
+        ),
     ]
     sitio_pessoas.escrever_listas(ato, sitio_pessoas.Nomes(por_ato={AL: rows}), tmp_path)
     unit = json.loads((tmp_path / AL / "AF" / "110000.json").read_text())
@@ -1169,6 +1177,62 @@ def test_candidates_for_president_are_results_and_stay_without_the_lists(
     assert open_form[-1] == {}  # the last one, after those of the header, sends the form
 
 
+def test_a_candidate_for_president_is_shown_with_the_case_made_regular(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, docs = projeto
+    ato_id = "pr-2021-01-24"
+    votos: list[tuple[str, int, int | None]] = [
+        ("PESSOA DE EXEMPLO", 60, None),
+        ("Outra Pessoa", 40, None),
+    ]
+    _ato(
+        data,
+        ato_id,
+        "PR",
+        date(2021, 1, 24),
+        [_lugar("PT", "pais", "Portugal", None)],
+        [("PR", "PT", f"{ato_id}/sgmai", 100, votos)],
+        [_fonte(f"{ato_id}/sgmai", "SGMAI", "provisorio")],
+    )
+    out = tmp_path / "site"
+    sitio.construir(data, docs, out, com_pessoas=False)
+    page = (out / "atos" / f"{ato_id}.html").read_text(encoding="utf-8")
+    assert "Pessoa de Exemplo" in page and "PESSOA DE EXEMPLO" not in page
+    document = json.loads((out / "dados" / "atos" / ato_id / "PR" / "topo.json").read_text())
+    # The published name comes first, and there is no key: a candidate is not a list.
+    assert document["opcoes"] == [
+        ["PESSOA DE EXEMPLO", None, None, "Pessoa de Exemplo"],
+        ["Outra Pessoa", None],
+    ]
+
+
+def test_names_are_shown_with_the_case_made_regular_beside_the_published_one(
+    projeto: tuple[Path, Path], tmp_path: Path
+) -> None:
+    data, _ = projeto
+    path = data / "processed" / AL / "candidatura.parquet"
+    rows = [_candidatura("c1", AL, "CM", "PESSOA DE EXEMPLO", 1)]
+    pq.write_table(pa.Table.from_pylist(rows, schema=build.SCHEMAS["candidatura"]), path)
+    found = sitio_pessoas.ler(data)
+    assert found is not None
+    found.por_ato = {AL: found.por_ato[AL]}
+    found.ligacoes = {"c1": ("p-0123456789abcdef", "sem-ligacao")}
+    sitio_pessoas.escrever_listas(dados.ler_ato(AL, data), found, tmp_path / "listas")
+    lists = json.loads((tmp_path / "listas" / AL / "CM" / "110000.json").read_text())
+    assert lists["territorios"]["110600"][0][-1] == "Pessoa de Exemplo"
+    sitio_pessoas.escrever_pessoas(found, tmp_path / "pessoas")
+    (entry,) = json.loads((tmp_path / "pessoas" / "indice-ex.json").read_text())
+    assert entry[1] == "Pessoa de Exemplo"
+    (row,) = json.loads((tmp_path / "pessoas" / "01.json").read_text())["p-0123456789abcdef"]
+    assert row[8:] == ["PESSOA DE EXEMPLO", "sem-ligacao", None, "Pessoa de Exemplo"]
+
+    # An act built before the column stops the site.
+    pq.write_table(pq.read_table(path).drop_columns(["nome_apresentado"]), path)
+    with pytest.raises(sitio.SitioError, match="built before the names shown"):
+        sitio_pessoas.ler(data)
+
+
 # --- The full local data set (slow, never in CI) ------------------------------
 
 REPO = Path(__file__).parent.parent
@@ -1316,7 +1380,8 @@ def test_a_published_office_is_in_the_index_even_where_no_list_is(
         "orgao": "CM",
         "territorio_id": "110600",
         "cargo": "presidente-da-camara",
-        "nome": "Pessoa Fictícia Publicada",
+        "nome": "Pessoa Fictícia PUBLICADA",
+        "nome_apresentado": "Pessoa Fictícia Publicada",
         "sigla": "I",
         "denominacao": "Grupo Fictício",
         "fonte_id": f"{AL}/cne-presidentes",
@@ -1342,7 +1407,7 @@ def test_a_published_office_is_in_the_index_even_where_no_list_is(
 
     # Beside the lists of the place, it does not change what is counted.
     linha = sitio_pessoas.Candidatura(
-        "c1", AL, "CM", "110600", "x", "A", 1, None, True, "f", "Nome Fictício"
+        "c1", AL, "CM", "110600", "x", "A", 1, None, True, "f", "NOME FICTÍCIO", "Nome Fictício"
     )
     found.por_ato[AL] = [linha]
     sitio_pessoas.escrever_listas(ato, found, tmp_path / "com")
@@ -1392,7 +1457,7 @@ def test_the_page_of_a_transcribed_name() -> None:
 def test_the_page_of_a_person_says_which_names_were_typed(tmp_path: Path) -> None:
     rows = [
         sitio_pessoas.Candidatura(
-            f"c{n}", AL, "CM", "110600", "x", "A", n, None, True, "f", "N B", transcrita=mark
+            f"c{n}", AL, "CM", "110600", "x", "A", n, None, True, "f", "N B", "N B", transcrita=mark
         )
         for n, mark in ((1, [2, False]), (2, None))
     ]

@@ -1,4 +1,7 @@
-"""Data files of the people search: names as the sources print them.
+"""Data files of the people search: the names of candidates and of the elected.
+
+A name is shown with its case made regular (ADR 0034); the rows of a person also
+have it as the source prints it.
 
 The files hold only what the data set holds (ADR 0006, ADR 0011): name, act,
 organ, territory, list, position, effective or alternate, elected, the source
@@ -101,11 +104,16 @@ class Candidatura:
     eleito: bool | None
     fonte_id: str
     nome: str
+    apresentado: str  # the same name with its case made regular (ADR 0034)
     transcrita: list[object] | None = None  # page of the image, and whether it was corrected
 
-    def da_pessoa(self) -> list[object]:
-        """Return the row of the candidacy among those of its person, with the name last."""
-        return [
+    def da_pessoa(self, metodo: str) -> list[object]:
+        """Return the row of the candidacy among those of its person.
+
+        The name is as the source prints it. After the method of the link come
+        the origin of a transcribed name and, where it differs, the name shown.
+        """
+        row = [
             self.ato_id,
             self.orgao,
             self.lugar,
@@ -115,7 +123,11 @@ class Candidatura:
             self.eleito,
             self.fonte_id,
             self.nome,
+            metodo,
         ]
+        if self.apresentado != self.nome:
+            return [*row, self.transcrita, self.apresentado]
+        return row if self.transcrita is None else [*row, self.transcrita]
 
 
 @dataclass(slots=True)
@@ -150,6 +162,7 @@ def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
     except PessoasError as error:
         raise SitioError(str(error)) from error
     stale: set[str] = set()
+    old: list[str] = []
     found: dict[str, list[Candidatura]] = {}
     for path in sorted((data / "processed").glob("*/candidatura.parquet")):
         ato_id = path.parent.name
@@ -160,6 +173,9 @@ def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
             for t in pq.read_table(path.with_name("territorio.parquet")).to_pylist()
         }
         rows = found.setdefault(ato_id, [])
+        if "nome_apresentado" not in pq.read_schema(path).names:
+            old.append(ato_id)
+            continue
         for row in pq.read_table(path).to_pylist():
             if supressao.abrange(ato_id, str(row["nome"])):
                 stale.add(ato_id)
@@ -177,9 +193,12 @@ def _candidaturas(data: Path) -> dict[str, list[Candidatura]]:
                     eleito=row["eleito"],
                     fonte_id=str(row["fonte_id"]),
                     nome=str(row["nome"]),
+                    apresentado=str(row["nome_apresentado"]),
                     transcrita=_transcrita(str(row["fonte_id"]), str(row["fonte_local"])),
                 )
             )
+    if old:
+        raise SitioError(f"acts built before the names shown; rebuild {old}")
     if stale:
         raise SitioError(f"acts built before the suppression list changed; rebuild {sorted(stale)}")
     return found
@@ -211,14 +230,14 @@ def _publicados(data: Path, atos: Iterable[str]) -> dict[str, dict[tuple[str, st
     stale: list[str] = []
     for ato_id in atos:
         path = data / "processed" / ato_id / f"{cargos.PUBLICADO}.parquet"
-        if not path.is_file():
+        if not path.is_file() or "nome_apresentado" not in pq.read_schema(path).names:
             stale.append(ato_id)
             continue
         for row in pq.read_table(path).to_pylist():
             if supressao.abrange(ato_id, str(row["nome"])):
                 stale.append(ato_id)
             found.setdefault(ato_id, {})[str(row["orgao"]), str(row["territorio_id"])] = [
-                row["nome"],
+                row["nome_apresentado"],
                 row["sigla"],
                 row["denominacao"],
                 row["fonte_id"],
@@ -304,7 +323,7 @@ def _listas_do_orgao(
                     row.eleito,
                     fontes.setdefault(row.fonte_id, len(fontes)),
                     nomes.ligacoes.get(row.candidatura_id, (None, None))[0],
-                    row.nome,
+                    row.apresentado,
                 ]
                 for row in sorted(mine, key=_ordem)
             ]
@@ -374,23 +393,26 @@ def escrever_listas(ato: Ato, nomes: Nomes, out: Path) -> dict[str, list[str]]:
 
 def escrever_pessoas(nomes: Nomes, out: Path) -> int:
     """Write the index and the candidacies of every person; return how many people."""
-    people: dict[str, list[list[object]]] = defaultdict(list)
+    people: dict[str, list[Candidatura]] = defaultdict(list)
+    methods: dict[str, str] = {}
     for rows in nomes.por_ato.values():
         for row in rows:
             link = nomes.ligacoes.get(row.candidatura_id)
             if link is not None:
-                typed = [] if row.transcrita is None else [row.transcrita]
-                people[link[0]].append([*row.da_pessoa(), link[1], *typed])
+                people[link[0]].append(row)
+                methods[row.candidatura_id] = link[1]
     index: dict[str, list[tuple[str, str, int, int, str, bool | None]]] = defaultdict(list)
     details: dict[str, dict[str, list[list[object]]]] = defaultdict(dict)
     for pessoa_id, candidacies in people.items():
-        candidacies.sort(key=lambda row: (ATOS[str(row[0])].data, str(row[0]), str(row[1])))
-        name = str(candidacies[-1][8])  # as the latest act prints it
-        year = ATOS[str(candidacies[-1][0])].data.year
-        kinds = " ".join(sorted({ATOS[str(row[0])].tipo for row in candidacies}))
-        elected = eleito_em_algum(row[6] for row in candidacies)
+        candidacies.sort(key=lambda row: (ATOS[row.ato_id].data, row.ato_id, row.orgao))
+        name = candidacies[-1].apresentado  # that of the latest act
+        year = ATOS[candidacies[-1].ato_id].data.year
+        kinds = " ".join(sorted({ATOS[row.ato_id].tipo for row in candidacies}))
+        elected = eleito_em_algum(row.eleito for row in candidacies)
         index[chave(name)].append((pessoa_id, name, len(candidacies), year, kinds, elected))
-        details[pessoa_id[2:4]][pessoa_id] = candidacies
+        details[pessoa_id[2:4]][pessoa_id] = [
+            row.da_pessoa(methods[row.candidatura_id]) for row in candidacies
+        ]
     for key, entries in index.items():
         entries.sort(key=lambda entry: (entry[1], entry[0]))
         escrever(out / f"indice-{key}.json", entries)

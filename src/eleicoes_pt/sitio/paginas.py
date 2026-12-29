@@ -13,7 +13,7 @@ from collections.abc import Iterable, Sequence
 from html import escape
 
 from eleicoes_pt.atos import MESES, ORGAOS
-from eleicoes_pt.sitio.dados import Ato, Fonte, Linha, cobertura
+from eleicoes_pt.sitio.dados import Ato, Fonte, Linha, cobertura, mostrada
 from eleicoes_pt.sitio.mapas import Origem
 from eleicoes_pt.sitio.markdown import rolar
 
@@ -283,7 +283,7 @@ def _resumo(ato: Ato, orgao: str, row: Linha) -> str:
     head += '<th scope="col" class="n">Mandatos</th>' if seats else ""
     rows = [
         "<tr>"
-        f'<th scope="row">{escape(str(option["sigla"]) or "(sem sigla)")}'
+        f'<th scope="row">{escape(mostrada(option) or "(sem sigla)")}'
         + (
             f' <span class="menor">{escape(str(option["denominacao"]))}</span>'
             if option["denominacao"]
