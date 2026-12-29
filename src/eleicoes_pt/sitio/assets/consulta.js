@@ -8,6 +8,7 @@ import {
   NIVEIS_PLURAL,
   NOME_SEGURO,
   OPCAO,
+  atoNaTabela,
   caixaDeTexto,
   carregar,
   descarregar,
@@ -24,6 +25,7 @@ import {
   procura,
   raiz,
 } from "./base.js";
+import { barras, notaDasBarras } from "./barras.js";
 import { escolhaDeListas } from "./etiquetas.js";
 import { barra, linhas as graficoDeLinhas } from "./grafico.js";
 import { listas } from "./listas.js";
@@ -58,6 +60,7 @@ const SEPARADORES = [
 ];
 // The view of names lives on a page of its own, which asks not to be indexed.
 const LISTAS = "listas";
+const TENDENCIA = "tendencia";
 const RAIZ_PREFERIDA = ["TOTAL", "PT"];
 const TODOS = "";
 
@@ -132,6 +135,7 @@ export async function consulta(caixa) {
           : "resultados",
       niv: p.get("niv") ?? "",
       med: p.get("med") === "abs" ? "abs" : "",
+      vis: p.get("vis") === TENDENCIA ? TENDENCIA : "",
       lista: tipo in OPCAO ? (naMemoria.ato === ato ? naMemoria.lista : "") : (p.get("lista") ?? ""),
     };
   }
@@ -144,6 +148,7 @@ export async function consulta(caixa) {
     sep: estado.sep === "resultados" || estado.sep === LISTAS ? "" : estado.sep,
     niv: estado.niv,
     med: estado.sep === MAPA ? estado.med : "",
+    vis: estado.sep === "evolucao" ? estado.vis : "",
     lista: estado.tipo in OPCAO ? "" : estado.lista,
   });
 
@@ -153,7 +158,7 @@ export async function consulta(caixa) {
     Object.assign(naMemoria, { ato: novo.ato, lista: novo.tipo in OPCAO ? novo.lista : "" });
     if ((novo.sep === LISTAS) !== comNomes) {
       // the names are on their own page, and the other views are not on it
-      const destino = { ...endereco(novo), ato: novo.ato, niv: "", med: "", lista: "" };
+      const destino = { ...endereco(novo), ato: novo.ato, niv: "", med: "", vis: "", lista: "" };
       location.assign(ligacaoPara(`${raiz}${novo.sep === LISTAS ? "listas" : "consulta"}.html`, destino));
       return;
     }
@@ -568,40 +573,25 @@ export async function consulta(caixa) {
     const serie = evolucao(seus, dados.listas);
     const chave = `${estado.org}|${linha[T.ID]}`;
     if (!escolhidas.has(chave)) {
-      escolhidas.set(chave, { siglas: new Set(listasDeInicio(serie).siglas), cores: new Map(), abstencao: true });
+      escolhidas.set(chave, { siglas: new Set(listasDeInicio(serie)), cores: new Map(), abstencao: true, destacada: "" });
     }
     const marcadas = escolhidas.get(chave);
-    const zona = el("div");
+    const emLinhas = estado.vis === TENDENCIA;
+    const enderecoDoAto = (l, mais = {}) =>
+      ligacaoPara(`${raiz}consulta.html`, {
+        ato: l[0],
+        org: resumo.atos[l[0]][3].length > 1 ? estado.org : "",
+        ...lugarNoAto(dados, l),
+        ...mais,
+      });
+    const faltaDe = (l) => parte(abstencao(l[2], l[3]), l[2]);
+    const local = `${resumo.orgaos[estado.org] ?? estado.org} em ${linha[T.NOME]}`;
 
-    function desenhar() {
-      const siglas = comListas ? serie.siglas.filter((sigla) => marcadas.siglas.has(sigla)) : [];
-      marcadas.cores = atribuirCores(siglas, marcadas.cores);
-      const series = siglas.map((sigla) => ({ nome: serie.nomes.get(sigla), cor: marcadas.cores.get(sigla), valores: serie.valores.get(sigla) }));
-      if (marcadas.abstencao || !series.length) {
-        series.push({ nome: "Abstenção (dos inscritos)", cor: 1, valores: serie.abstencao, tracejada: series.length > 0 });
-      }
+    function tabelaDosAtos(siglas) {
       const colunas = [
-        {
-          titulo: "Ato",
-          cabecalho: true,
-          valor: (l) => resumo.atos[l[0]][1],
-          celula: (l) =>
-            el("a", {
-              href: ligacaoPara(`${raiz}consulta.html`, {
-                ato: l[0],
-                org: resumo.atos[l[0]][3].length > 1 ? estado.org : "",
-                ...lugarNoAto(dados, l),
-              }),
-              text: resumo.atos[l[0]][0],
-            }),
-        },
+        { titulo: "Ato", cabecalho: true, valor: (l) => resumo.atos[l[0]][1], celula: (l) => atoNaTabela(resumo, l[0], enderecoDoAto(l)) },
         { titulo: "Votantes", n: true, valor: (l) => l[3] },
-        {
-          titulo: "Abstenção",
-          n: true,
-          valor: (l) => parte(abstencao(l[2], l[3]), l[2]),
-          celula: (l) => porCento(parte(abstencao(l[2], l[3]), l[2])),
-        },
+        { titulo: "Abstenção", n: true, valor: faltaDe, celula: (l) => porCento(faltaDe(l)) },
         {
           titulo: comListas ? "Mais votada" : "Mais votado",
           valor: (l) => l[9][0]?.[0] ?? null,
@@ -619,26 +609,71 @@ export async function consulta(caixa) {
         { titulo: "Apuramento", valor: (l) => APURAMENTO[l[7]] ?? null },
         { titulo: "Fonte", celula: (l) => fonte(resumo, l[0], l[8]) },
       ];
-      por(
-        zona,
-        graficoDeLinhas({
-          rotulos,
-          detalhes,
-          series,
-          descricao: `${resumo.orgaos[estado.org] ?? estado.org} em ${linha[T.NOME]}: percentagem dos votantes por lista em cada ato`,
-        }),
-        el(
-          "p",
-          { class: "menor" },
-          comListas
-            ? "Percentagem dos votantes de cada lista, com as várias grafias de uma sigla juntas: uma coligação ou uma mudança de nome é outra série, e um grupo de cidadãos é outro em cada ato. A linha tracejada é a abstenção, em percentagem dos inscritos."
-            : "Abstenção em percentagem dos inscritos.",
-        ),
-        tabela({ legenda: `Atos em ${linha[T.NOME]}`, colunas, linhas: seus, ordem: { coluna: 0, sentido: -1 } }).no,
-      );
+      return tabela({ legenda: `Atos em ${linha[T.NOME]}`, colunas, linhas: seus, ordem: { coluna: 0, sentido: -1 } }).no;
     }
-    desenhar();
-    por(painel, comListas ? escolhaDeListas({ serie, marcadas, aoMudar: desenhar }) : null, zona, ...notas);
+
+    function porAto() {
+      const zona = el("div");
+      const desenhar = () => por(zona, tabelaDosAtos(marcadas.destacada ? [marcadas.destacada] : []));
+      desenhar();
+      return [
+        barras({
+          atos: seus
+            .map((l, i) => ({ rotulo: rotulos[i], nome: detalhes[i], endereco: enderecoDoAto(l), linha: l, abstencao: faltaDe(l) }))
+            .reverse(),
+          listas: dados.listas,
+          opcoes: comListas ? serie.siglas.map((sigla) => [sigla, serie.nomes.get(sigla)]) : [],
+          destacada: marcadas.destacada,
+          aoDestacar: (chave) => {
+            marcadas.destacada = chave;
+            desenhar();
+          },
+          descricao: `${local}: votos de cada ato, em percentagem dos votantes`,
+        }),
+        el("p", { class: "menor", text: notaDasBarras(comListas) }),
+        zona,
+      ];
+    }
+
+    function tendencia() {
+      const zona = el("div");
+      function desenhar() {
+        const siglas = comListas ? serie.siglas.filter((sigla) => marcadas.siglas.has(sigla)) : [];
+        marcadas.cores = atribuirCores(siglas, marcadas.cores);
+        const series = siglas.map((sigla) => ({ nome: serie.nomes.get(sigla), cor: marcadas.cores.get(sigla), valores: serie.valores.get(sigla) }));
+        if (marcadas.abstencao || !series.length) {
+          series.push({ nome: "Abstenção (dos inscritos)", final: "Abstenção", cor: 1, valores: serie.abstencao, tracejada: series.length > 0 });
+        }
+        por(
+          zona,
+          graficoDeLinhas({
+            rotulos,
+            detalhes,
+            series,
+            descricao: `${local}: ${comListas ? "percentagem dos votantes por lista" : "abstenção"} em cada ato`,
+          }),
+          el("p", {
+            class: "menor",
+            text: comListas
+              ? "Percentagem dos votantes de cada lista, com as várias grafias de uma sigla juntas: uma coligação ou uma mudança de nome é outra linha, por isso um partido pode cair ou desaparecer só porque concorreu coligado. Um grupo de cidadãos é outro em cada ato. A linha tracejada é a abstenção, em percentagem dos inscritos."
+              : "Abstenção em percentagem dos inscritos.",
+          }),
+          tabelaDosAtos(siglas),
+        );
+      }
+      desenhar();
+      return [comListas ? escolhaDeListas({ serie, marcadas, aoMudar: desenhar }) : null, zona];
+    }
+
+    const vistas = [
+      ["", "Por ato"],
+      [TENDENCIA, "Tendência"],
+    ].map(([vis, texto]) => {
+      const botao = el("button", { type: "button", id: `aba-vis-${vis || "atos"}`, "aria-pressed": String(vis === estado.vis), text: texto });
+      botao.addEventListener("click", () => ir({ vis }));
+      return botao;
+    });
+    por(painel, el("div", { class: "segmentos", role: "group", "aria-label": "Forma de ver a evolução" }, vistas), emLinhas ? tendencia() : porAto(), ...notas);
   }
 
   // --- The whole view -------------------------------------------------------------

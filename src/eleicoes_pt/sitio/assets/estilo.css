@@ -784,8 +784,14 @@ button.ligacao {
   display: none;
 }
 
-.segmentos,
 .escolha-listas {
+  margin: 1rem 0;
+}
+
+.segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin: 1rem 0;
 }
 
@@ -1841,23 +1847,10 @@ main > .consulta {
 .s7 { --cor: var(--serie-7); }
 .s8 { --cor: var(--serie-8); }
 
-/* The second style of a hue: a dotted line and a hollow marker (docs/adr/0035). */
-.serie.alt {
-  stroke-width: 2.5;
-  stroke-dasharray: 0 5;
-}
-
 /* In a sample the marker sits on its line, with no gap around it. */
 .chave .ponto,
 .leitura .ponto {
   stroke: none;
-}
-
-.ponto.alt,
-.chave .ponto.alt,
-.leitura .ponto.alt {
-  fill: var(--fundo);
-  stroke: var(--cor);
 }
 
 .serie.s-ref {
@@ -1897,6 +1890,180 @@ main > .consulta {
   display: flex;
   gap: 0.35rem;
   align-items: center;
+}
+
+/* The result act by act (docs/adr/0036). The hue is a hint beside the name written on the
+   segment, over a tint of it that keeps the text readable on both pages. */
+.barras {
+  container-type: inline-size;
+  margin: 0.5rem 0 1rem;
+}
+
+.barras-leitura {
+  min-height: 1.5em;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.atos-em-barras {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ato-barra {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) 4.75rem;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+
+.com-destaque .ato-barra {
+  grid-template-columns: 4.25rem minmax(0, 1fr) 11.5rem 4.75rem;
+}
+
+.ato-cabeca {
+  color: var(--suave);
+  font-size: 0.8125rem;
+}
+
+.ato-cabeca > :last-child,
+.ato-abstencao {
+  text-align: right;
+}
+
+.ato-data {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ato-data:hover {
+  text-decoration: underline;
+}
+
+.ato-data,
+.ato-abstencao,
+.ato-destaque {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ato-destaque {
+  line-height: 1.3;
+}
+
+.ato-destaque .menor {
+  font-size: 0.75rem;
+}
+
+.ato-legenda {
+  display: none;
+}
+
+.ato-segmentos {
+  display: flex;
+  min-height: 2.5rem;
+  margin: 0;
+  border-radius: 0.35rem;
+  background: var(--faixa);
+}
+
+.segmento {
+  --cor: var(--suave);
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.1rem 0 0.25rem;
+  overflow: hidden;
+  border: 0;
+  border-right: 2px solid var(--fundo); /* the gap between two segments */
+  border-radius: 0;
+  background: color-mix(in srgb, var(--cor) 28%, var(--fundo));
+  box-shadow: inset 0 -3px var(--cor);
+  color: var(--texto);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.segmento.s1 { --cor: var(--serie-1); }
+.segmento.s2 { --cor: var(--serie-2); }
+.segmento.s3 { --cor: var(--serie-3); }
+.segmento.s4 { --cor: var(--serie-4); }
+.segmento.s5 { --cor: var(--serie-5); }
+.segmento.s6 { --cor: var(--serie-6); }
+.segmento.s7 { --cor: var(--serie-7); }
+.segmento.s8 { --cor: var(--serie-8); }
+
+.segmento > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.segmento > span[hidden] {
+  display: none;
+}
+
+.segmento-nome {
+  font-weight: 650;
+}
+
+.segmento.outras {
+  background: none;
+  box-shadow: inset 0 -3px var(--linha);
+  color: var(--suave);
+}
+
+button.segmento:hover {
+  background: color-mix(in srgb, var(--cor) 42%, var(--fundo));
+}
+
+.segmento.esbatido {
+  background: var(--faixa);
+  box-shadow: inset 0 -3px var(--linha);
+  color: var(--suave);
+}
+
+.segmento:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: -2px;
+}
+
+@container (max-width: 36rem) {
+  .ato-barra,
+  .com-destaque .ato-barra {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.4rem 0;
+  }
+
+  .ato-cabeca {
+    display: none !important;
+  }
+
+  .ato-legenda {
+    display: inline;
+    color: var(--suave);
+  }
+
+  .ato-segmentos,
+  .ato-destaque {
+    grid-column: 1 / -1;
+  }
+
+  .ato-abstencao {
+    grid-area: 1 / 2;
+  }
+
+  .ato-destaque {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
 }
 
 /* Maps. The five steps of one hue are checked as an ordered ramp against each

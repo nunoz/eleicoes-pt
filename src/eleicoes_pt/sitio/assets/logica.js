@@ -52,11 +52,11 @@ export const T = {
   VOTOS: 11,
 };
 
-// The palette has eight hues checked as a whole; each is drawn in two styles of
-// line and marker, so a chart holds sixteen lists (docs/adr/0035).
-export const CORES_DA_PALETA = 8;
-export const MAXIMO_DE_SERIES = 2 * CORES_DA_PALETA;
-export const MAIORES_DE_INICIO = 6;
+// The palette has eight hues, checked as a whole (docs/adr/0015, docs/adr/0036).
+export const MAXIMO_DE_SERIES = 8;
+export const LISTAS_DE_INICIO = 4;
+// A list below this share of the voters is drawn together with the other small ones.
+const MINIMO_NA_BARRA = 4;
 
 export function semAcentos(texto) {
   return String(texto ?? "")
@@ -269,14 +269,49 @@ export function evolucao(linhas, listas = []) {
   };
 }
 
+/** The lists the chart of lines opens with: the most voted of the last act that has votes by list. */
+export function listasDeInicio({ siglas, valores }, quantas = LISTAS_DE_INICIO) {
+  const atos = Math.max(0, ...[...valores.values()].map((serie) => serie.length));
+  for (let i = atos - 1; i >= 0; i -= 1) {
+    const presentes = siglas.filter((sigla) => valores.get(sigla)[i] !== null);
+    if (presentes.length) return presentes.sort((a, b) => valores.get(b)[i] - valores.get(a)[i]).slice(0, quantas);
+  }
+  return [];
+}
+
 /**
- * The lists a chart opens with: those with the best shares, then every other
- * that had someone elected, up to what a chart holds. `deFora` counts the
- * lists with someone elected that did not fit.
+ * Whether a list stands out when another is picked: the same one, or a
+ * coalition the party picked is in. A group and a sigla nothing explains are
+ * only themselves (docs/adr/0033), and a party is not tied to the one it succeeded.
  */
-export function listasDeInicio({ siglas, eleitas }, maiores = MAIORES_DE_INICIO, maximo = MAXIMO_DE_SERIES) {
-  const todas = [...siglas.slice(0, maiores), ...siglas.slice(maiores).filter((sigla) => eleitas.has(sigla))];
-  return { siglas: todas.slice(0, maximo), deFora: todas.slice(maximo).length };
+export function mesmaFamilia(chave, destacada) {
+  if (!destacada) return false;
+  if (chave === destacada) return true;
+  if (!destacada.startsWith("partido:") || !chave.startsWith("coligacao:")) return false;
+  return chave.slice("coligacao:".length).split("+").includes(destacada.slice("partido:".length));
+}
+
+/**
+ * What the bar of one act shows, from its row of the history: a segment for
+ * each list, most voted first, and how many small ones are drawn together, for
+ * reading only. A list that stands out is never among those. Null where the
+ * voters are not known.
+ */
+export function barrasDoAto(linha, listas = [], { minimo = MINIMO_NA_BARRA, destacada = "" } = {}) {
+  if (!Number.isInteger(linha[3]) || linha[3] <= 0) return null;
+  const todos = linha[9]
+    .map(([sigla, votos, mandatos, posicao]) => {
+      const chave = listas[posicao]?.[0] ?? sigla ?? "";
+      return { chave, sigla, votos, mandatos, parte: parte(votos, linha[3]), destacada: mesmaFamilia(chave, destacada) };
+    })
+    .filter((segmento) => segmento.parte > 0)
+    .sort((a, b) => b.votos - a.votos);
+  const pequenos = todos.filter((segmento) => segmento.parte < minimo && !segmento.destacada);
+  if (pequenos.length < 2) return { segmentos: todos, outras: { n: 0, parte: 0 } };
+  return {
+    segmentos: todos.filter((segmento) => !pequenos.includes(segmento)),
+    outras: { n: pequenos.length, parte: pequenos.reduce((soma, segmento) => soma + segmento.parte, 0) },
+  };
 }
 
 // The hue a well-known list is drawn in, where it is free: the position in
@@ -330,11 +365,13 @@ function preferida(lista) {
   return { cor: PREFERIDA.get(chave), vez: aliada * ORDEM_PREFERIDA.length + ORDEM_PREFERIDA.indexOf(chave) };
 }
 
+/** The hue a list is known by, or 0: it may repeat, so it is only for a mark with the name written on it. */
+export const corHabitual = (lista) => preferida(lista).cor;
+
 /**
- * Give each series a position, 1 to 16: the eight hues of the palette, then the
- * same eight in the second style. A series keeps the position it had; a
- * well-known list takes its usual hue where it is free; the others take the
- * free positions in order. Past sixteen, a series gets none (0).
+ * Give each series a position in the palette, 1 to 8. A series keeps the
+ * position it had; a well-known list takes its usual hue where it is free; the
+ * others take the free positions in order. Past eight, a series gets none (0).
  */
 export function atribuirCores(siglas, anteriores = new Map()) {
   const cores = new Map();

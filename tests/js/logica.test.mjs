@@ -8,6 +8,7 @@ import {
   abaixo,
   abstencao,
   atribuirCores,
+  barrasDoAto,
   caixaDeTodas,
   chaveDoHistorico,
   classesDoMapa,
@@ -28,6 +29,7 @@ import {
   evolucao,
   graduacao,
   listasDeInicio,
+  mesmaFamilia,
   maisVotada,
   nomeCorresponde,
   nomeCurto,
@@ -140,7 +142,7 @@ test("a list is found by the siglas the sources print", () => {
   assert.equal(pesquisar("be", grupos)[0][1][0][0], "B.E.");
 });
 
-test("a series keeps its hue, a known list takes its usual one, and seventeen do not fit", () => {
+test("a series keeps its hue, a known list takes its usual one, and nine do not fit", () => {
   const cores = atribuirCores(["AD", "PPD/PSD", "PS", "XYZ", "PPD/PSD.CDS-PP"]);
   assert.equal(cores.get("PPD/PSD"), 2); // by its own name before an alliance
   assert.equal(cores.get("PS"), 5);
@@ -148,9 +150,8 @@ test("a series keeps its hue, a known list takes its usual one, and seventeen do
   const depois = atribuirCores(["XYZ", "PS", "CH"], cores);
   assert.equal(depois.get("XYZ"), cores.get("XYZ"));
   assert.equal(depois.get("CH"), 7);
-  const muitas = atribuirCores([..."abcdefghijklmnopq"].map((letra) => `x${letra}`));
-  assert.equal(muitas.get("xi"), 9); // the first hue again, in the second style
-  assert.deepEqual([...muitas.values()], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 0]);
+  const muitas = atribuirCores([..."abcdefghi"].map((letra) => `x${letra}`));
+  assert.deepEqual([...muitas.values()], [1, 2, 3, 4, 5, 6, 7, 8, 0]);
 });
 
 test("a list had someone elected only where a source prints a seat", () => {
@@ -160,11 +161,34 @@ test("a list had someone elected only where a source prints a seat", () => {
   assert.equal(serie.pico.get("A"), 60);
 });
 
-test("a chart opens with the largest lists and every other with someone elected, up to what fits", () => {
-  const siglas = [..."abcdefghijklmnopqrst"];
-  assert.deepEqual(listasDeInicio({ siglas, eleitas: new Set() }), { siglas: [..."abcdef"], deFora: 0 });
-  assert.deepEqual(listasDeInicio({ siglas, eleitas: new Set(["t", "a", "h"]) }), { siglas: [..."abcdefht"], deFora: 0 });
-  assert.deepEqual(listasDeInicio({ siglas, eleitas: new Set(siglas) }), { siglas: siglas.slice(0, 16), deFora: 4 });
+test("the lines open with the four most voted lists of the last act that has votes by list", () => {
+  const valores = new Map([["a", [60, 1, null]], ["b", [9, 30, null]], ["c", [8, 20, null]], ["d", [7, 10, null]], ["e", [6, 5, null]], ["f", [5, null, null]]]);
+  assert.deepEqual(listasDeInicio({ siglas: [...valores.keys()], valores }), ["b", "c", "d", "e"]);
+  assert.deepEqual(listasDeInicio({ siglas: [], valores: new Map() }), []);
+});
+
+test("a party stands out in its coalitions, and a group or a sigla only as itself", () => {
+  assert.equal(mesmaFamilia("coligacao:CDS-PP+PPD/PSD", "partido:PPD/PSD"), true);
+  assert.equal(mesmaFamilia("coligacao:CDS-PP+PPD/PSD", "partido:CDS"), false);
+  assert.equal(mesmaFamilia("partido:PPD/PSD", "coligacao:CDS-PP+PPD/PSD"), false);
+  assert.equal(mesmaFamilia("partido:PPD", "partido:PPD/PSD"), false);
+  assert.equal(mesmaFamilia("grupo:al-2021|0101|GCE", "grupo:al-2017|0101|GCE"), false);
+  assert.equal(mesmaFamilia("partido:PS", ""), false);
+});
+
+test("the bar of an act has its lists by votes and the small ones together, never one that stands out", () => {
+  const listas = [["partido:PS", "PS"], ["partido:PAN", "PAN"], ["coligacao:PCP+PEV", "CDU"], ["partido:L", "L"]];
+  const ato = (votantes, votos) => ["a", "AR", 2000, votantes, 0, 0, null, null, "f", votos];
+  const linha = ato(1000, [["PCP-PEV", 100, 1, 2], ["PS", 500, 9, 0], ["PAN", 30, 0, 1], ["L", 20, null, 3], ["X", null, null, null]]);
+  const { segmentos, outras } = barrasDoAto(linha, listas);
+  assert.deepEqual(segmentos.map((s) => [s.sigla, s.parte]), [["PS", 50], ["PCP-PEV", 10]]);
+  assert.deepEqual(outras, { n: 2, parte: 5 });
+  const comPan = barrasDoAto(linha, listas, { destacada: "partido:PAN" });
+  assert.deepEqual(comPan.segmentos.map((s) => [s.sigla, s.destacada]), [["PS", false], ["PCP-PEV", false], ["PAN", true], ["L", false]]);
+  assert.equal(comPan.outras.n, 0); // one small list alone goes by its name
+  assert.equal(barrasDoAto(ato(null, [["PS", 5, null, 0]]), listas), null);
+  // a list twice in an act is two results: neither is dropped nor added to the other
+  assert.deepEqual(barrasDoAto(ato(100, [["PS", 50, 1, 0], ["PS", 20, 1, 0]]), listas).segmentos.map((s) => s.parte), [50, 20]);
 });
 
 test("ticks are round and cover the largest value", () => {

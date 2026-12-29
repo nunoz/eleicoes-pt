@@ -3,11 +3,12 @@
 // Every value of a chart is also in the table next to it.
 
 import { el, porCento, svg } from "./base.js";
-import { CORES_DA_PALETA, graduacao } from "./logica.js";
+import { graduacao } from "./logica.js";
 
 const LARGURA = 720;
 const ALTURA = 320;
-const ROTULO_FINAL = 4; // series named at the end of their line, at most
+const ROTULO_FINAL = 5; // series named at the end of their line, at most
+const ENTRE_ROTULOS = 14;
 const MAXIMO_DE_ROTULOS = 14;
 
 /** A thin bar for a share, read beside its figure in a table row. */
@@ -17,12 +18,7 @@ export function barra(fracao) {
   return el("span", { class: "barra", "aria-hidden": "true" }, valor);
 }
 
-// Past the hues of the palette a position is the same hue in the second
-// style, a dotted line and a hollow marker.
-function classe({ cor, tracejada }) {
-  if (tracejada) return "s-ref";
-  return cor > CORES_DA_PALETA ? `s${cor - CORES_DA_PALETA} alt` : `s${cor}`;
-}
+const classe = (serie) => (serie.tracejada ? "s-ref" : `s${serie.cor}`);
 
 /** The sample of a series: its line and its marker, as the chart draws them. */
 export function chave(serie) {
@@ -40,7 +36,7 @@ const curto = (texto, maximo = 30) => (texto.length > maximo ? `${texto.slice(0,
  * A line chart of shares across acts. `series` are { nome, cor, valores,
  * tracejada }: `cor` is the position atribuirCores gives (0 for none), `valores` has
  * one share or null per act, and a `tracejada` series is drawn as a reference
- * line. `rotulos` name the acts on the axis and `detalhes` in the readout.
+ * line; `final` is a shorter name for the end of the line. `rotulos` name the acts on the axis and `detalhes` in the readout.
  */
 export function linhas({ rotulos, detalhes = rotulos, series, descricao }) {
   const n = rotulos.length;
@@ -94,22 +90,25 @@ export function linhas({ rotulos, detalhes = rotulos, series, descricao }) {
     );
   });
 
-  // Name a few series at the end of their lines, where the ends sit apart.
+  // Name a few series at the end of their lines; names that would touch are moved apart.
   let finais = [];
   if (comFinais) {
     const pontas = series
-      .map((serie) => {
-        const i = serie.valores.findLastIndex((valor) => valor !== null);
-        return i < 0 ? null : { serie, i, y: y(serie.valores[i]) };
-      })
-      .filter(Boolean)
+      .filter((serie) => serie.valores[n - 1] !== null)
+      .map((serie) => ({ serie, y: y(serie.valores[n - 1]) }))
       .sort((a, b) => a.y - b.y);
-    const afastadas = pontas.every((ponta, i) => i === 0 || ponta.y - pontas[i - 1].y >= 14);
-    if (afastadas) {
-      finais = pontas.map((ponta) =>
-        svg("text", { class: "rotulo-final", x: x(ponta.i) + 10, y: ponta.y + 4, text: curto(ponta.serie.nome, 18) }),
-      );
+    pontas.forEach((ponta, i) => {
+      if (i) ponta.y = Math.max(ponta.y, pontas[i - 1].y + ENTRE_ROTULOS);
+    });
+    // the last one may have gone past the axis: the names go back up from there
+    let limite = margem.cima + altura;
+    for (const ponta of [...pontas].reverse()) {
+      ponta.y = Math.min(ponta.y, limite);
+      limite = ponta.y - ENTRE_ROTULOS;
     }
+    finais = pontas.map(({ serie, y: onde }) =>
+      svg("text", { class: "rotulo-final", x: x(n - 1) + 10, y: onde + 4, text: curto(serie.final ?? serie.nome, 18) }),
+    );
   }
 
   const fio = svg("line", { class: "fio", y1: margem.cima, y2: margem.cima + altura, visibility: "hidden" });

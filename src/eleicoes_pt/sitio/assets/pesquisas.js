@@ -7,6 +7,7 @@ import {
   NIVEIS,
   NOME_SEGURO,
   OPCAO,
+  atoNaTabela,
   carregar,
   descodificar,
   el,
@@ -22,15 +23,12 @@ import {
   raiz,
   visto,
 } from "./base.js";
-import { barra, linhas as graficoDeLinhas } from "./grafico.js";
+import { barras, notaDasBarras } from "./barras.js";
+import { barra } from "./grafico.js";
 import {
-  MAIORES_DE_INICIO,
-  MAXIMO_DE_SERIES,
   abstencao,
-  atribuirCores,
   contem,
   evolucao,
-  listasDeInicio,
   lerTerritorio,
   lugarNoAto,
   maisVotadas,
@@ -157,7 +155,7 @@ export async function territorios(caixa) {
   };
   const nomeDoOrgao = (orgao) => resumo.orgaos[orgao] ?? orgao;
   const sigla = (texto) => texto || "(sem sigla)";
-  const verNaConsulta = (dados, linha, sep = "") => naConsulta({ ato: linha[0], org: linha[1], ...lugarNoAto(dados, linha), sep });
+  const verNaConsulta = (dados, linha, sep = "", vis = "") => naConsulta({ ato: linha[0], org: linha[1], ...lugarNoAto(dados, linha), sep, vis });
 
   // A row of a history is [act, organ, electors, voters, blank, null, seats, count, source, [[sigla, votes, seats, list], ...]].
   function cartao(dados, linha) {
@@ -194,30 +192,27 @@ export async function territorios(caixa) {
   function evolucaoDe(dados, orgao, linhas) {
     const seus = [...linhas].sort((a, b) => resumo.atos[a[0]][1].localeCompare(resumo.atos[b[0]][1]));
     if (seus.length < 2) return el("p", { class: "menor", text: "Só há um ato com este órgão neste território." });
-    const serie = evolucao(seus, dados.listas);
-    // candidates and answers are others in each act: only the turnout runs through them
-    const { siglas, deFora } = resumo.atos[seus[0][0]][2] in OPCAO ? { siglas: [], deFora: 0 } : listasDeInicio(serie);
-    const cores = atribuirCores(siglas);
-    const series = siglas.map((nome) => ({ nome: serie.nomes.get(nome), cor: cores.get(nome), valores: serie.valores.get(nome) }));
-    series.push({ nome: "Abstenção (dos inscritos)", cor: 1, valores: serie.abstencao, tracejada: siglas.length > 0 });
+    // candidates and answers are others in each act: none stands out through them
+    const comListas = !(resumo.atos[seus[0][0]][2] in OPCAO);
+    const { siglas, nomes } = evolucao(seus, dados.listas);
+    const rotulos = rotulosDeAtos(seus.map((l) => resumo.atos[l[0]][1]));
     return [
-      graficoDeLinhas({
-        rotulos: rotulosDeAtos(seus.map((l) => resumo.atos[l[0]][1])),
-        detalhes: seus.map((l) => nomeDoAto(l[0])),
-        series,
-        descricao: `${nomeDoOrgao(orgao)} em ${dados.nome}: ${siglas.length ? "percentagem dos votantes por lista" : "abstenção"} em cada ato`,
+      barras({
+        atos: seus
+          .map((l, i) => ({
+            rotulo: rotulos[i],
+            nome: nomeDoAto(l[0]),
+            endereco: verNaConsulta(dados, l),
+            linha: l,
+            abstencao: parte(abstencao(l[2], l[3]), l[2]),
+          }))
+          .reverse(),
+        listas: dados.listas,
+        opcoes: comListas ? siglas.map((chave) => [chave, nomes.get(chave)]) : [],
+        descricao: `${nomeDoOrgao(orgao)} em ${dados.nome}: votos de cada ato, em percentagem dos votantes`,
       }),
-      el("p", {
-        class: "menor",
-        text: siglas.length
-          ? `As ${MAIORES_DE_INICIO} listas que chegaram a maior percentagem dos votantes e as outras com eleitos em algum ato${
-              deFora ? `, até ${MAXIMO_DE_SERIES} (${deFora === 1 ? "fica uma" : `ficam ${deFora}`} de fora)` : ""
-            }, com as várias grafias de uma sigla juntas: uma coligação ou uma mudança de nome é outra linha. A linha tracejada é a abstenção, em percentagem dos inscritos.`
-          : "Abstenção em percentagem dos inscritos.",
-      }),
-      siglas.length
-        ? el("p", {}, el("a", { href: verNaConsulta(dados, seus[seus.length - 1], "evolucao"), text: "Escolher outras listas para o gráfico" }))
-        : null,
+      el("p", { class: "menor", text: notaDasBarras(comListas) }),
+      el("p", {}, el("a", { href: verNaConsulta(dados, seus[seus.length - 1], "evolucao", "tendencia"), text: "Ver a tendência em linhas" })),
     ];
   }
 
@@ -231,7 +226,7 @@ export async function territorios(caixa) {
           titulo: "Ato",
           cabecalho: true,
           valor: (linha) => resumo.atos[linha[0]][1],
-          celula: (linha) => el("a", { href: verNaConsulta(dados, linha), text: nomeDoAto(linha[0]) }),
+          celula: (linha) => atoNaTabela(resumo, linha[0], verNaConsulta(dados, linha)),
         },
         { titulo: "Inscritos", n: true, valor: (linha) => linha[2] },
         { titulo: "Votantes", n: true, valor: (linha) => linha[3] },
