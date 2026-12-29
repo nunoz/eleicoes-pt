@@ -14,11 +14,16 @@ export const notaDasBarras = (comListas) =>
     ? "Cada barra é um ato, em percentagem dos votantes, com a sigla que a fonte escreve. Listas abaixo de 4 % aparecem juntas em «outras», só para leitura. A parte vazia são os votos brancos, os nulos e o que a fonte não discrimina. Destacar um partido destaca também as coligações em que entrou, cada uma com o seu valor: nada é somado."
     : "Cada barra é um ato, em percentagem dos votantes. A parte vazia são os votos brancos, os nulos e o que a fonte não discrimina.";
 
-function descrever(segmento) {
-  const partes = [`${nomeDe(segmento)}: ${porCento(segmento.parte)}`, `${numero(segmento.votos)} votos`];
+function contagens(segmento) {
+  const partes = [`${numero(segmento.votos)} votos`];
   if (Number.isInteger(segmento.mandatos)) partes.push(`${numero(segmento.mandatos)} ${segmento.mandatos === 1 ? "mandato" : "mandatos"}`);
   return partes.join(", ");
 }
+
+const descrever = (segmento) => `${nomeDe(segmento)}: ${porCento(segmento.parte)}, ${contagens(segmento)}`;
+
+// The name of a segment starts with the very text written on it, so that it can be asked for by voice.
+const nomeAcessivel = (segmento) => `${nomeDe(segmento)} ${porCento(segmento.parte, 1)}, ${contagens(segmento)}`;
 
 /**
  * `atos` are { rotulo, nome, endereco, linha, abstencao }, in the order shown,
@@ -73,10 +78,11 @@ export function barras({ atos, listas, opcoes = [], destacada = "", aoDestacar =
         type: comDestaque ? "button" : null,
         role: comDestaque ? null : "img",
         "aria-pressed": comDestaque ? String(segmento.destacada) : null,
-        "aria-label": texto,
+        "aria-label": nomeAcessivel(segmento),
         tabindex: -1,
       },
       el("span", { class: "segmento-nome", text: nomeDe(segmento) }),
+      " ", // no room on the page, but the two are not one word when read
       el("span", { class: "segmento-valor", text: porCento(segmento.parte, 1) }),
     );
     no.style.width = `${segmento.parte}%`;
