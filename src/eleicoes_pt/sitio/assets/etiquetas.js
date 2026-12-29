@@ -18,7 +18,10 @@ export function escolhaDeListas({ serie, marcadas, aoMudar }) {
   escolhas += 1;
   const prefixo = `listas-${escolhas}`;
   const etiquetas = el("ul", { class: "etiquetas", "aria-label": "Listas no gráfico" });
-  const lista = el("div", { class: "opcoes", role: "listbox", id: `${prefixo}-opcoes`, "aria-label": "Listas a acrescentar", hidden: true });
+  // the note is beside the listbox and not in it: a listbox holds options only
+  const lista = el("div", { role: "listbox", id: `${prefixo}-opcoes`, "aria-label": "Listas a acrescentar" });
+  const nota = el("p", { class: "menor" });
+  const painel = el("div", { class: "opcoes", hidden: true }, lista, nota);
   const caixa = el("input", {
     type: "search",
     autocomplete: "off",
@@ -51,7 +54,7 @@ export function escolhaDeListas({ serie, marcadas, aoMudar }) {
     marcar(-1);
     opcoes = [];
     por(lista);
-    lista.hidden = true;
+    painel.hidden = true;
     caixa.setAttribute("aria-expanded", "false");
   }
 
@@ -70,12 +73,14 @@ export function escolhaDeListas({ serie, marcadas, aoMudar }) {
       return { sigla, no };
     });
     const resto = achadas.length - opcoes.length;
-    let nota = null;
-    if (!opcoes.length) nota = "Nenhuma lista a acrescentar.";
-    else if (resto) nota = `Mais ${resto}: escreva para procurar.`;
-    por(lista, opcoes.map(({ no }) => no), nota && el("div", { class: "menor", role: "presentation", text: nota }));
-    lista.hidden = false;
-    caixa.setAttribute("aria-expanded", "true");
+    const vazia = !opcoes.length;
+    nota.textContent = vazia ? "Nenhuma lista a acrescentar." : resto ? `Mais ${resto}: escreva para procurar.` : "";
+    nota.hidden = !nota.textContent;
+    if (vazia) dito.textContent = nota.textContent;
+    por(lista, opcoes.map(({ no }) => no));
+    lista.hidden = vazia;
+    painel.hidden = false;
+    caixa.setAttribute("aria-expanded", String(!vazia));
     marcar(Math.min(posicao, opcoes.length - 1));
   }
 
@@ -148,30 +153,30 @@ export function escolhaDeListas({ serie, marcadas, aoMudar }) {
 
   caixa.addEventListener("focus", () => abrir());
   caixa.addEventListener("click", () => {
-    if (lista.hidden) abrir();
+    if (painel.hidden) abrir();
   });
   caixa.addEventListener("blur", fechar);
   caixa.addEventListener("input", () => abrir(caixa.value.trim() ? 0 : -1));
-  lista.addEventListener("pointerdown", (evento) => evento.preventDefault()); // the focus stays in the box
-  lista.addEventListener("mousedown", (evento) => evento.preventDefault());
+  painel.addEventListener("pointerdown", (evento) => evento.preventDefault()); // the focus stays in the box
+  painel.addEventListener("mousedown", (evento) => evento.preventDefault());
   caixa.addEventListener("keydown", (evento) => {
     if (evento.key === "ArrowDown" || evento.key === "ArrowUp") {
       evento.preventDefault();
       const desce = evento.key === "ArrowDown";
-      if (lista.hidden) abrir(0);
+      if (painel.hidden) abrir(0);
       else if (ativa < 0) marcar(desce ? 0 : opcoes.length - 1);
       else marcar((ativa + (desce ? 1 : -1) + opcoes.length) % opcoes.length);
     } else if (evento.key === "Enter" && opcoes[ativa]) {
       evento.preventDefault();
       acrescentar(opcoes[ativa].sigla);
-    } else if (evento.key === "Escape" && !lista.hidden) {
+    } else if (evento.key === "Escape" && !painel.hidden) {
       evento.preventDefault(); // the first Esc closes the list and keeps what was typed
       fechar();
     }
   });
 
   const comRotulo = campo("Acrescentar lista", caixa);
-  comRotulo.append(lista);
+  comRotulo.append(painel);
   renovar();
   return el(
     "div",
