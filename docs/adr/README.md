@@ -22,7 +22,7 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0014](0014-regionais-dos-mapas-e-do-livro-da-cne.md) | Regionais de 1976 a 2020: mapas oficiais e livro da CNE | aceite; ponto 7 substituído pelo 0025 |
 | [0015](0015-consulta-com-filtros-no-navegador.md) | Consulta com filtros, indicadores e gráficos no navegador | aceite |
 | [0016](0016-listas-e-eleitos-por-territorio.md) | Listas e eleitos por ato, órgão e território | aceite |
-| [0017](0017-mapas-com-a-caop.md) | Mapas com os limites da CAOP | aceite |
+| [0017](0017-mapas-com-a-caop.md) | Mapas com os limites da CAOP | alterado pelo 0038 |
 | [0018](0018-emigracao-1995-2005-e-votacao-repetida.md) | Emigração de 1995 a 2005 e votação repetida de 2022 | aceite |
 | [0019](0019-correspondencia-entre-territorios.md) | Correspondência entre territórios e histórico por freguesia | aceite |
 | [0020](0020-publicacao-das-listas-de-candidatos.md) | Publicação das listas de candidatos | aceite |
@@ -43,3 +43,4 @@ substitui o anterior. Acrescentos datados entram numa secção «Adenda (AAAA-MM
 | [0035](0035-graficos-com-dezasseis-listas.md) | Gráficos com dezasseis listas | alterado pelo 0036 |
 | [0036](0036-evolucao-por-ato.md) | Evolução por ato, em barras | aceite |
 | [0037](0037-paineis-separadores-e-tabelas-recolhidas.md) | Painel lateral, um órgão de cada vez e tabelas recolhidas | aceite |
+| [0038](0038-proporcoes-do-mapa.md) | Mapa à medida do território, com as ilhas mais próximas | aceite |
