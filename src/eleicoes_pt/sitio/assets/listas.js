@@ -82,7 +82,7 @@ function notaDoPublicado({ resumo, estado, cargo }) {
     "p",
     { class: "nota" },
     el("strong", { text: `${publicado.titulo}: ` }),
-    `${[cargo.nome, publicado.por(cargo)].filter(Boolean).join(", ")}, como a CNE o publica. ` +
+    `${[cargo.nome, publicado.por(cargo)].filter(Boolean).join(", ")}, como a CNE o publica, com as maiúsculas normalizadas. ` +
       "A fonte diz quem foi eleito, e não quem exerceu o cargo depois. Fonte: ",
     fonte(resumo, estado.ato, cargo.fonte),
     ".",
@@ -175,12 +175,13 @@ function nomesDoTerritorio({ resumo, estado, documento, linhas, transcritas, vot
   desenhar();
   const avisos = [
     comMarca
-      ? "O mapa oficial é uma imagem: estes nomes são uma transcrição feita pelo projeto, com a página do mapa, e estão escritos como ele os imprime, salvo os marcados como retificados. Um nome que ficou em dúvida ou foi retirado a pedido não aparece."
+      ? "O mapa oficial é uma imagem: estes nomes são uma transcrição feita pelo projeto, com a página do mapa, e estão escritos como ele os imprime, salvo as maiúsculas e os marcados como retificados. Um nome que ficou em dúvida ou foi retirado a pedido não aparece."
       : null,
     total.semDizer === total.nomes ? "A fonte deste ato não diz quem foi eleito." : null,
     total.semDizer && total.semDizer < total.nomes
       ? `Para ${numero(total.semDizer)} ${total.semDizer === 1 ? "nome" : "nomes"} a fonte não diz se foram eleitos.`
       : null,
+    comMarca ? null : "Os nomes estão como a fonte os escreve, com as maiúsculas normalizadas.",
     fontes.length > 1 ? "Há uma linha por nome e por fonte: quem é dado por duas fontes aparece e conta duas vezes, porque nada é fundido." : null,
   ].filter(Boolean);
   return [

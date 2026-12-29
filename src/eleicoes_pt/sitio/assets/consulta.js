@@ -35,6 +35,7 @@ import {
   atribuirCores,
   chaveDaOpcao,
   nomeDaLista,
+  nomeNaTabela,
   chaveDoHistorico,
   contem,
   csv,
@@ -261,10 +262,10 @@ export async function consulta(caixa) {
         {
           titulo: rotulo,
           cabecalho: true,
-          valor: (voto) => opcao(voto)[0],
+          valor: (voto) => nomeNaTabela(opcao(voto)),
           celula: (voto) => {
-            const [sigla, denominacao] = opcao(voto);
-            return [sigla || "(sem sigla)", denominacao ? el("span", { class: "menor", text: ` ${denominacao}` }) : null];
+            const [, denominacao] = opcao(voto);
+            return [nomeNaTabela(opcao(voto)), denominacao ? el("span", { class: "menor", text: ` ${denominacao}` }) : null];
           },
         },
         { titulo: "Votos", n: true, valor: (voto) => voto[1] },
@@ -375,10 +376,10 @@ export async function consulta(caixa) {
       return mais.empate ? EMPATE : chaveDaOpcao(d.opcoes[mais.opcao]);
     };
     const nomeDe = (chave) => (chave === EMPATE ? EMPATE : nomeDaLista(opcoes.get(chave)));
-    // The table shows what the source prints; the filters go by the list.
+    // The table shows the sigla the source prints, or the name of a candidate; the filters go by the list.
     const impressa = ({ linha: l, doc: d }) => {
       const mais = maisVotada(l);
-      return !mais ? null : mais.empate ? EMPATE : d.opcoes[mais.opcao][0] || "(sem sigla)";
+      return !mais ? null : mais.empate ? EMPATE : nomeNaTabela(d.opcoes[mais.opcao]);
     };
     const fontes = new Set(linhas.map(({ linha: l, doc: d }) => d.fontes[l[T.FONTE]]));
     const rotulo = OPCAO[estado.tipo] ?? "Lista";

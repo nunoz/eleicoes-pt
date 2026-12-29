@@ -61,6 +61,7 @@ ESQUEMA_PUBLICADO = pa.schema(
         ("territorio_id", pa.string()),
         ("cargo", pa.string()),
         ("nome", pa.string()),
+        ("nome_apresentado", pa.string()),  # derived: the case only (ADR 0034)
         ("sigla_chave", pa.string()),
         ("sigla", pa.string()),
         ("denominacao", pa.string()),

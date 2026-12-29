@@ -37,6 +37,9 @@ Diário da República), acompanhados de:
   e um assistente de inteligência artificial, e nenhuma pessoa reviu o conjunto: quem encontrar um nome errado
   pode pedir a retificação.
 
+O nome é publicado como a fonte o escreve e também com as maiúsculas normalizadas, que é a forma que o sítio
+mostra ([ADR 0034](adr/0034-nomes-apresentados.md)). É o mesmo nome: um pedido de remoção retira as duas formas.
+
 O projeto **não** publica número de identificação, morada, filiação, idade, naturalidade, profissão,
 fotografia nem contactos, mesmo quando constem do documento de origem. Não acrescenta dados de
 outras origens.
