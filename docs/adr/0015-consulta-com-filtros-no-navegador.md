@@ -4,7 +4,7 @@ Estado: aceite (2026-12-25). Acrescenta ao [ADR 0013](0013-sitio-estatico-em-pyt
 substitui: o sítio continua a ser ficheiros estáticos escritos pelo pacote, sem servidor, sem
 bibliotecas e sem pedidos a terceiros. O [ADR 0024](0024-organizacao-pesquisa-e-tema-do-sitio.md)
 altera o ponto 8: o tema escolhido passa a ficar guardado no navegador. O
-[ADR 0035](0035-graficos-com-dezasseis-listas.md) altera o ponto 4: o gráfico mostra até dezasseis listas.
+[ADR 0036](0036-evolucao-por-ato.md) altera o ponto 4: a evolução abre em barras, uma por ato.
 
 ## Contexto
 
