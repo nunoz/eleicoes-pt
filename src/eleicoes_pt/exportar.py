@@ -265,6 +265,15 @@ def _candidaturas(data: Path, atos: list[str], versao: str) -> dict[str, bytes]:
 
     com = [a for a in atos if linhas(a, CANDIDATURAS) or linhas(a, cargos.PUBLICADO)]
     _sem_suprimidos(data, com)
+    old = [
+        ato_id
+        for ato_id in com
+        for table in (CANDIDATURAS, cargos.PUBLICADO)
+        if "nome_apresentado"
+        not in pq.read_schema(data / "processed" / ato_id / f"{table}.parquet").names
+    ]
+    if old:
+        raise ExportError(f"acts built before the names shown; rebuild {sorted(set(old))}")
     members = _tabelas(data, com, (CANDIDATURAS, cargos.TABELA, cargos.PUBLICADO))
     rows = sum(linhas(ato_id, CANDIDATURAS) for ato_id in com)
     offices = sum(linhas(ato_id, cargos.PUBLICADO) for ato_id in com)

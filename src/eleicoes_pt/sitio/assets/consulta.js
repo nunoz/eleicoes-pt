@@ -376,7 +376,7 @@ export async function consulta(caixa) {
       return mais.empate ? EMPATE : chaveDaOpcao(d.opcoes[mais.opcao]);
     };
     const nomeDe = (chave) => (chave === EMPATE ? EMPATE : nomeDaLista(opcoes.get(chave)));
-    // The table shows what the source prints; the filters go by the list.
+    // The table shows the sigla the source prints, or the name of a candidate; the filters go by the list.
     const impressa = ({ linha: l, doc: d }) => {
       const mais = maisVotada(l);
       return !mais ? null : mais.empate ? EMPATE : nomeNaTabela(d.opcoes[mais.opcao]);

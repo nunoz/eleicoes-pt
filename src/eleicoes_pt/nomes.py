@@ -23,8 +23,14 @@ def _iniciais(word: str) -> str:
 
     def parte(match: re.Match[str]) -> str:
         text = match[0].lower()
-        inner = word[match.start() - 1 : match.start()] == "-" and word[match.end() :][:1] == "-"
-        return text if inner and text in PARTICULAS else text[:1].upper() + text[1:]
+        inner = (
+            word[match.start() - 1 : match.start()] == "-"
+            and word[match.end() : match.end() + 1] == "-"
+        )
+        first = text[0].upper()
+        if (inner and text in PARTICULAS) or len(first) != 1:  # a ligature has no single capital
+            return text
+        return first + text[1:]
 
     return _LETRAS.sub(parte, word)
 

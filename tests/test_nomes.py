@@ -36,6 +36,7 @@ from eleicoes_pt.nomes import nome_apresentado
         # Spaces and marks are the source's.
         ("RUI  FICTÍCIO;", "Rui  Fictício;"),
         ("PESSOA FICTICIA 0001", "Pessoa Ficticia 0001"),
+        ("\ufb01ct\u00edcio RUI", "\ufb01ct\u00edcio Rui"),  # a ligature is not split
         # Not only a name.
         ("RUI FICTÍCIO (INDEPENDENTE)", "RUI FICTÍCIO (INDEPENDENTE)"),
         ("RUI FICTÍCIO A/B", "RUI FICTÍCIO A/B"),
